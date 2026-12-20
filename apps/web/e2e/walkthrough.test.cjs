@@ -1,0 +1,173 @@
+// M3 walkthrough in a real browser, at a desktop and a phone width, against the real API
+// (synthetic fixtures, fixed demo clock). Run with `npm run e2e` after `npm run build`.
+const { test, before, after } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { chromium } = require("playwright");
+const { startServer, watchPage, SCREENSHOTS } = require("./helper.cjs");
+
+let server;
+let browser;
+
+before(async () => {
+  server = await startServer();
+  browser = await chromium.launch();
+  fs.mkdirSync(SCREENSHOTS, { recursive: true });
+});
+
+after(async () => {
+  if (browser) await browser.close();
+  if (server) await server.stop();
+});
+
+async function goTo(page, name) {
+  const toggle = page.getByRole("button", { name: "Menu" });
+  if (await toggle.isVisible()) await toggle.click();
+  await page.getByRole("navigation", { name: "Views" }).getByRole("link", { name, exact: true }).click();
+}
+
+async function noHorizontalOverflow(page, where) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(overflow <= 1, `${where}: page scrolls horizontally by ${overflow}px`);
+}
+
+async function walkthrough(viewport, shots) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 2, acceptDownloads: true });
+  const page = await context.newPage();
+  page.setDefaultTimeout(15000);
+  const problems = watchPage(page);
+  try {
+    // 1. open the app
+    await page.goto(server.baseURL + "/");
+    await page.getByRole("heading", { level: 1, name: "Can we absorb the next booking surge?" }).waitFor();
+    await page.getByText("fixed demo clock (not live)").first().waitFor();
+    await page.locator(".identity-who").filter({ hasText: "tenant demo-freight" }).waitFor();
+    await page.getByText("Not answerable in this build").first().waitFor();
+    await page.getByText("CQ5").first().waitFor();
+    await page.getByText("stale series cache.hit_ratio").first().waitFor();
+    await noHorizontalOverflow(page, "start");
+
+    // 2. explorer finds the Booking API; the detail drawer opens and closes with Esc
+    await goTo(page, "Cloud explorer");
+    await page.getByLabel("Text (label or native kind)").fill("Booking");
+    await page.getByLabel("Type", { exact: true }).selectOption("Microservice");
+    const resources = page.getByRole("region", { name: "Resources" });
+    await resources.getByRole("button", { name: "Booking API", exact: true }).waitFor();
+    await page.getByText("1 resource(s) match the filters").first().waitFor();
+    assert.match(await resources.innerText(), /Microservice/);
+    await resources.getByRole("button", { name: "Booking API", exact: true }).click();
+    const resourceDrawer = page.getByRole("dialog", { name: "Resource details" });
+    await resourceDrawer.getByRole("heading", { name: "Booking API" }).waitFor();
+    await resourceDrawer.getByText("withheld (kept in authorized storage only)").first().waitFor();
+    await page.keyboard.press("Escape");
+    await resourceDrawer.waitFor({ state: "detached" });
+    await noHorizontalOverflow(page, "explorer");
+
+    // 3. dependency map: three declared dependencies in the table alternative
+    await goTo(page, "Dependency map");
+    await page.getByRole("heading", { level: 2, name: /Booking API/ }).waitFor();
+    const declared = page.getByRole("region", { name: "Declared dependencies" });
+    await declared.waitFor();
+    const rows = declared.locator("tbody tr");
+    assert.equal(await rows.count(), 3, "three declared dependencies");
+    const declaredText = await declared.innerText();
+    for (const name of ["orders-db", "rate-cache", "confirmations"]) assert.ok(declaredText.includes(name), `declared dependency ${name}`);
+    assert.match(await rows.filter({ hasText: "rate-cache" }).first().innerText(), /soft[\s\S]*orders-db/, "rate-cache is soft with fallback orders-db");
+    assert.match(await rows.filter({ hasText: "confirmations" }).innerText(), /hard[\s\S]*confirm-booking/, "confirmations is hard for confirm-booking");
+    await page.locator(".graph-canvas canvas").first().waitFor();
+    await page.getByLabel("Graph legend").getByText("observed = dashed line").first().waitFor();
+
+    // observed and inferred edges exist only while the valid time is inside the trace window
+    const summary = page.getByTestId("map-summary");
+    await page.getByText("0 observed, 0 inferred").first().waitFor();
+    await page.getByLabel("Valid time (UTC)", { exact: false }).first().fill("2026-01-01T10:10");
+    await page.getByText("1 inferred").first().waitFor();
+    assert.match(await summary.innerText(), /[1-9]\d* observed, 1 inferred/);
+    const relationships = page.getByRole("region", { name: "Relationships in this neighbourhood" });
+    await relationships.locator("tbody tr").filter({ hasText: "candidateDependsOn" }).filter({ hasText: "Analytics" }).filter({ hasText: "inferred" }).waitFor();
+    await relationships.locator("tbody tr").filter({ hasText: "calls" }).filter({ hasText: "Analytics" }).filter({ hasText: "observed" }).first().waitFor();
+    if (shots.map) {
+      await page.evaluate(() => {
+        const header = document.querySelector(".topbar").getBoundingClientRect().height;
+        const title = document.querySelector(".map-title").getBoundingClientRect().top + window.scrollY;
+        window.scrollTo(0, title - header - 8);
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      });
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(SCREENSHOTS, shots.map) });
+    }
+    await noHorizontalOverflow(page, "map");
+
+    // what-if: marking rate-cache unavailable degrades accepting bookings; nothing is written
+    await page.getByText("Structural what-if; nothing is written.", { exact: false }).first().waitFor();
+    await page.getByRole("checkbox", { name: /rate-cache/ }).check();
+    await page.getByTestId("capability").filter({ hasText: "Accept freight bookings" }).getByText("Degraded").first().waitFor();
+
+    // 4. open the ownedBy claim
+    await relationships.getByRole("button", { name: "Inspect ownedBy claim" }).click();
+    const claim = page.getByRole("dialog", { name: "Claim inspector" });
+    await claim.getByRole("heading", { name: /Booking API ownedBy team-booking-core/ }).waitFor();
+    await claim.getByText("Learned late", { exact: false }).first().waitFor();
+    await claim.getByText("catalog-owner-correction-1000").first().waitFor();
+    await page.keyboard.press("Escape");
+    await claim.waitFor({ state: "detached" });
+
+    // 5. history: same valid time, two knowledge times, two owners
+    await goTo(page, "History");
+    await page.locator("#valid-time").fill("2026-01-01T10:15");
+    await page.locator("#known-time").fill("2026-01-01T10:20");
+    const owner = page.getByTestId("owner-label");
+    await page.getByTestId("owner-answer").filter({ hasText: "team-dispatch-platform" }).waitFor();
+    assert.equal(await owner.innerText(), "team-dispatch-platform");
+    await page.locator("#known-time").fill("2026-01-01T10:35");
+    await page.getByTestId("owner-answer").filter({ hasText: "team-booking-core" }).waitFor();
+    assert.equal(await owner.innerText(), "team-booking-core");
+    await page.getByTestId("diff-summary").filter({ hasText: "2 change(s)" }).waitFor();
+    await page.getByRole("heading", { name: "Late correction (2)" }).waitFor();
+    if (shots.history) {
+      await page.getByRole("heading", { level: 1, name: "History" }).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(SCREENSHOTS, shots.history) });
+    }
+    await noHorizontalOverflow(page, "history");
+
+    // 6. export the evidence bundle for the ownership claim
+    await page.getByRole("region", { name: "Ownership claims in effect at this pair of times" }).getByRole("button", { name: "Inspect claim" }).click();
+    await claim.getByRole("heading", { name: /ownedBy team-booking-core/ }).waitFor();
+    const [download] = await Promise.all([page.waitForEvent("download"), claim.getByRole("button", { name: "Download evidence bundle" }).click()]);
+    assert.match(download.suggestedFilename(), /^evidence-bundle-a_[a-z0-9]+\.json$/);
+    const bundle = JSON.parse(fs.readFileSync(await download.path(), "utf8"));
+    assert.equal(bundle.contract, "ucio-evidence-bundle");
+    assert.equal(bundle.assertions.length, 1);
+    assert.equal(bundle.assertions[0].predicate, "ownedBy");
+    assert.match(bundle.bundle_digest, /^sha256:/);
+    await claim.getByText("Evidence bundle downloaded", { exact: false }).first().waitFor();
+    await claim.getByRole("button", { name: /Close/ }).click();
+    await claim.waitFor({ state: "detached" });
+
+    // 7. coverage and quality
+    await goTo(page, "Coverage & quality");
+    await page.getByRole("heading", { level: 1, name: "Coverage and quality" }).waitFor();
+    await page.getByText("access_denied").first().waitFor();
+    await page.getByText("AWS::DynamoDB::Table").first().waitFor();
+    await page.getByText("No live connector exists in this release", { exact: false }).first().waitFor();
+    await noHorizontalOverflow(page, "quality");
+
+    // 8. backends that do not exist say so
+    await goTo(page, "Simulation lab");
+    await page.getByRole("heading", { name: "Not available in this build" }).waitFor();
+
+    assert.deepEqual(problems, [], "no console errors, page errors, failed requests or HTTP error responses");
+  } finally {
+    await context.close();
+  }
+}
+
+test("M3 walkthrough at desktop width (1280x800)", async () => {
+  await walkthrough({ width: 1280, height: 800 }, { map: "dependency-map-desktop.png" });
+});
+
+test("M3 walkthrough at narrow width (390x844)", async () => {
+  await walkthrough({ width: 390, height: 844 }, { history: "history-narrow.png" });
+});
