@@ -2,13 +2,15 @@
 
 # Mapping coverage
 
-**Mapper coverage is fixture-tested: every row was executed against a recorded synthetic payload. No live connector has been verified against a real provider API.** Native type strings follow provider documentation as recalled and are marked `provisional` until re-verified (see `docs/sources.md`).
+**Mapper coverage is fixture-tested: every row was executed against a recorded synthetic payload. No live connector has been verified against a real provider API.**
+
+Status per native kind: `type-verified` — the type string was read in the provider's live documentation on 2026-12-20 (attribute paths are still as recalled); `not-in-docs` — the type string was not found in the provider's published list, so a live source may never emit it; `provisional` — not confirmed. Details in `docs/sources.md`.
 
 | Provider | Kinds mapped | Canonical classes | Status |
 |---|---|---|---|
-| aws | 9 | 9 | provisional (9) |
-| azure | 10 | 10 | provisional (10) |
-| gcp | 7 | 7 | provisional (7) |
+| aws | 9 | 9 | not-in-docs (1), provisional (4), type-verified (4) |
+| azure | 10 | 10 | not-in-docs (2), type-verified (8) |
+| gcp | 7 | 7 | type-verified (7) |
 | kubernetes | 8 | 8 | provisional (8) |
 | oci | 10 | 10 | provisional (10) |
 
@@ -16,49 +18,49 @@ Total: 44 native kinds across 5 packs.
 
 ## Per native kind
 
-| Pack | Native kind | Family | Canonical class | Source API | Fixture | Fields knowingly not mapped |
-|---|---|---|---|---|---|---|
-| aws aws-1.0.0 | `AWS::EC2::Instance` | VM | `VirtualMachine` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EC2::Instance` | configuration.blockDeviceMappings, configuration.networkInterfaces, configuration.securityGroups, configuration.iamInstanceProfile, supplementaryConfiguration |
-| aws aws-1.0.0 | `AWS::S3::Bucket` | Object storage | `Bucket` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::S3::Bucket` | supplementaryConfiguration.BucketPolicy, supplementaryConfiguration.AccessControlList |
-| aws aws-1.0.0 | `AWS::EC2::VPC` | Network | `VirtualNetwork` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EC2::VPC` | — |
-| aws aws-1.0.0 | `AWS::EC2::Subnet` | Network | `Subnet` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EC2::Subnet` | — |
-| aws aws-1.0.0 | `AWS::EKS::Cluster` | Managed Kubernetes | `Cluster` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EKS::Cluster` | configuration.ResourcesVpcConfig, configuration.Logging, workloads inside the cluster (ingested by the kubernetes pack) |
-| aws aws-1.0.0 | `AWS::Lambda::Function` | Function | `Function` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::Lambda::Function` | configuration.environment, configuration.role, configuration.codeSha256 |
-| aws aws-1.0.0 | `AWS::RDS::DBInstance` | Relational service | `DatabaseInstance` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::RDS::DBInstance` | configuration.masterUsername, configuration.endpoint, configuration.dBParameterGroups, connection limit (engine parameter; declared in the service catalog instead) |
-| aws aws-1.0.0 | `AWS::SQS::Queue` | Messaging (workload) | `Queue` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::SQS::Queue` | — |
-| aws aws-1.0.0 | `AWS::ElastiCache::CacheCluster` | Cache (workload) | `CacheService` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::ElastiCache::CacheCluster` | — |
-| azure azure-1.0.0 | `microsoft.compute/virtualmachines` | VM | `VirtualMachine` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.compute/virtualmachines` | properties.osProfile, properties.storageProfile, properties.networkProfile, identity |
-| azure azure-1.0.0 | `microsoft.storage/storageaccounts` | Object storage (parent scope) | `StorageAccount` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.storage/storageaccounts` | properties.primaryEndpoints, properties.networkAcls, properties.encryption |
-| azure azure-1.0.0 | `microsoft.storage/storageaccounts/blobservices/containers` | Object storage | `Bucket` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.storage/storageaccounts/blobservices/containers` | — |
-| azure azure-1.0.0 | `microsoft.network/virtualnetworks` | Network | `VirtualNetwork` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.network/virtualnetworks` | — |
-| azure azure-1.0.0 | `microsoft.containerservice/managedclusters` | Managed Kubernetes | `Cluster` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.containerservice/managedclusters` | properties.agentPoolProfiles, properties.servicePrincipalProfile, workloads inside the cluster |
-| azure azure-1.0.0 | `microsoft.web/sites` | Function (parent scope) | `FunctionApp` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.web/sites` | properties.siteConfig, properties.hostNames |
-| azure azure-1.0.0 | `microsoft.web/sites/functions` | Function | `Function` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.web/sites/functions` | properties.config, properties.script_href |
-| azure azure-1.0.0 | `microsoft.sql/servers` | Relational service (parent scope) | `DatabaseService` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.sql/servers` | properties.administratorLogin, properties.fullyQualifiedDomainName |
-| azure azure-1.0.0 | `microsoft.sql/servers/databases` | Relational service | `DatabaseInstance` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.sql/servers/databases` | — |
-| azure azure-1.0.0 | `microsoft.resources/subscriptions` | Scope | `Subscription` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.resources/subscriptions` | — |
-| gcp gcp-1.0.0 | `compute.googleapis.com/Instance` | VM | `VirtualMachine` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#compute.googleapis.com/Instance` | resource.data.disks, resource.data.serviceAccounts, resource.data.metadata |
-| gcp gcp-1.0.0 | `storage.googleapis.com/Bucket` | Object storage | `Bucket` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#storage.googleapis.com/Bucket` | resource.data.iamConfiguration, resource.data.acl |
-| gcp gcp-1.0.0 | `compute.googleapis.com/Network` | Network | `VirtualNetwork` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#compute.googleapis.com/Network` | — |
-| gcp gcp-1.0.0 | `container.googleapis.com/Cluster` | Managed Kubernetes | `Cluster` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#container.googleapis.com/Cluster` | resource.data.masterAuth, resource.data.nodePools, workloads inside the cluster |
-| gcp gcp-1.0.0 | `cloudfunctions.googleapis.com/Function` | Function | `Function` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#cloudfunctions.googleapis.com/Function` | resource.data.serviceConfig.environmentVariables, resource.data.serviceConfig.secretEnvironmentVariables |
-| gcp gcp-1.0.0 | `sqladmin.googleapis.com/Instance` | Relational service | `DatabaseInstance` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#sqladmin.googleapis.com/Instance` | resource.data.ipAddresses, resource.data.serverCaCert, resource.data.settings.databaseFlags |
-| gcp gcp-1.0.0 | `cloudresourcemanager.googleapis.com/Project` | Scope | `Project` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#cloudresourcemanager.googleapis.com/Project` | — |
-| oci oci-1.0.0 | `Instance` | VM | `VirtualMachine` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Instance` | — |
-| oci oci-1.0.0 | `Bucket` | Object storage | `Bucket` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Bucket` | — |
-| oci oci-1.0.0 | `Vcn` | Network | `VirtualNetwork` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Vcn` | — |
-| oci oci-1.0.0 | `ClustersCluster` | Managed Kubernetes | `Cluster` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#ClustersCluster` | workloads inside the cluster |
-| oci oci-1.0.0 | `FunctionsApplication` | Function (parent scope) | `FunctionApp` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#FunctionsApplication` | — |
-| oci oci-1.0.0 | `FunctionsFunction` | Function | `Function` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#FunctionsFunction` | — |
-| oci oci-1.0.0 | `DbSystem` | Relational service (parent scope) | `DatabaseService` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#DbSystem` | — |
-| oci oci-1.0.0 | `Database` | Relational service | `DatabaseInstance` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Database` | — |
-| oci oci-1.0.0 | `Compartment` | Scope | `Compartment` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Compartment` | — |
-| oci oci-1.0.0 | `Tenancy` | Scope | `Tenancy` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Tenancy` | — |
-| kubernetes kubernetes-1.0.0 | `v1/Namespace` | Kubernetes workload | `Namespace` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `apps/v1/Deployment` | Kubernetes workload | `Deployment` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `apps/v1/ReplicaSet` | Kubernetes workload | `ReplicaSet` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `v1/Pod` | Kubernetes workload | `Pod` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `v1/Service` | Kubernetes workload | `Service` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `discovery.k8s.io/v1/EndpointSlice` | Kubernetes workload | `EndpointSlice` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `autoscaling/v2/HorizontalPodAutoscaler` | Kubernetes workload | `Autoscaler` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `v1/Node` | Kubernetes workload | `VirtualHost` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| Pack | Native kind | Status | Family | Canonical class | Source API | Fixture | Fields knowingly not mapped |
+|---|---|---|---|---|---|---|---|
+| aws aws-1.0.0 | `AWS::EC2::Instance` | type-verified | VM | `VirtualMachine` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EC2::Instance` | configuration.blockDeviceMappings, configuration.networkInterfaces, configuration.securityGroups, configuration.iamInstanceProfile, supplementaryConfiguration |
+| aws aws-1.0.0 | `AWS::S3::Bucket` | provisional | Object storage | `Bucket` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::S3::Bucket` | supplementaryConfiguration.BucketPolicy, supplementaryConfiguration.AccessControlList |
+| aws aws-1.0.0 | `AWS::EC2::VPC` | type-verified | Network | `VirtualNetwork` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EC2::VPC` | — |
+| aws aws-1.0.0 | `AWS::EC2::Subnet` | type-verified | Network | `Subnet` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EC2::Subnet` | — |
+| aws aws-1.0.0 | `AWS::EKS::Cluster` | type-verified | Managed Kubernetes | `Cluster` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EKS::Cluster` | configuration.ResourcesVpcConfig, configuration.Logging, workloads inside the cluster (ingested by the kubernetes pack) |
+| aws aws-1.0.0 | `AWS::Lambda::Function` | provisional | Function | `Function` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::Lambda::Function` | configuration.environment, configuration.role, configuration.codeSha256 |
+| aws aws-1.0.0 | `AWS::RDS::DBInstance` | provisional | Relational service | `DatabaseInstance` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::RDS::DBInstance` | configuration.masterUsername, configuration.endpoint, configuration.dBParameterGroups, connection limit (engine parameter; declared in the service catalog instead) |
+| aws aws-1.0.0 | `AWS::SQS::Queue` | provisional | Messaging (workload) | `Queue` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::SQS::Queue` | — |
+| aws aws-1.0.0 | `AWS::ElastiCache::CacheCluster` | not-in-docs | Cache (workload) | `CacheService` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::ElastiCache::CacheCluster` | — |
+| azure azure-1.0.0 | `microsoft.compute/virtualmachines` | type-verified | VM | `VirtualMachine` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.compute/virtualmachines` | properties.osProfile, properties.storageProfile, properties.networkProfile, identity |
+| azure azure-1.0.0 | `microsoft.storage/storageaccounts` | type-verified | Object storage (parent scope) | `StorageAccount` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.storage/storageaccounts` | properties.primaryEndpoints, properties.networkAcls, properties.encryption |
+| azure azure-1.0.0 | `microsoft.storage/storageaccounts/blobservices/containers` | not-in-docs | Object storage | `Bucket` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.storage/storageaccounts/blobservices/containers` | — |
+| azure azure-1.0.0 | `microsoft.network/virtualnetworks` | type-verified | Network | `VirtualNetwork` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.network/virtualnetworks` | — |
+| azure azure-1.0.0 | `microsoft.containerservice/managedclusters` | type-verified | Managed Kubernetes | `Cluster` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.containerservice/managedclusters` | properties.agentPoolProfiles, properties.servicePrincipalProfile, workloads inside the cluster |
+| azure azure-1.0.0 | `microsoft.web/sites` | type-verified | Function (parent scope) | `FunctionApp` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.web/sites` | properties.siteConfig, properties.hostNames |
+| azure azure-1.0.0 | `microsoft.web/sites/functions` | not-in-docs | Function | `Function` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.web/sites/functions` | properties.config, properties.script_href |
+| azure azure-1.0.0 | `microsoft.sql/servers` | type-verified | Relational service (parent scope) | `DatabaseService` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.sql/servers` | properties.administratorLogin, properties.fullyQualifiedDomainName |
+| azure azure-1.0.0 | `microsoft.sql/servers/databases` | type-verified | Relational service | `DatabaseInstance` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.sql/servers/databases` | — |
+| azure azure-1.0.0 | `microsoft.resources/subscriptions` | type-verified | Scope | `Subscription` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.resources/subscriptions` | — |
+| gcp gcp-1.0.0 | `compute.googleapis.com/Instance` | type-verified | VM | `VirtualMachine` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#compute.googleapis.com/Instance` | resource.data.disks, resource.data.serviceAccounts, resource.data.metadata |
+| gcp gcp-1.0.0 | `storage.googleapis.com/Bucket` | type-verified | Object storage | `Bucket` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#storage.googleapis.com/Bucket` | resource.data.iamConfiguration, resource.data.acl |
+| gcp gcp-1.0.0 | `compute.googleapis.com/Network` | type-verified | Network | `VirtualNetwork` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#compute.googleapis.com/Network` | — |
+| gcp gcp-1.0.0 | `container.googleapis.com/Cluster` | type-verified | Managed Kubernetes | `Cluster` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#container.googleapis.com/Cluster` | resource.data.masterAuth, resource.data.nodePools, workloads inside the cluster |
+| gcp gcp-1.0.0 | `cloudfunctions.googleapis.com/Function` | type-verified | Function | `Function` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#cloudfunctions.googleapis.com/Function` | resource.data.serviceConfig.environmentVariables, resource.data.serviceConfig.secretEnvironmentVariables |
+| gcp gcp-1.0.0 | `sqladmin.googleapis.com/Instance` | type-verified | Relational service | `DatabaseInstance` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#sqladmin.googleapis.com/Instance` | resource.data.ipAddresses, resource.data.serverCaCert, resource.data.settings.databaseFlags |
+| gcp gcp-1.0.0 | `cloudresourcemanager.googleapis.com/Project` | type-verified | Scope | `Project` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#cloudresourcemanager.googleapis.com/Project` | — |
+| oci oci-1.0.0 | `Instance` | provisional | VM | `VirtualMachine` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Instance` | — |
+| oci oci-1.0.0 | `Bucket` | provisional | Object storage | `Bucket` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Bucket` | — |
+| oci oci-1.0.0 | `Vcn` | provisional | Network | `VirtualNetwork` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Vcn` | — |
+| oci oci-1.0.0 | `ClustersCluster` | provisional | Managed Kubernetes | `Cluster` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#ClustersCluster` | workloads inside the cluster |
+| oci oci-1.0.0 | `FunctionsApplication` | provisional | Function (parent scope) | `FunctionApp` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#FunctionsApplication` | — |
+| oci oci-1.0.0 | `FunctionsFunction` | provisional | Function | `Function` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#FunctionsFunction` | — |
+| oci oci-1.0.0 | `DbSystem` | provisional | Relational service (parent scope) | `DatabaseService` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#DbSystem` | — |
+| oci oci-1.0.0 | `Database` | provisional | Relational service | `DatabaseInstance` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Database` | — |
+| oci oci-1.0.0 | `Compartment` | provisional | Scope | `Compartment` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Compartment` | — |
+| oci oci-1.0.0 | `Tenancy` | provisional | Scope | `Tenancy` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Tenancy` | — |
+| kubernetes kubernetes-1.0.0 | `v1/Namespace` | provisional | Kubernetes workload | `Namespace` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `apps/v1/Deployment` | provisional | Kubernetes workload | `Deployment` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `apps/v1/ReplicaSet` | provisional | Kubernetes workload | `ReplicaSet` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `v1/Pod` | provisional | Kubernetes workload | `Pod` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `v1/Service` | provisional | Kubernetes workload | `Service` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `discovery.k8s.io/v1/EndpointSlice` | provisional | Kubernetes workload | `EndpointSlice` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `autoscaling/v2/HorizontalPodAutoscaler` | provisional | Kubernetes workload | `Autoscaler` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `v1/Node` | provisional | Kubernetes workload | `VirtualHost` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |

@@ -4,6 +4,7 @@ provider: aws
 source: fixture.aws.config
 api: {name: "AWS Config configuration item", version: "configuration item schema (resourceType, resourceId, awsAccountId, awsRegion, configuration, relationships)"}
 status: provisional   # native type strings follow the provider documentation as recalled; re-verify online before any live use (docs/sources.md)
+# doc check 2026-12-20 (docs/sources.md): per-kind `status` records what was read in the live supported-types page; attribute paths remain provisional
 sources: ["https://docs.aws.amazon.com/config/latest/developerguide/config-item-table.html"]
 record: {kind_path: resourceType}
 defaults:
@@ -18,6 +19,7 @@ derived_kinds:
   - {native_kind: "aws/Region", attributes: [derived_from_field]}
 kinds:
   - native_kind: "AWS::EC2::Instance"
+    status: type-verified
     family: VM
     canonical_class: VirtualMachine
     offering: aws-ec2
@@ -43,6 +45,7 @@ kinds:
       versioning: {path: supplementaryConfiguration.BucketVersioningConfiguration.status, null: unknown}
     unsupported: [supplementaryConfiguration.BucketPolicy, supplementaryConfiguration.AccessControlList]
   - native_kind: "AWS::EC2::VPC"
+    status: type-verified
     family: Network
     canonical_class: VirtualNetwork
     offering: aws-vpc
@@ -51,6 +54,7 @@ kinds:
       cidr_block: {path: configuration.cidrBlock}
       display_name: {path: tags.Name}
   - native_kind: "AWS::EC2::Subnet"
+    status: type-verified
     family: Network
     canonical_class: Subnet
     fixture: "fixtures/raw/aws/config-recording.json#AWS::EC2::Subnet"
@@ -60,6 +64,7 @@ kinds:
     links:
       - {predicate: partOf, kind: "AWS::EC2::VPC", id_path: configuration.vpcId, scope: same}
   - native_kind: "AWS::EKS::Cluster"
+    status: type-verified
     family: Managed Kubernetes
     canonical_class: Cluster
     offering: aws-eks
@@ -105,6 +110,7 @@ kinds:
       display_name: {path: resourceName}
       visibility_timeout: {path: configuration.VisibilityTimeout, unit: s}
   - native_kind: "AWS::ElastiCache::CacheCluster"
+    status: not-in-docs
     family: Cache (workload)
     canonical_class: CacheService
     fixture: "fixtures/raw/aws/config-recording.json#AWS::ElastiCache::CacheCluster"

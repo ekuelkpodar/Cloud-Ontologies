@@ -39,9 +39,13 @@ async function walkthrough(viewport, shots) {
     const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
-    // The only failures allowed are the two refusals this test provokes and asserts on: an analyst
-    // changing the mode (403 on PUT /v1/governance) and the author approving their own proposal (403 on /review).
-    const problems = watchPage(page, (kind, textValue) => /\b403\b/.test(textValue) && /\/v1\/(governance|proposals\/[^/]+\/review)(\s|$)/.test(textValue));
+    // The only failures allowed are the refusals this test provokes and asserts on:
+    //   403 on PUT /v1/governance          — an analyst, and later the agent, changing the mode
+    //   403 on POST /v1/proposals/{id}/review — the agent and the operator trying to approve
+    //   409 on POST /v1/proposals/{id}/resume — resuming a proposal that has nothing to resume
+    const problems = watchPage(page, (kind, textValue) =>
+      (/\b403\b/.test(textValue) && /\/v1\/(governance|proposals\/[^/]+\/review)(\s|$)/.test(textValue)) ||
+      (/\b409\b/.test(textValue) && /\/v1\/proposals\/[^/]+\/resume(\s|$)/.test(textValue)));
 
     // ---- 1. start page: assess the surge and reach a stated decision
     await page.goto(server.baseURL + "/");
@@ -165,20 +169,37 @@ async function governance(ctx, shots) {
     await page.getByLabel("Set replicas to").fill("5");
     await page.getByRole("button", { name: "Create proposal" }).click();
   };
-  await propose();
   const state = page.getByTestId("proposal-state");
+  const openProposal = (id) => page.getByRole("region", { name: "Proposals" }).getByRole("link", { name: id, exact: true }).click();
+  const currentId = () => new URL(page.url()).pathname.split("/").pop();
+
+  // the automation identity (kind "agent", roles analyst + operator) may propose, but may not change the mode or approve
+  await identity(page, "demo-freight-agent");
+  await page.getByTestId("mode").filter({ hasText: "simulated" }).waitFor();
+  await page.getByLabel("Change mode to").selectOption("advise");
+  await page.getByRole("button", { name: "Set mode" }).click();
+  await page.getByText("only a human operator may change the governance mode or the kill switch").first().waitFor();
+  assert.equal(await page.getByTestId("mode").innerText(), "simulated");
+  await propose();
   await state.filter({ hasText: "pending_approval" }).waitFor();
+  await page.getByText(/Created by agent@demo-freight \(agent\)/).waitFor();
   await page.getByTestId("proposal-reasons").filter({ hasText: "an independent approval is required" }).waitFor();
   assert.match(await page.getByTestId("proposal-digest").innerText(), /^sha256:[0-9a-f]{64}$/);
+  const firstId = currentId();
+  assert.match(firstId, /^p_/);
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
+  await page.getByText("only a human with role 'approver' may review").first().waitFor();
+  assert.equal(await state.innerText(), "pending_approval");
 
-  // the author (operator) cannot approve: the server's 403 detail is shown
+  // a human operator cannot approve either: the server's 403 detail is shown
+  await identity(page, "demo-freight-operator");
+  await openProposal(firstId);
+  await state.filter({ hasText: "pending_approval" }).waitFor();
   await page.getByRole("button", { name: "Approve", exact: true }).click();
   await page.getByText("only a human with role 'approver' may review").first().waitFor();
   assert.equal(await state.innerText(), "pending_approval");
 
   // cancel the pending proposal: it becomes final
-  const firstId = new URL(page.url()).pathname.split("/").pop();
-  assert.match(firstId, /^p_/);
   await page.getByRole("button", { name: "Cancel proposal" }).click();
   await state.filter({ hasText: "canceled" }).waitFor();
   await page.getByText("This proposal is final (canceled)").waitFor();
@@ -195,22 +216,46 @@ async function governance(ctx, shots) {
   // kill switch off again: a new proposal reaches pending approval
   await page.getByRole("button", { name: "Turn kill switch off" }).click();
   await page.getByTestId("kill-switch").filter({ hasText: "off" }).waitFor();
-  await propose();
-  await state.filter({ hasText: "pending_approval" }).waitFor();
-  const liveId = new URL(page.url()).pathname.split("/").pop();
-  assert.ok(liveId !== deniedId && liveId !== firstId, "a third, distinct proposal");
+  const authorize = async () => {
+    await propose();
+    await state.filter({ hasText: "pending_approval" }).waitFor();
+    const id = currentId();
+    await identity(page, "demo-freight-approver");
+    await openProposal(id);
+    await state.filter({ hasText: "pending_approval" }).waitFor();
+    await page.getByRole("button", { name: "Approve", exact: true }).click();
+    await state.filter({ hasText: "authorized" }).waitFor();
+    await identity(page, "demo-freight-operator");
+    await openProposal(id);
+    await state.filter({ hasText: "authorized" }).waitFor();
+    return id;
+  };
 
-  await identity(page, "demo-freight-approver");
-  await page.getByRole("region", { name: "Proposals" }).getByRole("link", { name: liveId, exact: true }).click();
-  await state.filter({ hasText: "pending_approval" }).waitFor();
-  await page.getByRole("button", { name: "Approve", exact: true }).click();
-  await state.filter({ hasText: "authorized" }).waitFor();
+  // an authorized proposal has nothing to resume: the server's 409 is shown and nothing changes
+  const blockedId = await authorize();
+  assert.ok(![firstId, deniedId].includes(blockedId), "a third, distinct proposal");
+  await page.getByRole("button", { name: "Resume" }).click();
+  await page.getByText("a proposal in state 'authorized' has nothing to resume").first().waitFor();
+  assert.equal(await state.innerText(), "authorized");
 
-  await identity(page, "demo-freight-operator");
-  await page.getByRole("region", { name: "Proposals" }).getByRole("link", { name: liveId, exact: true }).click();
-  await state.filter({ hasText: "authorized" }).waitFor();
+  // kill switch on, then execute the already authorized proposal: refused, and the proposal ends as denied
+  await page.getByRole("button", { name: "Turn kill switch on" }).click();
+  await page.getByTestId("kill-switch").filter({ hasText: "ON (all execution refused)" }).waitFor();
+  await page.getByRole("button", { name: "Execute (simulated)" }).click();
+  await state.filter({ hasText: "denied" }).waitFor();
+  await page.getByTestId("proposal-reasons").filter({ hasText: "the kill switch is engaged" }).waitFor();
+  await page.getByText('Execution request answered; the proposal is now "denied": the kill switch is engaged.').waitFor();
+  const blocked = await page.getByTestId("decision").innerText();
+  assert.ok(blocked.includes("preflight → denied"), "denied at preflight");
+  assert.ok(!blocked.includes("preflight → executing"), "nothing was dispatched");
+  await page.getByRole("button", { name: "Turn kill switch off" }).click();
+  await page.getByTestId("kill-switch").filter({ hasText: "off" }).waitFor();
+
+  // a fresh proposal, approved by the approver, executed by the operator
+  const liveId = await authorize();
   await page.getByRole("button", { name: "Execute (simulated)" }).click();
   await state.filter({ hasText: "succeeded" }).waitFor();
+  await page.getByText("Execution: carried out on the synthetic state and verified.").waitFor();
   const decision = page.getByTestId("decision");
   const timeline = await decision.getByRole("region", { name: "State transitions" }).innerText();
   for (const step of ["pending_approval → authorized", "authorized → preflight", "executing → verifying", "verifying → succeeded"]) assert.ok(timeline.includes(step), `timeline has ${step}`);
@@ -240,7 +285,23 @@ async function governance(ctx, shots) {
   assert.match(await cq16.innerText(), /policy version\s*demo-v1/);
   await noHorizontalOverflow(page, "CQ16");
 
-  assert.deepEqual(problems, [], "no console errors or failed requests other than the two deliberate 403s");
+  // CQ17 on the executed decision: every reproduction check holds (desktop only)
+  if (shots) {
+    await page.getByRole("button", { name: /^CQ17 / }).click();
+    await page.getByRole("heading", { level: 2, name: "CQ17", exact: true }).waitFor();
+    await page.getByLabel("Decision (proposal)").selectOption(liveId);
+    await page.getByRole("button", { name: "Run this question" }).click();
+    const cq17 = page.getByTestId("question-answer").filter({ hasText: "Answer to CQ17" });
+    await cq17.waitFor({ timeout: 60000 });
+    const cq17Text = await cq17.innerText();
+    assert.match(cq17Text, /state\s*succeeded/);
+    assert.match(cq17Text, /reproducible\s*yes/);
+    for (const check of ["plan digest matches", "simulation replay matches", "authorization recorded", "verification recorded"]) assert.match(cq17Text, new RegExp(`${check}\\s*yes`), `CQ17 check ${check}`);
+    assert.match(await page.getByTestId("time-scope").innerText(), /valid at\s*2026-01-01 10:40 UTC/);
+    await noHorizontalOverflow(page, "CQ17");
+  }
+
+  assert.deepEqual(problems, [], "no console errors or failed requests other than the deliberate refusals");
 }
 
 async function full(viewport, shots) {

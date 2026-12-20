@@ -28,7 +28,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
 | M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; `deploy/` never run (`8762580`) |
-| M8 | Release hardening | tested locally, except hosted CI (unverified) | `docs/test-results.md`: 340 passed (SQLite) + 43 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; web 6 browser tests; `.github/workflows/ci.yml` not yet run on a runner |
+| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 341 passed (SQLite) + 45 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
 
 ## Requirement ledger
 
@@ -78,7 +78,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | §14 measurement targets | — | — | see `docs/limitations.md` | independent labelled corpus |
 | §15 final demonstration | `packages/aci/cli/ops.py::cmd_demo` | `tests/e2e/test_cli_ops.py` | tested locally | |
 | Deliverable documents | `README.md`, `docs/` | `scripts/build_docs.py --check` in `make ci` | tested locally | |
-| CI | `.github/workflows/ci.yml` | — | implemented but unverified | first hosted run |
+| CI | `.github/workflows/ci.yml` | GitHub Actions | tested on hosted runners (green on `8c8e6b2`) | |
 | Compose / kind | `deploy/` | static parse test only | implemented but unverified | never run or applied |
 
 ## Contact with external systems
@@ -98,3 +98,7 @@ download of the OPA binary into the git-ignored `.tools/`.
 | Offline API reference | `packages/aci/api/docs_page.py` | `tests/e2e/test_api_ops.py`, browser test | tested locally |
 | Verification with missing demand evidence halts | `packages/aci/governance/service.py::_verify` | `tests/integration/test_governance.py` | tested locally |
 | Web: questions, integrations, forecast evaluation, auto-refresh | `apps/web/src/views/` | `apps/web/e2e/more.test.cjs` | tested locally |
+| Hosted CI | `.github/workflows/ci.yml` | GitHub Actions run on `8c8e6b2` | fast, slow and web jobs succeeded |
+| HTTP operations walkthrough on PostgreSQL | `tests/integration/test_postgres.py` | 45 passed in the lane | tested locally |
+| RDF slice follows merges | `packages/aci/graph/rdf.py` (via the view) | `tests/integration/test_identity_merge.py` | tested locally |
+| Provider type strings against live documentation | `ontology/mappings/*.yaml` per-kind `status` | `tests/integration/test_ingestion.py`; `docs/sources.md` | 19 type-verified, 3 not-in-docs, rest provisional |

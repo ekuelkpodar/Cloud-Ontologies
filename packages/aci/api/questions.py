@@ -41,7 +41,8 @@ def answer(db: Database, tenant: str, number: int, *, now: str, **params) -> dic
 
 
 def _result(answer, view: GraphView | None, evidence, uncertainty: str, limitations: list[str], **extra) -> dict:
-    scope = {"valid_at": view.valid_at, "known_at": view.known_at} if view else {}
+    scope = {"valid_at": view.valid_at, "known_at": view.known_at} if view else \
+        {k: extra[k] for k in ("valid_at", "known_at") if extra.get(k)}     # questions pinned to a snapshot report its times
     return {"answer": answer, "time_scope": scope, "evidence": sorted(set(evidence)), "uncertainty": uncertainty,
             "limitations": limitations, **extra}
 

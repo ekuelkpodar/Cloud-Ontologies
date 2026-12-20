@@ -49,8 +49,10 @@ def mapping_coverage() -> str:
     rows = coverage()
     out = [HEAD + "# Mapping coverage\n",
            "**Mapper coverage is fixture-tested: every row was executed against a recorded synthetic payload. "
-           "No live connector has been verified against a real provider API.** Native type strings follow provider documentation "
-           "as recalled and are marked `provisional` until re-verified (see `docs/sources.md`).\n",
+           "No live connector has been verified against a real provider API.**\n",
+           "Status per native kind: `type-verified` — the type string was read in the provider's live documentation on 2026-12-20 "
+           "(attribute paths are still as recalled); `not-in-docs` — the type string was not found in the provider's published list, "
+           "so a live source may never emit it; `provisional` — not confirmed. Details in `docs/sources.md`.\n",
            "| Provider | Kinds mapped | Canonical classes | Status |", "|---|---|---|---|"]
     by = {}
     for r in rows:
@@ -59,9 +61,9 @@ def mapping_coverage() -> str:
         out.append(f"| {provider} | {len(items)} | {len({i['canonical_class'] for i in items})} | "
                    f"{', '.join(f'{k} ({v})' for k, v in sorted(Counter(i['status'] for i in items).items()))} |")
     out += ["", f"Total: {len(rows)} native kinds across {len(by)} packs.\n", "## Per native kind\n",
-            "| Pack | Native kind | Family | Canonical class | Source API | Fixture | Fields knowingly not mapped |", "|---|---|---|---|---|---|---|"]
+            "| Pack | Native kind | Status | Family | Canonical class | Source API | Fixture | Fields knowingly not mapped |", "|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        out.append(f"| {r['pack']} {r['version']} | `{r['native_kind']}` | {r.get('family') or ''} | `{r['canonical_class']}` | {r['api']['name']} | "
+        out.append(f"| {r['pack']} {r['version']} | `{r['native_kind']}` | {r['status']} | {r.get('family') or ''} | `{r['canonical_class']}` | {r['api']['name']} | "
                    f"`{r.get('fixture') or '—'}` | {', '.join(r.get('unsupported_fields') or []) or '—'} |")
     return "\n".join(out) + "\n"
 

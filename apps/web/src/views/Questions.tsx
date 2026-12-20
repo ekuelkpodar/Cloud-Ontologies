@@ -3,7 +3,7 @@ import type { ProblemBody } from "../api/client";
 import { getQuestion, listProposals, listQuestions, listScenarios } from "../api/endpoints";
 import type { QuestionAnswer } from "../api/types";
 import { Async, Empty, Note } from "../components/Async";
-import { DataTable, KeyValues } from "../components/DataTable";
+import { DataTable } from "../components/DataTable";
 import { DataView, humanKey, RawJson } from "../components/DataView";
 import { EvidenceList, Synthetic } from "../components/Ops";
 import { ProblemBanner } from "../components/ProblemBanner";
@@ -79,8 +79,7 @@ function IsolationAnswer({ answer }: { answer: Record<string, unknown> }) {
 
 function Answer({ n, result, took }: { n: number; result: QuestionAnswer<unknown>; took?: number }) {
   const top = result as unknown as Record<string, unknown>;
-  // Some answers carry the times beside time_scope instead of inside it; show them once, as the time scope.
-  const scope = Object.entries({ ...Object.fromEntries(["valid_at", "known_at"].filter((k) => typeof top[k] === "string").map((k) => [k, top[k]])), ...(result.time_scope ?? {}) });
+  const scope = result.time_scope ?? {};
   const extra = Object.fromEntries(Object.entries(top).filter(([k]) => !["question_id", "question", "answer", "time_scope", "evidence", "uncertainty", "limitations", "valid_at", "known_at"].includes(k)));
   return (
     <div data-testid="question-answer">
@@ -88,7 +87,7 @@ function Answer({ n, result, took }: { n: number; result: QuestionAnswer<unknown
       {took !== undefined ? <p className="muted">The server answered in {took < 1 ? "under 1" : Math.round(took)} s (browser wall clock).</p> : null}
       {n === 18 && isRecord(result.answer) ? <IsolationAnswer answer={result.answer} /> : <DataView value={result.answer} name="answer" />}
       <h3>Time scope</h3>
-      {scope.length ? <KeyValues rows={scope.map(([k, v]) => [humanKey(k) + " (UTC)", typeof v === "string" ? fmtTime(v) : String(v)])} /> : <p className="muted">This answer is not tied to a valid or knowledge time.</p>}
+      {Object.keys(scope).length ? <div data-testid="time-scope"><DataView value={scope} name="time scope" /><p className="muted">All times are UTC.</p></div> : <p className="muted">This answer is not tied to a valid or knowledge time.</p>}
       {Object.keys(extra).length ? <DataView value={extra} name="other fields" /> : null}
       <h3>Evidence ({result.evidence.length} claim{result.evidence.length === 1 ? "" : "s"})</h3>
       {result.evidence.length ? <EvidenceList ids={result.evidence} /> : <p className="muted">The answer cites no recorded claim.</p>}

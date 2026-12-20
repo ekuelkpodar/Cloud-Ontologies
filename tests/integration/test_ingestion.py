@@ -151,7 +151,10 @@ def test_four_clouds_cover_six_families_and_map_to_canonical_classes(demo):
     rows = coverage()
     for provider in ("aws", "azure", "gcp", "oci"):
         assert FAMILIES <= {r["family"] for r in rows if r["provider"] == provider}, provider
-    assert all(r["status"] == "provisional" and r["fixture"] for r in rows)
+    assert all(r["status"] in ("provisional", "type-verified", "not-in-docs") and r["fixture"] for r in rows)
+    by = {r["native_kind"]: r["status"] for r in rows}
+    assert by["compute.googleapis.com/Instance"] == "type-verified" and by["AWS::ElastiCache::CacheCluster"] == "not-in-docs"
+    assert all(s == "provisional" for k, s in by.items() if any(r["native_kind"] == k and r["provider"] in ("oci", "kubernetes") for r in rows))
     view = GraphView(demo.db, A, T("10:40"))
     by_provider = {}
     for node in view.nodes.values():

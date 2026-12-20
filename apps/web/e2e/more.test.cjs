@@ -66,7 +66,7 @@ async function walkthrough(viewport, shots) {
     let textValue = await answer.innerText();
     assert.match(textValue, /team-booking-core/);
     assert.match(textValue, /Accept freight bookings/);
-    assert.match(textValue, /valid at \(UTC\)/);
+    assert.match(textValue, /valid at\s*2026-01-01 10:40 UTC/);
     assert.match(textValue, /Evidence \(\d+ claims?\)/);
     assert.match(textValue, /Declared catalog evidence/);
     assert.match(textValue, /ask with an earlier known_at/);
@@ -84,6 +84,30 @@ async function walkthrough(viewport, shots) {
     assert.match(textValue, /rate-cache/);
     assert.match(textValue, /orders-db/);
     assert.match(textValue, /Degraded/);
+
+    // every other parameterless or time-scoped question: one fact from the real answer each
+    const facts = {
+      1: [/count\s*4/, /aws\s*1/, /azure\s*1/, /gcp\s*1/, /oci\s*1/, /AWS::EC2::Instance/, /Kubernetes nodes are VirtualHost/],
+      3: [/target\s*orders-db/, /Booking API · hard · accept-booking · fixture\.catalog/, /Confirmation worker · hard · confirm-booking/, /observed callers\s*none \(empty list\)/, /means 'not observed', not 'not used'/],
+      4: [/no owner record[\s\S]*Analytics[\s\S]*explicitly unassigned[\s\S]*Rate reader/],
+      6: [/Rate reader/, /orders-replica-a/, /us-east-1b/, /Operational/, /Members are in different failure domains/],
+      7: [/deployment\s*1/, /late-correction\s*2/, /confirmation-worker/, /Booking API —ownedBy→ team-booking-core/, /from[\s\S]*valid at\s*2026-01-01 10:15 UTC[\s\S]*known at\s*2026-01-01 10:20 UTC/],
+      8: [/rate-cache/, /stale series cache\.hit_ratio/, /stale after seconds\s*300/],
+      9: [/source\s*fixture\.otel/, /Booking API —candidateDependsOn→ Analytics/, /Exact: derived from stored premises/],
+      10: [/AWS Lambda/, /Azure Functions/, /A function is a child of a Function App/, /never means interchangeable/],
+      11: [/AmazonElastiCache/, /0\.3100/, /resource has several declared consumers/, /MarketplaceTool/, /EUR/],
+      12: [/orders-db[\s\S]*restore-tested/, /restore test failed/, /backup configured, never restore-tested/, /without a successful restore test is not counted as recoverable/],
+      13: [/awaiting-review/, /Recovery capability is tested/, /Capacity is planned/, /restore-test-orders-3/],
+    };
+    for (const [n, patterns] of Object.entries(facts)) {
+      answer = await runQuestion(page, n);
+      await page.getByRole("button", { name: "Run this question" }).click();
+      await answer.filter({ hasText: `Answer to CQ${n}` }).waitFor();
+      textValue = await answer.innerText();
+      for (const pattern of patterns) assert.match(textValue, pattern, `CQ${n} shows ${pattern}`);
+      assert.ok(!textValue.includes("[object Object]"), `CQ${n} renders every value as text`);
+      await noHorizontalOverflow(page, `questions CQ${n}`);
+    }
 
     answer = await runQuestion(page, 18);
     await page.getByRole("button", { name: "Run this question" }).click();

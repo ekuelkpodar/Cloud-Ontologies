@@ -27,10 +27,10 @@ Read this before relying on anything in the repository.
 
 ## Known gaps
 
-- Identity merges are applied in the point-in-time view and in resource detail (reversible, history untouched); alias decisions are recorded only. The RDF slice and the stored projection do not apply merges.
+- Identity merges are applied in the point-in-time view and in resource detail (reversible, history untouched); alias decisions are recorded only. The RDF slice follows the merged view; the stored projection is a raw mirror of the history and deliberately does not.
 - Remote projections (Neo4j, external RDF store) and the outbox consumer for them are not implemented; the in-process
   read model is the only projection.
-- PostgreSQL: the store, scenario, governance and identity-merge suites pass on a local throwaway server (43 tests); the API, CLI and experiment runner are exercised on SQLite only.
+- PostgreSQL: the store, scenario, governance and identity-merge suites and the HTTP operations walkthrough (background experiment jobs included) pass on a local throwaway server (45 tests); the CLI is exercised on SQLite only.
 - The tree forecasting model is never trained on the demo data (two seasons of history; eight are required).
 - The receding-horizon controller missed the objective in one of five seeds in an earlier run with a different
   seed set; it passes 5/5 in the committed report. Treat its margin as thin.
@@ -40,10 +40,12 @@ Read this before relying on anything in the repository.
 - Simulated targets appear only after the first execution, so fault injection has no target before then.
 - The AEGIS adapter was never exchanged with a running AEGIS; the Network Dynamics Engine is not a dependency (no licence): the opt-in
   `scripts/unde-crosscheck.sh` passed against version 0.1.0, while the default suite uses the labelled local reference; the defense export contract is an unconfirmed proposal.
-- `deploy/` (Dockerfile, Compose, kind manifests) was never built, run or applied.
-- Provider type strings and API shapes were written from recall and are marked `provisional` (`docs/sources.md`).
+- `deploy/` (Dockerfile, Compose, kind manifests) was never built, run or applied. The CI workflow has passed on GitHub-hosted runners.
+- Provider type strings were compared with live documentation on 2026-12-20: 19 of 36 cloud kinds are `type-verified`, 3 are `not-in-docs` (one AWS, two Azure) and the rest, including all of OCI and Kubernetes, remain `provisional`. Attribute paths inside payloads were not verified for any provider (`docs/sources.md`).
 - Extension-depth ontology modules (10 of 30) have one meaningful class, relation, example and question each, no more.
-- Web client: browser tests assert 6 of the 18 questions (2, 5, 14, 15, 16, 18); resume, the agent identity and the
-  merged-record notice have no browser coverage; the typed capability endpoints are not surfaced.
-- CQ15 over the API is a synchronous request of about 30 s with no progress; CQ14 and CQ17 report their time scope at the top level.
+- Web client: browser tests cover all 18 questions except CQ14, 15 and 17 at phone width; a successful `resume`, a failed
+  verification with compensation and the merged-record notice have no browser coverage (the public API cannot provoke
+  the first; the demo data has no merge). The typed capability endpoints are not surfaced.
+- Executing with the kill switch on answers HTTP 200 and permanently denies the authorized proposal; a fresh proposal and approval are needed afterwards.
+- CQ15 over the API is a synchronous request of about 30 s with no progress; CQ14, CQ15 and CQ17 report their snapshot times both in `time_scope` and at the top level.
 - See `docs/threat-model.md` for security weaknesses.

@@ -81,3 +81,33 @@ def test_identity_merge_suite_on_postgresql(pg, name):
     loader = FixtureLoader(pg)
     loader.run()
     getattr(tm, name)(loader)
+
+
+# ------------------------------------------------------------- the HTTP API (experiment runner included) on PostgreSQL
+def test_api_operations_suite_on_postgresql(pg):
+    """The whole ops API walkthrough against one PostgreSQL-backed application: scenarios, background experiment jobs,
+    plan comparison, the governed proposal lifecycle, typed capabilities and tenant isolation."""
+    import inspect
+
+    from fastapi.testclient import TestClient
+
+    from aci.api.app import create_app
+    from tests.e2e import test_api_ops as ta
+    app = TestClient(create_app(db=pg, load_demo=True))
+    snap = app.post("/v1/snapshots", json={"name": "ops"}, headers=ta.ANALYST).json()
+    made = app.post("/v1/scenarios", json={"name": "burst", "snapshot_id": snap["snapshot_id"]}, headers=ta.ANALYST)
+    assert made.status_code == 201
+    sc = made.json()
+    ran = []
+    for name, fn in vars(ta).items():                      # definition order, as in the SQLite module run
+        if not (name.startswith("test_") and inspect.isfunction(fn)):
+            continue
+        params = list(inspect.signature(fn).parameters)
+        if params == ["app", "sc"]:
+            fn(app, sc)
+        elif params in (["app"], ["api"]):
+            fn(app)
+        else:
+            continue
+        ran.append(name)
+    assert len(ran) >= 12, ran

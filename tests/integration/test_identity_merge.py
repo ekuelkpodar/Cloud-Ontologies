@@ -94,3 +94,18 @@ def test_invalid_decisions_are_refused_and_other_tenants_are_unaffected(world):
     before = GraphView(db, B, T("10:40"), T("10:40"))
     after = GraphView(db, B, T("10:40"), T("10:41"))
     assert set(before.nodes) == set(after.nodes) and after.merged_into == {}
+
+
+def test_rdf_slice_follows_the_merged_view_and_stays_valid(world):
+    from aci.graph.rdf import ID, to_rdf
+    from ucio.validation import validate_graph
+    db, ids, ctx = world.db, Ids(), IngestContext(A, "steward")
+    world.clock.set(T("10:41"))
+    world.pipeline.record_identity_decision(ctx, decision="merge", subject_id=ids.replica_a, other_id=ids.replica_b,
+                                            rationale="same instance", valid_from=T("10:00"))
+    g = to_rdf(GraphView(db, A, T("10:40"), T("10:41")))
+    assert (ID[ids.replica_b], None, None) not in g and (None, None, ID[ids.replica_b]) not in g
+    assert (ID[ids.replica_a], None, None) in g
+    report = validate_graph(g)
+    assert report.conforms, report
+    assert (ID[ids.replica_b], None, None) in to_rdf(GraphView(db, A, T("10:40"), T("10:40")))

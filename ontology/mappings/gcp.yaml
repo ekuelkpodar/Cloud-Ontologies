@@ -4,6 +4,7 @@ provider: gcp
 source: fixture.gcp.assetinventory
 api: {name: "Cloud Asset Inventory", version: "v1 Asset (name, assetType, resource.data, resource.location, ancestors, updateTime)"}
 status: provisional
+# doc check 2026-12-20 (docs/sources.md): all asset types and the Asset/Resource field names were read verbatim in the live reference; resource.data paths remain provisional
 sources: ["https://cloud.google.com/asset-inventory/docs/overview"]
 record: {kind_path: assetType}
 defaults:
@@ -13,6 +14,7 @@ defaults:
     - {predicate: inScope, kind: "cloudresourcemanager.googleapis.com/Project", id_path: ancestors.0, transform: "prefix://cloudresourcemanager.googleapis.com/"}
 kinds:
   - native_kind: "compute.googleapis.com/Instance"
+    status: type-verified
     family: VM
     canonical_class: VirtualMachine
     offering: gcp-compute-engine
@@ -28,6 +30,7 @@ kinds:
       - {predicate: locatedIn, kind: "gcp/Location", id_path: resource.location, ensure: Zone}
     unsupported: [resource.data.disks, resource.data.serviceAccounts, resource.data.metadata]
   - native_kind: "storage.googleapis.com/Bucket"
+    status: type-verified
     family: Object storage
     canonical_class: Bucket
     offering: gcp-cloud-storage
@@ -39,6 +42,7 @@ kinds:
       display_name: {path: resource.data.name}
     unsupported: [resource.data.iamConfiguration, resource.data.acl]
   - native_kind: "compute.googleapis.com/Network"
+    status: type-verified
     family: Network
     canonical_class: VirtualNetwork
     offering: gcp-vpc
@@ -49,6 +53,7 @@ kinds:
       location: {path: resource.location}          # 'global': a VPC network is a global resource
       display_name: {path: resource.data.name}
   - native_kind: "container.googleapis.com/Cluster"
+    status: type-verified
     family: Managed Kubernetes
     canonical_class: Cluster
     offering: gcp-gke
@@ -60,6 +65,7 @@ kinds:
       display_name: {path: resource.data.name}
     unsupported: [resource.data.masterAuth, resource.data.nodePools, "workloads inside the cluster"]
   - native_kind: "cloudfunctions.googleapis.com/Function"
+    status: type-verified
     family: Function
     canonical_class: Function
     offering: gcp-cloud-run-functions
@@ -71,6 +77,7 @@ kinds:
       display_name: {path: resource.data.name, transform: last_segment}
     unsupported: [resource.data.serviceConfig.environmentVariables, resource.data.serviceConfig.secretEnvironmentVariables]
   - native_kind: "sqladmin.googleapis.com/Instance"
+    status: type-verified
     family: Relational service
     canonical_class: DatabaseInstance
     offering: gcp-cloud-sql
@@ -82,6 +89,7 @@ kinds:
       display_name: {path: resource.data.name}
     unsupported: [resource.data.ipAddresses, resource.data.serverCaCert, resource.data.settings.databaseFlags]
   - native_kind: "cloudresourcemanager.googleapis.com/Project"
+    status: type-verified
     family: Scope
     canonical_class: Project
     fixture: "fixtures/raw/gcp/asset-inventory-recording.json#cloudresourcemanager.googleapis.com/Project"

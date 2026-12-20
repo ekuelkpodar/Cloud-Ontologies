@@ -4,6 +4,7 @@ provider: azure
 source: fixture.azure.resourcegraph
 api: {name: "Azure Resource Graph", version: "Resources / ResourceContainers tables (id, name, type, location, subscriptionId, resourceGroup, kind, properties)"}
 status: provisional
+# doc check 2026-12-20 (docs/sources.md): per-kind `status` records what was read in the live supported-tables page; column paths remain provisional
 sources: ["https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview"]
 record: {kind_path: type, kind_transform: lower}   # Azure type strings and resource IDs are case-insensitive
 defaults:
@@ -15,6 +16,7 @@ derived_kinds:
   - {native_kind: "azure/Region", attributes: [derived_from_field]}
 kinds:
   - native_kind: "microsoft.compute/virtualmachines"
+    status: type-verified
     family: VM
     canonical_class: VirtualMachine
     offering: azure-virtual-machines
@@ -26,6 +28,7 @@ kinds:
       display_name: {path: name}
     unsupported: [properties.osProfile, properties.storageProfile, properties.networkProfile, identity]
   - native_kind: "microsoft.storage/storageaccounts"
+    status: type-verified
     family: Object storage (parent scope)
     canonical_class: StorageAccount
     fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.storage/storageaccounts"
@@ -35,6 +38,7 @@ kinds:
       display_name: {path: name}
     unsupported: [properties.primaryEndpoints, properties.networkAcls, properties.encryption]
   - native_kind: "microsoft.storage/storageaccounts/blobservices/containers"
+    status: not-in-docs
     family: Object storage
     canonical_class: Bucket
     offering: azure-blob-storage
@@ -45,6 +49,7 @@ kinds:
     links:
       - {predicate: partOf, kind: "microsoft.storage/storageaccounts", id_path: id, transform: "strip_segments:4"}
   - native_kind: "microsoft.network/virtualnetworks"
+    status: type-verified
     family: Network
     canonical_class: VirtualNetwork
     offering: azure-vnet
@@ -54,6 +59,7 @@ kinds:
       subnet_count: {path: properties.subnets, transform: count}
       display_name: {path: name}
   - native_kind: "microsoft.containerservice/managedclusters"
+    status: type-verified
     family: Managed Kubernetes
     canonical_class: Cluster
     offering: azure-aks
@@ -64,6 +70,7 @@ kinds:
       display_name: {path: name}
     unsupported: [properties.agentPoolProfiles, properties.servicePrincipalProfile, "workloads inside the cluster"]
   - native_kind: "microsoft.web/sites"
+    status: type-verified
     family: Function (parent scope)
     canonical_class: FunctionApp
     fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.web/sites"
@@ -73,6 +80,7 @@ kinds:
       display_name: {path: name}
     unsupported: [properties.siteConfig, properties.hostNames]
   - native_kind: "microsoft.web/sites/functions"
+    status: not-in-docs
     family: Function
     canonical_class: Function
     offering: azure-functions
@@ -85,6 +93,7 @@ kinds:
       - {predicate: partOf, kind: "microsoft.web/sites", id_path: id, transform: "strip_segments:2"}
     unsupported: [properties.config, properties.script_href]
   - native_kind: "microsoft.sql/servers"
+    status: type-verified
     family: Relational service (parent scope)
     canonical_class: DatabaseService
     fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.sql/servers"
@@ -94,6 +103,7 @@ kinds:
       display_name: {path: name}
     unsupported: [properties.administratorLogin, properties.fullyQualifiedDomainName]
   - native_kind: "microsoft.sql/servers/databases"
+    status: type-verified
     family: Relational service
     canonical_class: DatabaseInstance
     offering: azure-sql
@@ -105,6 +115,7 @@ kinds:
     links:
       - {predicate: partOf, kind: "microsoft.sql/servers", id_path: id, transform: "strip_segments:2"}
   - native_kind: "microsoft.resources/subscriptions"
+    status: type-verified
     family: Scope
     canonical_class: Subscription
     fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.resources/subscriptions"

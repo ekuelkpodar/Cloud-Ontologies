@@ -26,7 +26,8 @@ function useAction(onDone: () => void): { busy: boolean; problem: ProblemBody | 
     setBusy(true);
     setProblem(undefined);
     setMessage("");
-    fn().then(() => setMessage(`${label}: accepted by the server.`), (e) => setProblem(toProblem(e))).finally(() => {
+    // a function may return its own outcome sentence (e.g. an execution the policy denied still answers 200)
+    fn().then((out) => setMessage(typeof out === "string" ? out : `${label}: accepted by the server.`), (e) => setProblem(toProblem(e))).finally(() => {
       setBusy(false);
       onDone();
     });
@@ -310,7 +311,11 @@ function ProposalDetail({ id, tick, refresh }: { id: string; tick: number; refre
                 <label htmlFor="exec-key">Idempotency key</label>
                 <input id="exec-key" readOnly value={execKey} size={30} />
               </div>
-              <button type="button" className="btn primary" disabled={a.busy || p.terminal} onClick={() => a.act("Execution", async () => { await executeProposal(id, execKey); setExecKey(newIdempotencyKey()); })}>Execute (simulated)</button>
+              <button type="button" className="btn primary" disabled={a.busy || p.terminal} onClick={() => a.act("Execution", async () => {
+                const after = await executeProposal(id, execKey);
+                setExecKey(newIdempotencyKey());
+                return after.state === "succeeded" ? "Execution: carried out on the synthetic state and verified." : `Execution request answered; the proposal is now "${after.state}"${after.reasons.length ? `: ${after.reasons.map((r) => r.detail).join("; ")}` : ""}.`;
+              })}>Execute (simulated)</button>
               <button type="button" className="btn" disabled={a.busy || p.terminal} onClick={() => a.act("Resume", () => resumeProposal(id))}>Resume</button>
               <button type="button" className="btn" disabled={a.busy || p.terminal} onClick={() => a.act("Cancel", () => cancelProposal(id))}>Cancel proposal</button>
             </div>

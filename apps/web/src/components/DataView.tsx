@@ -10,7 +10,7 @@ const CLAIM = /^a_[a-z0-9]{16,}$/;
 const RESOURCE = /^r_[a-z0-9]{16,}$/;
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
-export const humanKey = (key: string) => key.replace(/[_-]+/g, " ");
+export const humanKey = (key: string) => key.replace(/_+/g, " ");
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isScalar = (v: unknown) => v === null || typeof v !== "object";
 
@@ -36,6 +36,16 @@ export function DataView({ value, name = "value" }: { value: unknown; name?: str
       return (
         <ul className="plain dv-list">
           {value.map((v, i) => <li key={i}>{scalar(v)}</li>)}
+        </ul>
+      );
+    }
+    if (value.every((v) => Array.isArray(v) && v.length > 0 && v.every(isScalar))) {
+      // rows of unnamed values (the API gives no column names): one row per line, values in the order given
+      return (
+        <ul className="plain dv-list">
+          {(value as unknown[][]).map((row, i) => (
+            <li key={i}>{row.map((v, n) => <span key={n}>{n ? " · " : ""}{scalar(v)}</span>)}</li>
+          ))}
         </ul>
       );
     }
