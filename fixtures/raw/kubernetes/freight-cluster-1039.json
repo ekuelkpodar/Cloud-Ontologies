@@ -92,9 +92,9 @@
     }
    },
    "status": {
-    "availableReplicas": 2,
+    "availableReplicas": 1,
     "observedGeneration": 4,
-    "readyReplicas": 2
+    "readyReplicas": 1
    }
   },
   {
@@ -117,7 +117,7 @@
     "replicas": 2
    },
    "status": {
-    "readyReplicas": 2
+    "readyReplicas": 1
    }
   },
   {
@@ -177,7 +177,7 @@
    "status": {
     "conditions": [
      {
-      "status": "True",
+      "status": "False",
       "type": "Ready"
      }
     ],
@@ -213,7 +213,7 @@
     },
     {
      "conditions": {
-      "ready": true
+      "ready": false
      },
      "targetRef": {
       "kind": "Pod",
@@ -495,13 +495,13 @@
    "apiVersion": "apps/v1",
    "kind": "Deployment",
    "metadata": {
-    "generation": 6,
+    "generation": 7,
     "labels": {
      "app.kubernetes.io/name": "confirmation-worker"
     },
     "name": "confirmation-worker",
     "namespace": "freight",
-    "resourceVersion": "6",
+    "resourceVersion": "7",
     "uid": "00000000-0000-4000-8000-000000000400"
    },
    "spec": {
@@ -516,7 +516,7 @@
           "value": "synthetic-must-be-dropped"
          }
         ],
-        "image": "registry.invalid/confirmation-worker@sha256:abababababababababababababababababababababababababababababababab",
+        "image": "registry.invalid/confirmation-worker@sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
         "name": "confirmation-worker",
         "resources": {
          "requests": {
@@ -530,7 +530,7 @@
    },
    "status": {
     "availableReplicas": 2,
-    "observedGeneration": 6,
+    "observedGeneration": 7,
     "readyReplicas": 2
    }
   },

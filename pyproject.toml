@@ -72,6 +72,9 @@ src = ["packages", "tests"]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["E501", "B008", "UP017", "E702"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["aci", "ucio", "tests"]
+
 [tool.mypy]
 python_version = "3.11"
 mypy_path = "packages"

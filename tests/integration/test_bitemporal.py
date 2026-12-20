@@ -4,11 +4,11 @@ import json
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from tests.conftest import A, T
 
 from aci.graph.view import GraphView
 from aci.store.db import open_database
 from aci.store.history import Claim, History
+from tests.conftest import A, T
 
 
 def owner(demo, ids, valid, known):

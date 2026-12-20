@@ -1,0 +1,140 @@
+"""M3 exit test over HTTP: select booking, inspect a claim, change time, see the corrected owner, export evidence.
+Plus API contracts: auth, problem details, pagination bounds, validation, and cross-tenant isolation (CQ18)."""
+
+import json
+
+import pytest
+
+from tests.conftest import B, Ids, T, auth
+
+
+def get(api, path, token="demo-freight-analyst", **params):
+    return api.get(path, params=params, headers=auth(token))
+
+
+def test_walkthrough_select_booking_inspect_claim_change_time_export(api, ids):
+    found = get(api, "/v1/resources", type="Microservice", q="Booking").json()
+    booking = next(i for i in found["items"] if i["id"] == ids.booking)
+    assert booking["owner"]["label"] == "team-booking-core"
+    detail = get(api, f"/v1/resources/{booking['id']}").json()
+    assert detail["provenance"]["native_id"].startswith("withheld")
+    deps = {(d["provider_label"], d["strength"], d["condition"]) for d in detail["dependencies"]}
+    assert deps == {("orders-db", "hard", "accept-booking"), ("rate-cache", "soft", "accept-booking"), ("confirmations", "hard", "confirm-booking")}
+    # change time: what did we believe at 10:20 about 10:15?
+    then = get(api, f"/v1/resources/{booking['id']}", valid_at=T("10:15"), known_at=T("10:20")).json()
+    assert then["owner"]["label"] == "team-dispatch-platform"
+    old_claim = then["owner"]["assertions"][0]["assertion_id"]
+    claim = get(api, f"/v1/assertions/{old_claim}").json()
+    assert claim["versions"][0]["recorded_to"] == "2026-01-01T10:30:00.000000Z" and "correction" in claim["explanation"][0]
+    assert [r["object_label"] for r in claim["claim_lineage"]] == ["team-dispatch-platform", "team-dispatch-platform", "team-booking-core"]
+    assert claim["evidence"]["event_id"] == "catalog-owner-0900" and claim["evidence"]["envelope"]["attributes"]["evidence_ref"] == "catalog-export-2"
+    bundle = get(api, f"/v1/assertions/{old_claim}/evidence").json()
+    assert bundle["data_label"] == "synthetic" and bundle["bundle_digest"].startswith("sha256:") and len(bundle["manifest"]) == 1
+    assert "demo-freight" not in json.dumps(bundle["tenant_ref"])
+
+
+def test_neighborhood_is_bounded_and_labels_evidence_kinds(api, ids):
+    hood = get(api, "/v1/graph/neighborhood", center=ids.booking, depth=1, valid_at=T("10:10")).json()
+    kinds = {(e["predicate"], e["evidence_kind"]) for e in hood["edges"] if e["subject"] == ids.booking}
+    assert ("dependsOn", "declared") in kinds and ("calls", "observed") in kinds and ("candidateDependsOn", "inferred") in kinds
+    assert len(hood["nodes"]) < 30
+    assert get(api, "/v1/graph/neighborhood", center=ids.booking, depth=9).status_code == 422
+    assert get(api, "/v1/resources", limit=5000).status_code == 422
+
+
+def test_diff_and_snapshots(api):
+    a = api.post("/v1/snapshots", json={"name": "before", "as_of": T("10:15"), "known_at": T("10:20")}, headers=auth()).json()
+    b = api.post("/v1/snapshots", json={"name": "after"}, headers=auth()).json()
+    again = api.post("/v1/snapshots", json={"name": "before", "as_of": T("10:15"), "known_at": T("10:20")}, headers=auth()).json()
+    assert again["snapshot_id"] == a["snapshot_id"] and a["digest"] != b["digest"]  # creating the same snapshot twice is idempotent
+    d = get(api, "/v1/snapshots/diff", from_snapshot=a["snapshot_id"], to_snapshot=b["snapshot_id"]).json()
+    assert d["summary"] == {"telemetry": 4, "deployment": 1, "late-correction": 2}
+    assert get(api, "/v1/snapshots/diff", from_snapshot=a["snapshot_id"]).status_code == 400
+
+
+def test_impact_what_if_writes_nothing(api, ids):
+    before = get(api, "/v1/quality").json()["counts"]
+    out = get(api, "/v1/graph/impact", unavailable=[ids.cache]).json()
+    assert {c["label"]: c["state"] for c in out["capabilities"]} == {"Accept freight bookings": "Degraded", "Confirm freight bookings": "Operational"}
+    assert get(api, "/v1/quality").json()["counts"] == before
+
+
+def test_ontology_search_and_validation(api):
+    terms = get(api, "/v1/ontology/terms", q="dependsOn").json()
+    assert any(t["name"] == "dependsOn" and t["registry"] for t in terms["items"])
+    vm = next(t for t in get(api, "/v1/ontology/terms", q="VirtualMachine", kind="class").json()["items"] if t["name"] == "VirtualMachine")
+    assert {m["provider"] for m in vm["provider_mappings"]} == {"aws", "azure", "gcp", "oci"}
+    assert any(t["deprecated"] and t["successor"] for t in get(api, "/v1/ontology/terms", q="requires").json()["items"])
+    bad = """@prefix u: <https://example.org/ucio/core/> . @prefix ex: <https://example.org/x/> .
+        ex:a a u:DependencyAssertion ; u:consumer ex:s ; u:provider ex:s ."""
+    report = api.post("/v1/validation", json={"content": bad}, headers=auth()).json()
+    assert report["conforms"] is False and report["persisted"] is False and report["violations"]
+    remote = {"format": "json-ld", "content": json.dumps({"@context": "https://attacker.invalid/ctx.jsonld", "@id": "x"})}
+    assert api.post("/v1/validation", json=remote, headers=auth()).status_code == 400
+    assert api.post("/v1/validation", json={"content": "x", "path": "/etc/passwd"}, headers=auth()).status_code == 422
+
+
+def test_quality_reports_partial_coverage_conflicts_and_staleness(api):
+    q = get(api, "/v1/quality").json()
+    assert q["source_summary"]["access_denied"] == 1 and q["unmapped_kinds"][0]["native_kind"] == "AWS::DynamoDB::Table"
+    assert q["conflicts"][0]["subject_label"] == "Booking API" and q["quarantine"][0]["reason"] == "charge_invalid"
+    assert any(f["stale"] and f["name"] == "cache.hit_ratio" for f in q["metric_freshness"])
+    assert q["projection"]["consistent"] and q["projection"]["pending"] == 0 and q["live_connectors"]["status"] == "none"
+
+
+def test_auth_and_problem_details(api, ids):
+    r = api.get("/v1/resources")
+    assert r.status_code == 401 and r.headers["content-type"].startswith("application/problem+json") and r.json()["request_id"]
+    assert api.get("/v1/resources", headers={"Authorization": "Bearer nope"}).status_code == 401
+    r = api.post("/v1/ingestions", json={"pack": "inventory"}, headers=auth("demo-freight-analyst"))
+    assert r.status_code == 403
+    r = api.get("/v1/resources/r_doesnotexist", headers={**auth(), "X-Request-ID": "req-123"})
+    assert r.status_code == 404 and r.json()["request_id"] == "req-123" and r.headers["X-Request-ID"] == "req-123"
+    assert get(api, "/v1/resources", valid_at="yesterday").status_code == 400
+    assert api.get("/v1/health").json()["live_connectors"] == "none"
+
+
+def test_ingestion_replay_over_api_is_a_noop(api):
+    counts = get(api, "/v1/quality").json()["counts"]
+    r = api.post("/v1/ingestions", json={"pack": "all"}, headers={**auth("demo-freight-operator"), "Idempotency-Key": "k1"})
+    assert r.status_code == 201 and sum(s["report"]["accepted"] for s in r.json()["steps"] if s["report"]) == 0
+    assert api.post("/v1/ingestions", json={"pack": "all"}, headers={**auth("demo-freight-operator"), "Idempotency-Key": "k1"}).json()["idempotent_replay"]
+    assert get(api, "/v1/quality").json()["counts"] == counts
+    assert api.post("/v1/ingestions", json={"pack": "../../etc"}, headers=auth("demo-freight-operator")).status_code == 422
+
+
+# ---------------------------------------------------------------- CQ18: a second tenant learns nothing about the first
+@pytest.fixture(scope="module")
+def secrets_of_a(api, ids):
+    listing = get(api, "/v1/resources", limit=200).json()["items"]
+    hood = get(api, "/v1/graph/neighborhood", center=ids.booking, depth=2).json()
+    return {"resource_ids": {i["id"] for i in listing}, "assertion_ids": {e["assertion_id"] for e in hood["edges"]}}
+
+
+def test_cq18_second_tenant_cannot_see_or_infer_first_tenant_resources(api, ids, secrets_of_a):
+    rival = "demo-rival-analyst"
+    a_ids, a_claims = secrets_of_a["resource_ids"], secrets_of_a["assertion_ids"]
+    # search and counts
+    listing = get(api, "/v1/resources", rival, limit=200).json()
+    assert not {i["id"] for i in listing["items"]} & a_ids
+    assert listing["total"] == get(api, "/v1/resources", rival, limit=1).json()["total"]
+    # direct access, traversal, exports: identical 'not found' whether the id exists in another tenant or nowhere
+    probes = [f"/v1/resources/{ids.booking}", f"/v1/assertions/{next(iter(a_claims))}", f"/v1/assertions/{next(iter(a_claims))}/evidence"]
+    for path in probes:
+        theirs, nowhere = get(api, path, rival), get(api, path.replace(ids.booking, "r_" + "a" * 32).replace(next(iter(a_claims)), "a_" + "a" * 24), rival)
+        assert theirs.status_code == nowhere.status_code == 404
+        assert {k: v for k, v in theirs.json().items() if k not in ("request_id", "instance")} == {k: v for k, v in nowhere.json().items() if k not in ("request_id", "instance")}
+    assert get(api, "/v1/graph/neighborhood", rival, center=ids.booking).status_code == 404
+    assert get(api, "/v1/graph/impact", rival, unavailable=[ids.orders]).status_code == 404
+    # quality, questions, snapshots and time marks expose only the caller's tenant
+    blob = json.dumps([get(api, p, rival).json() for p in ("/v1/quality", "/v1/snapshots", "/v1/time")]
+                      + [get(api, f"/v1/questions/{n}", rival).json() for n in range(1, 14)])
+    assert not [x for x in a_ids | a_claims if x in blob]
+    assert "team-booking-core" not in blob and "0.9200" not in blob  # tenant A's owner correction and charges
+    assert get(api, "/v1/questions/2", rival).json()["answer"]["owner_status"] == "unknown"
+    assert get(api, "/v1/snapshots", rival).json()["items"] == [] or all(s["name"] != "before" for s in get(api, "/v1/snapshots", rival).json()["items"])
+    # the rival's own same-named service resolves to a different id
+    theirs = Ids(B, "222222222222/us-east-1")
+    assert get(api, f"/v1/resources/{theirs.booking}", rival).json()["resource"]["label"] == "Booking API"
+    # a tenant named in the request is ignored: there is no tenant parameter
+    assert get(api, "/v1/resources", rival, tenant="demo-freight", limit=200).json()["total"] == listing["total"]

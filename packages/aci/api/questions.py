@@ -1,0 +1,320 @@
+"""Competency questions (brief §7) as executable application functions over the store.
+
+Every answer carries its time scope, the evidence (assertion) ids it rests on, a statement of
+uncertainty and its limitations. CQ14–CQ17 live with the twin, optimizer and governance code and
+are registered here by `register`.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from decimal import Decimal
+
+from ucio.query import packaged_query, select
+from ucio.temporal import add_seconds, norm_ts
+from ucio.vocab import load_vocabulary
+
+from ..graph.view import GraphView
+from ..ingestion.envelope import Ref
+from ..store import metrics
+from ..store.db import Database
+from ..store.history import History
+from . import service
+
+QUESTIONS: dict[int, tuple[str, Callable]] = {}
+
+
+def register(number: int, text: str):
+    def wrap(fn):
+        QUESTIONS[number] = (text, fn)
+        return fn
+    return wrap
+
+
+def answer(db: Database, tenant: str, number: int, *, now: str, **params) -> dict:
+    if number not in QUESTIONS:
+        raise service.NotFound(f"competency question {number} is not available")
+    text, fn = QUESTIONS[number]
+    out = fn(db, tenant, now=norm_ts(now), **params)
+    return {"question_id": f"CQ{number}", "question": text, **out}
+
+
+def _result(answer, view: GraphView | None, evidence, uncertainty: str, limitations: list[str], **extra) -> dict:
+    scope = {"valid_at": view.valid_at, "known_at": view.known_at} if view else {}
+    return {"answer": answer, "time_scope": scope, "evidence": sorted(set(evidence)), "uncertainty": uncertainty,
+            "limitations": limitations, **extra}
+
+
+def _catalog(tenant: str, kind: str, name: str) -> str:
+    return Ref(provider="catalog", native_kind=f"catalog/{kind}", native_id=name).resource_id(tenant)
+
+
+def _service(db: Database, tenant: str, service_id: str | None) -> str:
+    """Default subject of the demo questions: the booking API of the caller's tenant (by identity, not by name)."""
+    return service_id or _catalog(tenant, "Microservice", "booking-api")
+
+
+@register(1, "Which deployed VMs belong to the demo tenant across all four clouds? Exclude offerings and other tenants.")
+def cq1(db, tenant, *, now, valid_at=None, known_at=None):
+    view = GraphView(db, tenant, valid_at or now, known_at or now)
+    vms = [n for n in view.nodes.values() if n.cls == "VirtualMachine" and n.present]
+    rows = [{"id": n.id, "provider": n.provider, "label": n.label, "native_kind": n.native_kind, "offering": n.attrs.get("offering")}
+            for n in sorted(vms, key=lambda n: (n.provider, n.id))]
+    return _result({"count": len(rows), "by_provider": {p: sum(1 for r in rows if r["provider"] == p) for p in sorted({r["provider"] for r in rows})},
+                    "virtual_machines": rows}, view, [s["assertion_id"] for n in vms for s in n.sources],
+                   "Complete only for scopes whose last scan completed; see coverage.",
+                   ["Offerings (provider products) are vocabulary individuals, never inventory rows.",
+                    "Kubernetes nodes are VirtualHost, not VirtualMachine."])
+
+
+@register(2, "Which business capability does the booking API support, who owned it at 10:15, and when did we learn that?")
+def cq2(db, tenant, *, now, service_id=None, valid_at=None, known_at=None):
+    sid = _service(db, tenant, service_id)
+    view = GraphView(db, tenant, valid_at or now, known_at or now)
+    supports = view.out_edges(sid, "supports")
+    owner = view.owner(sid)
+    claim = owner["assertions"][0] if owner["assertions"] else None
+    ans = {"service": view.label(sid),
+           "capabilities": sorted({view.label(e["object_id"]) for e in supports}),
+           "owner_status": owner["status"], "owner": owner["label"],
+           "owner_effective_from": claim["valid_from"] if claim else None,
+           "learned_at": claim["recorded_from"] if claim else None,
+           "learned_late": bool(claim and claim["recorded_from"] > claim["valid_from"])}
+    return _result(ans, view, [e["assertion_id"] for e in supports] + [a["assertion_id"] for a in owner["assertions"]],
+                   "Declared catalog evidence; no confidence score is attached to ownership claims.",
+                   ["The answer depends on both times: ask with an earlier known_at to see what was believed then."])
+
+
+@register(3, "Which workloads used the orders database in the last 15 minutes? Show observed calls separately from declared requirements.")
+def cq3(db, tenant, *, now, resource_id=None, window_seconds=900, at=None):
+    end = norm_ts(at) if at else now
+    start = add_seconds(end, -float(window_seconds))
+    view = GraphView(db, tenant, end, now)
+    target = resource_id or Ref(provider="aws", native_kind="AWS::RDS::DBInstance", native_id="db-ORDERS0000000000000000001",
+                                partition="aws", scope="111111111111/us-east-1").resource_id(tenant)
+    calls = History(db).overlapping(tenant, start, end, now, predicate="calls", object_id=target)
+    declared = view.in_edges(target, "dependsOn")
+    last_window_end = db.scalar("SELECT MAX(valid_to) FROM assertions WHERE tenant_id = ? AND predicate = 'calls' AND recorded_from <= ?", (tenant, now))
+    ans = {"target": view.label(target), "window": {"start": start, "end": end},
+           "observed_callers": [{"workload": view.label(c["subject_id"]), "id": c["subject_id"], "span_count": c["value"].get("span_count"),
+                                 "error_count": c["value"].get("error_count"), "sample_coverage": c["value"].get("sample_coverage"),
+                                 "window": [c["valid_from"], c["valid_to"]]} for c in calls],
+           "declared_consumers": sorted({(view.label(e["subject_id"]), e["value"].get("strength"), e["value"].get("condition"), e["source"]) for e in declared}),
+           "trace_coverage_until": last_window_end}
+    limits = ["Traces are sampled: absence of an observed call is not absence of use.",
+              "An observed call is never promoted to a dependency."]
+    if not calls and (last_window_end is None or last_window_end <= start):
+        limits.insert(0, f"No trace data covers this window (trace coverage ends {last_window_end}); the empty list means 'not observed', not 'not used'.")
+    return _result(ans, view, [c["assertion_id"] for c in calls] + [e["assertion_id"] for e in declared],
+                   "Observed counts are sampled span counts, not request totals.", limits)
+
+
+@register(4, "Which services have no owner evidence? Distinguish missing coverage from an explicitly unassigned record.")
+def cq4(db, tenant, *, now, valid_at=None, known_at=None):
+    view = GraphView(db, tenant, valid_at or now, known_at or now)
+    unknown, unassigned, evidence = [], [], []
+    for n in view.find(cls="Microservice"):
+        owner = view.owner(n.id)
+        if owner["status"] == "unknown":
+            unknown.append({"id": n.id, "label": n.label})
+        elif owner["status"] == "explicitly-unassigned":
+            unassigned.append({"id": n.id, "label": n.label})
+            evidence += [a["assertion_id"] for a in owner["assertions"]]
+    return _result({"no_owner_record": unknown, "explicitly_unassigned": unassigned}, view, evidence,
+                   "'No owner record' reflects catalog coverage, not a fact about the organization.",
+                   ["Only logical services (Microservice) are checked."])
+
+
+@register(5, "Which cache can fail without stopping booking? Return the fallback and its capacity condition.")
+def cq5(db, tenant, *, now, service_id=None, function="accept-booking"):
+    sid = _service(db, tenant, service_id)
+    view = GraphView(db, tenant, now)
+    rows, evidence = [], []
+    for dep in view.dependencies(sid, function):
+        node = view.nodes.get(dep["provider"])
+        if node is None or node.cls != "CacheService":
+            continue
+        state = view.evaluate(sid, function, {dep["provider"]})
+        rows.append({"cache": node.label, "id": node.id, "strength": dep["strength"], "booking_state_if_unavailable": state["state"],
+                     "can_fail_without_stopping": state["state"] != "Unavailable", "fallback": view.label(dep["fallback"]) if dep["fallback"] else None,
+                     "capacity_condition": dep["capacity_condition"], "capacity_condition_verified": False, "why": state["reasons"]})
+        evidence += dep["assertions"]
+    return _result(rows, view, evidence, "Structural answer from declared dependencies; the capacity condition needs the twin (CQ14).",
+                   ["'Degraded' means the function continues only if the fallback has capacity; that is not established by the graph."])
+
+
+@register(6, "Which consumer still works when one of two ready replicas is unavailable? What changes if both share a failure domain?")
+def cq6(db, tenant, *, now):
+    view = GraphView(db, tenant, now)
+    rows, evidence = [], []
+    for group in [n for n in view.nodes.values() if n.cls in ("RedundancyGroup", "DependencyGroup") and n.present]:
+        members = sorted({e["object_id"] for e in view.out_edges(group.id, "member")})
+        domains = {m: view.nodes[m].attrs.get("zone") for m in members if m in view.nodes}
+        for dep in view.in_edges(group.id, "dependsOn"):
+            consumer, function = dep["subject_id"], dep["value"].get("condition")
+            one_down = view.evaluate(consumer, function, {members[0]})["state"] if members else "ImpactUnknown"
+            all_down = view.evaluate(consumer, function, set(members))["state"]
+            shared = len(set(domains.values())) == 1 and None not in domains.values()
+            rows.append({"consumer": view.label(consumer), "group": group.label, "mode": group.attrs.get("mode"),
+                         "members": [{"label": view.label(m), "failure_domain": domains.get(m)} for m in members],
+                         "state_with_one_member_unavailable": one_down,
+                         "members_share_a_failure_domain": shared if None not in domains.values() else None,
+                         "state_if_a_shared_domain_fails": all_down,
+                         "explanation": ("Members are in different failure domains: one domain failing leaves a member available."
+                                         if not shared else "Members share one failure domain: its failure removes every member at once.")})
+            evidence.append(dep["assertion_id"])
+    return _result(rows, view, evidence, "Failure domain is the observed availability zone; an unknown zone is reported as null, not assumed independent.",
+                   ["Readiness of each replica is taken from the what-if set, not from live health."])
+
+
+@register(7, "What changed between two snapshots? Separate deployments, telemetry fluctuations and late corrections.")
+def cq7(db, tenant, *, now, from_valid=None, from_known=None, to_valid=None, to_known=None):
+    a = (from_valid or add_seconds(now, -1500), from_known or from_valid or add_seconds(now, -1200))
+    b = (to_valid or now, to_known or now)
+    d = service.diff(db, tenant, a, b)
+    out = {k: [c for c in d["changes"] if c["reason"] == k] for k in ("deployment", "telemetry", "late-correction", "declared-change", "other")}
+    brief = {k: [{"change": c["change"], "what": c["what"], "label": c.get("label") or f"{c.get('subject_label')} —{c.get('predicate')}→ {c.get('object_label')}",
+                  "fields": c.get("fields")} for c in v] for k, v in out.items()}
+    return {"answer": {"summary": d["summary"], **brief}, "time_scope": {"from": d["from"], "to": d["to"]},
+            "evidence": sorted({c["assertion_id"] for c in d["changes"] if c.get("assertion_id")}),
+            "uncertainty": "Categories are rule-based, not learned.", "limitations": d["limitations"]}
+
+
+@register(8, "Which resources lack fresh measurements for decision-making?")
+def cq8(db, tenant, *, now, service_id=None, stale_after_seconds=300):
+    sid = _service(db, tenant, service_id)
+    view = GraphView(db, tenant, now)
+    needed = {sid} | {d["provider"] for d in view.dependencies(sid)}
+    fresh = metrics.freshness(db, tenant, now, float(stale_after_seconds))
+    by_resource: dict[str, list[dict]] = {}
+    for f in fresh:
+        by_resource.setdefault(f["resource_id"], []).append(f)
+    rows = []
+    for rid in sorted(needed, key=lambda r: view.label(r) or ""):
+        series = by_resource.get(rid, [])
+        if not series:
+            rows.append({"resource": view.label(rid), "id": rid, "problem": "no measurement series", "age_seconds": None})
+        for f in series:
+            if f["stale"]:
+                rows.append({"resource": view.label(rid), "id": rid, "problem": f"stale series {f['name']}", "last_point_at": f["last_point_at"],
+                             "age_seconds": f["age_seconds"]})
+    return _result({"decision_scope": view.label(sid), "stale_after_seconds": stale_after_seconds, "lacking": rows}, view, [],
+                   "Freshness is measured against the injected clock.", ["Decision scope = the service and its declared dependencies."])
+
+
+@register(9, "Which inferred edges would disappear if a source expires?")
+def cq9(db, tenant, *, now, source="fixture.otel"):
+    rows = db.query("SELECT DISTINCT assertion_id, subject_id, predicate, object_id, value, valid_from, valid_to FROM assertions "
+                    "WHERE tenant_id = ? AND evidence_kind = 'inferred' AND recorded_to IS NULL AND recorded_from <= ?", (tenant, now))
+    view = GraphView(db, tenant, now)
+    import json
+    out, evidence = [], []
+    for r in rows:
+        premises = json.loads(r["value"]).get("premises", [])
+        sources = {db.scalar("SELECT source FROM assertions WHERE tenant_id = ? AND assertion_id = ?", (tenant, p)) for p in premises}
+        if source in sources:
+            out.append({"assertion_id": r["assertion_id"], "edge": f"{view.label(r['subject_id'])} —{r['predicate']}→ {view.label(r['object_id'])}",
+                        "premises": premises, "valid": [r["valid_from"], r["valid_to"]], "all_premises_from_source": sources == {source}})
+            evidence += [r["assertion_id"], *premises]
+    return _result({"source": source, "would_disappear": out}, view, evidence, "Exact: derived from stored premises.",
+                   ["Only rule-derived instance edges are considered; declared and observed claims are unaffected."])
+
+
+@register(10, "Which provider products have comparable functions but incompatible assumptions for this workload?")
+def cq10(db, tenant, *, now):
+    rows = select(load_vocabulary(), packaged_query("cq10-comparable-products"))
+    pairs: dict[tuple[str, str], dict] = {}
+    for r in rows:
+        key = (r["productLabel"], r["otherLabel"])
+        entry = pairs.setdefault(key, {"product": r["productLabel"], "comparable_to": r["otherLabel"], "assumptions": set(), "other_assumptions": set()})
+        if r.get("assumption"):
+            entry["assumptions"].add(r["assumption"])
+        if r.get("otherAssumption"):
+            entry["other_assumptions"].add(r["otherAssumption"])
+    out = [{**v, "assumptions": sorted(v["assumptions"]), "other_assumptions": sorted(v["other_assumptions"])} for _, v in sorted(pairs.items())]
+    return _result(out, None, [], "Reviewed vocabulary statements, provisional until re-verified against provider documentation.",
+                   ["'Comparable' never means interchangeable; no cross-provider equivalence is asserted."])
+
+
+@register(11, "Which billing lines can be allocated once to booking? Preserve unallocated spend and currency.")
+def cq11(db, tenant, *, now, service_id=None):
+    sid = _service(db, tenant, service_id)
+    view = GraphView(db, tenant, now)
+    mine = {d["provider"] for d in view.dependencies(sid)}
+    allocated, shared, unallocated, evidence = [], [], [], []
+    totals: dict[str, dict[str, Decimal]] = {"allocated_to_service": {}, "shared_not_allocated": {}, "unallocated": {}}
+
+    def add(bucket: str, charge):
+        cur = charge.attrs["billing_currency"]
+        totals[bucket][cur] = totals[bucket].get(cur, Decimal("0")) + Decimal(charge.attrs["billed_cost"])
+
+    for charge in view.find(cls="Charge"):
+        line = {"charge": charge.id, "billed_cost": charge.attrs["billed_cost"], "currency": charge.attrs["billing_currency"],
+                "service_name": charge.attrs.get("service_name")}
+        links = view.out_edges(charge.id, "attributedTo")
+        if not links:
+            unallocated.append(line)
+            add("unallocated", charge)
+            continue
+        target = links[0]["object_id"]
+        consumers = sorted({e["subject_id"] for e in view.in_edges(target, "dependsOn")})
+        line |= {"resource": view.label(target), "declared_consumers": [view.label(c) for c in consumers]}
+        if target in mine and consumers == [sid]:
+            allocated.append(line)
+            add("allocated_to_service", charge)
+            evidence.append(links[0]["assertion_id"])
+        else:
+            line["why_not"] = "resource has several declared consumers" if len(consumers) > 1 else "resource is not a declared dependency of this service"
+            shared.append(line)
+            add("shared_not_allocated", charge)
+    return _result({"service": view.label(sid), "allocated_once": allocated, "shared_not_allocated": shared, "unallocated": unallocated,
+                    "totals_by_currency": {k: {c: str(v) for c, v in sorted(t.items())} for k, t in totals.items()}}, view, evidence,
+                   "Billed amounts are synthetic fixture values.",
+                   ["Currencies are never summed together or converted.", "A charge is allocated to the service only when its resource has exactly one declared consumer.",
+                    "Rejected billing rows (e.g. missing currency) are in the quarantine report, not in these totals."])
+
+
+@register(12, "Which recovery target has a recent successful restore test? Configuration alone is insufficient.")
+def cq12(db, tenant, *, now, max_age_days=30):
+    view = GraphView(db, tenant, now)
+    cutoff = add_seconds(now, -86400.0 * float(max_age_days))
+    targets: dict[str, dict] = {}
+    evidence = []
+    for b in view.find(cls="Backup"):
+        for e in view.out_edges(b.id, "snapshotOf"):
+            targets.setdefault(e["object_id"], {"backups": [], "tests": []})["backups"].append(b.label)
+    for t in view.find(cls="RestoreTest"):
+        for e in view.out_edges(t.id, "restoreTestOf"):
+            when = t.sources[0]["valid_from"]
+            targets.setdefault(e["object_id"], {"backups": [], "tests": []})["tests"].append(
+                {"outcome": t.attrs.get("outcome"), "at": when, "duration_seconds": t.attrs.get("duration_seconds"),
+                 "rto_target_seconds": t.attrs.get("rto_target_seconds"), "recent": when >= cutoff})
+            evidence.append(e["assertion_id"])
+    rows = []
+    for rid, info in sorted(targets.items(), key=lambda kv: view.label(kv[0]) or ""):
+        ok = [t for t in info["tests"] if t["outcome"] == "succeeded" and t["recent"]]
+        status = "restore-tested" if ok else ("restore test failed" if info["tests"] else "backup configured, never restore-tested")
+        rows.append({"target": view.label(rid), "id": rid, "status": status, "backups": info["backups"], "restore_tests": info["tests"]})
+    return _result({"max_age_days": max_age_days, "targets": rows, "restore_tested": [r["target"] for r in rows if r["status"] == "restore-tested"]},
+                   view, evidence, "A test result says the restore worked once under test conditions.",
+                   ["A configured backup without a successful restore test is not counted as recoverable."])
+
+
+@register(13, "Which evidence supports a control assessment, and which requirements await review?")
+def cq13(db, tenant, *, now):
+    view = GraphView(db, tenant, now)
+    rows, awaiting, evidence = [], [], []
+    for a in view.find(cls="Assessment"):
+        supports = view.out_edges(a.id, "supportedByEvidence")
+        reqs = view.out_edges(a.id, "mapsToRequirement")
+        rows.append({"assessment": a.id, "scope": a.attrs.get("assessed_scope"), "result": a.attrs.get("result"),
+                     "review_status": a.attrs.get("review_status"),
+                     "controls": [view.label(e["object_id"]) for e in view.out_edges(a.id, "assesses")],
+                     "evidence": [{"id": e["object_id"], "reference": view.nodes[e["object_id"]].attrs.get("reference")} for e in supports],
+                     "has_evidence": bool(supports), "requirements": [view.label(e["object_id"]) for e in reqs]})
+        if a.attrs.get("review_status") == "awaiting-review":
+            awaiting += [{"requirement": view.label(e["object_id"]), "assessment": a.id, "evidence_attached": bool(supports)} for e in reqs]
+        evidence += [e["assertion_id"] for e in supports + reqs]
+    return _result({"assessments": rows, "requirements_awaiting_review": awaiting}, view, evidence,
+                   "Assessments are records awaiting human review; nothing here is a compliance determination.",
+                   ["An assessment without attached evidence is listed with has_evidence=false and result 'unknown'."])

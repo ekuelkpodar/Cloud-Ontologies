@@ -1,0 +1,302 @@
+"""`aci` command line. Local operator tool for the offline demo: it opens the local data
+directory directly and never contacts a cloud provider, a cluster or an external model."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+
+from ucio.paths import ontology_dir
+from ucio.temporal import FixedClock
+
+from ..api import questions, service
+from ..graph.projection import Projector
+from ..graph.rdf import to_rdf
+from ..graph.view import GraphView
+from ..ingestion.loader import FixtureLoader
+from ..store.db import Database, open_database
+
+MARKER = ".aci-demo"
+DEFAULT_TENANT = "demo-freight"
+
+
+def data_dir(path: str, fresh: bool = False) -> Path:
+    root = Path(path)
+    if fresh and root.exists():
+        if not (root / MARKER).is_file():
+            raise SystemExit(f"refusing to clear {root}: it has no {MARKER} marker")
+        shutil.rmtree(root)
+    root.mkdir(parents=True, exist_ok=True)
+    (root / MARKER).write_text("demo artifacts; safe to delete with `make clean-demo`\n", encoding="utf-8")
+    return root
+
+
+def open_store(args, fresh: bool = False) -> tuple[Database, FixtureLoader]:
+    root = data_dir(args.data_dir, fresh)
+    db = open_database(f"sqlite:///{root / 'ucio.sqlite'}")
+    return db, FixtureLoader(db)
+
+
+def ensure_loaded(db: Database, loader: FixtureLoader) -> None:
+    if db.scalar("SELECT COUNT(*) FROM events") == 0:
+        loader.run()
+
+
+def emit(doc, args) -> None:
+    if getattr(args, "json", False):
+        print(json.dumps(doc, indent=1, sort_keys=True, default=str))
+    else:
+        print(doc if isinstance(doc, str) else json.dumps(doc, indent=1, default=str))
+
+
+def short(ts: str | None) -> str:
+    return "—" if ts is None else ts[11:16]
+
+
+# ------------------------------------------------------------------ commands
+def cmd_ingest(args) -> int:
+    db, loader = open_store(args, args.fresh)
+    result = loader.run(packs=None if args.pack == "all" else [args.pack])
+    if args.json:
+        emit(result, args)
+        return 0
+    print(f"ingested fixture pack '{args.pack}' with the fixed demo clock (now = {result['now']})")
+    for step in result["steps"]:
+        report = step.get("report") or {}
+        extra = f" tombstoned={step['tombstoned']}" if step.get("tombstoned") else ""
+        print(f"  {short(step['at'])} {step['tenant']:<13} {step['kind']:<10} {step['file']:<46} accepted={report.get('accepted', '-')}"
+              f" duplicates={report.get('duplicates', '-')} quarantined={report.get('quarantined', '-')}{extra}")
+    print("\ncounts by source (provenance: every row is a recorded synthetic fixture):")
+    for row in db.query("SELECT tenant_id, source, COUNT(*) AS events FROM events GROUP BY tenant_id, source ORDER BY tenant_id, source"):
+        print(f"  {row['tenant_id']:<13} {row['source']:<32} {row['events']:>4} events")
+    for tenant in sorted({s["tenant"] for s in result["steps"]}):
+        view = GraphView(db, tenant, result["now"])
+        by_provider: dict[str, int] = {}
+        for node in view.nodes.values():
+            if node.present:
+                by_provider[node.provider] = by_provider.get(node.provider, 0) + 1
+        print(f"  {tenant}: " + ", ".join(f"{p}={n}" for p, n in sorted(by_provider.items())) + f" | relationships={len(view.edges)}")
+    return 0
+
+
+def cmd_validate(args) -> int:
+    from ucio.validation import load_data, validate_two_phase
+    if args.file:
+        graph = load_data(args.file)
+    else:
+        db, loader = open_store(args)
+        ensure_loaded(db, loader)
+        graph = to_rdf(GraphView(db, args.tenant, loader.clock.now()))
+    report, _ = validate_two_phase(graph)
+    emit(report.as_dict() if args.json else f"conforms: {report.conforms} (phases: {', '.join(report.phases)}; {report.triples_checked} triples)"
+         + "".join(f"\n  - {v.message} [{v.focus_node}]" for v in report.violations), args)
+    return 0 if report.conforms else 1
+
+
+def cmd_query(args) -> int:
+    db, loader = open_store(args)
+    ensure_loaded(db, loader)
+    now = loader.clock.now()
+    if args.what == "cq":
+        params = {k: v for k, v in (("valid_at", args.valid_at), ("known_at", args.known_at)) if v and args.number in (1, 2, 4)}
+        if args.number == 3 and args.valid_at:
+            params["at"] = args.valid_at
+        emit(questions.answer(db, args.tenant, args.number, now=now, **params), args)
+    else:
+        out = service.list_resources(db, args.tenant, args.valid_at or now, args.known_at or now, cls=args.type, provider=args.provider, limit=200)
+        if args.json:
+            emit(out, args)
+        else:
+            for item in out["items"]:
+                print(f"{item['id']}  {item['provider']:<11} {item['class']:<18} {item['label']:<28} owner={item['owner']['status']}")
+            print(f"{out['total']} resources at valid={out['valid_at']} known={out['known_at']}")
+    return 0
+
+
+def cmd_diff(args) -> int:
+    db, loader = open_store(args)
+    ensure_loaded(db, loader)
+    d = service.diff(db, args.tenant, (args.from_valid, args.from_known or args.from_valid), (args.to_valid, args.to_known or args.to_valid))
+    if args.json:
+        emit(d, args)
+        return 0
+    print(f"from valid={short(d['from']['valid_at'])} known={short(d['from']['known_at'])}  to valid={short(d['to']['valid_at'])} known={short(d['to']['known_at'])}")
+    print("summary:", d["summary"])
+    for c in d["changes"]:
+        what = c.get("label") or f"{c.get('subject_label')} —{c.get('predicate')}→ {c.get('object_label')}"
+        print(f"  [{c['reason']:<15}] {c['change']:<7} {c['what']:<12} {what}" + (f"  {c['fields']}" if c.get("fields") else ""))
+    return 0
+
+
+def owner_story(db: Database, tenant: str) -> list[str]:
+    from ..api.questions import _catalog
+    sid = _catalog(tenant, "Microservice", "booking-api")
+    lines = []
+    for valid, known in (("10:15", "10:20"), ("10:15", "10:35")):
+        view = GraphView(db, tenant, f"2026-01-01T{valid}:00Z", f"2026-01-01T{known}:00Z")
+        owner = view.owner(sid)
+        claim = owner["assertions"][0]
+        lines.append(f"owner of {view.label(sid)} at valid {valid}, as known at {known}: {owner['label']}"
+                     f"  (claim {claim['assertion_id']}, effective {short(claim['valid_from'])}, recorded {short(claim['recorded_from'])})")
+    lines.append("both answers are historically correct: the correction was received at 10:30 and is effective from 10:00;"
+                 " the earlier belief is preserved, not overwritten")
+    return lines
+
+
+def cmd_replay(args) -> int:
+    db, loader = open_store(args)
+    ensure_loaded(db, loader)
+    emit("\n".join(owner_story(db, args.tenant)), args)
+    return 0
+
+
+def cmd_explain(args) -> int:
+    db, loader = open_store(args)
+    ensure_loaded(db, loader)
+    if args.what == "assertion":
+        emit(service.assertion_detail(db, args.tenant, args.id), args)
+    elif args.what == "resource":
+        emit(service.resource_detail(db, args.tenant, args.id, loader.clock.now(), loader.clock.now()), args)
+    else:
+        handler = EXPLAINERS.get(args.what)
+        if handler is None:
+            raise SystemExit(f"unknown explanation '{args.what}'; available: assertion, resource, {', '.join(sorted(EXPLAINERS))}")
+        emit(handler(db, args), args)
+    return 0
+
+
+def export_bundle(db: Database, loader: FixtureLoader, tenant: str, out: Path) -> dict:
+    """Write the reproducibility bundle. Later milestones add experiment and decision files via EXPORTERS."""
+    out.mkdir(parents=True, exist_ok=True)
+    files: dict[str, str] = {}
+
+    def put(name: str, content: str | bytes) -> None:
+        path = out / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = content.encode("utf-8") if isinstance(content, str) else content
+        path.write_bytes(data)
+        import hashlib
+        files[name] = "sha256:" + hashlib.sha256(data).hexdigest()
+
+    onto = ontology_dir()
+    for path in sorted(onto.rglob("*")):
+        if path.is_file() and path.suffix in (".ttl", ".jsonld", ".rq", ".yaml", ".md"):
+            put(f"ontology/{path.relative_to(onto)}", path.read_bytes())
+    now = loader.clock.now()
+    view = GraphView(db, tenant, now)
+    snapshot = service.create_snapshot(db, tenant, name="export", as_of=now, known_at=now, now=now)
+    put("graph/snapshot.json", service.canonical_json({"snapshot": snapshot, **view.as_dict()}))
+    graph = to_rdf(view)
+    put("graph/snapshot.nt", "\n".join(sorted(graph.serialize(format="nt").splitlines())) + "\n")
+    ids = sorted({e["assertion_id"] for e in view.edges})
+    put("evidence/manifest.json", service.canonical_json(service.evidence_bundle(db, tenant, ids, now)))
+    put("quality/coverage.json", service.canonical_json(service.quality(db, tenant, now, loader.clock)))
+    for exporter in EXPORTERS:
+        for name, content in exporter(db, loader, tenant).items():
+            put(name, content)
+    manifest = {"contract": "ucio-export", "contract_version": "1.0.0", "generated_at": now, "data_label": "synthetic",
+                "snapshot": snapshot, "files": dict(sorted(files.items()))}
+    (out / "MANIFEST.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return manifest
+
+
+def cmd_export(args) -> int:
+    db, loader = open_store(args)
+    ensure_loaded(db, loader)
+    manifest = export_bundle(db, loader, args.tenant, Path(args.out))
+    emit(manifest if args.json else f"wrote {len(manifest['files'])} files + MANIFEST.json to {args.out} (snapshot {manifest['snapshot']['snapshot_id']})", args)
+    return 0
+
+
+def cmd_projection_rebuild(args) -> int:
+    db, loader = open_store(args)
+    ensure_loaded(db, loader)
+    projector = Projector(db, loader.clock)
+    before = projector.digest()
+    rebuilt = projector.rebuild()
+    verify = projector.verify()
+    emit({"rows": rebuilt["rows"], "digest_before": before, "digest_after": rebuilt["digest"], "identical": before == rebuilt["digest"],
+          "consistent_with_store": verify["consistent"]}, args)
+    return 0 if verify["consistent"] else 1
+
+
+def cmd_serve(args) -> int:
+    import uvicorn
+
+    from ..api.app import create_app
+    if args.host not in ("127.0.0.1", "localhost", "::1") and not args.allow_non_loopback:
+        raise SystemExit("refusing to bind a non-loopback address without --allow-non-loopback (demo identities are not authentication)")
+    root = data_dir(args.data_dir)
+    static = Path(args.static) if args.static else Path(__file__).resolve().parents[3] / "apps" / "web" / "dist"
+    app = create_app(f"sqlite:///{root / 'ucio.sqlite'}", clock=FixedClock("2026-01-01T10:40:00Z"), load_demo=True,
+                     static_dir=static if static.is_dir() else None)
+    print(f"serving on http://{args.host}:{args.port}  (API docs: /v1/docs; web client: {'yes' if static.is_dir() else 'not built — run make setup-web'})")
+    uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
+    return 0
+
+
+EXPLAINERS: dict = {}   # name -> fn(db, args); filled by later milestones (e.g. "why-ten")
+EXPORTERS: list = []    # fn(db, loader, tenant) -> {relative file name: content}
+COMMANDS: list = []     # fn(subparsers, common) registering extra commands
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="aci", description=__doc__)
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--data-dir", default=".demo")
+    common.add_argument("--tenant", default=DEFAULT_TENANT)
+    common.add_argument("--json", action="store_true")
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("ingest", parents=[common], help="load known synthetic fixture packs")
+    p.add_argument("--pack", default="all", choices=["all", "inventory", "catalog", "operations", "owner-correction"])
+    p.add_argument("--fresh", action="store_true")
+    p.set_defaults(fn=cmd_ingest)
+    p = sub.add_parser("validate", parents=[common], help="validate a local RDF file, or the tenant's RDF slice")
+    p.add_argument("file", nargs="?")
+    p.set_defaults(fn=cmd_validate)
+    p = sub.add_parser("query", parents=[common], help="competency questions and inventory")
+    p.add_argument("what", choices=["cq", "resources"])
+    p.add_argument("number", nargs="?", type=int, default=1)
+    p.add_argument("--valid-at")
+    p.add_argument("--known-at")
+    p.add_argument("--type")
+    p.add_argument("--provider")
+    p.set_defaults(fn=cmd_query)
+    p = sub.add_parser("diff", parents=[common], help="changes between two (valid, known) points")
+    p.add_argument("--from-valid", required=True)
+    p.add_argument("--from-known")
+    p.add_argument("--to-valid", required=True)
+    p.add_argument("--to-known")
+    p.set_defaults(fn=cmd_diff)
+    p = sub.add_parser("replay", parents=[common], help="replay the late owner correction")
+    p.set_defaults(fn=cmd_replay)
+    p = sub.add_parser("explain", parents=[common], help="explain an assertion, a resource or a decision")
+    p.add_argument("what")
+    p.add_argument("id", nargs="?")
+    p.set_defaults(fn=cmd_explain)
+    p = sub.add_parser("export", parents=[common], help="write the reproducibility bundle")
+    p.add_argument("--out", required=True)
+    p.set_defaults(fn=cmd_export)
+    p = sub.add_parser("projection-rebuild", parents=[common], help="rebuild the graph read model from the store and verify it")
+    p.set_defaults(fn=cmd_projection_rebuild)
+    p = sub.add_parser("serve", parents=[common], help="serve the API (and the web client if built) on loopback")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8765)
+    p.add_argument("--static")
+    p.add_argument("--allow-non-loopback", action="store_true")
+    p.set_defaults(fn=cmd_serve)
+    for register in COMMANDS:
+        register(sub, common)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

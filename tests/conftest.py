@@ -79,3 +79,16 @@ def demo():
 @pytest.fixture(scope="session")
 def ids():
     return Ids()
+
+
+def auth(token: str = "demo-freight-analyst") -> dict:
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture(scope="session")
+def api():
+    """API over its own fully loaded in-memory store (session-scoped: tests may add proposals, not change inventory)."""
+    from fastapi.testclient import TestClient
+
+    from aci.api.app import create_app
+    return TestClient(create_app(load_demo=True))

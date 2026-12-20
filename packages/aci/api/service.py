@@ -1,0 +1,261 @@
+"""Application services shared by the HTTP API and the CLI. Every function takes the tenant from
+the authenticated caller; none accepts a tenant chosen by request content."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+
+from ucio.identity import opaque_id
+from ucio.temporal import norm_ts
+
+from ..connectors.registry import coverage as mapper_coverage
+from ..graph.projection import Projector
+from ..graph.view import GraphView
+from ..store import metrics
+from ..store.db import Database
+from ..store.history import History
+
+TELEMETRY_ATTRS = {"ready_replicas", "available_replicas", "endpoints_ready", "endpoints_total", "current_replicas",
+                   "desired_replicas", "phase", "ready", "status", "state", "observed_generation"}
+DEPLOYMENT_ATTRS = {"generation", "spec_replicas", "image_digest", "resource_version", "instance_class", "instance_type",
+                    "kubernetes_version", "version"}
+TELEMETRY_PREDICATES = {"calls", "candidateDependsOn"}
+
+
+class NotFound(LookupError):
+    pass
+
+
+def canonical_json(doc) -> str:
+    return json.dumps(doc, sort_keys=True, separators=(",", ":"), default=str)
+
+
+def sha256(doc) -> str:
+    return "sha256:" + hashlib.sha256(canonical_json(doc).encode()).hexdigest()
+
+
+# ---------------------------------------------------------------------------------- resources
+def list_resources(db: Database, tenant: str, valid_at: str, known_at: str, *, provider: str | None = None,
+                   cls: str | None = None, owner: str | None = None, evidence: str | None = None, q: str | None = None,
+                   limit: int = 50, offset: int = 0) -> dict:
+    view = GraphView(db, tenant, valid_at, known_at)
+    items = []
+    for node in sorted(view.nodes.values(), key=lambda n: (n.provider, n.cls, n.label, n.id)):
+        if not node.present:
+            continue
+        if provider and node.provider != provider or cls and node.cls != cls:
+            continue
+        if evidence and evidence not in {s["evidence_kind"] for s in node.sources}:
+            continue
+        if q and q.lower() not in node.label.lower() and q.lower() not in node.native_kind.lower():
+            continue
+        own = view.owner(node.id)
+        if owner and owner not in (own["status"], own["owner"]):
+            continue
+        items.append({**node.as_dict(), "owner": {"status": own["status"], "id": own["owner"], "label": own["label"]}})
+    return {"valid_at": view.valid_at, "known_at": view.known_at, "total": len(items),
+            "items": items[offset:offset + limit], "limit": limit, "offset": offset,
+            "next_offset": offset + limit if offset + limit < len(items) else None}
+
+
+def resource_detail(db: Database, tenant: str, resource_id: str, valid_at: str, known_at: str) -> dict:
+    res = db.one("SELECT resource_id, provider, native_kind, canonical_class, scope, origin FROM resources WHERE tenant_id = ? AND resource_id = ?",
+                 (tenant, resource_id))
+    if res is None:  # also the answer for another tenant's id: existence is not disclosed
+        raise NotFound("resource not found")
+    view = GraphView(db, tenant, valid_at, known_at)
+    node = view.nodes.get(resource_id)
+    history = [{"assertion_id": r["assertion_id"], "kind": r["kind"], "predicate": r["predicate"], "object": r["object_id"],
+                "object_label": view.label(r["object_id"]) if r["object_id"] else None, "subject": r["subject_id"],
+                "valid_from": r["valid_from"], "valid_to": r["valid_to"], "recorded_from": r["recorded_from"],
+                "recorded_to": r["recorded_to"], "evidence_kind": r["evidence_kind"], "source": r["source"],
+                "details": r["value"] if r["kind"] != "state" else None}
+               for r in History(db).subject_history(tenant, resource_id) if r["recorded_from"] <= view.known_at]
+    series = [{"series_id": s["series_id"], "name": s["name"], "unit": s["unit"], "origin": s["origin"]}
+              for s in metrics.list_series(db, tenant, resource_id)]
+    return {"valid_at": view.valid_at, "known_at": view.known_at,
+            "resource": node.as_dict() if node else {"id": resource_id, "class": res["canonical_class"], "provider": res["provider"],
+                                                     "native_kind": res["native_kind"], "origin": res["origin"], "present": False,
+                                                     "label": resource_id, "attributes": {}, "sources": []},
+            "provenance": {"provider": res["provider"], "native_kind": res["native_kind"], "source_scope": res["scope"],
+                           "origin": res["origin"], "native_id": "withheld (kept in authorized storage only)"},
+            "owner": view.owner(resource_id),
+            "relationships": {"outgoing": [view.edge_dict(e) for e in view.out_edges(resource_id)],
+                              "incoming": [view.edge_dict(e) for e in view.in_edges(resource_id)]},
+            "dependencies": [{**d, "provider_label": view.label(d["provider"]), "fallback_label": view.label(d["fallback"]) if d["fallback"] else None}
+                             for d in view.dependencies(resource_id)] if node else [],
+            "metric_series": series, "history": history}
+
+
+# ---------------------------------------------------------------------------------- assertions
+def _event(db: Database, tenant: str, seq: int) -> dict | None:
+    row = db.one("SELECT seq, source, event_id, operation, observed_at, received_at, correlation_id, causation_id, content_hash, envelope "
+                 "FROM events WHERE tenant_id = ? AND seq = ?", (tenant, seq))
+    if row:
+        row["envelope"] = json.loads(row["envelope"])  # stored after allowlisting and redaction
+    return row
+
+
+def assertion_detail(db: Database, tenant: str, assertion_id: str, known_at: str | None = None) -> dict:
+    history = History(db)
+    versions = history.versions(tenant, assertion_id)
+    if not versions:
+        raise NotFound("assertion not found")
+    head = versions[0]
+    lineage = db.query("SELECT DISTINCT assertion_id, object_id, valid_from, valid_to, recorded_from, recorded_to, evidence_kind, source, event_seq "
+                       "FROM assertions WHERE tenant_id = ? AND claim_key = ? ORDER BY recorded_from, valid_from", (tenant, head["claim_key"]))
+    labels = GraphView(db, tenant, known_at or versions[-1]["recorded_from"], known_at or "9999-12-31T00:00:00Z")
+    for row in lineage:
+        row["object_label"] = labels.label(row["object_id"]) if row["object_id"] else None
+    conflicts = db.query("SELECT * FROM conflicts WHERE tenant_id = ? AND (assertion_a = ? OR assertion_b = ?) ORDER BY id",
+                         (tenant, assertion_id, assertion_id))
+    superseded_at = [v["recorded_to"] for v in versions if v["recorded_to"] and v["valid_to"] is None]
+    successors = [r for r in lineage if r["assertion_id"] != assertion_id and r["recorded_from"] >= head["recorded_from"]]
+    explanation = []
+    if superseded_at and successors:
+        s = successors[0]
+        explanation.append(
+            f"Recorded at {head['recorded_from']} as valid from {head['valid_from']} with no end. At {superseded_at[0]} a correction "
+            f"({s['source']}) arrived that is effective from {s['valid_from']}; this claim was trimmed to end there. "
+            "Both the earlier belief and the corrected one stay queryable by knowledge time.")
+    if head["valid_from"] < head["recorded_from"]:
+        explanation.append(f"Learned late: effective {head['valid_from']}, recorded {head['recorded_from']}.")
+    derivation = None
+    if head["evidence_kind"] == "inferred":
+        premises = head["value"].get("premises", [])
+        derivation = {"rule": head["value"].get("rule"), "rule_version": head["value"].get("rule_version"), "premises": premises,
+                      "premises_currently_believed": {p: bool(db.one("SELECT 1 AS x FROM assertions WHERE tenant_id = ? AND assertion_id = ? AND recorded_to IS NULL",
+                                                                     (tenant, p))) for p in premises}}
+    return {"assertion_id": assertion_id, "kind": head["kind"], "predicate": head["predicate"],
+            "subject": head["subject_id"], "subject_label": labels.label(head["subject_id"]),
+            "object": head["object_id"], "object_label": labels.label(head["object_id"]) if head["object_id"] else None,
+            "evidence_kind": head["evidence_kind"], "origin": head["origin"], "source": head["source"], "confidence": head["confidence"],
+            "details": head["value"],
+            "versions": [{"valid_from": v["valid_from"], "valid_to": v["valid_to"], "recorded_from": v["recorded_from"],
+                          "recorded_to": v["recorded_to"]} for v in versions],
+            "evidence": _event(db, tenant, head["event_seq"]), "claim_lineage": lineage, "conflicts": conflicts,
+            "derivation": derivation, "explanation": explanation}
+
+
+def evidence_bundle(db: Database, tenant: str, assertion_ids: list[str], generated_at: str) -> dict:
+    """Self-describing, hash-manifested export of the evidence behind assertions."""
+    items = [assertion_detail(db, tenant, a) for a in assertion_ids]
+    manifest = [{"assertion_id": i["assertion_id"], "digest": sha256(i)} for i in items]
+    return {"contract": "ucio-evidence-bundle", "contract_version": "1.0.0", "tenant_ref": opaque_id("t", tenant), "generated_at": generated_at,
+            "data_label": "synthetic" if all(i["origin"] == "synthetic" for i in items) else "contains real-origin data",
+            "assertions": items, "manifest": manifest, "bundle_digest": sha256(manifest)}
+
+
+# ---------------------------------------------------------------------------------- snapshots and diff
+def create_snapshot(db: Database, tenant: str, *, name: str | None, as_of: str, known_at: str, now: str) -> dict:
+    view = GraphView(db, tenant, as_of, known_at)
+    digest = sha256({"nodes": {n.id: [n.cls, n.attrs, n.present] for n in view.nodes.values()},
+                     "edges": sorted([e["assertion_id"], e["valid_from"], e["valid_to"] or ""] for e in view.edges)})
+    snapshot_id = opaque_id("s", tenant, view.valid_at, view.known_at, digest)
+    head = db.scalar("SELECT MAX(seq) FROM events WHERE tenant_id = ? AND received_at <= ?", (tenant, view.known_at)) or 0
+    if db.one("SELECT 1 AS x FROM snapshots WHERE tenant_id = ? AND snapshot_id = ?", (tenant, snapshot_id)) is None:
+        db.insert("snapshots", {"snapshot_id": snapshot_id, "tenant_id": tenant, "name": name, "as_of": view.valid_at,
+                                "known_at": view.known_at, "head_seq": head, "digest": digest, "created_at": now})
+    return get_snapshot(db, tenant, snapshot_id)
+
+
+def get_snapshot(db: Database, tenant: str, snapshot_id: str) -> dict:
+    row = db.one("SELECT snapshot_id, name, as_of, known_at, head_seq, digest, created_at FROM snapshots WHERE tenant_id = ? AND snapshot_id = ?",
+                 (tenant, snapshot_id))
+    if row is None:
+        raise NotFound("snapshot not found")
+    return row
+
+
+def list_snapshots(db: Database, tenant: str) -> list[dict]:
+    return db.query("SELECT snapshot_id, name, as_of, known_at, head_seq, digest, created_at FROM snapshots WHERE tenant_id = ? ORDER BY created_at, snapshot_id",
+                    (tenant,))
+
+
+def _classify_node(before: dict, after: dict) -> tuple[str, list[str]]:
+    changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+    if any(k in DEPLOYMENT_ATTRS for k in changed):
+        return "deployment", changed
+    if changed and all(k in TELEMETRY_ATTRS for k in changed):
+        return "telemetry", changed
+    return "other", changed
+
+
+def diff(db: Database, tenant: str, a: tuple[str, str], b: tuple[str, str]) -> dict:
+    """Changes from point a=(valid, known) to b=(valid, known), each with a reason category."""
+    va, vb = GraphView(db, tenant, *a), GraphView(db, tenant, *b)
+    changes = []
+
+    def late(row_recorded_from: str, row_valid_from: str) -> bool:
+        # learned after the first snapshot's knowledge time about something effective at or before its valid time
+        return row_recorded_from > va.known_at and row_valid_from <= va.valid_at
+
+    present_a = {i for i, n in va.nodes.items() if n.present}
+    present_b = {i for i, n in vb.nodes.items() if n.present}
+    for nid in sorted(present_b - present_a):
+        n = vb.nodes[nid]
+        is_late = any(late(s["recorded_from"], s["valid_from"]) for s in n.sources)
+        changes.append({"change": "added", "what": "resource", "id": nid, "label": n.label, "class": n.cls,
+                        "reason": "late-correction" if is_late else "deployment"})
+    for nid in sorted(present_a - present_b):
+        n = va.nodes[nid]
+        changes.append({"change": "removed", "what": "resource", "id": nid, "label": n.label, "class": n.cls, "reason": "deployment"})
+    for nid in sorted(present_a & present_b):
+        before, after = va.nodes[nid].attrs, vb.nodes[nid].attrs
+        if before != after:
+            reason, fields = _classify_node(before, after)
+            changes.append({"change": "updated", "what": "resource", "id": nid, "label": vb.nodes[nid].label, "class": vb.nodes[nid].cls,
+                            "reason": reason, "fields": {f: {"from": before.get(f), "to": after.get(f)} for f in fields}})
+    key = lambda e: (e["claim_key"], e["object_id"], canonical_json(e["value"]))  # noqa: E731
+    edges_a, edges_b = {key(e): e for e in va.edges}, {key(e): e for e in vb.edges}
+    for k in sorted(set(edges_b) - set(edges_a)):
+        e = edges_b[k]
+        reason = "late-correction" if late(e["recorded_from"], e["valid_from"]) else ("telemetry" if e["predicate"] in TELEMETRY_PREDICATES else "declared-change")
+        changes.append({"change": "added", "what": "relationship", "reason": reason, **vb.edge_dict(e)})
+    for k in sorted(set(edges_a) - set(edges_b)):
+        e = edges_a[k]
+        superseded = e["recorded_to"] is not None and e["recorded_to"] <= vb.known_at and e["valid_from"] <= va.valid_at \
+            and (e["valid_to"] is None or e["valid_to"] > va.valid_at) and va.valid_at == vb.valid_at
+        replaced_late = any(x["claim_key"] == e["claim_key"] and late(x["recorded_from"], x["valid_from"]) for x in vb.edges)
+        reason = "late-correction" if superseded or replaced_late else ("telemetry" if e["predicate"] in TELEMETRY_PREDICATES else "declared-change")
+        changes.append({"change": "removed", "what": "relationship", "reason": reason, **va.edge_dict(e)})
+    summary: dict[str, int] = {}
+    for c in changes:
+        summary[c["reason"]] = summary.get(c["reason"], 0) + 1
+    return {"from": {"valid_at": va.valid_at, "known_at": va.known_at}, "to": {"valid_at": vb.valid_at, "known_at": vb.known_at},
+            "summary": summary, "changes": changes,
+            "limitations": ["Reason categories are rule-based: deployment = configuration fields changed or a resource appeared/disappeared; "
+                            "telemetry = only runtime-status fields or trace-derived edges changed; late-correction = learned after the first "
+                            "snapshot's knowledge time about a fact effective at or before its valid time."]}
+
+
+# ---------------------------------------------------------------------------------- coverage and quality
+def quality(db: Database, tenant: str, now: str, clock) -> dict:
+    now = norm_ts(now)
+    scans = db.query("SELECT source, scope, native_kind, scan_id, status, started_at, finished_at, last_complete_at, records, detail "
+                     "FROM source_coverage WHERE tenant_id = ? ORDER BY source, native_kind", (tenant,))
+    quarantine = db.query("SELECT source, stage, reason, COUNT(*) AS count, MAX(received_at) AS last_at FROM quarantine WHERE tenant_id = ? "
+                          "GROUP BY source, stage, reason ORDER BY source, reason", (tenant,))
+    conflicts = db.query("SELECT id, claim_key, assertion_a, assertion_b, reason, detected_at, resolution FROM conflicts WHERE tenant_id = ? ORDER BY id", (tenant,))
+    view = GraphView(db, tenant, now)
+    for c in conflicts:
+        subject = c.pop("claim_key").split("|")[0]
+        c["subject"], c["subject_label"] = subject, view.label(subject)
+    return {
+        "as_of": now, "sources": scans,
+        "source_summary": {s: sum(1 for r in scans if r["status"] == s) for s in sorted({r["status"] for r in scans})},
+        "unmapped_kinds": db.query("SELECT source, native_kind, seen, last_seen_at FROM unmapped_kinds WHERE tenant_id = ? ORDER BY source, native_kind", (tenant,)),
+        "quarantine": quarantine, "conflicts": conflicts,
+        "event_id_conflicts": db.scalar("SELECT COUNT(*) FROM event_conflicts WHERE tenant_id = ?", (tenant,)),
+        "unresolved_references": view.unresolved,
+        "metric_freshness": [{"series_id": f["series_id"], "resource_id": f["resource_id"], "resource_label": view.label(f["resource_id"]),
+                              "name": f["name"], "unit": f["unit"], "last_point_at": f["last_point_at"], "age_seconds": f["age_seconds"],
+                              "stale": f["stale"]} for f in metrics.freshness(db, tenant, now)],
+        "projection": Projector(db, clock).lag() | {"consistent": Projector(db, clock).verify()["consistent"]},
+        "mapper_coverage": mapper_coverage(),
+        "live_connectors": {"status": "none", "note": "No live connector exists in this release; all sources are recorded synthetic fixtures."},
+        "counts": History(db).counts(tenant),
+        "events_by_source": db.query("SELECT source, COUNT(*) AS events, MIN(received_at) AS first_at, MAX(received_at) AS last_at FROM events "
+                                     "WHERE tenant_id = ? GROUP BY source ORDER BY source", (tenant,)),
+    }

@@ -1,0 +1,303 @@
+"""HTTP API (brief §12). Versioned under /v1, typed bodies with unknown fields rejected, bounded
+pagination, tenant from the authenticated principal only, request ids and RFC 7807 problem details.
+No endpoint executes caller-supplied SQL, SPARQL updates, file paths or URLs."""
+
+
+import time
+import uuid
+from pathlib import Path
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field
+
+from ucio import __version__ as UCIO_VERSION
+from ucio.jsonld import RemoteContextRefused
+from ucio.temporal import FixedClock, TimestampError, norm_ts
+from ucio.validation import parse_text, validate_two_phase
+from ucio.vocab import deprecations, modules, search_terms
+
+from ..connectors.registry import coverage as mapper_coverage
+from ..graph.view import GraphView
+from ..ingestion.loader import FixtureLoader
+from ..store.db import Database, open_database
+from . import questions, service
+from .auth import AuthError, Principal, require, resolve
+
+MAX_VALIDATION_BYTES = 256 * 1024
+MAX_PAGE = 200
+RATE_LIMIT_PER_MINUTE = 1200
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ValidationRequest(Strict):
+    format: Literal["turtle", "json-ld"] = "turtle"
+    content: str = Field(max_length=MAX_VALIDATION_BYTES)
+
+
+class IngestionRequest(Strict):
+    pack: Literal["inventory", "catalog", "operations", "owner-correction", "all"]
+    until: str | None = None
+
+
+class SnapshotRequest(Strict):
+    name: str | None = Field(default=None, max_length=80)
+    as_of: str | None = None
+    known_at: str | None = None
+
+
+class Problem(Exception):
+    def __init__(self, status: int, title: str, detail: str = "", **extra):
+        self.status, self.title, self.detail, self.extra = status, title, detail, extra
+
+
+class AppState:
+    def __init__(self, db: Database, clock, auth_mode: str):
+        self.db, self.clock, self.auth_mode = db, clock, auth_mode
+        self.loader = FixtureLoader(db, clock if isinstance(clock, FixedClock) else None)
+        self.rate: dict[tuple[str, int], int] = {}
+        self.idempotency: dict[tuple[str, str], dict] = {}
+
+
+def problem_response(request: Request, status: int, title: str, detail: str = "", **extra) -> JSONResponse:
+    body = {"type": f"https://example.org/ucio/problems/{title.lower().replace(' ', '-')}", "title": title, "status": status,
+            "detail": detail, "instance": request.url.path, "request_id": getattr(request.state, "request_id", None), **extra}
+    return JSONResponse(body, status_code=status, media_type="application/problem+json",
+                        headers={"X-Request-ID": body["request_id"] or ""})
+
+
+def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False, auth_mode: str = "demo",
+               static_dir: str | Path | None = None, db: Database | None = None) -> FastAPI:
+    database = db or open_database(db_url)
+    state = AppState(database, clock or FixedClock("2026-01-01T10:40:00Z"), auth_mode)
+    if load_demo and database.scalar("SELECT COUNT(*) FROM events") == 0:
+        state.loader.run()
+    app = FastAPI(title="Applied Insight Autonomous Cloud Intelligence Platform — UCIO API", version=UCIO_VERSION,
+                  description="Offline, synthetic-data release. No endpoint contacts a cloud provider or cluster.",
+                  docs_url="/v1/docs", openapi_url="/v1/openapi.json", redoc_url=None)
+    app.state.aci = state
+
+    @app.middleware("http")
+    async def request_context(request: Request, call_next):
+        request.state.request_id = request.headers.get("X-Request-ID", "")[:64] or uuid.uuid4().hex
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request.state.request_id
+        response.headers["Cache-Control"] = "no-store"  # responses are tenant-scoped: never cache them in shared caches
+        return response
+
+    @app.exception_handler(Problem)
+    async def on_problem(request: Request, exc: Problem):
+        return problem_response(request, exc.status, exc.title, exc.detail, **exc.extra)
+
+    @app.exception_handler(AuthError)
+    async def on_auth(request: Request, exc: AuthError):
+        return problem_response(request, exc.status, {401: "Unauthenticated", 403: "Forbidden"}.get(exc.status, "Unavailable"), exc.detail)
+
+    @app.exception_handler(service.NotFound)
+    async def on_not_found(request: Request, exc: service.NotFound):
+        return problem_response(request, 404, "Not found", str(exc))
+
+    @app.exception_handler(RequestValidationError)
+    async def on_invalid(request: Request, exc: RequestValidationError):
+        errors = [{"field": ".".join(str(p) for p in e["loc"]), "problem": e["type"]} for e in exc.errors()]
+        return problem_response(request, 422, "Invalid request", "request does not match the schema", errors=errors)
+
+    @app.exception_handler(TimestampError)
+    async def on_time(request: Request, exc: TimestampError):
+        return problem_response(request, 400, "Invalid timestamp", str(exc))
+
+    def principal(request: Request, authorization: Annotated[str | None, Header()] = None) -> Principal:
+        who = resolve(authorization, state.auth_mode)
+        bucket = (who.tenant_id, int(time.monotonic() // 60))
+        state.rate[bucket] = state.rate.get(bucket, 0) + 1
+        if state.rate[bucket] > RATE_LIMIT_PER_MINUTE:
+            raise Problem(429, "Quota exceeded", "per-tenant request quota exceeded; retry in the next minute")
+        request.state.principal = who
+        return who
+
+    Who = Annotated[Principal, Depends(principal)]
+
+    def times(valid_at: str | None, known_at: str | None) -> tuple[str, str]:
+        now = state.clock.now()
+        return norm_ts(valid_at) if valid_at else now, norm_ts(known_at) if known_at else now
+
+    v1 = APIRouter(prefix="/v1")
+
+    @v1.get("/health", tags=["meta"])
+    def health():
+        return {"status": "ok", "version": UCIO_VERSION, "mode_default": "advise", "live_connectors": "none"}
+
+    @v1.get("/me", tags=["meta"])
+    def me(who: Who):
+        return {"tenant": who.tenant_id, "actor": who.actor, "roles": list(who.roles), "kind": who.kind,
+                "identity_note": "demo identity (synthetic tenant); not an authentication mechanism"}
+
+    @v1.get("/time", tags=["meta"])
+    def clock_info(who: Who):
+        fixed = isinstance(state.clock, FixedClock)
+        marks = sorted({s["at"] for s in state.loader.steps(tenants=[who.tenant_id])}) if fixed else []
+        return {"now": state.clock.now(), "clock": "fixed demo clock (not live)" if fixed else "system", "timeline_marks": marks}
+
+    # ---------------------------------------------------------------- ontology
+    @v1.get("/ontology/terms", tags=["ontology"])
+    def ontology_terms(who: Who, q: str = Query("", max_length=80), kind: Literal["class", "relation", "property", "individual"] | None = None,
+                       include_deprecated: bool = True, limit: int = Query(50, ge=1, le=MAX_PAGE), offset: int = Query(0, ge=0)):
+        found = search_terms(q, kind=kind, include_deprecated=include_deprecated)
+        coverage_by_class: dict[str, list[dict]] = {}
+        for row in mapper_coverage():
+            coverage_by_class.setdefault(row["canonical_class"], []).append({"provider": row["provider"], "native_kind": row["native_kind"], "status": row["status"]})
+        items = [t.as_dict() | {"provider_mappings": coverage_by_class.get(t.name, [])} for t in found[offset:offset + limit]]
+        return {"total": len(found), "limit": limit, "offset": offset, "items": items,
+                "next_offset": offset + limit if offset + limit < len(found) else None}
+
+    @v1.get("/ontology/modules", tags=["ontology"])
+    def ontology_modules(who: Who):
+        return {"version": UCIO_VERSION, "modules": modules(), "deprecations": deprecations()}
+
+    @v1.get("/ontology/mappings", tags=["ontology"])
+    def ontology_mappings(who: Who):
+        return {"mapper_coverage": mapper_coverage(), "note": "Mapper coverage is fixture-tested. No live connector is verified."}
+
+    @v1.post("/validation", tags=["ontology"])
+    def validation(body: ValidationRequest, who: Who):
+        """Validate a bounded local payload. Nothing is persisted; remote contexts and imports are refused."""
+        try:
+            graph = parse_text(body.content, "json-ld" if body.format == "json-ld" else "turtle")
+        except RemoteContextRefused as exc:
+            raise Problem(400, "Remote context refused", str(exc)) from exc
+        except Exception as exc:  # parser errors are reported, never the payload
+            raise Problem(400, "Unparseable payload", type(exc).__name__ + ": " + str(exc)[:200]) from exc
+        report, _ = validate_two_phase(graph)
+        return report.as_dict() | {"persisted": False}
+
+    # ---------------------------------------------------------------- ingestion
+    @v1.post("/ingestions", tags=["ingestion"], status_code=201)
+    def ingestions(body: IngestionRequest, who: Who, idempotency_key: Annotated[str | None, Header(max_length=100)] = None):
+        """Import a known fixture pack for the caller's tenant. Replays are no-ops (events are idempotent)."""
+        require(who, "operator")
+        if not isinstance(state.clock, FixedClock):
+            raise Problem(409, "Fixture ingestion disabled", "fixture packs need the fixed demo clock")
+        key = (who.tenant_id, idempotency_key or "")
+        if idempotency_key and key in state.idempotency:
+            return state.idempotency[key] | {"idempotent_replay": True}
+        now = state.clock.now()
+        result = state.loader.run(packs=None if body.pack == "all" else [body.pack], tenants=[who.tenant_id], until=body.until, set_now=False)
+        state.clock.set(now)
+        summary = {"pack": body.pack, "tenant": who.tenant_id, "steps": [
+            {"at": s["at"], "kind": s["kind"], "file": s["file"], "coverage": s.get("coverage"), "tombstoned": s.get("tombstoned"),
+             "report": {k: s["report"][k] for k in ("received", "accepted", "duplicates", "conflicts", "quarantined", "quarantine_reasons", "redaction")} if s.get("report") else None,
+             "stats": s.get("stats")} for s in result["steps"]], "inference": result["inference"].get(who.tenant_id),
+            "projected_outbox_rows": result["projected_outbox_rows"], "idempotent_replay": False}
+        if idempotency_key:
+            state.idempotency[key] = summary
+        return summary
+
+    # ---------------------------------------------------------------- resources and graph
+    @v1.get("/resources", tags=["graph"])
+    def resources(who: Who, provider: str | None = Query(None, max_length=40), type: str | None = Query(None, max_length=60),
+                  owner: str | None = Query(None, max_length=60), evidence: Literal["observed", "declared"] | None = None,
+                  q: str | None = Query(None, max_length=80), valid_at: str | None = None, known_at: str | None = None,
+                  limit: int = Query(50, ge=1, le=MAX_PAGE), offset: int = Query(0, ge=0)):
+        va, ka = times(valid_at, known_at)
+        return service.list_resources(state.db, who.tenant_id, va, ka, provider=provider, cls=type, owner=owner, evidence=evidence,
+                                      q=q, limit=limit, offset=offset)
+
+    @v1.get("/resources/{resource_id}", tags=["graph"])
+    def resource(resource_id: str, who: Who, valid_at: str | None = None, known_at: str | None = None):
+        return service.resource_detail(state.db, who.tenant_id, resource_id, *times(valid_at, known_at))
+
+    @v1.get("/graph/neighborhood", tags=["graph"])
+    def neighborhood(who: Who, center: str = Query(max_length=60), depth: int = Query(1, ge=0, le=4), valid_at: str | None = None,
+                     known_at: str | None = None, limit: int = Query(150, ge=1, le=400)):
+        view = GraphView(state.db, who.tenant_id, *times(valid_at, known_at))
+        if state.db.one("SELECT 1 AS x FROM resources WHERE tenant_id = ? AND resource_id = ?", (who.tenant_id, center)) is None:
+            raise service.NotFound("resource not found")
+        return view.neighborhood(center, depth, limit) | {"center": center, "depth": depth, "owner": view.owner(center)}
+
+    @v1.get("/graph/impact", tags=["graph"])
+    def impact(who: Who, unavailable: Annotated[list[str], Query(max_length=20)] = [], valid_at: str | None = None, known_at: str | None = None):  # noqa: B006
+        """What-if: state of each business capability if the listed resources were unavailable. Nothing is written."""
+        view = GraphView(state.db, who.tenant_id, *times(valid_at, known_at))
+        unknown = [u for u in unavailable if u not in view.nodes]
+        if unknown:
+            raise service.NotFound("resource not found")
+        return {"valid_at": view.valid_at, "known_at": view.known_at, "unavailable": [{"id": u, "label": view.label(u)} for u in unavailable],
+                "capabilities": view.impact(set(unavailable)),
+                "limitations": ["Structural evaluation of declared dependencies; capacity effects need the twin."]}
+
+    @v1.get("/assertions/{assertion_id}", tags=["graph"])
+    def assertion(assertion_id: str, who: Who):
+        return service.assertion_detail(state.db, who.tenant_id, assertion_id)
+
+    @v1.get("/assertions/{assertion_id}/evidence", tags=["graph"])
+    def assertion_evidence(assertion_id: str, who: Who):
+        """Authorized export: a hash-manifested evidence bundle for one claim."""
+        return service.evidence_bundle(state.db, who.tenant_id, [assertion_id], state.clock.now())
+
+    @v1.post("/snapshots", tags=["history"], status_code=201)
+    def snapshot_create(body: SnapshotRequest, who: Who):
+        va, ka = times(body.as_of, body.known_at)
+        return service.create_snapshot(state.db, who.tenant_id, name=body.name, as_of=va, known_at=ka, now=state.clock.now())
+
+    @v1.get("/snapshots", tags=["history"])
+    def snapshot_list(who: Who):
+        return {"items": service.list_snapshots(state.db, who.tenant_id)}
+
+    @v1.get("/snapshots/diff", tags=["history"])
+    def snapshot_diff(who: Who, from_snapshot: str | None = None, to_snapshot: str | None = None, from_valid: str | None = None,
+                      from_known: str | None = None, to_valid: str | None = None, to_known: str | None = None):
+        def point(snapshot_id, valid, known):
+            if snapshot_id:
+                snap = service.get_snapshot(state.db, who.tenant_id, snapshot_id)
+                return snap["as_of"], snap["known_at"]
+            if not valid:
+                raise Problem(400, "Missing time", "give a snapshot id or a valid time for both sides of the diff")
+            return norm_ts(valid), norm_ts(known or valid)
+        return service.diff(state.db, who.tenant_id, point(from_snapshot, from_valid, from_known), point(to_snapshot, to_valid, to_known))
+
+    @v1.get("/quality", tags=["quality"])
+    def quality(who: Who):
+        return service.quality(state.db, who.tenant_id, state.clock.now(), state.clock)
+
+    @v1.get("/questions", tags=["questions"])
+    def question_list(who: Who):
+        return {"items": [{"id": n, "question": text} for n, (text, _) in sorted(questions.QUESTIONS.items())]}
+
+    @v1.get("/questions/{number}", tags=["questions"])
+    def question(number: int, who: Who, valid_at: str | None = None, known_at: str | None = None, at: str | None = None):
+        params = {}
+        if number in (1, 2, 4):
+            params = {"valid_at": valid_at, "known_at": known_at}
+        elif number == 3 and at:
+            params = {"at": at}
+        return questions.answer(state.db, who.tenant_id, number, now=state.clock.now(), **params)
+
+    app.include_router(v1)
+    app.state.router_v1 = v1
+    for extend in EXTENSIONS:
+        extend(app, state, Who, Problem)
+
+    if static_dir and Path(static_dir).is_dir():
+        root = Path(static_dir)
+        if (root / "assets").is_dir():
+            app.mount("/assets", StaticFiles(directory=root / "assets"), name="assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def spa(path: str):
+            if path.startswith("v1/"):
+                raise service.NotFound("unknown endpoint")
+            candidate = (root / path).resolve()
+            if path and candidate.is_file() and root.resolve() in candidate.parents:
+                return FileResponse(candidate)
+            return FileResponse(root / "index.html")
+    return app
+
+
+# Later milestones register their routers here (twin, optimizer, governance) to keep this module small.
+EXTENSIONS: list = []

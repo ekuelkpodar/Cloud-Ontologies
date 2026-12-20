@@ -3,7 +3,6 @@
 import json
 
 import pytest
-from tests.conftest import A, B, Ids, T
 
 from aci.connectors import billing, kubernetes, otel, terraform
 from aci.connectors.collect import Collector, RecordedTransport
@@ -13,6 +12,7 @@ from aci.graph.rdf import to_rdf
 from aci.graph.view import GraphView
 from aci.ingestion.pipeline import IngestContext
 from aci.store import metrics
+from tests.conftest import A, B, Ids, T
 from ucio.paths import fixtures_dir
 from ucio.query import select
 from ucio.validation import validate_two_phase
