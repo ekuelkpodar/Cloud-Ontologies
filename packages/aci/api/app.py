@@ -270,13 +270,25 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         return {"items": [{"id": n, "question": text} for n, (text, _) in sorted(questions.QUESTIONS.items())]}
 
     @v1.get("/questions/{number}", tags=["questions"])
-    def question(number: int, who: Who, valid_at: str | None = None, known_at: str | None = None, at: str | None = None):
+    def question(number: int, who: Who, valid_at: str | None = None, known_at: str | None = None, at: str | None = None,
+                 scenario_id: Annotated[str | None, Query(max_length=80)] = None, decision_id: Annotated[str | None, Query(max_length=80)] = None,
+                 seeds: Annotated[str | None, Query(max_length=40, pattern=r"^[0-9,]+$")] = None,
+                 burst_rps: Annotated[float | None, Query(ge=0, le=2000)] = None, burst_seconds: Annotated[float | None, Query(ge=1, le=3600)] = None):
         params = {}
         if number in (1, 2, 4):
             params = {"valid_at": valid_at, "known_at": known_at}
         elif number == 3 and at:
             params = {"at": at}
-        return questions.answer(state.db, who.tenant_id, number, now=state.clock.now(), **params)
+        elif number == 14:
+            params = {k: v for k, v in (("burst_rps", burst_rps), ("burst_seconds", burst_seconds)) if v is not None}
+        elif number == 15:
+            params = {"scenario_id": scenario_id} | ({"seeds": seeds} if seeds else {})
+        elif number in (16, 17):
+            params = {"decision_id": decision_id}
+        try:
+            return questions.answer(state.db, who.tenant_id, number, now=state.clock.now(), **params)
+        except ValueError as exc:
+            raise Problem(422, "Invalid request", str(exc)[:200]) from exc
 
     app.include_router(v1)
     app.state.router_v1 = v1
@@ -301,3 +313,7 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
 
 # Later milestones register their routers here (twin, optimizer, governance) to keep this module small.
 EXTENSIONS: list = []
+
+from .routes_ops import extend as _extend_ops  # noqa: E402 — registered after EXTENSIONS exists
+
+EXTENSIONS.append(_extend_ops)

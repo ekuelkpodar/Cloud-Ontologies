@@ -1,0 +1,286 @@
+"""Twin, optimizer, governance and capability endpoints (M4–M6). Registered through app.EXTENSIONS."""
+
+
+from typing import Annotated
+
+from fastapi import Header, Response
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from ..agent import capabilities
+from ..governance import policy as pol
+from ..governance import service as gov
+from ..twin import config as twin_config
+from ..twin import experiments, plans, scenario
+from ..twin import forecast as fc
+from ..twin.des import INTERVENTIONS
+from . import service
+from .auth import require
+
+MAX_EXPERIMENTS_PER_TENANT = 500
+
+
+class _Body(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ScenarioRequest(_Body):
+    name: str = Field(min_length=1, max_length=80)
+    snapshot_id: str | None = Field(default=None, max_length=80)
+    parent_id: str | None = Field(default=None, max_length=80)
+    overrides: dict = Field(default_factory=dict)
+    interventions: list[dict] = Field(default_factory=list, max_length=20)
+
+
+class ForecastRequest(_Body):
+    horizon_s: int = Field(default=900, ge=15, le=3600)
+    model: str | None = Field(default=None, pattern=r"^(last-value|seasonal-naive|moving-average)$")
+    lag_steps: int = Field(default=0, ge=0, le=40)
+
+
+class ExperimentRequest(_Body):
+    scenario_id: str = Field(max_length=80)
+    kind: str = Field(default="run", pattern=r"^(run|benchmark|plan-comparison)$")
+    controller: str | None = Field(default=None, pattern=r"^(fixed|reactive|forecast|mpc)$")
+    seed: int | None = Field(default=None, ge=0, le=2**31 - 1)
+    seeds: list[int] | None = Field(default=None, max_length=experiments.MAX_SEEDS)
+    overrides: dict | None = None
+    interventions: list[dict] | None = Field(default=None, max_length=20)
+    weights: dict | None = None
+    candidates: list[dict] | None = Field(default=None, max_length=plans.MAX_CANDIDATES)
+
+
+class CompareRequest(_Body):
+    scenario_id: str = Field(max_length=80)
+    seeds: list[int] | None = Field(default=None, max_length=5)
+    weights: dict | None = None
+    candidates: list[dict] | None = Field(default=None, max_length=plans.MAX_CANDIDATES)
+    wait_seconds: float = Field(default=25.0, ge=0, le=30)
+
+
+class GovernanceUpdate(_Body):
+    mode: str | None = Field(default=None, max_length=20)
+    kill_switch: bool | None = None
+
+
+class ReviewRequest(_Body):
+    decision: str = Field(pattern=r"^(approve|reject)$")
+    digest: str = Field(max_length=80)
+
+
+class InjectRequest(_Body):
+    fault: dict | None = None
+    controllers: list[str] | None = Field(default=None, max_length=5)
+    redeploy: bool = False
+
+
+class CapabilityCall(_Body):
+    arguments: dict = Field(default_factory=dict)
+
+
+def extend(app, state, Who, Problem):   # noqa: N803 — names follow app.py
+    state.runner = experiments.Runner(state.db, state.clock)
+    state.gov = gov.Governance(state.db, state.clock)
+    state.agent_calls = {}
+
+    def guarded(fn):
+        """Translate domain refusals into problem details. Nothing leaks beyond the message written for the caller."""
+        try:
+            return fn()
+        except gov.Refused as exc:
+            raise Problem(exc.status, "Refused", exc.detail, code=exc.code) from exc
+        except twin_config.ConfigError as exc:
+            raise Problem(422, "Invalid twin request", str(exc)) from exc
+        except service.Conflict as exc:
+            raise Problem(409, "Conflict", str(exc)) from exc
+        except ValidationError as exc:
+            raise Problem(422, "Invalid request", "request does not match the schema",
+                          errors=[{"field": ".".join(str(p) for p in e["loc"]), "problem": e["type"]} for e in exc.errors()]) from exc
+        except ValueError as exc:
+            raise Problem(422, "Invalid request", str(exc)[:200]) from exc
+
+    # ----------------------------------------------------------------------------- twin
+    @app.get("/v1/twin/reference", tags=["twin"])
+    def twin_reference(who: Who):
+        ref = twin_config.reference_config()
+        return {"model_version": twin_config.MODEL_VERSION, "config": ref, "config_digest": twin_config.digest(ref),
+                "editable": {k: {"type": t.__name__, "minimum": lo, "maximum": hi} for k, (t, lo, hi) in twin_config.ALLOWED_OVERRIDES.items()},
+                "editable_enums": {k: sorted(v) for k, v in twin_config.ENUM_OVERRIDES.items()}, "interventions": sorted(INTERVENTIONS),
+                "calibration": ref["calibration"], "data_label": "synthetic laboratory defaults (not measured)"}
+
+    @app.post("/v1/scenarios", tags=["twin"], status_code=201)
+    def scenario_create(body: ScenarioRequest, who: Who):
+        """Immutable copy-on-write fork of a named snapshot (or of another scenario). Identical requests return the same scenario."""
+        return guarded(lambda: scenario.create(state.db, who.tenant_id, who.actor, name=body.name, now=state.clock.now(),
+                                               snapshot_id=body.snapshot_id, parent_id=body.parent_id, overrides=body.overrides,
+                                               interventions=body.interventions))
+
+    @app.get("/v1/scenarios", tags=["twin"])
+    def scenario_list(who: Who):
+        return {"items": scenario.list_scenarios(state.db, who.tenant_id)}
+
+    @app.get("/v1/scenarios/{scenario_id}", tags=["twin"])
+    def scenario_get(scenario_id: str, who: Who):
+        return scenario.resolve(state.db, who.tenant_id, scenario_id)
+
+    def _history(who):
+        now = state.clock.now()
+        return experiments.demand_history(state.db, who.tenant_id, {"as_of": "9999-01-01T00:00:00Z", "known_at": now}, 15.0)
+
+    @app.post("/v1/forecasts", tags=["twin"])
+    def forecast_create(body: ForecastRequest, who: Who):
+        """Point and interval demand forecast from what is known now. Nothing is stored."""
+        history = _history(who)
+        if not history["available"]:
+            return {"status": "unknown", "reason": history.get("reason", "no demand history"), "points": []}
+        out = guarded(lambda: fc.forecast(history["values"], step_s=15.0, horizon_s=float(body.horizon_s), model=body.model, lag_steps=body.lag_steps))
+        recent = [{"ts": None, "value": v} for v in history["values"][-80:]]
+        return out | {"vintage": {"created_at": state.clock.now(), "last_observation_at": history["last_ts"], "series_id": history["series_id"],
+                                  "unit": history["unit"], "origin": history["origin"]},
+                      "recent_observations": {"step_s": 15.0, "ends_at": history["last_ts"], "values": [r["value"] for r in recent]},
+                      "note": "A forecast of demand only. It does not predict the effect of an intervention."}
+
+    @app.get("/v1/forecasts/evaluation", tags=["twin"])
+    def forecast_evaluation(who: Who, lag_steps: int = 0):
+        history = _history(who)
+        if not history["available"]:
+            return {"status": "unknown", "reason": "no demand history"}
+        if not 0 <= lag_steps <= 40:
+            raise Problem(422, "Invalid request", "lag_steps must be in [0, 40]")
+        return fc.evaluate(history["values"], step_s=15.0, lag_steps=lag_steps) | {"series_id": history["series_id"], "origin": history["origin"]}
+
+    # ----------------------------------------------------------------------- experiments
+    def _submit(who, scenario_id, kind, request, key):
+        if state.db.scalar("SELECT COUNT(*) FROM experiments WHERE tenant_id = ?", (who.tenant_id,)) >= MAX_EXPERIMENTS_PER_TENANT:
+            raise Problem(429, "Quota exceeded", "the per-tenant experiment quota is used up")
+        return guarded(lambda: state.runner.submit(who.tenant_id, who.actor, scenario_id=scenario_id, kind=kind, request=request, idempotency_key=key))
+
+    @app.post("/v1/experiments", tags=["twin"], status_code=202)
+    def experiment_create(body: ExperimentRequest, who: Who, idempotency_key: Annotated[str | None, Header(max_length=100)] = None):
+        """Queue an asynchronous run. Returns 202 with the job; poll GET /v1/experiments/{id}. The same Idempotency-Key
+        with the same body returns the same job; with a different body it is a 409."""
+        fields = {"run": ("controller", "seed", "overrides", "interventions"), "benchmark": ("seeds", "overrides", "interventions"),
+                  "plan-comparison": ("seeds", "weights", "candidates", "overrides", "interventions")}[body.kind]
+        given = body.model_dump(exclude_none=True, exclude={"scenario_id", "kind"})
+        if set(given) - set(fields):
+            raise Problem(422, "Invalid twin request", f"fields {sorted(set(given) - set(fields))} do not apply to a {body.kind} experiment")
+        return _submit(who, body.scenario_id, body.kind, given, idempotency_key)
+
+    @app.get("/v1/experiments", tags=["twin"])
+    def experiment_list(who: Who, limit: int = 50):
+        return {"items": experiments.list_experiments(state.db, who.tenant_id, limit)}
+
+    @app.get("/v1/experiments/{experiment_id}", tags=["twin"])
+    def experiment_get(experiment_id: str, who: Who, series: bool = True):
+        return experiments.get(state.db, who.tenant_id, experiment_id, include_series=series)
+
+    @app.post("/v1/experiments/{experiment_id}/cancel", tags=["twin"])
+    def experiment_cancel(experiment_id: str, who: Who):
+        return state.runner.cancel(who.tenant_id, experiment_id)
+
+    @app.post("/v1/experiments/{experiment_id}/replay", tags=["twin"])
+    def experiment_replay(experiment_id: str, who: Who):
+        """Recompute a single-run experiment from its manifest and compare digests. Larger kinds: `aci simulate --replay`."""
+        exp = experiments.get(state.db, who.tenant_id, experiment_id)
+        if exp["status"] != "succeeded":
+            raise Problem(409, "Conflict", "only a succeeded experiment can be replayed")
+        if exp["kind"] != "run":
+            raise Problem(409, "Conflict", "replay over HTTP is limited to single runs; use the CLI for benchmarks and plan comparisons")
+        history = experiments.demand_history(state.db, who.tenant_id, exp["manifest"]["snapshot"], 15.0)
+        out = experiments.replay(exp["manifest"], history["values"])
+        return {"experiment_id": experiment_id, "stored_result_digest": exp["manifest"]["result_digest"], "replayed_result_digest": out["result_digest"],
+                "matches": out["matches"], "tolerance": "exact (bit-identical JSON)"}
+
+    @app.post("/v1/plans/compare", tags=["optimizer"])
+    def plans_compare(body: CompareRequest, who: Who, response: Response, idempotency_key: Annotated[str | None, Header(max_length=100)] = None):
+        """Feasible alternatives, trade-offs and rejected options. Runs as a job: 200 with the result when it finishes
+        within wait_seconds, otherwise 202 with the job to poll."""
+        request = body.model_dump(exclude_none=True, exclude={"scenario_id", "wait_seconds"})
+        job = _submit(who, body.scenario_id, "plan-comparison", request, idempotency_key)
+        state.runner.wait(job["experiment_id"], body.wait_seconds)
+        job = experiments.get(state.db, who.tenant_id, job["experiment_id"])
+        if job["status"] in ("queued", "running"):
+            response.status_code = 202
+        return job
+
+    @app.get("/v1/explanations/replica-rejection", tags=["optimizer"])
+    def replica_rejection(who: Who, scenario_id: str, replicas: int = 10, workers_known: bool = True):
+        if not 0 <= replicas <= 50:
+            raise Problem(422, "Invalid request", "replicas must be in [0, 50]")
+        return capabilities.explain_replica_rejection(state.db, who.tenant_id, scenario_id, replicas, workers_known)
+
+    # ------------------------------------------------------------------------ governance
+    @app.get("/v1/governance", tags=["governance"])
+    def governance_get(who: Who):
+        policy = pol.tenant_policy(who.tenant_id)
+        targets = [gov.target_state(state.db, who.tenant_id, r["target_uid"]) for r in
+                   state.db.query("SELECT target_uid FROM sim_targets WHERE tenant_id = ? ORDER BY target_uid", (who.tenant_id,))]
+        return {"settings": gov.get_settings(state.db, who.tenant_id), "modes": [{"mode": m, "permits": gov.MODE_PERMITS[m]} for m in gov.MODES],
+                "policy": None if policy is None else {k: policy[k] for k in ("policy_version", "allowed_operations", "required_approvals",
+                                                                              "proposal_ttl_seconds", "cooldown_seconds", "max_actions_per_hour",
+                                                                              "max_snapshot_age_seconds", "max_metric_age_seconds", "lab_profile_enabled")},
+                "policy_engine": state.gov.engine.engine, "executor": "simulated", "executor_calls": state.gov.executor.calls,
+                "simulated_targets": targets, "production_execution": "not available in this release"}
+
+    @app.put("/v1/governance", tags=["governance"])
+    def governance_put(body: GovernanceUpdate, who: Who):
+        """Change the tenant's mode or kill switch. Human operators only; lab modes are refused."""
+        return guarded(lambda: gov.set_settings(state.db, who, state.clock.now(), mode=body.mode, kill_switch=body.kill_switch))
+
+    @app.post("/v1/proposals", tags=["governance"], status_code=201)
+    def proposal_create(body: gov.ProposalRequest, who: Who, idempotency_key: Annotated[str | None, Header(max_length=100)] = None):
+        """Typed recommendation. Never dispatched automatically. Unknown fields are rejected; bounds cannot be widened."""
+        if idempotency_key and not body.idempotency_key:
+            body = body.model_copy(update={"idempotency_key": idempotency_key})
+        return guarded(lambda: state.gov.propose(who, body))
+
+    @app.get("/v1/proposals", tags=["governance"])
+    def proposal_list(who: Who, limit: int = 50):
+        return {"items": state.gov.list(who, limit)}
+
+    @app.get("/v1/proposals/{proposal_id}", tags=["governance"])
+    def proposal_get(proposal_id: str, who: Who):
+        return state.gov.get(who, proposal_id)
+
+    @app.post("/v1/proposals/{proposal_id}/review", tags=["governance"])
+    def proposal_review(proposal_id: str, body: ReviewRequest, who: Who):
+        """Independent review bound to the plan digest. Authors and agents cannot approve."""
+        return guarded(lambda: state.gov.review(who, proposal_id, decision=body.decision, digest=body.digest))
+
+    @app.post("/v1/proposals/{proposal_id}/execute", tags=["governance"])
+    def proposal_execute(proposal_id: str, who: Who, idempotency_key: Annotated[str | None, Header(max_length=120)] = None):
+        """Authorized simulated action only. Requires a one-time Idempotency-Key; a repeated request never dispatches again."""
+        return guarded(lambda: state.gov.execute(who, proposal_id, idempotency_key=idempotency_key or ""))
+
+    @app.post("/v1/proposals/{proposal_id}/resume", tags=["governance"])
+    def proposal_resume(proposal_id: str, who: Who):
+        return guarded(lambda: state.gov.resume(who, proposal_id))
+
+    @app.post("/v1/proposals/{proposal_id}/cancel", tags=["governance"])
+    def proposal_cancel(proposal_id: str, who: Who):
+        return guarded(lambda: state.gov.cancel(who, proposal_id))
+
+    @app.get("/v1/decisions/{decision_id}", tags=["governance"])
+    def decision_get(decision_id: str, who: Who):
+        return state.gov.decision(who, decision_id)
+
+    @app.post("/v1/simulated-environment/{target_uid}/inject", tags=["governance"])
+    def sim_inject(target_uid: str, body: InjectRequest, who: Who):
+        """Change the isolated synthetic environment (fault, competing controller, new deployment). Simulated mode only."""
+        return guarded(lambda: gov.inject(state.db, who, target_uid, fault=body.fault, controllers=body.controllers, redeploy=body.redeploy))
+
+    # ---------------------------------------------------------------------- capabilities
+    @app.get("/v1/capabilities", tags=["agent"])
+    def capability_list(who: Who):
+        return capabilities.describe()
+
+    @app.post("/v1/capabilities/{name}", tags=["agent"])
+    def capability_call(name: str, body: CapabilityCall, who: Who):
+        """Typed, tenant-scoped, budgeted call. No model is involved; results are data."""
+        key = (who.tenant_id, who.actor)
+        session = state.agent_calls.get(key)
+        if session is None:
+            session = state.agent_calls[key] = capabilities.Session(state.db, state.clock, who, state.gov,
+                                                                    experiments.Runner(state.db, state.clock, synchronous=True))
+        session.who = who
+        require(who, capabilities.CAPABILITIES[name][1]) if name in capabilities.CAPABILITIES else None
+        return guarded(lambda: session.call(name, body.arguments))

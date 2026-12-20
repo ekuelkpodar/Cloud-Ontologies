@@ -1,0 +1,20 @@
+# Trusted server-side policy data for the offline demo (version demo-v1). Clients cannot change or widen any of this.
+# Targets are named by their native identity; the server derives the opaque ids. Nothing here refers to a real cluster.
+policy_version: demo-v1
+default_mode: advise
+lab_profile_enabled: false            # approved-lab / bounded-lab stay refused: no lab executor exists in this release
+tenants:
+  demo-freight:
+    allowed_operations: [set_replicas]
+    cluster_scope: cluster/c1a57e00-0000-4000-8000-00000000c001
+    namespace: freight
+    targets:
+      - {provider: kubernetes, native_kind: apps/v1/Deployment, native_id: 00000000-0000-4000-8000-000000000300,
+         scope: c1a57e00-0000-4000-8000-00000000c001}
+    required_approvals: 1
+    proposal_ttl_seconds: 120
+    cooldown_seconds: 60
+    max_actions_per_hour: 4
+    max_snapshot_age_seconds: 300
+    max_metric_age_seconds: 300
+    verification: {window_seconds: 180}

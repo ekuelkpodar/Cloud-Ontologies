@@ -373,3 +373,54 @@ def cq15(db, tenant, *, now, scenario_id=None, seeds="1,2"):
     return _result({k: out[k] for k in keep if k in out} | {"scenario_id": scenario_id}, None, evidence,
                    f"{len(seed_list)} seed(s) × {len(out['uncertainty_scenarios'])} scenarios of an uncalibrated synthetic model.",
                    out["notes"], valid_at=sc["snapshot"]["as_of"], known_at=sc["snapshot"]["known_at"])
+
+
+def _decision(db, tenant, decision_id, now):
+    from ucio.temporal import FixedClock
+
+    from ..api.auth import Principal
+    from ..governance import service as gov
+    if not decision_id:
+        raise ValueError("decision_id is required")
+    return gov.Governance(db, FixedClock(now)).decision(Principal(tenant, "question", ("analyst",)), decision_id)
+
+
+@register(16, "Why was a proposal denied, which policy version applied, and what would require fresh approval?")
+def cq16(db, tenant, *, now, decision_id=None):
+    d = _decision(db, tenant, decision_id, now)
+    versions = sorted({p["policy_version"] for p in d["policy_decisions"] if p["policy_version"]})
+    return _result({"decision_id": d["decision_id"], "state": d["state"], "why_denied": d["why_denied"],
+                    "policy_version": d["plan"]["policy_version"], "policy_versions_evaluated": versions,
+                    "failed_closed": any(t["detail"].get("failed_closed") for t in d["timeline"]),
+                    "fresh_approval_required_if": d["fresh_approval_required_if"],
+                    "approvals": [{"approver": a["approver"], "decision": a["decision"], "bound_to_digest": a["digest"]} for a in d["approvals"]]},
+                   None, [], "Deterministic record of stored policy results; nothing is inferred.",
+                   ["A denial lists every rule that failed at the step where it was denied."])
+
+
+@register(17, "Can the original observation, forecast, simulation, plan, authorization and verification be reproduced from a decision ID?")
+def cq17(db, tenant, *, now, decision_id=None):
+    from ..twin import experiments
+    d = _decision(db, tenant, decision_id, now)
+    plan, checks = d["plan"], {}
+    checks["plan_digest_matches"] = d["digest_valid"]
+    checks["snapshot_available"] = d["snapshot"] is not None
+    observation = None
+    if d["snapshot"]:
+        observation = service.resource_detail(db, tenant, plan["target_uid"], d["snapshot"]["as_of"], d["snapshot"]["known_at"])
+    checks["observation_recomputed"] = bool(observation and observation["resource"]["attributes"].get("spec_replicas") is not None)
+    replayed = None
+    if d["experiment"]:
+        exp = experiments.get(db, tenant, plan["experiment_id"])
+        history = experiments.demand_history(db, tenant, exp["manifest"]["snapshot"], float(exp["manifest"]["config"]["control"]["interval_s"]))
+        replayed = experiments.replay(exp["manifest"], history["values"])
+    checks["simulation_replay_matches"] = bool(replayed and replayed["matches"])
+    checks["authorization_recorded"] = any(a["decision"] == "approve" and a["digest"] == d["digest"] for a in d["approvals"])
+    checks["policy_inputs_recorded"] = bool(d["policy_decisions"]) and all(p["input_digest"] for p in d["policy_decisions"])
+    checks["verification_recorded"] = d["verification"] is not None
+    return _result({"decision_id": d["decision_id"], "state": d["state"], "checks": checks, "reproducible": all(checks.values()),
+                    "simulation_result_digest": replayed and replayed["result_digest"], "verification": d["verification"],
+                    "forecast": "the demand history referenced by the experiment manifest regenerates the controller forecasts deterministically"},
+                   None, [], "Replay is exact (same digest): the simulator is deterministic for a fixed seed and configuration.",
+                   ["Reproduction needs the stored snapshot, experiment manifest and metric history of this data directory."],
+                   valid_at=d["snapshot"]["as_of"] if d["snapshot"] else None, known_at=d["snapshot"]["known_at"] if d["snapshot"] else None)
