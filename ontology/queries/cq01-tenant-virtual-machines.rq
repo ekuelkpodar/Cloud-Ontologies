@@ -1,0 +1,7 @@
+# CQ1. Deployed VMs of one tenant across all providers. Offerings are products, not VMs,
+# and other tenants are excluded by the mandatory ?tenant binding.
+PREFIX u: <https://example.org/ucio/core/>
+SELECT ?vm ?resourceId ?provider ?nativeKind WHERE {
+  ?vm a u:VirtualMachine ; u:tenant ?tenant ; u:resourceId ?resourceId ; u:cloudProvider ?provider ; u:nativeKind ?nativeKind .
+  FILTER NOT EXISTS { ?vm a u:ProviderProduct }
+} ORDER BY ?provider ?resourceId

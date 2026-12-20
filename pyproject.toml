@@ -1,0 +1,80 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ucio"
+version = "0.1.0"
+description = "Universal Cloud Infrastructure Ontology (UCIO) and the Autonomous Cloud Intelligence reference application"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+# Core install = the reusable ontology toolkit only (no dashboard, no simulator, no LLM).
+dependencies = [
+  "rdflib>=7.1,<8",
+  "pyshacl>=0.30,<0.50",
+  "owlrl>=7.1,<8",
+  "pydantic>=2.9,<3",
+  "pyyaml>=6,<7",
+]
+
+[project.optional-dependencies]
+app = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.32,<1",
+  "httpx>=0.27,<1",
+  "networkx>=3.3,<4",
+  "numpy>=2.1,<3",
+  "simpy>=4.1,<5",
+]
+ml = ["scikit-learn>=1.6,<2"]
+postgres = ["psycopg[binary]>=3.2,<4"]
+dev = [
+  "pytest>=8,<10",
+  "hypothesis>=6.100,<7",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "jsonschema>=4.23,<5",
+  "types-PyYAML",
+]
+
+[project.scripts]
+ucio = "ucio.cli:main"
+aci = "aci.cli.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["packages/ucio", "packages/aci"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"ontology" = "ucio/_ontology"
+"fixtures" = "aci/_fixtures"
+
+[tool.hatch.build.targets.sdist]
+include = ["packages", "ontology", "fixtures", "README.md", "pyproject.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["packages"]
+addopts = "-q --strict-markers"
+markers = [
+  "slow: longer simulations / benchmarks (excluded from the default fast lane with -m 'not slow')",
+  "postgres: requires a local PostgreSQL server binary",
+  "opa: requires the OPA binary (.tools/opa)",
+  "external: exercises a sibling-repo checkout if present",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["packages", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008", "UP017"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "packages"
+packages = ["ucio", "aci"]
+ignore_missing_imports = true
+check_untyped_defs = true

@@ -1,0 +1,13 @@
+# CQ3. Who used a database: observed calls (window-scoped) kept apart from declared requirements.
+PREFIX u: <https://example.org/ucio/core/>
+SELECT ?workload ?basis ?assertion ?strength ?validFrom ?validTo WHERE {
+  ?database u:displayName ?databaseName ; u:tenant ?tenant .
+  {
+    ?assertion u:assertionSubject ?workload ; u:assertionPredicate u:calls ; u:assertionObject ?database ; u:evidenceKind u:Observed .
+    BIND("observed-call" AS ?basis)
+  } UNION {
+    ?assertion a u:DependencyAssertion ; u:consumer ?workload ; u:provider ?database ; u:evidenceKind u:Declared ; u:strength ?strength .
+    BIND("declared-requirement" AS ?basis)
+  }
+  ?assertion u:validFrom ?validFrom . OPTIONAL { ?assertion u:validTo ?validTo }
+} ORDER BY ?basis ?workload ?assertion

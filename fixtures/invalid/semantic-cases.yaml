@@ -1,0 +1,174 @@
+# Negative semantic fixtures. Each case = shared `base` + `body`, and must be rejected for the
+# stated reason (message fragment, and path where one applies). All data is synthetic.
+# tests/semantic/test_shapes.py asserts the reason, not merely "does not conform".
+prefixes: |
+  @prefix u: <https://example.org/ucio/core/> .
+  @prefix up: <https://example.org/ucio/provider/> .
+  @prefix ex: <https://example.org/ucio/demo/> .
+  @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+  @prefix prov: <http://www.w3.org/ns/prov#> .
+base: |
+  ex:tenantA a u:Tenant . ex:tenantB a u:Tenant .
+  ex:booking a u:Microservice ; u:tenant ex:tenantA .
+  ex:orders a u:Microservice ; u:tenant ex:tenantA .
+  ex:review7 a prov:Entity .
+valid_claim: &claim |
+  ex:c1 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider ex:orders ; u:strength u:Hard ;
+      u:tenant ex:tenantA ; u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+      u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ; u:evidenceKind u:Declared ; prov:wasDerivedFrom ex:review7 .
+cases:
+  - name: missing-tenant
+    expect: {phase: asserted, message: "exactly one tenant", path: tenant}
+    body: |
+      ex:c1 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider ex:orders ; u:strength u:Hard ;
+          u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+          u:evidenceKind u:Declared ; prov:wasDerivedFrom ex:review7 .
+  - name: timestamp-not-datetime
+    expect: {phase: asserted, message: "typed xsd:dateTime", path: validFrom}
+    body: |
+      ex:c1 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider ex:orders ; u:strength u:Hard ; u:tenant ex:tenantA ;
+          u:validFrom "yesterday" ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+          u:evidenceKind u:Declared ; prov:wasDerivedFrom ex:review7 .
+  - name: interval-reversed
+    expect: {phase: asserted, message: "must precede u:validTo", path: validFrom}
+    body: |
+      ex:c1 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider ex:orders ; u:strength u:Hard ; u:tenant ex:tenantA ;
+          u:validFrom "2026-01-02T00:00:00Z"^^xsd:dateTime ; u:validTo "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+          u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ; u:evidenceKind u:Declared ; prov:wasDerivedFrom ex:review7 .
+  - name: unknown-evidence-kind
+    expect: {phase: asserted, message: "u:evidenceKind must be exactly one of", path: evidenceKind}
+    body: |
+      ex:c1 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider ex:orders ; u:strength u:Hard ; u:tenant ex:tenantA ;
+          u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+          u:evidenceKind ex:Rumoured ; prov:wasDerivedFrom ex:review7 .
+  - name: missing-provenance
+    expect: {phase: asserted, message: "Provenance is required", path: wasDerivedFrom}
+    body: |
+      ex:c1 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider ex:orders ; u:strength u:Hard ; u:tenant ex:tenantA ;
+          u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+          u:evidenceKind u:Declared .
+  - name: confidence-out-of-range
+    expect: {phase: asserted, message: "within [0, 1]", path: confidence}
+    body: |
+      ex:c1 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider ex:orders ; u:strength u:Hard ; u:tenant ex:tenantA ;
+          u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+          u:evidenceKind u:Declared ; prov:wasDerivedFrom ex:review7 ; u:confidence 1.7 .
+  - name: unknown-strength-value
+    expect: {phase: asserted, message: "u:strength must be exactly one of", path: strength}
+    body: |
+      ex:c1 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider ex:orders ; u:strength ex:VeryHard ; u:tenant ex:tenantA ;
+          u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+          u:evidenceKind u:Declared ; prov:wasDerivedFrom ex:review7 .
+  - name: offering-as-endpoint
+    expect: {phase: asserted, message: "must not be a provider product", path: provider}
+    body: |
+      ex:c1 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider up:aws-rds ; u:strength u:Hard ; u:tenant ex:tenantA ;
+          u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+          u:evidenceKind u:Declared ; prov:wasDerivedFrom ex:review7 .
+  - name: endpoint-type-only-inferable
+    note: "ex:ghost has no asserted type. Validation runs before inference, so nothing can make it look typed."
+    expect: {phase: asserted, message: "explicitly asserted u:Entity type", path: provider}
+    body: |
+      ex:c1 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider ex:ghost ; u:strength u:Hard ; u:tenant ex:tenantA ;
+          u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+          u:evidenceKind u:Declared ; prov:wasDerivedFrom ex:review7 .
+  - name: assertion-type-only-inferable-still-validated-after-inference
+    note: "ex:c1 has no rdf:type; u:consumer's rdfs:domain implies DependencyAssertion. Phase 1 has no target, phase 2 must catch the missing fields."
+    expect: {phase: "asserted+inferred", message: "exactly one tenant", path: tenant}
+    body: |
+      ex:c1 u:consumer ex:booking ; u:provider ex:orders ; u:strength u:Hard .
+  - name: self-dependency
+    expect: {phase: asserted, message: "different from the provider", path: consumer}
+    body: |
+      ex:c1 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider ex:booking ; u:strength u:Hard ; u:tenant ex:tenantA ;
+          u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+          u:evidenceKind u:Declared ; prov:wasDerivedFrom ex:review7 .
+  - name: observed-claim-declared-hard
+    expect: {phase: asserted, message: "cannot by itself declare a hard dependency"}
+    body: |
+      ex:c1 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider ex:orders ; u:strength u:Hard ; u:tenant ex:tenantA ;
+          u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+          u:evidenceKind u:Observed ; prov:wasDerivedFrom ex:review7 .
+  - name: cross-tenant-edge
+    expect: {phase: asserted, message: "must belong to the same tenant"}
+    body: |
+      ex:other a u:Microservice ; u:tenant ex:tenantB .
+      ex:c1 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider ex:other ; u:strength u:Hard ; u:tenant ex:tenantA ;
+          u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+          u:evidenceKind u:Declared ; prov:wasDerivedFrom ex:review7 .
+  - name: inferred-without-premise
+    expect: {phase: asserted, message: "must name its rule version and at least one premise"}
+    body: |
+      ex:c1 a u:RelationAssertion ; u:assertionSubject ex:booking ; u:assertionPredicate u:candidateDependsOn ; u:assertionObject ex:orders ;
+          u:tenant ex:tenantA ; u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+          u:evidenceKind u:Inferred ; prov:wasDerivedFrom ex:review7 .
+  - name: kofn-exceeds-members
+    expect: {phase: asserted, message: "K_OF_N requires u:kRequired between 1 and the number of members"}
+    body: |
+      ex:g a u:DependencyGroup ; u:tenant ex:tenantA ; u:groupMode u:KOfN ; u:kRequired 3 ; u:member ex:booking , ex:orders .
+  - name: kofn-missing-k
+    expect: {phase: asserted, message: "K_OF_N requires u:kRequired"}
+    body: |
+      ex:g a u:DependencyGroup ; u:tenant ex:tenantA ; u:groupMode u:KOfN ; u:member ex:booking , ex:orders .
+  - name: group-without-members
+    expect: {phase: asserted, message: "at least one member", path: member}
+    body: |
+      ex:g a u:DependencyGroup ; u:tenant ex:tenantA ; u:groupMode u:All .
+  - name: group-unknown-mode
+    expect: {phase: asserted, message: "exactly one mode", path: groupMode}
+    body: |
+      ex:g a u:DependencyGroup ; u:tenant ex:tenantA ; u:groupMode ex:Most ; u:member ex:booking .
+  - name: resource-identified-by-name
+    expect: {phase: asserted, message: "opaque ucio-id-v1 identifier", path: resourceId}
+    body: |
+      ex:vm a u:VirtualMachine ; u:tenant ex:tenantA ; u:resourceId "bastion" ; u:nativeKind "AWS::EC2::Instance" ; u:cloudProvider up:aws .
+  - name: resource-without-native-kind
+    expect: {phase: asserted, message: "u:nativeKind", path: nativeKind}
+    body: |
+      ex:vm a u:VirtualMachine ; u:tenant ex:tenantA ; u:resourceId "r_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" ; u:cloudProvider up:aws .
+  - name: resource-in-two-tenants
+    expect: {phase: asserted, message: "exactly one tenant", path: tenant}
+    body: |
+      ex:vm a u:VirtualMachine ; u:tenant ex:tenantA , ex:tenantB ; u:resourceId "r_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" ;
+          u:nativeKind "AWS::EC2::Instance" ; u:cloudProvider up:aws .
+  - name: containment-cycle
+    expect: {phase: asserted, message: "Containment cycle"}
+    body: |
+      ex:n1 a u:Namespace ; u:tenant ex:tenantA ; u:resourceId "r_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" ; u:nativeKind "v1/Namespace" ; u:cloudProvider up:kubernetes ; u:partOf ex:n2 .
+      ex:n2 a u:Namespace ; u:tenant ex:tenantA ; u:resourceId "r_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" ; u:nativeKind "v1/Namespace" ; u:cloudProvider up:kubernetes ; u:partOf ex:n1 .
+  - name: observation-without-unit
+    expect: {phase: asserted, message: "without a unit", path: unit}
+    body: |
+      ex:o a u:Observation ; u:numericValue 0.4 ; u:windowStart "2026-01-01T10:00:00Z"^^xsd:dateTime ; u:windowEnd "2026-01-01T10:05:00Z"^^xsd:dateTime .
+  - name: observation-window-reversed
+    expect: {phase: asserted, message: "must precede u:windowEnd", path: windowStart}
+    body: |
+      ex:o a u:Observation ; u:numericValue 0.4 ; u:unit "1" ; u:windowStart "2026-01-01T10:05:00Z"^^xsd:dateTime ; u:windowEnd "2026-01-01T10:00:00Z"^^xsd:dateTime .
+  - name: charge-without-currency
+    expect: {phase: asserted, message: "ISO 4217 currency", path: billingCurrency}
+    body: |
+      ex:ch a u:Charge ; u:billedCost 12.5 .
+  - name: charge-allocated-twice
+    expect: {phase: asserted, message: "allocated at most once", path: attributedTo}
+    body: |
+      ex:ch a u:Charge ; u:billedCost 12.5 ; u:billingCurrency "USD" ; u:attributedTo ex:booking , ex:orders .
+  - name: proposal-arbitrary-operation
+    expect: {phase: asserted, message: "Only the typed operation 'set_replicas'", path: operation}
+    body: |
+      ex:p a u:Proposal ; u:tenant ex:tenantA ; u:operation "delete_deployment" ; u:targetResource ex:booking ;
+          u:planDigest "sha256:0000000000000000000000000000000000000000000000000000000000000000" ;
+          u:expiresAt "2026-01-01T10:02:00Z"^^xsd:dateTime ; u:fromReplicas 4 ; u:toReplicas 5 ;
+          u:minimumReplicas 3 ; u:maximumReplicas 8 ; u:maximumStep 1 .
+  - name: proposal-outside-bounds
+    expect: {phase: asserted, message: "outside the policy bounds or exceeds the maximum step"}
+    body: |
+      ex:p a u:Proposal ; u:tenant ex:tenantA ; u:operation "set_replicas" ; u:targetResource ex:booking ;
+          u:planDigest "sha256:0000000000000000000000000000000000000000000000000000000000000000" ;
+          u:expiresAt "2026-01-01T10:02:00Z"^^xsd:dateTime ; u:fromReplicas 4 ; u:toReplicas 10 ;
+          u:minimumReplicas 3 ; u:maximumReplicas 8 ; u:maximumStep 1 .
+  - name: disjoint-product-and-resource
+    note: "Shape-valid resource that is also typed as a provider service: caught as an inconsistency after inference."
+    expect: {phase: inconsistency, message: "disjoint classes"}
+    body: |
+      ex:vm a u:VirtualMachine , u:ProviderService ; u:tenant ex:tenantA ; u:resourceId "r_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" ;
+          u:nativeKind "AWS::EC2::Instance" ; u:cloudProvider up:aws .

@@ -1,0 +1,35 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/service-management> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/service-management> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 25 — Service management" ;
+    u:domainNumber "25" ;
+    u:depth u:ExtensionDepth ;
+    u:competencyQuestion "Which runbook applies when a booking scaling action is halted?" .
+
+u:Incident a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Incident" ;
+    u:domainNumber "25" ; rdfs:isDefinedBy <https://example.org/ucio/module/service-management> ;
+    skos:definition "An unplanned interruption or degradation, with a timeline." .
+u:SLA a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "SLA" ;
+    u:domainNumber "25" ; rdfs:isDefinedBy <https://example.org/ucio/module/service-management> ;
+    skos:definition "A contractual service commitment." .
+u:Runbook a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Runbook" ;
+    u:domainNumber "25" ; rdfs:isDefinedBy <https://example.org/ucio/module/service-management> ;
+    skos:definition "A documented operational procedure." .
+u:ServiceCatalogEntry a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Service Catalog Entry" ;
+    u:domainNumber "25" ; rdfs:isDefinedBy <https://example.org/ucio/module/service-management> ;
+    skos:definition "The catalog record that declares a service, its owner and its dependencies." .
+
+u:documentedBy a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "documented by" ;
+    u:domainNumber "25" ; rdfs:isDefinedBy <https://example.org/ucio/module/service-management> ; u:expectedSource u:Entity ; u:expectedTarget u:Runbook ;
+    u:projectionName "DOCUMENTED_BY" ; u:inferenceBehavior "None." ;
+    skos:definition "Service or failure mode to the runbook that documents the response." .

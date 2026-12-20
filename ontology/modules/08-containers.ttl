@@ -1,0 +1,50 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/containers> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/containers> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 08 — Containers" ;
+    u:domainNumber "08" ;
+    u:depth u:CoreDepth ;
+    u:competencyQuestion "Which pods back the booking deployment, by owner UID, and how many are ready?" .
+
+u:Cluster a owl:Class ; rdfs:subClassOf u:Resource ; rdfs:label "Cluster" ;
+    u:domainNumber "08" ; rdfs:isDefinedBy <https://example.org/ucio/module/containers> ;
+    skos:definition "A container-orchestration cluster. A managed cluster (EKS, AKS, GKE, OKE) is distinct from the workloads inside it." .
+u:Namespace a owl:Class ; rdfs:subClassOf u:Resource ; rdfs:label "Namespace" ;
+    u:domainNumber "08" ; rdfs:isDefinedBy <https://example.org/ucio/module/containers> ;
+    skos:definition "A Kubernetes namespace." .
+u:Deployment a owl:Class ; rdfs:subClassOf u:Resource ; rdfs:label "Deployment" ;
+    u:domainNumber "08" ; rdfs:isDefinedBy <https://example.org/ucio/module/containers> ;
+    skos:definition "A Kubernetes Deployment, identified by UID, not namespace/name." .
+u:ReplicaSet a owl:Class ; rdfs:subClassOf u:Resource ; rdfs:label "Replica Set" ;
+    u:domainNumber "08" ; rdfs:isDefinedBy <https://example.org/ucio/module/containers> ;
+    skos:definition "A Kubernetes ReplicaSet." .
+u:Pod a owl:Class ; rdfs:subClassOf u:Resource ; rdfs:label "Pod" ;
+    u:domainNumber "08" ; rdfs:isDefinedBy <https://example.org/ucio/module/containers> ;
+    skos:definition "A Kubernetes Pod." .
+u:Container a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Container" ;
+    u:domainNumber "08" ; rdfs:isDefinedBy <https://example.org/ucio/module/containers> ;
+    skos:definition "A container inside a pod." .
+u:Service a owl:Class ; rdfs:subClassOf u:Resource ; rdfs:label "Service" ;
+    u:domainNumber "08" ; rdfs:isDefinedBy <https://example.org/ucio/module/containers> ;
+    skos:definition "A Kubernetes Service. A selector match is configuration, not evidence of successful requests." .
+u:EndpointSlice a owl:Class ; rdfs:subClassOf u:Resource ; rdfs:label "Endpoint Slice" ;
+    u:domainNumber "08" ; rdfs:isDefinedBy <https://example.org/ucio/module/containers> ;
+    skos:definition "A Kubernetes EndpointSlice listing endpoints with readiness conditions." .
+u:Autoscaler a owl:Class ; rdfs:subClassOf u:Resource ; rdfs:label "Autoscaler" ;
+    u:domainNumber "08" ; rdfs:isDefinedBy <https://example.org/ucio/module/containers> ;
+    skos:definition "A HorizontalPodAutoscaler or equivalent reconciler." .
+
+u:selects a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "selects" ;
+    u:domainNumber "08" ; rdfs:isDefinedBy <https://example.org/ucio/module/containers> ; u:expectedSource u:Service ; u:expectedTarget u:Pod ;
+    u:projectionName "SELECTS" ; u:inferenceBehavior "None." ;
+    skos:definition "Service to pods matched by its selector at observation time. Configuration link only." .

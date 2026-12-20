@@ -1,0 +1,81 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Provider extension: providers and the service offerings behind the seven mapped
+# canonical families. These are PRODUCTS (u:ProviderService), never deployments.
+# u:comparableTo is a reviewed "serves a comparable function" statement and is
+# deliberately not owl:sameAs or owl:equivalentClass.
+
+<https://example.org/ucio/provider> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/provider> ; owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> , <https://example.org/ucio/module/provider> ;
+    dcterms:title "UCIO provider extensions (AWS, Azure, Google Cloud, OCI, Kubernetes, private)" .
+
+up:aws a u:CloudProvider ; rdfs:label "Amazon Web Services" .
+up:azure a u:CloudProvider ; rdfs:label "Microsoft Azure" .
+up:gcp a u:CloudProvider ; rdfs:label "Google Cloud" .
+up:oci a u:CloudProvider ; rdfs:label "Oracle Cloud Infrastructure" .
+up:kubernetes a u:CloudProvider ; rdfs:label "Kubernetes (platform API, any distribution)" .
+up:private a u:CloudProvider ; rdfs:label "Private infrastructure" .
+
+# --- virtual machines
+up:aws-ec2 a u:ProviderService ; rdfs:label "Amazon EC2" ; u:offeredBy up:aws .
+up:azure-virtual-machines a u:ProviderService ; rdfs:label "Azure Virtual Machines" ; u:offeredBy up:azure .
+up:gcp-compute-engine a u:ProviderService ; rdfs:label "Compute Engine" ; u:offeredBy up:gcp .
+up:oci-compute a u:ProviderService ; rdfs:label "OCI Compute" ; u:offeredBy up:oci .
+up:aws-ec2 u:comparableTo up:azure-virtual-machines , up:gcp-compute-engine , up:oci-compute .
+
+# --- object storage
+up:aws-s3 a u:ProviderService ; rdfs:label "Amazon S3" ; u:offeredBy up:aws ;
+    u:incompatibleAssumption "Bucket names are global within a partition; the bucket is the top-level scope." .
+up:azure-blob-storage a u:ProviderService ; rdfs:label "Azure Blob Storage" ; u:offeredBy up:azure ;
+    u:incompatibleAssumption "A blob container exists only inside a storage account; account-level settings (redundancy, network rules) apply to every container." .
+up:gcp-cloud-storage a u:ProviderService ; rdfs:label "Cloud Storage" ; u:offeredBy up:gcp ;
+    u:incompatibleAssumption "Bucket names are globally unique; location may be region, dual-region or multi-region." .
+up:oci-object-storage a u:ProviderService ; rdfs:label "OCI Object Storage" ; u:offeredBy up:oci ;
+    u:incompatibleAssumption "A bucket is unique within an Object Storage namespace and belongs to a compartment." .
+up:aws-s3 u:comparableTo up:azure-blob-storage , up:gcp-cloud-storage , up:oci-object-storage .
+
+# --- virtual networks
+up:aws-vpc a u:ProviderService ; rdfs:label "Amazon VPC" ; u:offeredBy up:aws ;
+    u:incompatibleAssumption "A VPC is regional; subnets are zonal." .
+up:azure-vnet a u:ProviderService ; rdfs:label "Azure Virtual Network" ; u:offeredBy up:azure ;
+    u:incompatibleAssumption "A VNet is regional; subnets span the zones of the region." .
+up:gcp-vpc a u:ProviderService ; rdfs:label "VPC network" ; u:offeredBy up:gcp ;
+    u:incompatibleAssumption "A VPC network is a global resource; subnets are regional. A Shared VPC host project may own the network used by another project's workloads." .
+up:oci-vcn a u:ProviderService ; rdfs:label "OCI Virtual Cloud Network" ; u:offeredBy up:oci ;
+    u:incompatibleAssumption "A VCN is regional; subnets may be regional or AD-specific." .
+up:aws-vpc u:comparableTo up:azure-vnet , up:gcp-vpc , up:oci-vcn .
+
+# --- managed Kubernetes
+up:aws-eks a u:ProviderService ; rdfs:label "Amazon EKS" ; u:offeredBy up:aws .
+up:azure-aks a u:ProviderService ; rdfs:label "Azure Kubernetes Service" ; u:offeredBy up:azure .
+up:gcp-gke a u:ProviderService ; rdfs:label "Google Kubernetes Engine" ; u:offeredBy up:gcp .
+up:oci-oke a u:ProviderService ; rdfs:label "OCI Kubernetes Engine" ; u:offeredBy up:oci .
+up:aws-eks u:comparableTo up:azure-aks , up:gcp-gke , up:oci-oke .
+
+# --- functions
+up:aws-lambda a u:ProviderService ; rdfs:label "AWS Lambda" ; u:offeredBy up:aws ;
+    u:incompatibleAssumption "A function is a top-level regional resource." .
+up:azure-functions a u:ProviderService ; rdfs:label "Azure Functions" ; u:offeredBy up:azure ;
+    u:incompatibleAssumption "A function is a child of a Function App, which carries plan, scaling and identity." .
+up:gcp-cloud-run-functions a u:ProviderService ; rdfs:label "Cloud Run functions" ; u:offeredBy up:gcp ;
+    u:incompatibleAssumption "A function is deployed as a Cloud Run service revision." .
+up:oci-functions a u:ProviderService ; rdfs:label "OCI Functions" ; u:offeredBy up:oci ;
+    u:incompatibleAssumption "A function is a child of a Functions application, which carries the subnet configuration." .
+up:aws-lambda u:comparableTo up:azure-functions , up:gcp-cloud-run-functions , up:oci-functions .
+
+# --- relational database services
+up:aws-rds a u:ProviderService ; rdfs:label "Amazon RDS" ; u:offeredBy up:aws ;
+    u:incompatibleAssumption "A DB instance is the unit; the connection limit derives from instance class and engine parameters." .
+up:azure-sql a u:ProviderService ; rdfs:label "Azure SQL Database" ; u:offeredBy up:azure ;
+    u:incompatibleAssumption "A database is a child of a logical server; session and worker limits derive from the database service objective, not from the server." .
+up:gcp-cloud-sql a u:ProviderService ; rdfs:label "Cloud SQL" ; u:offeredBy up:gcp ;
+    u:incompatibleAssumption "An instance is the unit; the connection limit derives from tier memory and engine flags." .
+up:oci-base-database a u:ProviderService ; rdfs:label "OCI Base Database Service" ; u:offeredBy up:oci ;
+    u:incompatibleAssumption "A DB system hosts one or more database homes and databases; limits are engine parameters on the customer-managed database." .
+up:aws-rds u:comparableTo up:azure-sql , up:gcp-cloud-sql , up:oci-base-database .

@@ -1,0 +1,42 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/security> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/security> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 12 — Defensive security" ;
+    u:domainNumber "12" ;
+    u:depth u:CoreDepth ;
+    u:competencyQuestion "Which evidence supports a control assessment, and which requirements await review?" .
+
+u:Control a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Control" ;
+    u:domainNumber "12" ; rdfs:isDefinedBy <https://example.org/ucio/module/security> ;
+    skos:definition "A defensive safeguard." .
+u:Finding a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Finding" ;
+    u:domainNumber "12" ; rdfs:isDefinedBy <https://example.org/ucio/module/security> ;
+    skos:definition "An observed weakness or deviation." .
+u:Assessment a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Assessment" ;
+    u:domainNumber "12" ; rdfs:isDefinedBy <https://example.org/ucio/module/security> ;
+    skos:definition "A dated judgement of whether a control is met for a scope, with evidence references and a review status." .
+u:Remediation a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Remediation" ;
+    u:domainNumber "12" ; rdfs:isDefinedBy <https://example.org/ucio/module/security> ;
+    skos:definition "A proposed corrective change." .
+u:Evidence a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Evidence" ;
+    u:domainNumber "12" ; rdfs:isDefinedBy <https://example.org/ucio/module/security> ;
+    skos:definition "A referenced artefact that supports an assessment. Referenced by ID and hash, not copied." .
+
+u:assesses a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "assesses" ;
+    u:domainNumber "12" ; rdfs:isDefinedBy <https://example.org/ucio/module/security> ; u:expectedSource u:Assessment ; u:expectedTarget u:Control ;
+    u:projectionName "ASSESSES" ; u:inferenceBehavior "None." ;
+    skos:definition "Assessment to the control it judges." .
+u:supportedByEvidence a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "supported by evidence" ;
+    u:domainNumber "12" ; rdfs:isDefinedBy <https://example.org/ucio/module/security> ; u:expectedSource u:Assessment ; u:expectedTarget u:Evidence ;
+    u:projectionName "SUPPORTED_BY_EVIDENCE" ; u:inferenceBehavior "None." ;
+    skos:definition "Assessment to evidence that supports it." .

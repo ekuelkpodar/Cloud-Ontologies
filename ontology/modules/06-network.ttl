@@ -1,0 +1,44 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/network> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/network> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 06 — Network" ;
+    u:domainNumber "06" ;
+    u:depth u:CoreDepth ;
+    u:competencyQuestion "Which subnets belong to which virtual network, and is that network global or regional?" .
+
+u:NetworkResource a owl:Class ; rdfs:subClassOf u:Resource ; rdfs:label "Network Resource" ;
+    u:domainNumber "06" ; rdfs:isDefinedBy <https://example.org/ucio/module/network> ;
+    skos:definition "A deployed networking resource." .
+u:VirtualNetwork a owl:Class ; rdfs:subClassOf u:NetworkResource ; rdfs:label "Virtual Network" ;
+    u:domainNumber "06" ; rdfs:isDefinedBy <https://example.org/ucio/module/network> ;
+    skos:definition "A tenant virtual network (VPC, VNet, VPC network, VCN). Global or regional per provider." .
+u:Subnet a owl:Class ; rdfs:subClassOf u:NetworkResource ; rdfs:label "Subnet" ;
+    u:domainNumber "06" ; rdfs:isDefinedBy <https://example.org/ucio/module/network> ;
+    skos:definition "An address range inside a virtual network." .
+u:Interface a owl:Class ; rdfs:subClassOf u:NetworkResource ; rdfs:label "Interface" ;
+    u:domainNumber "06" ; rdfs:isDefinedBy <https://example.org/ucio/module/network> ;
+    skos:definition "A network interface." .
+u:Route a owl:Class ; rdfs:subClassOf u:NetworkResource ; rdfs:label "Route" ;
+    u:domainNumber "06" ; rdfs:isDefinedBy <https://example.org/ucio/module/network> ;
+    skos:definition "A routing rule." .
+u:LoadBalancer a owl:Class ; rdfs:subClassOf u:NetworkResource ; rdfs:label "Load Balancer" ;
+    u:domainNumber "06" ; rdfs:isDefinedBy <https://example.org/ucio/module/network> ;
+    skos:definition "A load-balancing resource." .
+u:DNSService a owl:Class ; rdfs:subClassOf u:NetworkResource ; rdfs:label "DNSService" ;
+    u:domainNumber "06" ; rdfs:isDefinedBy <https://example.org/ucio/module/network> ;
+    skos:definition "A DNS zone or resolver." .
+
+u:reachable a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "reachable" ;
+    u:domainNumber "06" ; rdfs:isDefinedBy <https://example.org/ucio/module/network> ; u:expectedSource u:Entity ; u:expectedTarget u:Entity ;
+    u:projectionName "REACHABLE" ; u:inferenceBehavior "None." ;
+    skos:definition "Network-level reachability under stated rules. Reachability is not a call and not a dependency." .

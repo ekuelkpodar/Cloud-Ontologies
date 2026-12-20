@@ -1,0 +1,38 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/physical> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/physical> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 03 — Physical" ;
+    u:domainNumber "03" ;
+    u:depth u:ExtensionDepth ;
+    u:competencyQuestion "Which private hosts share a power domain? (Unknown, not empty, for public-cloud resources.)" .
+
+u:DataCenter a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Data Center" ;
+    u:domainNumber "03" ; rdfs:isDefinedBy <https://example.org/ucio/module/physical> ;
+    skos:definition "A physical facility. Unknown for public cloud unless the provider documents it." .
+u:Host a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Host" ;
+    u:domainNumber "03" ; rdfs:isDefinedBy <https://example.org/ucio/module/physical> ;
+    skos:definition "A physical server." .
+u:Rack a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Rack" ;
+    u:domainNumber "03" ; rdfs:isDefinedBy <https://example.org/ucio/module/physical> ;
+    skos:definition "A physical rack housing hosts." .
+u:PowerDomain a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Power Domain" ;
+    u:domainNumber "03" ; rdfs:isDefinedBy <https://example.org/ucio/module/physical> ;
+    skos:definition "Equipment sharing a power feed." .
+u:CoolingSystem a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Cooling System" ;
+    u:domainNumber "03" ; rdfs:isDefinedBy <https://example.org/ucio/module/physical> ;
+    skos:definition "Equipment providing cooling to a hall or rack group." .
+
+u:poweredBy a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "powered by" ;
+    u:domainNumber "03" ; rdfs:isDefinedBy <https://example.org/ucio/module/physical> ; u:expectedSource u:Entity ; u:expectedTarget u:PowerDomain ;
+    u:projectionName "POWERED_BY" ; u:inferenceBehavior "None." ;
+    skos:definition "Physical equipment to the power domain that feeds it. Only asserted from private-infrastructure inventory." .

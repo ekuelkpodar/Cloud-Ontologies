@@ -1,0 +1,13 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+# Example for domain 30 (Autonomous operations). Fixture aliases only; production IDs are opaque.
+# Competency question: Why was a proposal denied, which policy version applied, and what would require fresh approval?
+
+ex:plan-0042 a u:Proposal ; u:operation "set_replicas" ; u:planDigest "sha256:…" .
+ex:decision-1 a u:PolicyDecision ; u:authorizes ex:plan-0042 .

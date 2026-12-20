@@ -1,0 +1,35 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/sustainability> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/sustainability> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 28 — Sustainability" ;
+    u:domainNumber "28" ;
+    u:depth u:ExtensionDepth ;
+    u:competencyQuestion "What is the estimated energy for booking compute, with what boundary and data quality?" .
+
+u:EnergyReading a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Energy Reading" ;
+    u:domainNumber "28" ; rdfs:isDefinedBy <https://example.org/ucio/module/sustainability> ;
+    skos:definition "Measured or estimated energy use with unit, window and data quality." .
+u:EmissionFactor a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Emission Factor" ;
+    u:domainNumber "28" ; rdfs:isDefinedBy <https://example.org/ucio/module/sustainability> ;
+    skos:definition "A versioned factor converting energy to emissions for a grid region and period." .
+u:EstimateBoundary a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Estimate Boundary" ;
+    u:domainNumber "28" ; rdfs:isDefinedBy <https://example.org/ucio/module/sustainability> ;
+    skos:definition "The stated scope of an estimate (what is included and excluded)." .
+
+u:estimatedWithin a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "estimated within" ;
+    u:domainNumber "28" ; rdfs:isDefinedBy <https://example.org/ucio/module/sustainability> ; u:expectedSource u:EnergyReading ; u:expectedTarget u:EstimateBoundary ;
+    u:projectionName "ESTIMATED_WITHIN" ; u:inferenceBehavior "None." ;
+    skos:definition "Reading to the boundary under which it was estimated." .
+u:dataQuality a owl:DatatypeProperty ; rdfs:label "data quality" ; rdfs:range xsd:string ;
+    u:domainNumber "28" ; rdfs:isDefinedBy <https://example.org/ucio/module/sustainability> ; u:expectedSource u:Entity ;
+    skos:definition "'measured', 'estimated' or 'unknown' (datatype property)." .

@@ -1,0 +1,41 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/compliance> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/compliance> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 18 — Compliance" ;
+    u:domainNumber "18" ;
+    u:depth u:CoreDepth ;
+    u:competencyQuestion "Which requirements have evidence awaiting review rather than accepted?" .
+
+u:Requirement a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Requirement" ;
+    u:domainNumber "18" ; rdfs:isDefinedBy <https://example.org/ucio/module/compliance> ;
+    skos:definition "A statement an organization must or chooses to meet." .
+u:Framework a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Framework" ;
+    u:domainNumber "18" ; rdfs:isDefinedBy <https://example.org/ucio/module/compliance> ;
+    skos:definition "A published set of requirements." .
+u:Obligation a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Obligation" ;
+    u:domainNumber "18" ; rdfs:isDefinedBy <https://example.org/ucio/module/compliance> ;
+    skos:definition "A requirement that binds this organization." .
+u:Applicability a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Applicability" ;
+    u:domainNumber "18" ; rdfs:isDefinedBy <https://example.org/ucio/module/compliance> ;
+    skos:definition "A reviewed decision that a requirement applies to a scope." .
+u:Exception a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Exception" ;
+    u:domainNumber "18" ; rdfs:isDefinedBy <https://example.org/ucio/module/compliance> ;
+    skos:definition "An approved, time-limited deviation." .
+
+u:reviewStatus a owl:DatatypeProperty ; rdfs:label "review status" ; rdfs:range xsd:string ;
+    u:domainNumber "18" ; rdfs:isDefinedBy <https://example.org/ucio/module/compliance> ; u:expectedSource u:Entity ;
+    skos:definition "Review state of a mapping or assessment: 'awaiting-review', 'accepted' or 'rejected'. A mapping is evidence for review, never an automatic certification (datatype property)." .
+u:mapsToRequirement a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "maps to requirement" ;
+    u:domainNumber "18" ; rdfs:isDefinedBy <https://example.org/ucio/module/compliance> ; u:expectedSource u:Assessment ; u:expectedTarget u:Requirement ;
+    u:projectionName "MAPS_TO_REQUIREMENT" ; u:inferenceBehavior "None." ;
+    skos:definition "Assessment to a requirement it is offered as evidence for." .

@@ -1,0 +1,7 @@
+# CQ13. Evidence behind control assessments and the requirements whose mapping awaits review.
+PREFIX u: <https://example.org/ucio/core/>
+SELECT ?assessment ?control ?evidence ?requirement ?reviewStatus WHERE {
+  ?assessment a u:Assessment ; u:tenant ?tenant ; u:assesses ?control .
+  OPTIONAL { ?assessment u:supportedByEvidence ?evidence }
+  OPTIONAL { ?assessment u:mapsToRequirement ?requirement } OPTIONAL { ?assessment u:reviewStatus ?reviewStatus }
+} ORDER BY ?assessment ?evidence

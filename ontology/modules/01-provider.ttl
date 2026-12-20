@@ -1,0 +1,39 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/provider> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/provider> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 01 — Provider" ;
+    u:domainNumber "01" ;
+    u:depth u:CoreDepth ;
+    u:competencyQuestion "Which provider products have comparable functions but incompatible assumptions for this workload?" .
+
+u:CloudProvider a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Cloud Provider" ;
+    u:domainNumber "01" ; rdfs:isDefinedBy <https://example.org/ucio/module/provider> ;
+    skos:definition "An organization that operates cloud services (AWS, Azure, Google Cloud, OCI) or the operator of private infrastructure." .
+u:ProviderService a owl:Class ; rdfs:subClassOf u:ProviderProduct ; rdfs:label "Provider Service" ;
+    u:domainNumber "01" ; rdfs:isDefinedBy <https://example.org/ucio/module/provider> ;
+    skos:definition "A named service a provider offers, e.g. 'Amazon EC2'. A product, never a deployed instance." .
+u:Offering a owl:Class ; rdfs:subClassOf u:ProviderProduct ; rdfs:label "Offering" ;
+    u:domainNumber "01" ; rdfs:isDefinedBy <https://example.org/ucio/module/provider> ;
+    skos:definition "A purchasable or selectable variant of a provider service (edition, tier, engine)." .
+u:SKU a owl:Class ; rdfs:subClassOf u:ProviderProduct ; rdfs:label "SKU" ;
+    u:domainNumber "01" ; rdfs:isDefinedBy <https://example.org/ucio/module/provider> ;
+    skos:definition "A provider's billable stock-keeping unit with a price dimension." .
+
+u:offeredBy a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "offered by" ;
+    u:domainNumber "01" ; rdfs:isDefinedBy <https://example.org/ucio/module/provider> ; u:expectedSource u:ProviderProduct ; u:expectedTarget u:CloudProvider ;
+    u:projectionName "OFFERED_BY" ; u:inferenceBehavior "None." ;
+    skos:definition "Provider product to the provider that offers it." .
+u:comparableTo a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "comparable to" ;
+    u:domainNumber "01" ; rdfs:isDefinedBy <https://example.org/ucio/module/provider> ; u:expectedSource u:ProviderProduct ; u:expectedTarget u:ProviderProduct ;
+    u:projectionName "COMPARABLE_TO" ; u:inferenceBehavior "None." ;
+    skos:definition "Reviewed statement that two provider products serve a comparable function. Never owl:sameAs; incompatible assumptions are recorded with u:incompatibleAssumption." .

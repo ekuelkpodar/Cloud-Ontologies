@@ -1,0 +1,6836 @@
+{
+ "deprecations": [
+  {
+   "successor": "dependsOn",
+   "term": "requires"
+  }
+ ],
+ "modules": [
+  {
+   "classes": [
+    "CloudProvider",
+    "Offering",
+    "ProviderService",
+    "SKU"
+   ],
+   "competency_question": "Which provider products have comparable functions but incompatible assumptions for this workload?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/provider",
+   "number": "01",
+   "relations": [
+    "comparableTo",
+    "offeredBy"
+   ],
+   "title": "UCIO domain 01 \u2014 Provider",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/provider"
+  },
+  {
+   "classes": [
+    "FaultDomain",
+    "Jurisdiction",
+    "Region",
+    "Zone"
+   ],
+   "competency_question": "In which documented region and zone is each tenant resource located?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/geography",
+   "number": "02",
+   "relations": [
+    "inJurisdiction"
+   ],
+   "title": "UCIO domain 02 \u2014 Geography",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/geography"
+  },
+  {
+   "classes": [
+    "CoolingSystem",
+    "DataCenter",
+    "Host",
+    "PowerDomain",
+    "Rack"
+   ],
+   "competency_question": "Which private hosts share a power domain? (Unknown, not empty, for public-cloud resources.)",
+   "depth": "extension",
+   "iri": "https://example.org/ucio/module/physical",
+   "number": "03",
+   "relations": [
+    "poweredBy"
+   ],
+   "title": "UCIO domain 03 \u2014 Physical",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/physical"
+  },
+  {
+   "classes": [
+    "Accelerator",
+    "ComputeResource",
+    "InstanceType",
+    "VirtualMachine"
+   ],
+   "competency_question": "Which deployed VMs belong to the demo tenant across all four clouds, excluding offerings and other tenants?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/compute",
+   "number": "04",
+   "relations": [
+    "hasInstanceType"
+   ],
+   "title": "UCIO domain 04 \u2014 Compute",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/compute"
+  },
+  {
+   "classes": [
+    "Bucket",
+    "FileShare",
+    "Snapshot",
+    "StorageAccount",
+    "StorageClass",
+    "StorageResource",
+    "Volume"
+   ],
+   "competency_question": "Which object-storage containers exist per tenant, and under which parent scope?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/storage",
+   "number": "05",
+   "relations": [
+    "snapshotOf"
+   ],
+   "title": "UCIO domain 05 \u2014 Storage",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/storage"
+  },
+  {
+   "classes": [
+    "DNSService",
+    "Interface",
+    "LoadBalancer",
+    "NetworkResource",
+    "Route",
+    "Subnet",
+    "VirtualNetwork"
+   ],
+   "competency_question": "Which subnets belong to which virtual network, and is that network global or regional?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/network",
+   "number": "06",
+   "relations": [
+    "reachable"
+   ],
+   "title": "UCIO domain 06 \u2014 Network",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/network"
+  },
+  {
+   "classes": [
+    "Hypervisor",
+    "PlacementGroup",
+    "VirtualHost"
+   ],
+   "competency_question": "Which VMs share a placement group?",
+   "depth": "extension",
+   "iri": "https://example.org/ucio/module/virtualization",
+   "number": "07",
+   "relations": [
+    "placedIn"
+   ],
+   "title": "UCIO domain 07 \u2014 Virtualization",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/virtualization"
+  },
+  {
+   "classes": [
+    "Autoscaler",
+    "Cluster",
+    "Container",
+    "Deployment",
+    "EndpointSlice",
+    "Namespace",
+    "Pod",
+    "ReplicaSet",
+    "Service"
+   ],
+   "competency_question": "Which pods back the booking deployment, by owner UID, and how many are ready?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/containers",
+   "number": "08",
+   "relations": [
+    "selects"
+   ],
+   "title": "UCIO domain 08 \u2014 Containers",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/containers"
+  },
+  {
+   "classes": [
+    "Function",
+    "FunctionApp",
+    "Invocation",
+    "Revision",
+    "Trigger"
+   ],
+   "competency_question": "Which functions exist per tenant and which parent application scopes them?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/serverless",
+   "number": "09",
+   "relations": [
+    "triggeredBy"
+   ],
+   "title": "UCIO domain 09 \u2014 Serverless",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/serverless"
+  },
+  {
+   "classes": [
+    "CacheService",
+    "ConnectionPool",
+    "DatabaseInstance",
+    "DatabaseService",
+    "Replica"
+   ],
+   "competency_question": "Which workloads used the orders database in the last 15 minutes, observed calls separately from declared requirements?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/databases",
+   "number": "10",
+   "relations": [
+    "connectionLimit",
+    "poolSize"
+   ],
+   "title": "UCIO domain 10 \u2014 Databases",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/databases"
+  },
+  {
+   "classes": [
+    "Binding",
+    "Permission",
+    "Principal",
+    "Role",
+    "WorkloadIdentity"
+   ],
+   "competency_question": "Which workload identities hold a binding on the orders database scope? (Grant, not proven effective access.)",
+   "depth": "extension",
+   "iri": "https://example.org/ucio/module/identity",
+   "number": "11",
+   "relations": [
+    "grantedTo"
+   ],
+   "title": "UCIO domain 11 \u2014 Identity",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/identity"
+  },
+  {
+   "classes": [
+    "Assessment",
+    "Control",
+    "Evidence",
+    "Finding",
+    "Remediation"
+   ],
+   "competency_question": "Which evidence supports a control assessment, and which requirements await review?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/security",
+   "number": "12",
+   "relations": [
+    "assesses",
+    "supportedByEvidence"
+   ],
+   "title": "UCIO domain 12 \u2014 Defensive security",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/security"
+  },
+  {
+   "classes": [
+    "Classification",
+    "Dataset",
+    "LineageActivity",
+    "Steward"
+   ],
+   "competency_question": "Which datasets are classified confidential and who stewards them?",
+   "depth": "extension",
+   "iri": "https://example.org/ucio/module/data-governance",
+   "number": "13",
+   "relations": [
+    "classifiedAs"
+   ],
+   "title": "UCIO domain 13 \u2014 Data governance",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/data-governance"
+  },
+  {
+   "classes": [
+    "Alert",
+    "MeasurementWindow",
+    "MetricSeries",
+    "Observation",
+    "Trace"
+   ],
+   "competency_question": "Which resources lack fresh measurements for decision-making?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/observability",
+   "number": "14",
+   "relations": [
+    "sampleCoverage",
+    "windowEnd",
+    "windowStart"
+   ],
+   "title": "UCIO domain 14 \u2014 Observability",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/observability"
+  },
+  {
+   "classes": [
+    "ErrorBudget",
+    "FailureDomain",
+    "RedundancyGroup",
+    "SLI",
+    "SLO"
+   ],
+   "competency_question": "Which consumer still works when one of two ready replicas is unavailable, and what changes if both share a failure domain?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/reliability",
+   "number": "15",
+   "relations": [
+    "inFailureDomain",
+    "targetsService"
+   ],
+   "title": "UCIO domain 15 \u2014 Reliability",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/reliability"
+  },
+  {
+   "classes": [
+    "Backup",
+    "RPO",
+    "RTO",
+    "RecoveryPlan",
+    "RestoreTest"
+   ],
+   "competency_question": "Which recovery target has a recent successful restore test? Configuration alone is insufficient.",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/recovery",
+   "number": "16",
+   "relations": [
+    "outcome",
+    "restoreTestOf"
+   ],
+   "title": "UCIO domain 16 \u2014 Recovery",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/recovery"
+  },
+  {
+   "classes": [
+    "Allocation",
+    "Charge",
+    "Currency",
+    "Price",
+    "UsageQuantity"
+   ],
+   "competency_question": "Which billing lines can be allocated once to booking, preserving unallocated spend and currency?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/finops",
+   "number": "17",
+   "relations": [
+    "billedCost",
+    "billingCurrency"
+   ],
+   "title": "UCIO domain 17 \u2014 FinOps",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/finops"
+  },
+  {
+   "classes": [
+    "Applicability",
+    "Exception",
+    "Framework",
+    "Obligation",
+    "Requirement"
+   ],
+   "competency_question": "Which requirements have evidence awaiting review rather than accepted?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/compliance",
+   "number": "18",
+   "relations": [
+    "mapsToRequirement",
+    "reviewStatus"
+   ],
+   "title": "UCIO domain 18 \u2014 Compliance",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/compliance"
+  },
+  {
+   "classes": [
+    "Application",
+    "BusinessCapability",
+    "BusinessService",
+    "Endpoint",
+    "Microservice"
+   ],
+   "competency_question": "Which business capability does the booking API support, who owned it at a given time, and when did we learn that?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/applications",
+   "number": "19",
+   "relations": [
+    "exposes"
+   ],
+   "title": "UCIO domain 19 \u2014 Applications",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/applications"
+  },
+  {
+   "classes": [
+    "Artifact",
+    "Build",
+    "ChangeSet",
+    "Release",
+    "Repository"
+   ],
+   "competency_question": "Which release is each deployment running, by artifact digest?",
+   "depth": "extension",
+   "iri": "https://example.org/ucio/module/delivery",
+   "number": "20",
+   "relations": [
+    "builtFrom"
+   ],
+   "title": "UCIO domain 20 \u2014 Delivery",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/delivery"
+  },
+  {
+   "classes": [
+    "GPUAllocation",
+    "InferenceEndpoint",
+    "Model",
+    "ModelVersion"
+   ],
+   "competency_question": "Which inference endpoints serve which model versions?",
+   "depth": "extension",
+   "iri": "https://example.org/ucio/module/ai-infrastructure",
+   "number": "21",
+   "relations": [
+    "servesModel"
+   ],
+   "title": "UCIO domain 21 \u2014 AI infrastructure",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/ai-infrastructure"
+  },
+  {
+   "classes": [
+    "DataLake",
+    "Job",
+    "Pipeline",
+    "Warehouse"
+   ],
+   "competency_question": "Which jobs write to the analytics warehouse?",
+   "depth": "extension",
+   "iri": "https://example.org/ucio/module/data-engineering",
+   "number": "22",
+   "relations": [
+    "writesTo"
+   ],
+   "title": "UCIO domain 22 \u2014 Data engineering",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/data-engineering"
+  },
+  {
+   "classes": [
+    "Broker",
+    "Consumer",
+    "Producer",
+    "Queue",
+    "Topic"
+   ],
+   "competency_question": "If the confirmation queue is unavailable, can a booking still be accepted, and can it be confirmed?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/messaging",
+   "number": "23",
+   "relations": [
+    "queueLimit"
+   ],
+   "title": "UCIO domain 23 \u2014 Messaging",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/messaging"
+  },
+  {
+   "classes": [
+    "DeviceFleet",
+    "EdgeNode",
+    "Gateway"
+   ],
+   "competency_question": "Which backends is the freight gateway configured to route to?",
+   "depth": "extension",
+   "iri": "https://example.org/ucio/module/edge",
+   "number": "24",
+   "relations": [
+    "routesTo"
+   ],
+   "title": "UCIO domain 24 \u2014 Edge",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/edge"
+  },
+  {
+   "classes": [
+    "Incident",
+    "Runbook",
+    "SLA",
+    "ServiceCatalogEntry"
+   ],
+   "competency_question": "Which runbook applies when a booking scaling action is halted?",
+   "depth": "extension",
+   "iri": "https://example.org/ucio/module/service-management",
+   "number": "25",
+   "relations": [
+    "documentedBy"
+   ],
+   "title": "UCIO domain 25 \u2014 Service management",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/service-management"
+  },
+  {
+   "classes": [
+    "CapacityPool",
+    "Quota",
+    "Reservation",
+    "ScalingPolicy"
+   ],
+   "competency_question": "How many full API connection pools fit in the database connection budget after reservations?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/capacity",
+   "number": "26",
+   "relations": [
+    "capacityUnits",
+    "drawsFrom",
+    "reservedUnits"
+   ],
+   "title": "UCIO domain 26 \u2014 Capacity",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/capacity"
+  },
+  {
+   "classes": [
+    "Account",
+    "Compartment",
+    "Organization",
+    "Project",
+    "Subscription",
+    "Team",
+    "Tenancy",
+    "Tenant"
+   ],
+   "competency_question": "Which services have no owner evidence, distinguishing missing coverage from an explicitly unassigned record?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/organization",
+   "number": "27",
+   "relations": [
+    "inScope"
+   ],
+   "title": "UCIO domain 27 \u2014 Organization",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/organization"
+  },
+  {
+   "classes": [
+    "EmissionFactor",
+    "EnergyReading",
+    "EstimateBoundary"
+   ],
+   "competency_question": "What is the estimated energy for booking compute, with what boundary and data quality?",
+   "depth": "extension",
+   "iri": "https://example.org/ucio/module/sustainability",
+   "number": "28",
+   "relations": [
+    "dataQuality",
+    "estimatedWithin"
+   ],
+   "title": "UCIO domain 28 \u2014 Sustainability",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/sustainability"
+  },
+  {
+   "classes": [
+    "AlternatePath",
+    "DependencyAssertion",
+    "DependencyEvaluation",
+    "DependencyGroup"
+   ],
+   "competency_question": "Which cache can fail without stopping booking, with what fallback and capacity condition?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/dependencies",
+   "number": "29",
+   "relations": [
+    "incompatibleAssumption"
+   ],
+   "title": "UCIO domain 29 \u2014 Dependencies",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/dependencies"
+  },
+  {
+   "classes": [
+    "Agent",
+    "Approval",
+    "Execution",
+    "Intent",
+    "PolicyDecision",
+    "Proposal",
+    "Verification"
+   ],
+   "competency_question": "Why was a proposal denied, which policy version applied, and what would require fresh approval?",
+   "depth": "core",
+   "iri": "https://example.org/ucio/module/autonomous-operations",
+   "number": "30",
+   "relations": [
+    "expiresAt",
+    "fromReplicas",
+    "maximumReplicas",
+    "maximumStep",
+    "minimumReplicas",
+    "operation",
+    "planDigest",
+    "targetResource",
+    "toReplicas"
+   ],
+   "title": "UCIO domain 30 \u2014 Autonomous operations",
+   "version_iri": "https://example.org/ucio/release/0.1.0/module/autonomous-operations"
+  }
+ ],
+ "namespace": "https://example.org/ucio/core/",
+ "ontology_version": "0.1.0",
+ "relations": [
+  {
+   "definition": "Assessment to the control it judges.",
+   "deprecated": false,
+   "domain_number": "12",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/assesses",
+   "kind": "relation",
+   "label": "assesses",
+   "name": "assesses",
+   "parents": [],
+   "registry": {
+    "expected_source": "Assessment",
+    "expected_target": "Control",
+    "inference_behavior": "None.",
+    "projection_name": "ASSESSES"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Allocated cost to a resource, workload or cost center.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/attributedTo",
+   "kind": "relation",
+   "label": "attributed to",
+   "name": "attributedTo",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Billing line resource ID or a recorded allocation rule. Each charge is allocated at most once; the rest stays unallocated.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "ATTRIBUTED_TO",
+    "temporal_scope": "Charge period."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Policy decision or approval to the specific plan digest and step it authorizes.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/authorizes",
+   "kind": "relation",
+   "label": "authorizes",
+   "name": "authorizes",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Action ledger record bound to plan digest, actor, target, state version, policy version and expiry.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "Never inferred.",
+    "projection_name": "AUTHORIZES",
+    "temporal_scope": "Until expiry or first use."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Artifact to the repository revision it was built from.",
+   "deprecated": false,
+   "domain_number": "20",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/builtFrom",
+   "kind": "relation",
+   "label": "built from",
+   "name": "builtFrom",
+   "parents": [],
+   "registry": {
+    "expected_source": "Artifact",
+    "expected_target": "Repository",
+    "inference_behavior": "None.",
+    "projection_name": "BUILT_FROM"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Caller to callee, observed during an interval.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking u:calls ex:analytics ."
+   ],
+   "iri": "https://example.org/ucio/core/calls",
+   "kind": "relation",
+   "label": "calls",
+   "name": "calls",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Trace spans or flow records within a stated observation window with stated sample coverage. Proves a call in that window only; cannot alone prove a hard dependency. A selector or open port is not a call.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "May yield an inferred u:candidateDependsOn with unknown strength; never u:dependsOn.",
+    "projection_name": "CALLS",
+    "temporal_scope": "The observation window; expires with trace retention."
+   },
+   "successor": null
+  },
+  {
+   "definition": "An inferred, unreviewed possible dependency (strength unknown) derived from observed calls.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/candidateDependsOn",
+   "kind": "relation",
+   "label": "candidate depends on",
+   "name": "candidateDependsOn",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Inferred only; lives in the inferred graph with its premises.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "Produced by rule R-CALL-CANDIDATE. Never used to declare service impact.",
+    "projection_name": "CANDIDATE_DEPENDS_ON",
+    "temporal_scope": "Intersection of the premises' validity; retracted when a premise expires."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Dataset to its classification.",
+   "deprecated": false,
+   "domain_number": "13",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/classifiedAs",
+   "kind": "relation",
+   "label": "classified as",
+   "name": "classifiedAs",
+   "parents": [],
+   "registry": {
+    "expected_source": "Dataset",
+    "expected_target": "Classification",
+    "inference_behavior": "None.",
+    "projection_name": "CLASSIFIED_AS"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Reviewed statement that two provider products serve a comparable function. Never owl:sameAs; incompatible assumptions are recorded with u:incompatibleAssumption.",
+   "deprecated": false,
+   "domain_number": "01",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/comparableTo",
+   "kind": "relation",
+   "label": "comparable to",
+   "name": "comparableTo",
+   "parents": [],
+   "registry": {
+    "expected_source": "ProviderProduct",
+    "expected_target": "ProviderProduct",
+    "inference_behavior": "None.",
+    "projection_name": "COMPARABLE_TO"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Application to the queue or topic it reads from.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:confirmation-worker u:consumesFrom ex:confirmations ."
+   ],
+   "iri": "https://example.org/ucio/core/consumesFrom",
+   "kind": "relation",
+   "label": "consumes from",
+   "name": "consumesFrom",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Declared configuration or observed consume spans.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "CONSUMES_FROM",
+    "temporal_scope": "Declared interval or observation window."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Consumer to a required or optional provider under explicit conditions.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking u:dependsOn ex:orders ."
+   ],
+   "iri": "https://example.org/ucio/core/dependsOn",
+   "kind": "relation",
+   "label": "depends on",
+   "name": "dependsOn",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Declared by an accountable owner or verified by a controlled test. A connection, IAM grant, owner reference, common region or temporal correlation must not imply it.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "NOT transitive. Direct edges are generated per temporal slice from DependencyAssertions and always carry the assertion ID. Service-call cycles are retained and evaluated with strongly connected components.",
+    "projection_name": "DEPENDS_ON",
+    "temporal_scope": "The validity interval of the underlying u:DependencyAssertion."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Workload to the artifact or release it runs.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking-deployment u:deployedFrom ex:booking-image-17 ."
+   ],
+   "iri": "https://example.org/ucio/core/deployedFrom",
+   "kind": "relation",
+   "label": "deployed from",
+   "name": "deployedFrom",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Image digest or release record. A mutable tag is weaker evidence than a digest.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "DEPLOYED_FROM",
+    "temporal_scope": "Valid for the rollout interval."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Assertion or output to its source evidence.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/derivedFrom",
+   "kind": "relation",
+   "label": "derived from",
+   "name": "derivedFrom",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Recorded at creation; immutable.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "Drives retraction of inferred statements.",
+    "projection_name": "DERIVED_FROM",
+    "temporal_scope": "Permanent."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Service or failure mode to the runbook that documents the response.",
+   "deprecated": false,
+   "domain_number": "25",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/documentedBy",
+   "kind": "relation",
+   "label": "documented by",
+   "name": "documentedBy",
+   "parents": [],
+   "registry": {
+    "expected_source": "Entity",
+    "expected_target": "Runbook",
+    "inference_behavior": "None.",
+    "projection_name": "DOCUMENTED_BY"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Consumer to the finite pool it reserves capacity from.",
+   "deprecated": false,
+   "domain_number": "26",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/drawsFrom",
+   "kind": "relation",
+   "label": "draws from",
+   "name": "drawsFrom",
+   "parents": [],
+   "registry": {
+    "expected_source": "Entity",
+    "expected_target": "CapacityPool",
+    "inference_behavior": "None.",
+    "projection_name": "DRAWS_FROM"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Reading to the boundary under which it was estimated.",
+   "deprecated": false,
+   "domain_number": "28",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/estimatedWithin",
+   "kind": "relation",
+   "label": "estimated within",
+   "name": "estimatedWithin",
+   "parents": [],
+   "registry": {
+    "expected_source": "EnergyReading",
+    "expected_target": "EstimateBoundary",
+    "inference_behavior": "None.",
+    "projection_name": "ESTIMATED_WITHIN"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Service to an endpoint it serves.",
+   "deprecated": false,
+   "domain_number": "19",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/exposes",
+   "kind": "relation",
+   "label": "exposes",
+   "name": "exposes",
+   "parents": [],
+   "registry": {
+    "expected_source": "Microservice",
+    "expected_target": "Endpoint",
+    "inference_behavior": "None.",
+    "projection_name": "EXPOSES"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Primary to a configured alternate. Evidence of readiness is recorded separately.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:orders u:failsOverTo ex:orders-standby ."
+   ],
+   "iri": "https://example.org/ucio/core/failsOverTo",
+   "kind": "relation",
+   "label": "fails over to",
+   "name": "failsOverTo",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Failover configuration only proves intent; a recent successful test proves readiness.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "Does not imply the alternate is ready.",
+    "projection_name": "FAILS_OVER_TO",
+    "temporal_scope": "Valid while configured."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource to a policy or requirement that applies to it.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/governedBy",
+   "kind": "relation",
+   "label": "governed by",
+   "name": "governedBy",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Applicability decision recorded for review; never an automatic certification.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "GOVERNED_BY",
+    "temporal_scope": "Applicability interval."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Binding to the principal it grants. A grant is not effective access and never implies a dependency.",
+   "deprecated": false,
+   "domain_number": "11",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/grantedTo",
+   "kind": "relation",
+   "label": "granted to",
+   "name": "grantedTo",
+   "parents": [],
+   "registry": {
+    "expected_source": "Binding",
+    "expected_target": "Principal",
+    "inference_behavior": "None.",
+    "projection_name": "GRANTED_TO"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Deployed VM to its machine shape.",
+   "deprecated": false,
+   "domain_number": "04",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/hasInstanceType",
+   "kind": "relation",
+   "label": "has instance type",
+   "name": "hasInstanceType",
+   "parents": [],
+   "registry": {
+    "expected_source": "VirtualMachine",
+    "expected_target": "InstanceType",
+    "inference_behavior": "None.",
+    "projection_name": "HAS_INSTANCE_TYPE"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Workload to its actual runtime host.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:pod-1 u:hostedOn ex:node-a ."
+   ],
+   "iri": "https://example.org/ucio/core/hostedOn",
+   "kind": "relation",
+   "label": "hosted on",
+   "name": "hostedOn",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Scheduler or hypervisor report (e.g. pod.spec.nodeName). Unknown when the provider does not expose it.",
+    "expected_source": "Entity",
+    "expected_target": "Resource",
+    "inference_behavior": "None.",
+    "projection_name": "HOSTED_ON",
+    "temporal_scope": "Valid for the placement interval."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource to a failure domain it shares with others.",
+   "deprecated": false,
+   "domain_number": "15",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/inFailureDomain",
+   "kind": "relation",
+   "label": "in failure domain",
+   "name": "inFailureDomain",
+   "parents": [],
+   "registry": {
+    "expected_source": "Entity",
+    "expected_target": "FailureDomain",
+    "inference_behavior": "None.",
+    "projection_name": "IN_FAILURE_DOMAIN"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Reviewed mapping of a region to a jurisdiction.",
+   "deprecated": false,
+   "domain_number": "02",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/inJurisdiction",
+   "kind": "relation",
+   "label": "in jurisdiction",
+   "name": "inJurisdiction",
+   "parents": [],
+   "registry": {
+    "expected_source": "Region",
+    "expected_target": "Jurisdiction",
+    "inference_behavior": "None.",
+    "projection_name": "IN_JURISDICTION"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource to the provider scope (account, subscription, project, compartment) that contains it.",
+   "deprecated": false,
+   "domain_number": "27",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/inScope",
+   "kind": "relation",
+   "label": "in scope",
+   "name": "inScope",
+   "parents": [],
+   "registry": {
+    "expected_source": "Resource",
+    "expected_target": "Resource",
+    "inference_behavior": "None.",
+    "projection_name": "IN_SCOPE"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Links a deployed instance to the provider service or offering it was created from.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/instanceOfOffering",
+   "kind": "relation",
+   "label": "instance of offering",
+   "name": "instanceOfOffering",
+   "parents": [],
+   "registry": {
+    "expected_source": "Resource",
+    "expected_target": "ProviderProduct",
+    "projection_name": "INSTANCE_OF_OFFERING"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource to documented geographic scope (region, zone, jurisdiction).",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:vm-1 u:locatedIn ex:us-east-1 ."
+   ],
+   "iri": "https://example.org/ucio/core/locatedIn",
+   "kind": "relation",
+   "label": "located in",
+   "name": "locatedIn",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Provider-reported location field. Never used to infer hidden physical infrastructure.",
+    "expected_source": "Resource",
+    "expected_target": "Entity",
+    "inference_behavior": "A common region never implies a dependency.",
+    "projection_name": "LOCATED_IN",
+    "temporal_scope": "Valid while reported."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource to the operator or controller that reconciles it.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking-deployment u:managedBy ex:booking-hpa ."
+   ],
+   "iri": "https://example.org/ucio/core/managedBy",
+   "kind": "relation",
+   "label": "managed by",
+   "name": "managedBy",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Controller field manager, managed-service flag or declared operator.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "Used by governance to detect a competing controller.",
+    "projection_name": "MANAGED_BY",
+    "temporal_scope": "Valid while reported."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Assessment to a requirement it is offered as evidence for.",
+   "deprecated": false,
+   "domain_number": "18",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/mapsToRequirement",
+   "kind": "relation",
+   "label": "maps to requirement",
+   "name": "mapsToRequirement",
+   "parents": [],
+   "registry": {
+    "expected_source": "Assessment",
+    "expected_target": "Requirement",
+    "inference_behavior": "None.",
+    "projection_name": "MAPS_TO_REQUIREMENT"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Entity to a metric series. Bulk samples stay outside the graph.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/measuredBy",
+   "kind": "relation",
+   "label": "measured by",
+   "name": "measuredBy",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Series metadata with unit and resource attributes.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "MEASURED_BY",
+    "temporal_scope": "Series lifetime."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Provider product to the provider that offers it.",
+   "deprecated": false,
+   "domain_number": "01",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/offeredBy",
+   "kind": "relation",
+   "label": "offered by",
+   "name": "offeredBy",
+   "parents": [],
+   "registry": {
+    "expected_source": "ProviderProduct",
+    "expected_target": "CloudProvider",
+    "inference_behavior": "None.",
+    "projection_name": "OFFERED_BY"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource or service to the accountable team.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking u:ownedBy ex:team-booking-core ."
+   ],
+   "iri": "https://example.org/ucio/core/ownedBy",
+   "kind": "relation",
+   "label": "owned by",
+   "name": "ownedBy",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Service catalog or reviewed ownership record. A tag is a hint, not ownership evidence. Absence of a record is unknown; 'unassigned' must be explicit.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "An owner reference never implies a dependency.",
+    "projection_name": "OWNED_BY",
+    "temporal_scope": "Bitemporal: corrections preserve what was believed earlier."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Child to parent in a named containment hierarchy (pod \u2192 replica set \u2192 deployment \u2192 namespace \u2192 cluster; subnet \u2192 network).",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:pod-1 u:partOf ex:booking-rs-1 ."
+   ],
+   "iri": "https://example.org/ucio/core/partOf",
+   "kind": "relation",
+   "label": "part of",
+   "name": "partOf",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Owner references by UID or provider parent IDs. A shared name prefix is not evidence.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "Containment cycles are impossible and rejected. Ancestors are computed by bounded path queries, not owl:TransitiveProperty.",
+    "inverse": "hasPart",
+    "projection_name": "PART_OF",
+    "temporal_scope": "Valid while the child reports that parent."
+   },
+   "successor": null
+  },
+  {
+   "definition": "VM to its placement group.",
+   "deprecated": false,
+   "domain_number": "07",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/placedIn",
+   "kind": "relation",
+   "label": "placed in",
+   "name": "placedIn",
+   "parents": [],
+   "registry": {
+    "expected_source": "VirtualMachine",
+    "expected_target": "PlacementGroup",
+    "inference_behavior": "None.",
+    "projection_name": "PLACED_IN"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Physical equipment to the power domain that feeds it. Only asserted from private-infrastructure inventory.",
+   "deprecated": false,
+   "domain_number": "03",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/poweredBy",
+   "kind": "relation",
+   "label": "powered by",
+   "name": "poweredBy",
+   "parents": [],
+   "registry": {
+    "expected_source": "Entity",
+    "expected_target": "PowerDomain",
+    "inference_behavior": "None.",
+    "projection_name": "POWERED_BY"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Actor or record to the specific plan it proposes.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/proposes",
+   "kind": "relation",
+   "label": "proposes",
+   "name": "proposes",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Action ledger record.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "PROPOSES",
+    "temporal_scope": "Instant."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource to a defensive control that covers it.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/protectedBy",
+   "kind": "relation",
+   "label": "protected by",
+   "name": "protectedBy",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Control assessment with evidence references.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "PROTECTED_BY",
+    "temporal_scope": "Assessment validity interval."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Application to the queue or topic it writes to.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking u:publishesTo ex:confirmations ."
+   ],
+   "iri": "https://example.org/ucio/core/publishesTo",
+   "kind": "relation",
+   "label": "publishes to",
+   "name": "publishesTo",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Declared configuration or observed produce spans.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "PUBLISHES_TO",
+    "temporal_scope": "Declared interval or observation window."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Network-level reachability under stated rules. Reachability is not a call and not a dependency.",
+   "deprecated": false,
+   "domain_number": "06",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/reachable",
+   "kind": "relation",
+   "label": "reachable",
+   "name": "reachable",
+   "parents": [],
+   "registry": {
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "REACHABLE"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Links a logical component (microservice, database, queue) to the deployed resource that realizes it, by declaration.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/realizedBy",
+   "kind": "relation",
+   "label": "realized by",
+   "name": "realizedBy",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Declared catalog link or verified configuration reference. Name similarity is not evidence.",
+    "expected_source": "Entity",
+    "expected_target": "Resource",
+    "inference_behavior": "None.",
+    "projection_name": "REALIZED_BY",
+    "temporal_scope": "Valid while the declaration is in force."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Data origin to replica target.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:orders u:replicatesTo ex:orders-replica-a ."
+   ],
+   "iri": "https://example.org/ucio/core/replicatesTo",
+   "kind": "relation",
+   "label": "replicates to",
+   "name": "replicatesTo",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Provider replication configuration. Replication lag and readiness are separate observations.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "REPLICATES_TO",
+    "temporal_scope": "Valid while configured."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Restore test to the protected resource it exercised.",
+   "deprecated": false,
+   "domain_number": "16",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/restoreTestOf",
+   "kind": "relation",
+   "label": "restore test of",
+   "name": "restoreTestOf",
+   "parents": [],
+   "registry": {
+    "expected_source": "RestoreTest",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "RESTORE_TEST_OF"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Gateway to a backend it is configured to route to. Configuration, not observed traffic.",
+   "deprecated": false,
+   "domain_number": "24",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/routesTo",
+   "kind": "relation",
+   "label": "routes to",
+   "name": "routesTo",
+   "parents": [],
+   "registry": {
+    "expected_source": "Gateway",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "ROUTES_TO"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Service to pods matched by its selector at observation time. Configuration link only.",
+   "deprecated": false,
+   "domain_number": "08",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/selects",
+   "kind": "relation",
+   "label": "selects",
+   "name": "selects",
+   "parents": [],
+   "registry": {
+    "expected_source": "Service",
+    "expected_target": "Pod",
+    "inference_behavior": "None.",
+    "projection_name": "SELECTS"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Endpoint to the model version it serves.",
+   "deprecated": false,
+   "domain_number": "21",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/servesModel",
+   "kind": "relation",
+   "label": "serves model",
+   "name": "servesModel",
+   "parents": [],
+   "registry": {
+    "expected_source": "InferenceEndpoint",
+    "expected_target": "ModelVersion",
+    "inference_behavior": "None.",
+    "projection_name": "SERVES_MODEL"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Snapshot to the resource it was taken from.",
+   "deprecated": false,
+   "domain_number": "05",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/snapshotOf",
+   "kind": "relation",
+   "label": "snapshot of",
+   "name": "snapshotOf",
+   "parents": [],
+   "registry": {
+    "expected_source": "Snapshot",
+    "expected_target": "Resource",
+    "inference_behavior": "None.",
+    "projection_name": "SNAPSHOT_OF"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Assessment to evidence that supports it.",
+   "deprecated": false,
+   "domain_number": "12",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/supportedByEvidence",
+   "kind": "relation",
+   "label": "supported by evidence",
+   "name": "supportedByEvidence",
+   "parents": [],
+   "registry": {
+    "expected_source": "Assessment",
+    "expected_target": "Evidence",
+    "inference_behavior": "None.",
+    "projection_name": "SUPPORTED_BY_EVIDENCE"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Technical service to the business capability it supports.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking u:supports ex:accept-freight-bookings ."
+   ],
+   "iri": "https://example.org/ucio/core/supports",
+   "kind": "relation",
+   "label": "supports",
+   "name": "supports",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Declared in the service catalog by the business owner.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "SUPPORTS",
+    "temporal_scope": "Declared interval."
+   },
+   "successor": null
+  },
+  {
+   "definition": "SLO to the service function it constrains.",
+   "deprecated": false,
+   "domain_number": "15",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/targetsService",
+   "kind": "relation",
+   "label": "targets service",
+   "name": "targetsService",
+   "parents": [],
+   "registry": {
+    "expected_source": "SLO",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "TARGETS_SERVICE"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Function to its configured trigger.",
+   "deprecated": false,
+   "domain_number": "09",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/triggeredBy",
+   "kind": "relation",
+   "label": "triggered by",
+   "name": "triggeredBy",
+   "parents": [],
+   "registry": {
+    "expected_source": "Function",
+    "expected_target": "Trigger",
+    "inference_behavior": "None.",
+    "projection_name": "TRIGGERED_BY"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Verification record to the execution it checked.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/verifies",
+   "kind": "relation",
+   "label": "verifies",
+   "name": "verifies",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Measurements taken after readiness, within the declared window.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "VERIFIES",
+    "temporal_scope": "Verification window."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Job to a dataset or store it writes.",
+   "deprecated": false,
+   "domain_number": "22",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/writesTo",
+   "kind": "relation",
+   "label": "writes to",
+   "name": "writesTo",
+   "parents": [],
+   "registry": {
+    "expected_source": "Job",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "WRITES_TO"
+   },
+   "successor": null
+  }
+ ],
+ "terms": [
+  {
+   "definition": "A GPU or other accelerator attached to compute.",
+   "deprecated": false,
+   "domain_number": "04",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Accelerator",
+   "kind": "class",
+   "label": "Accelerator",
+   "name": "Accelerator",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An AWS account: a provider scope.",
+   "deprecated": false,
+   "domain_number": "27",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Account",
+   "kind": "class",
+   "label": "Account",
+   "name": "Account",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A software actor that analyses or proposes. Agents cannot approve their own proposals.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Agent",
+   "kind": "class",
+   "label": "Agent",
+   "name": "Agent",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A fired alerting rule.",
+   "deprecated": false,
+   "domain_number": "14",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Alert",
+   "kind": "class",
+   "label": "Alert",
+   "name": "Alert",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Every member must be ready.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/All",
+   "kind": "individual",
+   "label": "ALL",
+   "name": "All",
+   "parents": [
+    "GroupMode"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The assignment of all or part of a charge to a workload or cost center.",
+   "deprecated": false,
+   "domain_number": "17",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Allocation",
+   "kind": "class",
+   "label": "Allocation",
+   "name": "Allocation",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A documented alternative way to satisfy a dependency (fallback route, standby).",
+   "deprecated": false,
+   "domain_number": "29",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/AlternatePath",
+   "kind": "class",
+   "label": "Alternate Path",
+   "name": "AlternatePath",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "At least one member must be ready.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Any",
+   "kind": "individual",
+   "label": "ANY",
+   "name": "Any",
+   "parents": [
+    "GroupMode"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A reviewed decision that a requirement applies to a scope.",
+   "deprecated": false,
+   "domain_number": "18",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Applicability",
+   "kind": "class",
+   "label": "Applicability",
+   "name": "Applicability",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A deployable software system.",
+   "deprecated": false,
+   "domain_number": "19",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Application",
+   "kind": "class",
+   "label": "Application",
+   "name": "Application",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An independent human authorization bound to a plan digest.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Approval",
+   "kind": "class",
+   "label": "Approval",
+   "name": "Approval",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An immutable build output, identified by digest.",
+   "deprecated": false,
+   "domain_number": "20",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Artifact",
+   "kind": "class",
+   "label": "Artifact",
+   "name": "Artifact",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A reified claim with tenant, valid time, knowledge time, evidence kind, data origin and provenance. Distinct claims about the same pair are never collapsed into one edge.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Assertion",
+   "kind": "class",
+   "label": "Assertion",
+   "name": "Assertion",
+   "parents": [
+    "http://www.w3.org/ns/prov#Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A dated judgement of whether a control is met for a scope, with evidence references and a review status.",
+   "deprecated": false,
+   "domain_number": "12",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Assessment",
+   "kind": "class",
+   "label": "Assessment",
+   "name": "Assessment",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A HorizontalPodAutoscaler or equivalent reconciler.",
+   "deprecated": false,
+   "domain_number": "08",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Autoscaler",
+   "kind": "class",
+   "label": "Autoscaler",
+   "name": "Autoscaler",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A stored copy intended for restore.",
+   "deprecated": false,
+   "domain_number": "16",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Backup",
+   "kind": "class",
+   "label": "Backup",
+   "name": "Backup",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The grant of a role to a principal on a scope.",
+   "deprecated": false,
+   "domain_number": "11",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Binding",
+   "kind": "class",
+   "label": "Binding",
+   "name": "Binding",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A messaging system instance.",
+   "deprecated": false,
+   "domain_number": "23",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Broker",
+   "kind": "class",
+   "label": "Broker",
+   "name": "Broker",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An object-storage container (S3 bucket, Blob container, Cloud Storage bucket, OCI bucket).",
+   "deprecated": false,
+   "domain_number": "05",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Bucket",
+   "kind": "class",
+   "label": "Bucket",
+   "name": "Bucket",
+   "parents": [
+    "StorageResource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "One execution of a build pipeline.",
+   "deprecated": false,
+   "domain_number": "20",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Build",
+   "kind": "class",
+   "label": "Build",
+   "name": "Build",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Something the business must be able to do, supported by technical services.",
+   "deprecated": false,
+   "domain_number": "19",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/BusinessCapability",
+   "kind": "class",
+   "label": "Business Capability",
+   "name": "BusinessCapability",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A service the business offers to its customers.",
+   "deprecated": false,
+   "domain_number": "19",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/BusinessService",
+   "kind": "class",
+   "label": "Business Service",
+   "name": "BusinessService",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A managed or self-run cache used to avoid database reads.",
+   "deprecated": false,
+   "domain_number": "10",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/CacheService",
+   "kind": "class",
+   "label": "Cache Service",
+   "name": "CacheService",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A shared, finite capacity that several consumers draw from.",
+   "deprecated": false,
+   "domain_number": "26",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/CapacityPool",
+   "kind": "class",
+   "label": "Capacity Pool",
+   "name": "CapacityPool",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A reviewed set of changes.",
+   "deprecated": false,
+   "domain_number": "20",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ChangeSet",
+   "kind": "class",
+   "label": "Change Set",
+   "name": "ChangeSet",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A billing line for a period. Aligned with a FOCUS charge row.",
+   "deprecated": false,
+   "domain_number": "17",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Charge",
+   "kind": "class",
+   "label": "Charge",
+   "name": "Charge",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A sensitivity or handling label.",
+   "deprecated": false,
+   "domain_number": "13",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Classification",
+   "kind": "class",
+   "label": "Classification",
+   "name": "Classification",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An organization that operates cloud services (AWS, Azure, Google Cloud, OCI) or the operator of private infrastructure.",
+   "deprecated": false,
+   "domain_number": "01",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/CloudProvider",
+   "kind": "class",
+   "label": "Cloud Provider",
+   "name": "CloudProvider",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A container-orchestration cluster. A managed cluster (EKS, AKS, GKE, OKE) is distinct from the workloads inside it.",
+   "deprecated": false,
+   "domain_number": "08",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Cluster",
+   "kind": "class",
+   "label": "Cluster",
+   "name": "Cluster",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An OCI compartment: a nested provider scope.",
+   "deprecated": false,
+   "domain_number": "27",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Compartment",
+   "kind": "class",
+   "label": "Compartment",
+   "name": "Compartment",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A deployed resource that executes code.",
+   "deprecated": false,
+   "domain_number": "04",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ComputeResource",
+   "kind": "class",
+   "label": "Compute Resource",
+   "name": "ComputeResource",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Records that two or more assertions contradict each other, and the resolution decision if one was made.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ConflictRecord",
+   "kind": "class",
+   "label": "Conflict record",
+   "name": "ConflictRecord",
+   "parents": [
+    "http://www.w3.org/ns/prov#Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A bounded set of connections a client holds to a database.",
+   "deprecated": false,
+   "domain_number": "10",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ConnectionPool",
+   "kind": "class",
+   "label": "Connection Pool",
+   "name": "ConnectionPool",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A role: something that receives messages.",
+   "deprecated": false,
+   "domain_number": "23",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Consumer",
+   "kind": "class",
+   "label": "Consumer",
+   "name": "Consumer",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A container inside a pod.",
+   "deprecated": false,
+   "domain_number": "08",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Container",
+   "kind": "class",
+   "label": "Container",
+   "name": "Container",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A defensive safeguard.",
+   "deprecated": false,
+   "domain_number": "12",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Control",
+   "kind": "class",
+   "label": "Control",
+   "name": "Control",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Equipment providing cooling to a hall or rack group.",
+   "deprecated": false,
+   "domain_number": "03",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/CoolingSystem",
+   "kind": "class",
+   "label": "Cooling System",
+   "name": "CoolingSystem",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/CoreDepth",
+   "kind": "individual",
+   "label": "core depth",
+   "name": "CoreDepth",
+   "parents": [
+    "DepthLevel"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "States whether a source's data for a scope and predicate is complete for an interval. Closed-world checks are applied only where coverage is declared complete; otherwise an absent fact is unknown.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/CoverageDeclaration",
+   "kind": "class",
+   "label": "Coverage declaration",
+   "name": "CoverageDeclaration",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An ISO 4217 currency.",
+   "deprecated": false,
+   "domain_number": "17",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Currency",
+   "kind": "class",
+   "label": "Currency",
+   "name": "Currency",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A DNS zone or resolver.",
+   "deprecated": false,
+   "domain_number": "06",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DNSService",
+   "kind": "class",
+   "label": "DNSService",
+   "name": "DNSService",
+   "parents": [
+    "NetworkResource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A physical facility. Unknown for public cloud unless the provider documents it.",
+   "deprecated": false,
+   "domain_number": "03",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DataCenter",
+   "kind": "class",
+   "label": "Data Center",
+   "name": "DataCenter",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Object storage organized for analytics.",
+   "deprecated": false,
+   "domain_number": "22",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DataLake",
+   "kind": "class",
+   "label": "Data Lake",
+   "name": "DataLake",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Whether a claim ultimately rests on synthetic or real data. A claim derived from a fixture stays synthetic.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DataOrigin",
+   "kind": "class",
+   "label": "Data origin",
+   "name": "DataOrigin",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A database that a workload connects to. Distinct from the server that hosts it.",
+   "deprecated": false,
+   "domain_number": "10",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DatabaseInstance",
+   "kind": "class",
+   "label": "Database Instance",
+   "name": "DatabaseInstance",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A managed database server or service endpoint (e.g. an Azure SQL logical server).",
+   "deprecated": false,
+   "domain_number": "10",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DatabaseService",
+   "kind": "class",
+   "label": "Database Service",
+   "name": "DatabaseService",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A governed collection of data.",
+   "deprecated": false,
+   "domain_number": "13",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Dataset",
+   "kind": "class",
+   "label": "Dataset",
+   "name": "Dataset",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Stated by an accountable party or reviewed configuration.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Declared",
+   "kind": "individual",
+   "label": "declared",
+   "name": "Declared",
+   "parents": [
+    "EvidenceKind"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Degraded",
+   "kind": "individual",
+   "label": "degraded",
+   "name": "Degraded",
+   "parents": [
+    "ImpactState"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A claim that a consumer requires (hard), prefers (soft) or may use (optional) a provider under explicit conditions. A trace alone never produces one.",
+   "deprecated": false,
+   "domain_number": "29",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DependencyAssertion",
+   "kind": "class",
+   "label": "Dependency assertion",
+   "name": "DependencyAssertion",
+   "parents": [
+    "RelationAssertion"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The evaluated impact state of a service function for a scenario, with the groups and assertions used.",
+   "deprecated": false,
+   "domain_number": "29",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DependencyEvaluation",
+   "kind": "class",
+   "label": "Dependency Evaluation",
+   "name": "DependencyEvaluation",
+   "parents": [
+    "DerivedConclusion"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A first-class conditional requirement over members with ALL, ANY or K_OF_N semantics, evaluated before service impact is declared.",
+   "deprecated": false,
+   "domain_number": "29",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DependencyGroup",
+   "kind": "class",
+   "label": "Dependency group",
+   "name": "DependencyGroup",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Code list: how strongly a consumer relies on a provider.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DependencyStrength",
+   "kind": "class",
+   "label": "Dependency strength",
+   "name": "DependencyStrength",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A Kubernetes Deployment, identified by UID, not namespace/name.",
+   "deprecated": false,
+   "domain_number": "08",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Deployment",
+   "kind": "class",
+   "label": "Deployment",
+   "name": "Deployment",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Code list for module implementation depth.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DepthLevel",
+   "kind": "class",
+   "label": "Depth level",
+   "name": "DepthLevel",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An output computed from other statements (inference, forecast, simulation result). Always carries derivation references and never overwrites observed state.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DerivedConclusion",
+   "kind": "class",
+   "label": "Derived conclusion",
+   "name": "DerivedConclusion",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Declared intended state (for example a reviewed Terraform plan export or a Deployment spec). Kept in a desired-state graph, never merged into observed state.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DesiredConfiguration",
+   "kind": "class",
+   "label": "Desired configuration",
+   "name": "DesiredConfiguration",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A managed group of devices.",
+   "deprecated": false,
+   "domain_number": "24",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/DeviceFleet",
+   "kind": "class",
+   "label": "Device Fleet",
+   "name": "DeviceFleet",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Compute located outside a provider region.",
+   "deprecated": false,
+   "domain_number": "24",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/EdgeNode",
+   "kind": "class",
+   "label": "Edge Node",
+   "name": "EdgeNode",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A versioned factor converting energy to emissions for a grid region and period.",
+   "deprecated": false,
+   "domain_number": "28",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/EmissionFactor",
+   "kind": "class",
+   "label": "Emission Factor",
+   "name": "EmissionFactor",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A network-addressable interface of a service.",
+   "deprecated": false,
+   "domain_number": "19",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Endpoint",
+   "kind": "class",
+   "label": "Endpoint",
+   "name": "Endpoint",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A Kubernetes EndpointSlice listing endpoints with readiness conditions.",
+   "deprecated": false,
+   "domain_number": "08",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/EndpointSlice",
+   "kind": "class",
+   "label": "Endpoint Slice",
+   "name": "EndpointSlice",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Measured or estimated energy use with unit, window and data quality.",
+   "deprecated": false,
+   "domain_number": "28",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/EnergyReading",
+   "kind": "class",
+   "label": "Energy Reading",
+   "name": "EnergyReading",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Anything UCIO can make a time-scoped, evidenced statement about.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Entity",
+   "kind": "class",
+   "label": "Entity",
+   "name": "Entity",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The allowed shortfall against an SLO.",
+   "deprecated": false,
+   "domain_number": "15",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ErrorBudget",
+   "kind": "class",
+   "label": "Error Budget",
+   "name": "ErrorBudget",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The stated scope of an estimate (what is included and excluded).",
+   "deprecated": false,
+   "domain_number": "28",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/EstimateBoundary",
+   "kind": "class",
+   "label": "Estimate Boundary",
+   "name": "EstimateBoundary",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A referenced artefact that supports an assessment. Referenced by ID and hash, not copied.",
+   "deprecated": false,
+   "domain_number": "12",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Evidence",
+   "kind": "class",
+   "label": "Evidence",
+   "name": "Evidence",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "How a claim came to be known.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/EvidenceKind",
+   "kind": "class",
+   "label": "Evidence kind",
+   "name": "EvidenceKind",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An approved, time-limited deviation.",
+   "deprecated": false,
+   "domain_number": "18",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Exception",
+   "kind": "class",
+   "label": "Exception",
+   "name": "Exception",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "One attempt to carry out an authorized step.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Execution",
+   "kind": "class",
+   "label": "Execution",
+   "name": "Execution",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Object of u:ownedBy when a reviewed record states that nobody owns the subject. Different from having no ownership record.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ExplicitlyUnassigned",
+   "kind": "individual",
+   "label": "explicitly unassigned",
+   "name": "ExplicitlyUnassigned",
+   "parents": [
+    "Team"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ExtensionDepth",
+   "kind": "individual",
+   "label": "extension depth",
+   "name": "ExtensionDepth",
+   "parents": [
+    "DepthLevel"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A documented set of resources that can fail together.",
+   "deprecated": false,
+   "domain_number": "15",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/FailureDomain",
+   "kind": "class",
+   "label": "Failure Domain",
+   "name": "FailureDomain",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A provider-documented grouping that shares a failure cause below the zone level.",
+   "deprecated": false,
+   "domain_number": "02",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/FaultDomain",
+   "kind": "class",
+   "label": "Fault Domain",
+   "name": "FaultDomain",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A shared file system.",
+   "deprecated": false,
+   "domain_number": "05",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/FileShare",
+   "kind": "class",
+   "label": "File Share",
+   "name": "FileShare",
+   "parents": [
+    "StorageResource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An observed weakness or deviation.",
+   "deprecated": false,
+   "domain_number": "12",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Finding",
+   "kind": "class",
+   "label": "Finding",
+   "name": "Finding",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A published set of requirements.",
+   "deprecated": false,
+   "domain_number": "18",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Framework",
+   "kind": "class",
+   "label": "Framework",
+   "name": "Framework",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A deployed function (Lambda, Azure function, Cloud Run function, OCI function).",
+   "deprecated": false,
+   "domain_number": "09",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Function",
+   "kind": "class",
+   "label": "Function",
+   "name": "Function",
+   "parents": [
+    "ComputeResource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A parent scope that groups functions (Azure Function App, OCI Functions application).",
+   "deprecated": false,
+   "domain_number": "09",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/FunctionApp",
+   "kind": "class",
+   "label": "Function App",
+   "name": "FunctionApp",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Accelerator capacity assigned to a workload for an interval.",
+   "deprecated": false,
+   "domain_number": "21",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/GPUAllocation",
+   "kind": "class",
+   "label": "GPUAllocation",
+   "name": "GPUAllocation",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An entry point that routes requests to services.",
+   "deprecated": false,
+   "domain_number": "24",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Gateway",
+   "kind": "class",
+   "label": "Gateway",
+   "name": "Gateway",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Code list: how many members of a dependency group must be ready.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/GroupMode",
+   "kind": "class",
+   "label": "Group mode",
+   "name": "GroupMode",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The consumer cannot perform the stated function without the provider.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Hard",
+   "kind": "individual",
+   "label": "hard",
+   "name": "Hard",
+   "parents": [
+    "DependencyStrength"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A physical server.",
+   "deprecated": false,
+   "domain_number": "03",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Host",
+   "kind": "class",
+   "label": "Host",
+   "name": "Host",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Software that runs virtual machines on a host.",
+   "deprecated": false,
+   "domain_number": "07",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Hypervisor",
+   "kind": "class",
+   "label": "Hypervisor",
+   "name": "Hypervisor",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Code list: evaluated state of a service function. Degraded, unavailable and unknown are reported separately.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ImpactState",
+   "kind": "class",
+   "label": "Impact state",
+   "name": "ImpactState",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ImpactUnknown",
+   "kind": "individual",
+   "label": "impact unknown",
+   "name": "ImpactUnknown",
+   "parents": [
+    "ImpactState"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An unplanned interruption or degradation, with a timeline.",
+   "deprecated": false,
+   "domain_number": "25",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Incident",
+   "kind": "class",
+   "label": "Incident",
+   "name": "Incident",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A deployed endpoint serving a model version.",
+   "deprecated": false,
+   "domain_number": "21",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/InferenceEndpoint",
+   "kind": "class",
+   "label": "Inference Endpoint",
+   "name": "InferenceEndpoint",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Derived by a versioned rule from recorded premises.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Inferred",
+   "kind": "individual",
+   "label": "inferred",
+   "name": "Inferred",
+   "parents": [
+    "EvidenceKind"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A provider-defined machine shape (vCPU, memory). A product, not a deployment.",
+   "deprecated": false,
+   "domain_number": "04",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/InstanceType",
+   "kind": "class",
+   "label": "Instance Type",
+   "name": "InstanceType",
+   "parents": [
+    "ProviderProduct"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A stated objective to be achieved within constraints.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Intent",
+   "kind": "class",
+   "label": "Intent",
+   "name": "Intent",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A network interface.",
+   "deprecated": false,
+   "domain_number": "06",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Interface",
+   "kind": "class",
+   "label": "Interface",
+   "name": "Interface",
+   "parents": [
+    "NetworkResource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "One execution of a function; an observation, not a resource.",
+   "deprecated": false,
+   "domain_number": "09",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Invocation",
+   "kind": "class",
+   "label": "Invocation",
+   "name": "Invocation",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "One scheduled or triggered processing run definition.",
+   "deprecated": false,
+   "domain_number": "22",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Job",
+   "kind": "class",
+   "label": "Job",
+   "name": "Job",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A legal territory relevant to data residency. Linked by review, never inferred from a region label.",
+   "deprecated": false,
+   "domain_number": "02",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Jurisdiction",
+   "kind": "class",
+   "label": "Jurisdiction",
+   "name": "Jurisdiction",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "At least u:kRequired members must be ready.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/KOfN",
+   "kind": "individual",
+   "label": "K_OF_N",
+   "name": "KOfN",
+   "parents": [
+    "GroupMode"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A transformation that produced a dataset from others.",
+   "deprecated": false,
+   "domain_number": "13",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/LineageActivity",
+   "kind": "class",
+   "label": "Lineage Activity",
+   "name": "LineageActivity",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A load-balancing resource.",
+   "deprecated": false,
+   "domain_number": "06",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/LoadBalancer",
+   "kind": "class",
+   "label": "Load Balancer",
+   "name": "LoadBalancer",
+   "parents": [
+    "NetworkResource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The interval a summary covers.",
+   "deprecated": false,
+   "domain_number": "14",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/MeasurementWindow",
+   "kind": "class",
+   "label": "Measurement Window",
+   "name": "MeasurementWindow",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A named time series with a unit. Samples are stored outside the graph.",
+   "deprecated": false,
+   "domain_number": "14",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/MetricSeries",
+   "kind": "class",
+   "label": "Metric Series",
+   "name": "MetricSeries",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An independently deployable service of an application.",
+   "deprecated": false,
+   "domain_number": "19",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Microservice",
+   "kind": "class",
+   "label": "Microservice",
+   "name": "Microservice",
+   "parents": [
+    "Application"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A trained model as a governed asset.",
+   "deprecated": false,
+   "domain_number": "21",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Model",
+   "kind": "class",
+   "label": "Model",
+   "name": "Model",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An immutable version of a model.",
+   "deprecated": false,
+   "domain_number": "21",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ModelVersion",
+   "kind": "class",
+   "label": "Model Version",
+   "name": "ModelVersion",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A Kubernetes namespace.",
+   "deprecated": false,
+   "domain_number": "08",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Namespace",
+   "kind": "class",
+   "label": "Namespace",
+   "name": "Namespace",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A deployed networking resource.",
+   "deprecated": false,
+   "domain_number": "06",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/NetworkResource",
+   "kind": "class",
+   "label": "Network Resource",
+   "name": "NetworkResource",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/NotReady",
+   "kind": "individual",
+   "label": "not ready",
+   "name": "NotReady",
+   "parents": [
+    "Readiness"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A requirement that binds this organization.",
+   "deprecated": false,
+   "domain_number": "18",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Obligation",
+   "kind": "class",
+   "label": "Obligation",
+   "name": "Obligation",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A summarized measurement with a value, unit and measurement window. Aligned with sosa:Observation.",
+   "deprecated": false,
+   "domain_number": "14",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Observation",
+   "kind": "class",
+   "label": "Observation",
+   "name": "Observation",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Seen in telemetry or inventory during a stated window.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Observed",
+   "kind": "individual",
+   "label": "observed",
+   "name": "Observed",
+   "parents": [
+    "EvidenceKind"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A purchasable or selectable variant of a provider service (edition, tier, engine).",
+   "deprecated": false,
+   "domain_number": "01",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Offering",
+   "kind": "class",
+   "label": "Offering",
+   "name": "Offering",
+   "parents": [
+    "ProviderProduct"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Operational",
+   "kind": "individual",
+   "label": "operational",
+   "name": "Operational",
+   "parents": [
+    "ImpactState"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Loss of the provider has no effect on the stated function.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Optional",
+   "kind": "individual",
+   "label": "optional",
+   "name": "Optional",
+   "parents": [
+    "DependencyStrength"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A legal or operating entity that owns tenants.",
+   "deprecated": false,
+   "domain_number": "27",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Organization",
+   "kind": "class",
+   "label": "Organization",
+   "name": "Organization",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A single allowed operation.",
+   "deprecated": false,
+   "domain_number": "11",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Permission",
+   "kind": "class",
+   "label": "Permission",
+   "name": "Permission",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A defined sequence of data-processing jobs.",
+   "deprecated": false,
+   "domain_number": "22",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Pipeline",
+   "kind": "class",
+   "label": "Pipeline",
+   "name": "Pipeline",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A provider placement constraint (spread, cluster, partition).",
+   "deprecated": false,
+   "domain_number": "07",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/PlacementGroup",
+   "kind": "class",
+   "label": "Placement Group",
+   "name": "PlacementGroup",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A Kubernetes Pod.",
+   "deprecated": false,
+   "domain_number": "08",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Pod",
+   "kind": "class",
+   "label": "Pod",
+   "name": "Pod",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The recorded result of evaluating a proposal against a policy version: allow, await approval or deny.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/PolicyDecision",
+   "kind": "class",
+   "label": "Policy Decision",
+   "name": "PolicyDecision",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Equipment sharing a power feed.",
+   "deprecated": false,
+   "domain_number": "03",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/PowerDomain",
+   "kind": "class",
+   "label": "Power Domain",
+   "name": "PowerDomain",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Produced by a forecast with a stated vintage and horizon.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Predicted",
+   "kind": "individual",
+   "label": "predicted",
+   "name": "Predicted",
+   "parents": [
+    "EvidenceKind"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A versioned unit price.",
+   "deprecated": false,
+   "domain_number": "17",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Price",
+   "kind": "class",
+   "label": "Price",
+   "name": "Price",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A human or machine identity that can be granted access.",
+   "deprecated": false,
+   "domain_number": "11",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Principal",
+   "kind": "class",
+   "label": "Principal",
+   "name": "Principal",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A role: something that publishes messages.",
+   "deprecated": false,
+   "domain_number": "23",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Producer",
+   "kind": "class",
+   "label": "Producer",
+   "name": "Producer",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A Google Cloud project: a provider scope.",
+   "deprecated": false,
+   "domain_number": "27",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Project",
+   "kind": "class",
+   "label": "Project",
+   "name": "Project",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A typed, bounded plan bound to a snapshot, target, expected state version and expiry.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Proposal",
+   "kind": "class",
+   "label": "Proposal",
+   "name": "Proposal",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Something a provider sells or documents (service, offering, SKU) as opposed to something a tenant deployed.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ProviderProduct",
+   "kind": "class",
+   "label": "Provider product",
+   "name": "ProviderProduct",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A named service a provider offers, e.g. 'Amazon EC2'. A product, never a deployed instance.",
+   "deprecated": false,
+   "domain_number": "01",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ProviderService",
+   "kind": "class",
+   "label": "Provider Service",
+   "name": "ProviderService",
+   "parents": [
+    "ProviderProduct"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A point-to-point message queue with a bounded or unbounded backlog.",
+   "deprecated": false,
+   "domain_number": "23",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Queue",
+   "kind": "class",
+   "label": "Queue",
+   "name": "Queue",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A provider- or policy-imposed limit on a quantity in a scope.",
+   "deprecated": false,
+   "domain_number": "26",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Quota",
+   "kind": "class",
+   "label": "Quota",
+   "name": "Quota",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Recovery point objective.",
+   "deprecated": false,
+   "domain_number": "16",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/RPO",
+   "kind": "class",
+   "label": "RPO",
+   "name": "RPO",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Recovery time objective.",
+   "deprecated": false,
+   "domain_number": "16",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/RTO",
+   "kind": "class",
+   "label": "RTO",
+   "name": "RTO",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A physical rack housing hosts.",
+   "deprecated": false,
+   "domain_number": "03",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Rack",
+   "kind": "class",
+   "label": "Rack",
+   "name": "Rack",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Code list: whether a member can currently serve, including an explicit unknown.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Readiness",
+   "kind": "class",
+   "label": "Readiness",
+   "name": "Readiness",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "No sufficient evidence. Preserved as unknown; never treated as ready or not ready.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ReadinessUnknown",
+   "kind": "individual",
+   "label": "readiness unknown",
+   "name": "ReadinessUnknown",
+   "parents": [
+    "Readiness"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Ready",
+   "kind": "individual",
+   "label": "ready",
+   "name": "Ready",
+   "parents": [
+    "Readiness"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Real",
+   "kind": "individual",
+   "label": "real",
+   "name": "Real",
+   "parents": [
+    "DataOrigin"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A documented procedure for recovery.",
+   "deprecated": false,
+   "domain_number": "16",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/RecoveryPlan",
+   "kind": "class",
+   "label": "Recovery Plan",
+   "name": "RecoveryPlan",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A set of interchangeable members of which some must be ready.",
+   "deprecated": false,
+   "domain_number": "15",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/RedundancyGroup",
+   "kind": "class",
+   "label": "Redundancy Group",
+   "name": "RedundancyGroup",
+   "parents": [
+    "DependencyGroup"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A provider-documented geographic scope in which resources are placed.",
+   "deprecated": false,
+   "domain_number": "02",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Region",
+   "kind": "class",
+   "label": "Region",
+   "name": "Region",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Marker class for the predicates that make up the relationship registry.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/RegisteredRelation",
+   "kind": "class",
+   "label": "Registered relation",
+   "name": "RegisteredRelation",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A claim that a registry relation holds from a subject to an object during a valid interval.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/RelationAssertion",
+   "kind": "class",
+   "label": "Relation assertion",
+   "name": "RelationAssertion",
+   "parents": [
+    "Assertion"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A versioned set of artifacts approved for deployment.",
+   "deprecated": false,
+   "domain_number": "20",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Release",
+   "kind": "class",
+   "label": "Release",
+   "name": "Release",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A proposed corrective change.",
+   "deprecated": false,
+   "domain_number": "12",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Remediation",
+   "kind": "class",
+   "label": "Remediation",
+   "name": "Remediation",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A read replica or standby of a database instance.",
+   "deprecated": false,
+   "domain_number": "10",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Replica",
+   "kind": "class",
+   "label": "Replica",
+   "name": "Replica",
+   "parents": [
+    "DatabaseInstance"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A Kubernetes ReplicaSet.",
+   "deprecated": false,
+   "domain_number": "08",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ReplicaSet",
+   "kind": "class",
+   "label": "Replica Set",
+   "name": "ReplicaSet",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A source repository.",
+   "deprecated": false,
+   "domain_number": "20",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Repository",
+   "kind": "class",
+   "label": "Repository",
+   "name": "Repository",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A statement an organization must or chooses to meet.",
+   "deprecated": false,
+   "domain_number": "18",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Requirement",
+   "kind": "class",
+   "label": "Requirement",
+   "name": "Requirement",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Capacity set aside for a consumer (e.g. reserved database connections).",
+   "deprecated": false,
+   "domain_number": "26",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Reservation",
+   "kind": "class",
+   "label": "Reservation",
+   "name": "Reservation",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A deployed instance that exists (or existed) in a tenant's estate, identified by an opaque identity derived from tenant, provider partition, scope, native type, canonical native ID and incarnation.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "One particular EC2 instance is a u:VirtualMachine (a Resource). 'EC2' itself is a u:ProviderService, not a Resource."
+   ],
+   "iri": "https://example.org/ucio/core/Resource",
+   "kind": "class",
+   "label": "Resource",
+   "name": "Resource",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A dated attempt to restore from a backup, with outcome. The only evidence that recovery works.",
+   "deprecated": false,
+   "domain_number": "16",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/RestoreTest",
+   "kind": "class",
+   "label": "Restore Test",
+   "name": "RestoreTest",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An immutable deployed version of a function or service.",
+   "deprecated": false,
+   "domain_number": "09",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Revision",
+   "kind": "class",
+   "label": "Revision",
+   "name": "Revision",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A named set of permissions.",
+   "deprecated": false,
+   "domain_number": "11",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Role",
+   "kind": "class",
+   "label": "Role",
+   "name": "Role",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A routing rule.",
+   "deprecated": false,
+   "domain_number": "06",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Route",
+   "kind": "class",
+   "label": "Route",
+   "name": "Route",
+   "parents": [
+    "NetworkResource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A documented operational procedure.",
+   "deprecated": false,
+   "domain_number": "25",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Runbook",
+   "kind": "class",
+   "label": "Runbook",
+   "name": "Runbook",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "State reported for a resource during an interval (for example 'running', ready replica count).",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/RuntimeState",
+   "kind": "class",
+   "label": "Runtime state",
+   "name": "RuntimeState",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A provider's billable stock-keeping unit with a price dimension.",
+   "deprecated": false,
+   "domain_number": "01",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/SKU",
+   "kind": "class",
+   "label": "SKU",
+   "name": "SKU",
+   "parents": [
+    "ProviderProduct"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A contractual service commitment.",
+   "deprecated": false,
+   "domain_number": "25",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/SLA",
+   "kind": "class",
+   "label": "SLA",
+   "name": "SLA",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A service-level indicator: a defined measurement of service behaviour.",
+   "deprecated": false,
+   "domain_number": "15",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/SLI",
+   "kind": "class",
+   "label": "SLI",
+   "name": "SLI",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A target for an SLI over a window.",
+   "deprecated": false,
+   "domain_number": "15",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/SLO",
+   "kind": "class",
+   "label": "SLO",
+   "name": "SLO",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Declared bounds and rules for changing replica count.",
+   "deprecated": false,
+   "domain_number": "26",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ScalingPolicy",
+   "kind": "class",
+   "label": "Scaling Policy",
+   "name": "ScalingPolicy",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A Kubernetes Service. A selector match is configuration, not evidence of successful requests.",
+   "deprecated": false,
+   "domain_number": "08",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Service",
+   "kind": "class",
+   "label": "Service",
+   "name": "Service",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The catalog record that declares a service, its owner and its dependencies.",
+   "deprecated": false,
+   "domain_number": "25",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ServiceCatalogEntry",
+   "kind": "class",
+   "label": "Service Catalog Entry",
+   "name": "ServiceCatalogEntry",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Produced by a model run on a scenario.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Simulated",
+   "kind": "individual",
+   "label": "simulated",
+   "name": "Simulated",
+   "parents": [
+    "EvidenceKind"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A point-in-time copy of a volume or database.",
+   "deprecated": false,
+   "domain_number": "05",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Snapshot",
+   "kind": "class",
+   "label": "Snapshot",
+   "name": "Snapshot",
+   "parents": [
+    "StorageResource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The consumer degrades but keeps working, usually via a stated fallback.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Soft",
+   "kind": "individual",
+   "label": "soft",
+   "name": "Soft",
+   "parents": [
+    "DependencyStrength"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A claim about the existence and attributes of a resource during a valid interval.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/StateAssertion",
+   "kind": "class",
+   "label": "State assertion",
+   "name": "StateAssertion",
+   "parents": [
+    "Assertion"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The party accountable for a dataset.",
+   "deprecated": false,
+   "domain_number": "13",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Steward",
+   "kind": "class",
+   "label": "Steward",
+   "name": "Steward",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An Azure storage account: the parent scope of blob containers, not itself a bucket.",
+   "deprecated": false,
+   "domain_number": "05",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/StorageAccount",
+   "kind": "class",
+   "label": "Storage Account",
+   "name": "StorageAccount",
+   "parents": [
+    "StorageResource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A provider storage tier or class.",
+   "deprecated": false,
+   "domain_number": "05",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/StorageClass",
+   "kind": "class",
+   "label": "Storage Class",
+   "name": "StorageClass",
+   "parents": [
+    "ProviderProduct"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A deployed resource that stores data.",
+   "deprecated": false,
+   "domain_number": "05",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/StorageResource",
+   "kind": "class",
+   "label": "Storage Resource",
+   "name": "StorageResource",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An address range inside a virtual network.",
+   "deprecated": false,
+   "domain_number": "06",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Subnet",
+   "kind": "class",
+   "label": "Subnet",
+   "name": "Subnet",
+   "parents": [
+    "NetworkResource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An Azure subscription: a provider scope.",
+   "deprecated": false,
+   "domain_number": "27",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Subscription",
+   "kind": "class",
+   "label": "Subscription",
+   "name": "Subscription",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Synthetic",
+   "kind": "individual",
+   "label": "synthetic",
+   "name": "Synthetic",
+   "parents": [
+    "DataOrigin"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A group of people accountable for services.",
+   "deprecated": false,
+   "domain_number": "27",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Team",
+   "kind": "class",
+   "label": "Team",
+   "name": "Team",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An OCI tenancy: the root provider scope.",
+   "deprecated": false,
+   "domain_number": "27",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Tenancy",
+   "kind": "class",
+   "label": "Tenancy",
+   "name": "Tenancy",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The isolation boundary. Every instance statement belongs to exactly one tenant; nothing is joined across tenants.",
+   "deprecated": false,
+   "domain_number": "27",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Tenant",
+   "kind": "class",
+   "label": "Tenant",
+   "name": "Tenant",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A publish-subscribe channel.",
+   "deprecated": false,
+   "domain_number": "23",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Topic",
+   "kind": "class",
+   "label": "Topic",
+   "name": "Topic",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A sampled record of calls between services.",
+   "deprecated": false,
+   "domain_number": "14",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Trace",
+   "kind": "class",
+   "label": "Trace",
+   "name": "Trace",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The event source binding that invokes a function.",
+   "deprecated": false,
+   "domain_number": "09",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Trigger",
+   "kind": "class",
+   "label": "Trigger",
+   "name": "Trigger",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Unavailable",
+   "kind": "individual",
+   "label": "unavailable",
+   "name": "Unavailable",
+   "parents": [
+    "ImpactState"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Strength has not been established. Never upgraded to hard by default.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/UnknownStrength",
+   "kind": "individual",
+   "label": "unknown",
+   "name": "UnknownStrength",
+   "parents": [
+    "DependencyStrength"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A deployed instance whose native kind has no canonical mapping yet. Preserved as a typed unknown with its native kind rather than dropped or guessed.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/UnmappedResource",
+   "kind": "class",
+   "label": "Unmapped resource",
+   "name": "UnmappedResource",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A consumed quantity with unit.",
+   "deprecated": false,
+   "domain_number": "17",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/UsageQuantity",
+   "kind": "class",
+   "label": "Usage Quantity",
+   "name": "UsageQuantity",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A post-execution comparison of measured outcome with prediction and SLO.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Verification",
+   "kind": "class",
+   "label": "Verification",
+   "name": "Verification",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A dedicated-host or sole-tenant node exposed by a provider.",
+   "deprecated": false,
+   "domain_number": "07",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/VirtualHost",
+   "kind": "class",
+   "label": "Virtual Host",
+   "name": "VirtualHost",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A deployed virtual machine instance in a tenant scope.",
+   "deprecated": false,
+   "domain_number": "04",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/VirtualMachine",
+   "kind": "class",
+   "label": "Virtual Machine",
+   "name": "VirtualMachine",
+   "parents": [
+    "ComputeResource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A tenant virtual network (VPC, VNet, VPC network, VCN). Global or regional per provider.",
+   "deprecated": false,
+   "domain_number": "06",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/VirtualNetwork",
+   "kind": "class",
+   "label": "Virtual Network",
+   "name": "VirtualNetwork",
+   "parents": [
+    "NetworkResource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A block volume.",
+   "deprecated": false,
+   "domain_number": "05",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Volume",
+   "kind": "class",
+   "label": "Volume",
+   "name": "Volume",
+   "parents": [
+    "StorageResource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An analytical database.",
+   "deprecated": false,
+   "domain_number": "22",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Warehouse",
+   "kind": "class",
+   "label": "Warehouse",
+   "name": "Warehouse",
+   "parents": [
+    "Resource"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "An identity assumed by a workload.",
+   "deprecated": false,
+   "domain_number": "11",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/WorkloadIdentity",
+   "kind": "class",
+   "label": "Workload Identity",
+   "name": "WorkloadIdentity",
+   "parents": [
+    "Principal"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A provider-documented isolation unit inside a region (availability zone / availability domain).",
+   "deprecated": false,
+   "domain_number": "02",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/Zone",
+   "kind": "class",
+   "label": "Zone",
+   "name": "Zone",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/assertionObject",
+   "kind": "property",
+   "label": "assertion object",
+   "name": "assertionObject",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/assertionPredicate",
+   "kind": "property",
+   "label": "assertion predicate",
+   "name": "assertionPredicate",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/assertionSubject",
+   "kind": "property",
+   "label": "assertion subject",
+   "name": "assertionSubject",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Assessment to the control it judges.",
+   "deprecated": false,
+   "domain_number": "12",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/assesses",
+   "kind": "relation",
+   "label": "assesses",
+   "name": "assesses",
+   "parents": [],
+   "registry": {
+    "expected_source": "Assessment",
+    "expected_target": "Control",
+    "inference_behavior": "None.",
+    "projection_name": "ASSESSES"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Allocated cost to a resource, workload or cost center.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/attributedTo",
+   "kind": "relation",
+   "label": "attributed to",
+   "name": "attributedTo",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Billing line resource ID or a recorded allocation rule. Each charge is allocated at most once; the rest stays unallocated.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "ATTRIBUTED_TO",
+    "temporal_scope": "Charge period."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Policy decision or approval to the specific plan digest and step it authorizes.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/authorizes",
+   "kind": "relation",
+   "label": "authorizes",
+   "name": "authorizes",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Action ledger record bound to plan digest, actor, target, state version, policy version and expiry.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "Never inferred.",
+    "projection_name": "AUTHORIZES",
+    "temporal_scope": "Until expiry or first use."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Billed amount of a charge in its billing currency (datatype property).",
+   "deprecated": false,
+   "domain_number": "17",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/billedCost",
+   "kind": "property",
+   "label": "billed cost",
+   "name": "billedCost",
+   "parents": [],
+   "registry": {
+    "expected_source": "Charge"
+   },
+   "successor": null
+  },
+  {
+   "definition": "ISO 4217 code of the billed amount (datatype property).",
+   "deprecated": false,
+   "domain_number": "17",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/billingCurrency",
+   "kind": "property",
+   "label": "billing currency",
+   "name": "billingCurrency",
+   "parents": [],
+   "registry": {
+    "expected_source": "Charge"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Artifact to the repository revision it was built from.",
+   "deprecated": false,
+   "domain_number": "20",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/builtFrom",
+   "kind": "relation",
+   "label": "built from",
+   "name": "builtFrom",
+   "parents": [],
+   "registry": {
+    "expected_source": "Artifact",
+    "expected_target": "Repository",
+    "inference_behavior": "None.",
+    "projection_name": "BUILT_FROM"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Caller to callee, observed during an interval.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking u:calls ex:analytics ."
+   ],
+   "iri": "https://example.org/ucio/core/calls",
+   "kind": "relation",
+   "label": "calls",
+   "name": "calls",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Trace spans or flow records within a stated observation window with stated sample coverage. Proves a call in that window only; cannot alone prove a hard dependency. A selector or open port is not a call.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "May yield an inferred u:candidateDependsOn with unknown strength; never u:dependsOn.",
+    "projection_name": "CALLS",
+    "temporal_scope": "The observation window; expires with trace retention."
+   },
+   "successor": null
+  },
+  {
+   "definition": "An inferred, unreviewed possible dependency (strength unknown) derived from observed calls.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/candidateDependsOn",
+   "kind": "relation",
+   "label": "candidate depends on",
+   "name": "candidateDependsOn",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Inferred only; lives in the inferred graph with its premises.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "Produced by rule R-CALL-CANDIDATE. Never used to declare service impact.",
+    "projection_name": "CANDIDATE_DEPENDS_ON",
+    "temporal_scope": "Intersection of the premises' validity; retracted when a premise expires."
+   },
+   "successor": null
+  },
+  {
+   "definition": "The condition under which a fallback or reduced group still carries the load, stated so it can be evaluated.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/capacityCondition",
+   "kind": "property",
+   "label": "capacity condition",
+   "name": "capacityCondition",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Total units in the pool (datatype property).",
+   "deprecated": false,
+   "domain_number": "26",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/capacityUnits",
+   "kind": "property",
+   "label": "capacity units",
+   "name": "capacityUnits",
+   "parents": [],
+   "registry": {
+    "expected_source": "CapacityPool"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Dataset to its classification.",
+   "deprecated": false,
+   "domain_number": "13",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/classifiedAs",
+   "kind": "relation",
+   "label": "classified as",
+   "name": "classifiedAs",
+   "parents": [],
+   "registry": {
+    "expected_source": "Dataset",
+    "expected_target": "Classification",
+    "inference_behavior": "None.",
+    "projection_name": "CLASSIFIED_AS"
+   },
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/cloudProvider",
+   "kind": "property",
+   "label": "cloud provider",
+   "name": "cloudProvider",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Reviewed statement that two provider products serve a comparable function. Never owl:sameAs; incompatible assumptions are recorded with u:incompatibleAssumption.",
+   "deprecated": false,
+   "domain_number": "01",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/comparableTo",
+   "kind": "relation",
+   "label": "comparable to",
+   "name": "comparableTo",
+   "parents": [],
+   "registry": {
+    "expected_source": "ProviderProduct",
+    "expected_target": "ProviderProduct",
+    "inference_behavior": "None.",
+    "projection_name": "COMPARABLE_TO"
+   },
+   "successor": null
+  },
+  {
+   "definition": "A question the module is expected to answer.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/competencyQuestion",
+   "kind": "property",
+   "label": "competency question",
+   "name": "competencyQuestion",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The function or circumstance for which a dependency holds, e.g. 'accept-booking' or 'confirm-booking'.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/condition",
+   "kind": "property",
+   "label": "condition",
+   "name": "condition",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Reviewer- or rule-assigned confidence in [0, 1]. Not a probability of causation.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/confidence",
+   "kind": "property",
+   "label": "confidence",
+   "name": "confidence",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/conflictsWith",
+   "kind": "property",
+   "label": "conflicts with",
+   "name": "conflictsWith",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Maximum concurrent connections the instance accepts (datatype property).",
+   "deprecated": false,
+   "domain_number": "10",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/connectionLimit",
+   "kind": "property",
+   "label": "connection limit",
+   "name": "connectionLimit",
+   "parents": [],
+   "registry": {
+    "expected_source": "DatabaseInstance"
+   },
+   "successor": null
+  },
+  {
+   "definition": "The entity that needs the provider. Direction is consumer \u2192 provider.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/consumer",
+   "kind": "property",
+   "label": "consumer",
+   "name": "consumer",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Application to the queue or topic it reads from.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:confirmation-worker u:consumesFrom ex:confirmations ."
+   ],
+   "iri": "https://example.org/ucio/core/consumesFrom",
+   "kind": "relation",
+   "label": "consumes from",
+   "name": "consumesFrom",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Declared configuration or observed consume spans.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "CONSUMES_FROM",
+    "temporal_scope": "Declared interval or observation window."
+   },
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/coverageComplete",
+   "kind": "property",
+   "label": "coverage complete",
+   "name": "coverageComplete",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/coversPredicate",
+   "kind": "property",
+   "label": "covers predicate",
+   "name": "coversPredicate",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "'measured', 'estimated' or 'unknown' (datatype property).",
+   "deprecated": false,
+   "domain_number": "28",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/dataQuality",
+   "kind": "property",
+   "label": "data quality",
+   "name": "dataQuality",
+   "parents": [],
+   "registry": {
+    "expected_source": "Entity"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Consumer to a required or optional provider under explicit conditions.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking u:dependsOn ex:orders ."
+   ],
+   "iri": "https://example.org/ucio/core/dependsOn",
+   "kind": "relation",
+   "label": "depends on",
+   "name": "dependsOn",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Declared by an accountable owner or verified by a controlled test. A connection, IAM grant, owner reference, common region or temporal correlation must not imply it.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "NOT transitive. Direct edges are generated per temporal slice from DependencyAssertions and always carry the assertion ID. Service-call cycles are retained and evaluated with strongly connected components.",
+    "projection_name": "DEPENDS_ON",
+    "temporal_scope": "The validity interval of the underlying u:DependencyAssertion."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Workload to the artifact or release it runs.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking-deployment u:deployedFrom ex:booking-image-17 ."
+   ],
+   "iri": "https://example.org/ucio/core/deployedFrom",
+   "kind": "relation",
+   "label": "deployed from",
+   "name": "deployedFrom",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Image digest or release record. A mutable tag is weaker evidence than a digest.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "DEPLOYED_FROM",
+    "temporal_scope": "Valid for the rollout interval."
+   },
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/deprecatedIn",
+   "kind": "property",
+   "label": "deprecated in release",
+   "name": "deprecatedIn",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Honest implementation depth of a module: u:CoreDepth (shapes, fixtures and executed competency queries) or u:ExtensionDepth (vocabulary, one example, one competency question).",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/depth",
+   "kind": "property",
+   "label": "depth",
+   "name": "depth",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Assertion or output to its source evidence.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/derivedFrom",
+   "kind": "relation",
+   "label": "derived from",
+   "name": "derivedFrom",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Recorded at creation; immutable.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "Drives retraction of inferred statements.",
+    "projection_name": "DERIVED_FROM",
+    "temporal_scope": "Permanent."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Human label. Never a join key and never evidence of identity.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/displayName",
+   "kind": "property",
+   "label": "display name",
+   "name": "displayName",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Service or failure mode to the runbook that documents the response.",
+   "deprecated": false,
+   "domain_number": "25",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/documentedBy",
+   "kind": "relation",
+   "label": "documented by",
+   "name": "documentedBy",
+   "parents": [],
+   "registry": {
+    "expected_source": "Entity",
+    "expected_target": "Runbook",
+    "inference_behavior": "None.",
+    "projection_name": "DOCUMENTED_BY"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Number (01\u201330) of the UCIO domain module that owns a term.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/domainNumber",
+   "kind": "property",
+   "label": "domain number",
+   "name": "domainNumber",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Consumer to the finite pool it reserves capacity from.",
+   "deprecated": false,
+   "domain_number": "26",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/drawsFrom",
+   "kind": "relation",
+   "label": "draws from",
+   "name": "drawsFrom",
+   "parents": [],
+   "registry": {
+    "expected_source": "Entity",
+    "expected_target": "CapacityPool",
+    "inference_behavior": "None.",
+    "projection_name": "DRAWS_FROM"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Reading to the boundary under which it was estimated.",
+   "deprecated": false,
+   "domain_number": "28",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/estimatedWithin",
+   "kind": "relation",
+   "label": "estimated within",
+   "name": "estimatedWithin",
+   "parents": [],
+   "registry": {
+    "expected_source": "EnergyReading",
+    "expected_target": "EstimateBoundary",
+    "inference_behavior": "None.",
+    "projection_name": "ESTIMATED_WITHIN"
+   },
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/evidenceKind",
+   "kind": "property",
+   "label": "evidence kind",
+   "name": "evidenceKind",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "What evidence may support an assertion of this relation, and what must not be taken as evidence.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/evidenceRule",
+   "kind": "property",
+   "label": "evidence rule",
+   "name": "evidenceRule",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Registry annotation: the class a relation's subject is expected to have. Deliberately NOT rdfs:domain, so it never infers a type; SHACL enforces it on input.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/expectedSource",
+   "kind": "property",
+   "label": "expected source type",
+   "name": "expectedSource",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Registry annotation: the class a relation's object is expected to have. Deliberately NOT rdfs:range.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/expectedTarget",
+   "kind": "property",
+   "label": "expected target type",
+   "name": "expectedTarget",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Instant after which a proposal or authorization must be rejected.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/expiresAt",
+   "kind": "property",
+   "label": "expires at",
+   "name": "expiresAt",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Service to an endpoint it serves.",
+   "deprecated": false,
+   "domain_number": "19",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/exposes",
+   "kind": "relation",
+   "label": "exposes",
+   "name": "exposes",
+   "parents": [],
+   "registry": {
+    "expected_source": "Microservice",
+    "expected_target": "Endpoint",
+    "inference_behavior": "None.",
+    "projection_name": "EXPOSES"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Primary to a configured alternate. Evidence of readiness is recorded separately.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:orders u:failsOverTo ex:orders-standby ."
+   ],
+   "iri": "https://example.org/ucio/core/failsOverTo",
+   "kind": "relation",
+   "label": "fails over to",
+   "name": "failsOverTo",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Failover configuration only proves intent; a recent successful test proves readiness.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "Does not imply the alternate is ready.",
+    "projection_name": "FAILS_OVER_TO",
+    "temporal_scope": "Valid while configured."
+   },
+   "successor": null
+  },
+  {
+   "definition": "What the consumer uses when a soft dependency is unavailable.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/fallback",
+   "kind": "property",
+   "label": "fallback",
+   "name": "fallback",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Replica count the plan expects to find.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/fromReplicas",
+   "kind": "property",
+   "label": "from replicas",
+   "name": "fromReplicas",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Resource to a policy or requirement that applies to it.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/governedBy",
+   "kind": "relation",
+   "label": "governed by",
+   "name": "governedBy",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Applicability decision recorded for review; never an automatic certification.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "GOVERNED_BY",
+    "temporal_scope": "Applicability interval."
+   },
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/gracePeriodSeconds",
+   "kind": "property",
+   "label": "grace period (s)",
+   "name": "gracePeriodSeconds",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Binding to the principal it grants. A grant is not effective access and never implies a dependency.",
+   "deprecated": false,
+   "domain_number": "11",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/grantedTo",
+   "kind": "relation",
+   "label": "granted to",
+   "name": "grantedTo",
+   "parents": [],
+   "registry": {
+    "expected_source": "Binding",
+    "expected_target": "Principal",
+    "inference_behavior": "None.",
+    "projection_name": "GRANTED_TO"
+   },
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/groupMode",
+   "kind": "property",
+   "label": "group mode",
+   "name": "groupMode",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Deployed VM to its machine shape.",
+   "deprecated": false,
+   "domain_number": "04",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/hasInstanceType",
+   "kind": "relation",
+   "label": "has instance type",
+   "name": "hasInstanceType",
+   "parents": [],
+   "registry": {
+    "expected_source": "VirtualMachine",
+    "expected_target": "InstanceType",
+    "inference_behavior": "None.",
+    "projection_name": "HAS_INSTANCE_TYPE"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Inverse of u:partOf; justified because containment is navigated in both directions.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/hasPart",
+   "kind": "property",
+   "label": "has part",
+   "name": "hasPart",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Workload to its actual runtime host.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:pod-1 u:hostedOn ex:node-a ."
+   ],
+   "iri": "https://example.org/ucio/core/hostedOn",
+   "kind": "relation",
+   "label": "hosted on",
+   "name": "hostedOn",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Scheduler or hypervisor report (e.g. pod.spec.nodeName). Unknown when the provider does not expose it.",
+    "expected_source": "Entity",
+    "expected_target": "Resource",
+    "inference_behavior": "None.",
+    "projection_name": "HOSTED_ON",
+    "temporal_scope": "Valid for the placement interval."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource to a failure domain it shares with others.",
+   "deprecated": false,
+   "domain_number": "15",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/inFailureDomain",
+   "kind": "relation",
+   "label": "in failure domain",
+   "name": "inFailureDomain",
+   "parents": [],
+   "registry": {
+    "expected_source": "Entity",
+    "expected_target": "FailureDomain",
+    "inference_behavior": "None.",
+    "projection_name": "IN_FAILURE_DOMAIN"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Reviewed mapping of a region to a jurisdiction.",
+   "deprecated": false,
+   "domain_number": "02",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/inJurisdiction",
+   "kind": "relation",
+   "label": "in jurisdiction",
+   "name": "inJurisdiction",
+   "parents": [],
+   "registry": {
+    "expected_source": "Region",
+    "expected_target": "Jurisdiction",
+    "inference_behavior": "None.",
+    "projection_name": "IN_JURISDICTION"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource to the provider scope (account, subscription, project, compartment) that contains it.",
+   "deprecated": false,
+   "domain_number": "27",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/inScope",
+   "kind": "relation",
+   "label": "in scope",
+   "name": "inScope",
+   "parents": [],
+   "registry": {
+    "expected_source": "Resource",
+    "expected_target": "Resource",
+    "inference_behavior": "None.",
+    "projection_name": "IN_SCOPE"
+   },
+   "successor": null
+  },
+  {
+   "definition": "A stated assumption that makes two comparable things non-interchangeable for a workload (datatype property).",
+   "deprecated": false,
+   "domain_number": "29",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/incompatibleAssumption",
+   "kind": "property",
+   "label": "incompatible assumption",
+   "name": "incompatibleAssumption",
+   "parents": [],
+   "registry": {
+    "expected_source": "Entity"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Whether and how the relation participates in entailment or derived-edge rules.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/inferenceBehavior",
+   "kind": "property",
+   "label": "inference behaviour",
+   "name": "inferenceBehavior",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Links a deployed instance to the provider service or offering it was created from.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/instanceOfOffering",
+   "kind": "relation",
+   "label": "instance of offering",
+   "name": "instanceOfOffering",
+   "parents": [],
+   "registry": {
+    "expected_source": "Resource",
+    "expected_target": "ProviderProduct",
+    "projection_name": "INSTANCE_OF_OFFERING"
+   },
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/kRequired",
+   "kind": "property",
+   "label": "k required",
+   "name": "kRequired",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Resource to documented geographic scope (region, zone, jurisdiction).",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:vm-1 u:locatedIn ex:us-east-1 ."
+   ],
+   "iri": "https://example.org/ucio/core/locatedIn",
+   "kind": "relation",
+   "label": "located in",
+   "name": "locatedIn",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Provider-reported location field. Never used to infer hidden physical infrastructure.",
+    "expected_source": "Resource",
+    "expected_target": "Entity",
+    "inference_behavior": "A common region never implies a dependency.",
+    "projection_name": "LOCATED_IN",
+    "temporal_scope": "Valid while reported."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource to the operator or controller that reconciles it.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking-deployment u:managedBy ex:booking-hpa ."
+   ],
+   "iri": "https://example.org/ucio/core/managedBy",
+   "kind": "relation",
+   "label": "managed by",
+   "name": "managedBy",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Controller field manager, managed-service flag or declared operator.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "Used by governance to detect a competing controller.",
+    "projection_name": "MANAGED_BY",
+    "temporal_scope": "Valid while reported."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Assessment to a requirement it is offered as evidence for.",
+   "deprecated": false,
+   "domain_number": "18",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/mapsToRequirement",
+   "kind": "relation",
+   "label": "maps to requirement",
+   "name": "mapsToRequirement",
+   "parents": [],
+   "registry": {
+    "expected_source": "Assessment",
+    "expected_target": "Requirement",
+    "inference_behavior": "None.",
+    "projection_name": "MAPS_TO_REQUIREMENT"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Upper bound from trusted server policy.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/maximumReplicas",
+   "kind": "property",
+   "label": "maximum replicas",
+   "name": "maximumReplicas",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Largest allowed absolute change in one action.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/maximumStep",
+   "kind": "property",
+   "label": "maximum step",
+   "name": "maximumStep",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Entity to a metric series. Bulk samples stay outside the graph.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/measuredBy",
+   "kind": "relation",
+   "label": "measured by",
+   "name": "measuredBy",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Series metadata with unit and resource attributes.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "MEASURED_BY",
+    "temporal_scope": "Series lifetime."
+   },
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/member",
+   "kind": "property",
+   "label": "member",
+   "name": "member",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Lower bound from trusted server policy.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/minimumReplicas",
+   "kind": "property",
+   "label": "minimum replicas",
+   "name": "minimumReplicas",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The provider's own type string, exactly as documented by the provider.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/nativeKind",
+   "kind": "property",
+   "label": "native kind",
+   "name": "nativeKind",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/numericValue",
+   "kind": "property",
+   "label": "numeric value",
+   "name": "numericValue",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Provider product to the provider that offers it.",
+   "deprecated": false,
+   "domain_number": "01",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/offeredBy",
+   "kind": "relation",
+   "label": "offered by",
+   "name": "offeredBy",
+   "parents": [],
+   "registry": {
+    "expected_source": "ProviderProduct",
+    "expected_target": "CloudProvider",
+    "inference_behavior": "None.",
+    "projection_name": "OFFERED_BY"
+   },
+   "successor": null
+  },
+  {
+   "definition": "The typed operation; only 'set_replicas' is defined in this release (datatype property).",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/operation",
+   "kind": "property",
+   "label": "operation",
+   "name": "operation",
+   "parents": [],
+   "registry": {
+    "expected_source": "Proposal"
+   },
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/origin",
+   "kind": "property",
+   "label": "data origin",
+   "name": "origin",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Outcome of a test: 'succeeded' or 'failed' (datatype property).",
+   "deprecated": false,
+   "domain_number": "16",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/outcome",
+   "kind": "property",
+   "label": "outcome",
+   "name": "outcome",
+   "parents": [],
+   "registry": {
+    "expected_source": "RestoreTest"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource or service to the accountable team.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking u:ownedBy ex:team-booking-core ."
+   ],
+   "iri": "https://example.org/ucio/core/ownedBy",
+   "kind": "relation",
+   "label": "owned by",
+   "name": "ownedBy",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Service catalog or reviewed ownership record. A tag is a hint, not ownership evidence. Absence of a record is unknown; 'unassigned' must be explicit.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "An owner reference never implies a dependency.",
+    "projection_name": "OWNED_BY",
+    "temporal_scope": "Bitemporal: corrections preserve what was believed earlier."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Child to parent in a named containment hierarchy (pod \u2192 replica set \u2192 deployment \u2192 namespace \u2192 cluster; subnet \u2192 network).",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:pod-1 u:partOf ex:booking-rs-1 ."
+   ],
+   "iri": "https://example.org/ucio/core/partOf",
+   "kind": "relation",
+   "label": "part of",
+   "name": "partOf",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Owner references by UID or provider parent IDs. A shared name prefix is not evidence.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "Containment cycles are impossible and rejected. Ancestors are computed by bounded path queries, not owl:TransitiveProperty.",
+    "inverse": "hasPart",
+    "projection_name": "PART_OF",
+    "temporal_scope": "Valid while the child reports that parent."
+   },
+   "successor": null
+  },
+  {
+   "definition": "VM to its placement group.",
+   "deprecated": false,
+   "domain_number": "07",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/placedIn",
+   "kind": "relation",
+   "label": "placed in",
+   "name": "placedIn",
+   "parents": [],
+   "registry": {
+    "expected_source": "VirtualMachine",
+    "expected_target": "PlacementGroup",
+    "inference_behavior": "None.",
+    "projection_name": "PLACED_IN"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Stable digest of the serialized plan that authorizations bind to (datatype property).",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/planDigest",
+   "kind": "property",
+   "label": "plan digest",
+   "name": "planDigest",
+   "parents": [],
+   "registry": {
+    "expected_source": "Proposal"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Maximum connections a pool may hold (datatype property).",
+   "deprecated": false,
+   "domain_number": "10",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/poolSize",
+   "kind": "property",
+   "label": "pool size",
+   "name": "poolSize",
+   "parents": [],
+   "registry": {
+    "expected_source": "ConnectionPool"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Physical equipment to the power domain that feeds it. Only asserted from private-infrastructure inventory.",
+   "deprecated": false,
+   "domain_number": "03",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/poweredBy",
+   "kind": "relation",
+   "label": "powered by",
+   "name": "poweredBy",
+   "parents": [],
+   "registry": {
+    "expected_source": "Entity",
+    "expected_target": "PowerDomain",
+    "inference_behavior": "None.",
+    "projection_name": "POWERED_BY"
+   },
+   "successor": null
+  },
+  {
+   "definition": "An assertion an inferred assertion was derived from. When a premise expires the conclusion is retracted.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/premise",
+   "kind": "property",
+   "label": "premise",
+   "name": "premise",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Edge label used in property-graph projections (SQL read model, Cypher export).",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/projectionName",
+   "kind": "property",
+   "label": "projection name",
+   "name": "projectionName",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Actor or record to the specific plan it proposes.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/proposes",
+   "kind": "relation",
+   "label": "proposes",
+   "name": "proposes",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Action ledger record.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "PROPOSES",
+    "temporal_scope": "Instant."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource to a defensive control that covers it.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/protectedBy",
+   "kind": "relation",
+   "label": "protected by",
+   "name": "protectedBy",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Control assessment with evidence references.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "PROTECTED_BY",
+    "temporal_scope": "Assessment validity interval."
+   },
+   "successor": null
+  },
+  {
+   "definition": "The entity (or dependency group) being relied on. Not the cloud provider: see u:cloudProvider.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/provider",
+   "kind": "property",
+   "label": "provider (dependency end)",
+   "name": "provider",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Application to the queue or topic it writes to.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking u:publishesTo ex:confirmations ."
+   ],
+   "iri": "https://example.org/ucio/core/publishesTo",
+   "kind": "relation",
+   "label": "publishes to",
+   "name": "publishesTo",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Declared configuration or observed produce spans.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "PUBLISHES_TO",
+    "temporal_scope": "Declared interval or observation window."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Maximum number of messages the queue holds before rejecting (datatype property).",
+   "deprecated": false,
+   "domain_number": "23",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/queueLimit",
+   "kind": "property",
+   "label": "queue limit",
+   "name": "queueLimit",
+   "parents": [],
+   "registry": {
+    "expected_source": "Queue"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Network-level reachability under stated rules. Reachability is not a call and not a dependency.",
+   "deprecated": false,
+   "domain_number": "06",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/reachable",
+   "kind": "relation",
+   "label": "reachable",
+   "name": "reachable",
+   "parents": [],
+   "registry": {
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "REACHABLE"
+   },
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/readiness",
+   "kind": "property",
+   "label": "readiness",
+   "name": "readiness",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Links a logical component (microservice, database, queue) to the deployed resource that realizes it, by declaration.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/realizedBy",
+   "kind": "relation",
+   "label": "realized by",
+   "name": "realizedBy",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Declared catalog link or verified configuration reference. Name similarity is not evidence.",
+    "expected_source": "Entity",
+    "expected_target": "Resource",
+    "inference_behavior": "None.",
+    "projection_name": "REALIZED_BY",
+    "temporal_scope": "Valid while the declaration is in force."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Inclusive start of knowledge time: when the system learned the claim.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/recordedAt",
+   "kind": "property",
+   "label": "recorded at",
+   "name": "recordedAt",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Exclusive end of knowledge time: when this version was superseded by a correction.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/recordedTo",
+   "kind": "property",
+   "label": "recorded to",
+   "name": "recordedTo",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Data origin to replica target.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:orders u:replicatesTo ex:orders-replica-a ."
+   ],
+   "iri": "https://example.org/ucio/core/replicatesTo",
+   "kind": "relation",
+   "label": "replicates to",
+   "name": "replicatesTo",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Provider replication configuration. Replication lag and readiness are separate observations.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "REPLICATES_TO",
+    "temporal_scope": "Valid while configured."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Pre-release name for u:dependsOn. Kept so that the deprecation and migration path are testable; its IRI is never reused with another meaning.",
+   "deprecated": true,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/requires",
+   "kind": "property",
+   "label": "requires (deprecated)",
+   "name": "requires",
+   "parents": [],
+   "registry": {},
+   "successor": "dependsOn"
+  },
+  {
+   "definition": "Units reserved (datatype property).",
+   "deprecated": false,
+   "domain_number": "26",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/reservedUnits",
+   "kind": "property",
+   "label": "reserved units",
+   "name": "reservedUnits",
+   "parents": [],
+   "registry": {
+    "expected_source": "Reservation"
+   },
+   "successor": null
+  },
+  {
+   "definition": "The decision record that resolved a conflict.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/resolvedBy",
+   "kind": "property",
+   "label": "resolved by",
+   "name": "resolvedBy",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Deterministic opaque identity (scheme ucio-id-v1). The native ID is not recoverable from it.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/resourceId",
+   "kind": "property",
+   "label": "resource id",
+   "name": "resourceId",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Restore test to the protected resource it exercised.",
+   "deprecated": false,
+   "domain_number": "16",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/restoreTestOf",
+   "kind": "relation",
+   "label": "restore test of",
+   "name": "restoreTestOf",
+   "parents": [],
+   "registry": {
+    "expected_source": "RestoreTest",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "RESTORE_TEST_OF"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Maximum retries the consumer spends on this dependency per request.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/retryBudget",
+   "kind": "property",
+   "label": "retry budget",
+   "name": "retryBudget",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Review state of a mapping or assessment: 'awaiting-review', 'accepted' or 'rejected'. A mapping is evidence for review, never an automatic certification (datatype property).",
+   "deprecated": false,
+   "domain_number": "18",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/reviewStatus",
+   "kind": "property",
+   "label": "review status",
+   "name": "reviewStatus",
+   "parents": [],
+   "registry": {
+    "expected_source": "Entity"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Gateway to a backend it is configured to route to. Configuration, not observed traffic.",
+   "deprecated": false,
+   "domain_number": "24",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/routesTo",
+   "kind": "relation",
+   "label": "routes to",
+   "name": "routesTo",
+   "parents": [],
+   "registry": {
+    "expected_source": "Gateway",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "ROUTES_TO"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Identifier and version of the rule that produced an inferred assertion.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ruleVersion",
+   "kind": "property",
+   "label": "rule version",
+   "name": "ruleVersion",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Fraction of events the observation is based on, in [0,1] (datatype property).",
+   "deprecated": false,
+   "domain_number": "14",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/sampleCoverage",
+   "kind": "property",
+   "label": "sample coverage",
+   "name": "sampleCoverage",
+   "parents": [],
+   "registry": {
+    "expected_source": "Observation"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Service to pods matched by its selector at observation time. Configuration link only.",
+   "deprecated": false,
+   "domain_number": "08",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/selects",
+   "kind": "relation",
+   "label": "selects",
+   "name": "selects",
+   "parents": [],
+   "registry": {
+    "expected_source": "Service",
+    "expected_target": "Pod",
+    "inference_behavior": "None.",
+    "projection_name": "SELECTS"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Endpoint to the model version it serves.",
+   "deprecated": false,
+   "domain_number": "21",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/servesModel",
+   "kind": "relation",
+   "label": "serves model",
+   "name": "servesModel",
+   "parents": [],
+   "registry": {
+    "expected_source": "InferenceEndpoint",
+    "expected_target": "ModelVersion",
+    "inference_behavior": "None.",
+    "projection_name": "SERVES_MODEL"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Snapshot to the resource it was taken from.",
+   "deprecated": false,
+   "domain_number": "05",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/snapshotOf",
+   "kind": "relation",
+   "label": "snapshot of",
+   "name": "snapshotOf",
+   "parents": [],
+   "registry": {
+    "expected_source": "Snapshot",
+    "expected_target": "Resource",
+    "inference_behavior": "None.",
+    "projection_name": "SNAPSHOT_OF"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Identifier of the connector or fixture pack that produced the statement.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/source",
+   "kind": "property",
+   "label": "source",
+   "name": "source",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/strength",
+   "kind": "property",
+   "label": "strength",
+   "name": "strength",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Machine-readable successor of a deprecated term.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/successor",
+   "kind": "property",
+   "label": "successor term",
+   "name": "successor",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Assessment to evidence that supports it.",
+   "deprecated": false,
+   "domain_number": "12",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/supportedByEvidence",
+   "kind": "relation",
+   "label": "supported by evidence",
+   "name": "supportedByEvidence",
+   "parents": [],
+   "registry": {
+    "expected_source": "Assessment",
+    "expected_target": "Evidence",
+    "inference_behavior": "None.",
+    "projection_name": "SUPPORTED_BY_EVIDENCE"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Technical service to the business capability it supports.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [
+    "ex:booking u:supports ex:accept-freight-bookings ."
+   ],
+   "iri": "https://example.org/ucio/core/supports",
+   "kind": "relation",
+   "label": "supports",
+   "name": "supports",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Declared in the service catalog by the business owner.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "SUPPORTS",
+    "temporal_scope": "Declared interval."
+   },
+   "successor": null
+  },
+  {
+   "definition": "The single resource a proposal may change, by opaque resource ID.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/targetResource",
+   "kind": "property",
+   "label": "target resource",
+   "name": "targetResource",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "SLO to the service function it constrains.",
+   "deprecated": false,
+   "domain_number": "15",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/targetsService",
+   "kind": "relation",
+   "label": "targets service",
+   "name": "targetsService",
+   "parents": [],
+   "registry": {
+    "expected_source": "SLO",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "TARGETS_SERVICE"
+   },
+   "successor": null
+  },
+  {
+   "definition": "How the validity interval of an assertion of this relation is determined.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/temporalScope",
+   "kind": "property",
+   "label": "temporal scope",
+   "name": "temporalScope",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "The tenant a statement or resource belongs to. Derived from authenticated context on ingestion, never from the payload alone.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/tenant",
+   "kind": "property",
+   "label": "tenant",
+   "name": "tenant",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Replica count the plan sets.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/toReplicas",
+   "kind": "property",
+   "label": "to replicas",
+   "name": "toReplicas",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Function to its configured trigger.",
+   "deprecated": false,
+   "domain_number": "09",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/triggeredBy",
+   "kind": "relation",
+   "label": "triggered by",
+   "name": "triggeredBy",
+   "parents": [],
+   "registry": {
+    "expected_source": "Function",
+    "expected_target": "Trigger",
+    "inference_behavior": "None.",
+    "projection_name": "TRIGGERED_BY"
+   },
+   "successor": null
+  },
+  {
+   "definition": "UCUM-style unit code for a quantity (e.g. 'ms', '1/s', 'USD', 'kWh').",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/unit",
+   "kind": "property",
+   "label": "unit",
+   "name": "unit",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Inclusive start of valid time: when the claim is true in the world.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/validFrom",
+   "kind": "property",
+   "label": "valid from",
+   "name": "validFrom",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Exclusive end of valid time. Absent means open-ended, not unknown.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/validTo",
+   "kind": "property",
+   "label": "valid to",
+   "name": "validTo",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Verification record to the execution it checked.",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/core/verifies",
+   "kind": "relation",
+   "label": "verifies",
+   "name": "verifies",
+   "parents": [],
+   "registry": {
+    "evidence_rule": "Measurements taken after readiness, within the declared window.",
+    "expected_source": "Entity",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "VERIFIES",
+    "temporal_scope": "Verification window."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Exclusive end of a measurement window (datatype property).",
+   "deprecated": false,
+   "domain_number": "14",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/windowEnd",
+   "kind": "property",
+   "label": "window end",
+   "name": "windowEnd",
+   "parents": [],
+   "registry": {
+    "expected_source": "Observation"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Inclusive start of a measurement window (datatype property).",
+   "deprecated": false,
+   "domain_number": "14",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/windowStart",
+   "kind": "property",
+   "label": "window start",
+   "name": "windowStart",
+   "parents": [],
+   "registry": {
+    "expected_source": "Observation"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Job to a dataset or store it writes.",
+   "deprecated": false,
+   "domain_number": "22",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/writesTo",
+   "kind": "relation",
+   "label": "writes to",
+   "name": "writesTo",
+   "parents": [],
+   "registry": {
+    "expected_source": "Job",
+    "expected_target": "Entity",
+    "inference_behavior": "None.",
+    "projection_name": "WRITES_TO"
+   },
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/aws",
+   "kind": "individual",
+   "label": "Amazon Web Services",
+   "name": "aws",
+   "parents": [
+    "CloudProvider"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/aws-ec2",
+   "kind": "individual",
+   "label": "Amazon EC2",
+   "name": "aws-ec2",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/aws-eks",
+   "kind": "individual",
+   "label": "Amazon EKS",
+   "name": "aws-eks",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/aws-lambda",
+   "kind": "individual",
+   "label": "AWS Lambda",
+   "name": "aws-lambda",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/aws-rds",
+   "kind": "individual",
+   "label": "Amazon RDS",
+   "name": "aws-rds",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/aws-s3",
+   "kind": "individual",
+   "label": "Amazon S3",
+   "name": "aws-s3",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/aws-vpc",
+   "kind": "individual",
+   "label": "Amazon VPC",
+   "name": "aws-vpc",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/azure",
+   "kind": "individual",
+   "label": "Microsoft Azure",
+   "name": "azure",
+   "parents": [
+    "CloudProvider"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/azure-aks",
+   "kind": "individual",
+   "label": "Azure Kubernetes Service",
+   "name": "azure-aks",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/azure-blob-storage",
+   "kind": "individual",
+   "label": "Azure Blob Storage",
+   "name": "azure-blob-storage",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/azure-functions",
+   "kind": "individual",
+   "label": "Azure Functions",
+   "name": "azure-functions",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/azure-sql",
+   "kind": "individual",
+   "label": "Azure SQL Database",
+   "name": "azure-sql",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/azure-virtual-machines",
+   "kind": "individual",
+   "label": "Azure Virtual Machines",
+   "name": "azure-virtual-machines",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/azure-vnet",
+   "kind": "individual",
+   "label": "Azure Virtual Network",
+   "name": "azure-vnet",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/gcp",
+   "kind": "individual",
+   "label": "Google Cloud",
+   "name": "gcp",
+   "parents": [
+    "CloudProvider"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/gcp-cloud-run-functions",
+   "kind": "individual",
+   "label": "Cloud Run functions",
+   "name": "gcp-cloud-run-functions",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/gcp-cloud-sql",
+   "kind": "individual",
+   "label": "Cloud SQL",
+   "name": "gcp-cloud-sql",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/gcp-cloud-storage",
+   "kind": "individual",
+   "label": "Cloud Storage",
+   "name": "gcp-cloud-storage",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/gcp-compute-engine",
+   "kind": "individual",
+   "label": "Compute Engine",
+   "name": "gcp-compute-engine",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/gcp-gke",
+   "kind": "individual",
+   "label": "Google Kubernetes Engine",
+   "name": "gcp-gke",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/gcp-vpc",
+   "kind": "individual",
+   "label": "VPC network",
+   "name": "gcp-vpc",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/kubernetes",
+   "kind": "individual",
+   "label": "Kubernetes (platform API, any distribution)",
+   "name": "kubernetes",
+   "parents": [
+    "CloudProvider"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/oci",
+   "kind": "individual",
+   "label": "Oracle Cloud Infrastructure",
+   "name": "oci",
+   "parents": [
+    "CloudProvider"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/oci-base-database",
+   "kind": "individual",
+   "label": "OCI Base Database Service",
+   "name": "oci-base-database",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/oci-compute",
+   "kind": "individual",
+   "label": "OCI Compute",
+   "name": "oci-compute",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/oci-functions",
+   "kind": "individual",
+   "label": "OCI Functions",
+   "name": "oci-functions",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/oci-object-storage",
+   "kind": "individual",
+   "label": "OCI Object Storage",
+   "name": "oci-object-storage",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/oci-oke",
+   "kind": "individual",
+   "label": "OCI Kubernetes Engine",
+   "name": "oci-oke",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/oci-vcn",
+   "kind": "individual",
+   "label": "OCI Virtual Cloud Network",
+   "name": "oci-vcn",
+   "parents": [
+    "ProviderService"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
+   "iri": "https://example.org/ucio/provider/private",
+   "kind": "individual",
+   "label": "Private infrastructure",
+   "name": "private",
+   "parents": [
+    "CloudProvider"
+   ],
+   "registry": {},
+   "successor": null
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix ual: <https://example.org/ucio/alignment/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Alignment of UCIO terms to external vocabularies. Each record states exact,
+# narrower, broader, related or unmapped status with a human rationale.
+# No external vocabulary is imported or dereferenced at runtime; the IRIs below
+# are references only. owl:sameAs is reserved for verified identical individuals
+# and is not used here.
+
+<https://example.org/ucio/alignment> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/alignment> ; owl:versionInfo "0.1.0" ;
+    dcterms:title "UCIO external vocabulary alignments" .
+
+ual:status a owl:AnnotationProperty . ual:rationale a owl:AnnotationProperty .
+ual:vocabulary a owl:AnnotationProperty . ual:pinnedVersion a owl:AnnotationProperty .
+ual:Alignment a owl:Class .
+
+ual:a01 a ual:Alignment ; ual:term u:Assertion ; ual:target prov:Entity ; ual:status "broader" ; ual:vocabulary "PROV-O" ; ual:pinnedVersion "W3C Recommendation 2013-04-30" ;
+    ual:rationale "Every assertion is a prov:Entity (declared with rdfs:subClassOf); PROV-O carries the derivation chain." .
+ual:a02 a ual:Alignment ; ual:term u:derivedFrom ; ual:target prov:wasDerivedFrom ; ual:status "narrower" ; ual:vocabulary "PROV-O" ; ual:pinnedVersion "W3C Recommendation 2013-04-30" ;
+    ual:rationale "Declared as a subproperty: derivation from recorded source evidence." .
+ual:a03 a ual:Alignment ; ual:term u:Observation ; ual:target sosa:Observation ; ual:status "related" ; ual:vocabulary "SOSA/SSN" ; ual:pinnedVersion "W3C Recommendation 2017-10-19" ;
+    ual:rationale "UCIO observations are window summaries of a metric series, not single sensor acts; sosa:resultTime and sosa:phenomenonTime map onto the window, so the match is related rather than exact." .
+ual:a04 a ual:Alignment ; ual:term u:MetricSeries ; ual:target sosa:ObservableProperty ; ual:status "related" ; ual:vocabulary "SOSA/SSN" ; ual:pinnedVersion "W3C Recommendation 2017-10-19" ;
+    ual:rationale "A series measures one property of one entity; SOSA separates the property from the feature of interest." .
+ual:a05 a ual:Alignment ; ual:term u:Charge ; ual:target <https://focus.finops.org/#charge> ; ual:status "related" ; ual:vocabulary "FOCUS" ; ual:pinnedVersion "1.1 (column names used by the fixture mapper; provisional, verified offline only)" ;
+    ual:rationale "A u:Charge corresponds to one FOCUS row; BilledCost, BillingCurrency, ChargePeriodStart/End, ResourceId and ServiceName are mapped. FOCUS is a column specification, not an RDF vocabulary, so there is no term IRI to match exactly." .
+ual:a06 a ual:Alignment ; ual:term u:Dataset ; ual:target dcat:Dataset ; ual:status "exact" ; ual:vocabulary "DCAT" ; ual:pinnedVersion "DCAT 3" ;
+    ual:rationale "Same intent: a governed collection of data described in a catalog." .
+ual:a07 a ual:Alignment ; ual:term u:ProviderService ; ual:target <https://w3id.org/cocoon/v1.0#Service> ; ual:status "related" ; ual:vocabulary "CoCoOn" ; ual:pinnedVersion "1.0.1 (provisional; evaluated from the published description, not imported)" ;
+    ual:rationale "CoCoOn describes cloud service offerings and prices; UCIO keeps offerings as products separate from deployed instances. Useful for service descriptions, not for inventory." .
+ual:a08 a ual:Alignment ; ual:term u:DesiredConfiguration ; ual:target <http://docs.oasis-open.org/tosca/ns/2.0#ServiceTemplate> ; ual:status "related" ; ual:vocabulary "OASIS TOSCA" ; ual:pinnedVersion "2.0 (provisional)" ;
+    ual:rationale "TOSCA service templates describe desired topology; UCIO only records that a desired configuration exists and how it differs from observed state." .
+ual:a09 a ual:Alignment ; ual:term u:calls ; ual:target <https://opentelemetry.io/docs/specs/semconv/> ; ual:status "related" ; ual:vocabulary "OpenTelemetry semantic conventions" ; ual:pinnedVersion "1.29.0 (attribute names service.name, peer.service, server.address used by the fixture mapper; provisional)" ;
+    ual:rationale "Client spans with a resolved peer produce u:calls observations for the span window only." .
+ual:a10 a ual:Alignment ; ual:term u:Finding ; ual:target <http://docs.oasis-open.org/cti/ns/stix#Vulnerability> ; ual:status "unmapped" ; ual:vocabulary "STIX 2.1 / UCO" ; ual:pinnedVersion "n/a" ;
+    ual:rationale "Optional defensive terminology. UCIO findings are scoped control deviations; no offensive or threat-actor terms are modelled, so no mapping is asserted in this release." .
+ual:term a owl:ObjectProperty . ual:target a owl:ObjectProperty .

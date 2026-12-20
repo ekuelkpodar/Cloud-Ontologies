@@ -1,0 +1,43 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/observability> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/observability> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 14 — Observability" ;
+    u:domainNumber "14" ;
+    u:depth u:CoreDepth ;
+    u:competencyQuestion "Which resources lack fresh measurements for decision-making?" .
+
+u:MetricSeries a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Metric Series" ;
+    u:domainNumber "14" ; rdfs:isDefinedBy <https://example.org/ucio/module/observability> ;
+    skos:definition "A named time series with a unit. Samples are stored outside the graph." .
+u:Observation a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Observation" ;
+    u:domainNumber "14" ; rdfs:isDefinedBy <https://example.org/ucio/module/observability> ;
+    skos:definition "A summarized measurement with a value, unit and measurement window. Aligned with sosa:Observation." .
+u:Trace a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Trace" ;
+    u:domainNumber "14" ; rdfs:isDefinedBy <https://example.org/ucio/module/observability> ;
+    skos:definition "A sampled record of calls between services." .
+u:Alert a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Alert" ;
+    u:domainNumber "14" ; rdfs:isDefinedBy <https://example.org/ucio/module/observability> ;
+    skos:definition "A fired alerting rule." .
+u:MeasurementWindow a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Measurement Window" ;
+    u:domainNumber "14" ; rdfs:isDefinedBy <https://example.org/ucio/module/observability> ;
+    skos:definition "The interval a summary covers." .
+
+u:windowStart a owl:DatatypeProperty ; rdfs:label "window start" ; rdfs:range xsd:dateTime ;
+    u:domainNumber "14" ; rdfs:isDefinedBy <https://example.org/ucio/module/observability> ; u:expectedSource u:Observation ;
+    skos:definition "Inclusive start of a measurement window (datatype property)." .
+u:windowEnd a owl:DatatypeProperty ; rdfs:label "window end" ; rdfs:range xsd:dateTime ;
+    u:domainNumber "14" ; rdfs:isDefinedBy <https://example.org/ucio/module/observability> ; u:expectedSource u:Observation ;
+    skos:definition "Exclusive end of a measurement window (datatype property)." .
+u:sampleCoverage a owl:DatatypeProperty ; rdfs:label "sample coverage" ; rdfs:range xsd:decimal ;
+    u:domainNumber "14" ; rdfs:isDefinedBy <https://example.org/ucio/module/observability> ; u:expectedSource u:Observation ;
+    skos:definition "Fraction of events the observation is based on, in [0,1] (datatype property)." .

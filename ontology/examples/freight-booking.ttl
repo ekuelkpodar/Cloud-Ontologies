@@ -1,0 +1,101 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Executable semantic example (brief §5.4), standalone: usable with `ucio validate`
+# and `ucio query` without the application. All data is synthetic. The short ex:
+# names are fixture aliases; production instance IRIs are opaque.
+# Truth set encoded here:
+#   booking → orders        hard, declared            (accept-booking)
+#   booking → rate-cache    soft, declared, fallback = orders, with a capacity condition
+#   booking → confirmations hard, declared, but only for the confirm-booking function
+#   booking → analytics     observed call only (trace); no declared dependency
+#   rate-reader → ANY of two ready replicas (redundancy group)
+
+ex:tenantA a u:Tenant ; u:displayName "demo-freight" .
+ex:tenantB a u:Tenant ; u:displayName "demo-rival" .
+
+ex:accept-freight-bookings a u:BusinessCapability ; u:tenant ex:tenantA ; rdfs:label "Accept freight bookings" .
+ex:confirm-freight-bookings a u:BusinessCapability ; u:tenant ex:tenantA ; rdfs:label "Confirm freight bookings" .
+ex:team-dispatch-platform a u:Team ; u:tenant ex:tenantA .
+ex:team-booking-core a u:Team ; u:tenant ex:tenantA .
+
+ex:booking a u:Microservice ; u:tenant ex:tenantA ; u:displayName "booking-api" .
+ex:analytics a u:Microservice ; u:tenant ex:tenantA ; u:displayName "analytics" .
+ex:rate-reader a u:Microservice ; u:tenant ex:tenantA ; u:displayName "rate-reader" .
+ex:orders a u:DatabaseInstance ; u:tenant ex:tenantA ; u:displayName "orders" ; u:connectionLimit 80 ;
+    u:resourceId "r_pkegaievovxdj5kqexwfi3jea2kmhnvy" ; u:nativeKind "AWS::RDS::DBInstance" ; u:cloudProvider up:aws ;
+    u:instanceOfOffering up:aws-rds .
+ex:orders-replica-a a u:Replica ; u:tenant ex:tenantA ; u:readiness u:Ready ; u:inFailureDomain ex:fd-az1 ;
+    u:resourceId "r_7sza73fffursvkuzo6d6sz2utglm3jry" ; u:nativeKind "AWS::RDS::DBInstance" ; u:cloudProvider up:aws .
+ex:orders-replica-b a u:Replica ; u:tenant ex:tenantA ; u:readiness u:Ready ; u:inFailureDomain ex:fd-az2 ;
+    u:resourceId "r_7p4e5aa7hvweclbtapxavcgsd66mm3ao" ; u:nativeKind "AWS::RDS::DBInstance" ; u:cloudProvider up:aws .
+ex:fd-az1 a u:FailureDomain ; u:tenant ex:tenantA . ex:fd-az2 a u:FailureDomain ; u:tenant ex:tenantA .
+ex:rate-cache a u:CacheService ; u:tenant ex:tenantA ; u:displayName "rate-cache" ;
+    u:resourceId "r_rh23tyfsfixhppqlg24xvrarjc46daug" ; u:nativeKind "AWS::ElastiCache::CacheCluster" ; u:cloudProvider up:aws .
+ex:confirmations a u:Queue ; u:tenant ex:tenantA ; u:displayName "confirmations" ; u:queueLimit 20000 ;
+    u:resourceId "r_l3gvvypnnl445pxmpiop5epriwnsozu3" ; u:nativeKind "AWS::SQS::Queue" ; u:cloudProvider up:aws .
+ex:vm-a a u:VirtualMachine ; u:tenant ex:tenantA ; u:displayName "bastion" ; u:instanceOfOffering up:aws-ec2 ;
+    u:resourceId "r_n4gvwyjmch6gd4a6kj53ik4nzb63xt2h" ; u:nativeKind "AWS::EC2::Instance" ; u:cloudProvider up:aws .
+# Same display name and native id in another tenant: a different resource.
+ex:vm-b a u:VirtualMachine ; u:tenant ex:tenantB ; u:displayName "bastion" ;
+    u:resourceId "r_aakawpwjj7fhueruqeljkiuczflto3iv" ; u:nativeKind "AWS::EC2::Instance" ; u:cloudProvider up:aws .
+
+ex:review7 a prov:Entity ; rdfs:label "Architecture review 7 (synthetic)" .
+ex:catalog1 a prov:Entity ; rdfs:label "Service catalog export 1 (synthetic)" .
+ex:trace-window-9 a prov:Entity ; rdfs:label "Trace sample 10:00–10:15 (synthetic)" .
+
+ex:claim42 a u:DependencyAssertion ;
+    u:consumer ex:booking ; u:provider ex:orders ; u:strength u:Hard ; u:condition "accept-booking" ;
+    u:tenant ex:tenantA ; u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+    u:evidenceKind u:Declared ; u:origin u:Synthetic ; prov:wasDerivedFrom ex:review7 .
+ex:booking u:dependsOn ex:orders .
+
+ex:claim43 a u:DependencyAssertion ;
+    u:consumer ex:booking ; u:provider ex:rate-cache ; u:strength u:Soft ; u:condition "accept-booking" ;
+    u:fallback ex:orders ; u:capacityCondition "orders read load at cache hit rate 0 stays within database capacity" ;
+    u:tenant ex:tenantA ; u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+    u:evidenceKind u:Declared ; u:origin u:Synthetic ; prov:wasDerivedFrom ex:review7 .
+ex:booking u:dependsOn ex:rate-cache .
+
+ex:claim44 a u:DependencyAssertion ;
+    u:consumer ex:booking ; u:provider ex:confirmations ; u:strength u:Hard ; u:condition "confirm-booking" ;
+    u:tenant ex:tenantA ; u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+    u:evidenceKind u:Declared ; u:origin u:Synthetic ; prov:wasDerivedFrom ex:review7 .
+ex:booking u:dependsOn ex:confirmations ; u:publishesTo ex:confirmations .
+
+# Trace-only call: an observation for its window, not a dependency.
+ex:call9 a u:RelationAssertion ;
+    u:assertionSubject ex:booking ; u:assertionPredicate u:calls ; u:assertionObject ex:analytics ;
+    u:tenant ex:tenantA ; u:validFrom "2026-01-01T10:00:00Z"^^xsd:dateTime ; u:validTo "2026-01-01T10:15:00Z"^^xsd:dateTime ;
+    u:recordedAt "2026-01-01T10:16:00Z"^^xsd:dateTime ; u:evidenceKind u:Observed ; u:origin u:Synthetic ;
+    prov:wasDerivedFrom ex:trace-window-9 .
+ex:booking u:calls ex:analytics .
+ex:call10 a u:RelationAssertion ;
+    u:assertionSubject ex:booking ; u:assertionPredicate u:calls ; u:assertionObject ex:orders ;
+    u:tenant ex:tenantA ; u:validFrom "2026-01-01T10:00:00Z"^^xsd:dateTime ; u:validTo "2026-01-01T10:15:00Z"^^xsd:dateTime ;
+    u:recordedAt "2026-01-01T10:16:00Z"^^xsd:dateTime ; u:evidenceKind u:Observed ; u:origin u:Synthetic ;
+    prov:wasDerivedFrom ex:trace-window-9 .
+ex:booking u:calls ex:orders .
+
+ex:own1 a u:RelationAssertion ;
+    u:assertionSubject ex:booking ; u:assertionPredicate u:ownedBy ; u:assertionObject ex:team-booking-core ;
+    u:tenant ex:tenantA ; u:validFrom "2026-01-01T10:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T10:30:00Z"^^xsd:dateTime ;
+    u:evidenceKind u:Declared ; u:origin u:Synthetic ; prov:wasDerivedFrom ex:catalog1 .
+ex:booking u:ownedBy ex:team-booking-core ; u:supports ex:accept-freight-bookings .
+ex:sup1 a u:RelationAssertion ;
+    u:assertionSubject ex:booking ; u:assertionPredicate u:supports ; u:assertionObject ex:accept-freight-bookings ;
+    u:tenant ex:tenantA ; u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+    u:evidenceKind u:Declared ; u:origin u:Synthetic ; prov:wasDerivedFrom ex:catalog1 .
+
+# Redundancy: rate-reader needs ANY one of two replicas.
+ex:replica-group a u:RedundancyGroup ; u:tenant ex:tenantA ; u:groupMode u:Any ;
+    u:member ex:orders-replica-a , ex:orders-replica-b ; u:gracePeriodSeconds 5 ; u:retryBudget 1 .
+ex:claim45 a u:DependencyAssertion ;
+    u:consumer ex:rate-reader ; u:provider ex:replica-group ; u:strength u:Hard ; u:condition "read-rates" ;
+    u:tenant ex:tenantA ; u:validFrom "2026-01-01T00:00:00Z"^^xsd:dateTime ; u:recordedAt "2026-01-01T00:03:00Z"^^xsd:dateTime ;
+    u:evidenceKind u:Declared ; u:origin u:Synthetic ; prov:wasDerivedFrom ex:review7 .
+ex:rate-reader u:dependsOn ex:replica-group .

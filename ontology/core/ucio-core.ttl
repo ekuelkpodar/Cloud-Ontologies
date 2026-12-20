@@ -1,0 +1,324 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+# UCIO core. Turtle is the authoritative representation of the vocabulary.
+# Term IRIs (https://example.org/ucio/core/*) are stable across releases; the
+# release is identified by owl:versionIRI. The host is a replaceable placeholder.
+
+<https://example.org/ucio/core> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/core> ;
+    owl:versionInfo "0.1.0" ;
+    dcterms:title "Universal Cloud Infrastructure Ontology — core" ;
+    dcterms:description "Cross-provider core: entity kinds, reified time-scoped assertions, evidence, dependency semantics and the relationship registry." ;
+    dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
+    dcterms:issued "2026-12-20"^^xsd:date ;
+    rdfs:comment "Project design vocabulary; not a standard. See ontology/CHANGELOG.md for change history." .
+
+# ---------------------------------------------------------------- annotations
+u:domainNumber a owl:AnnotationProperty ; rdfs:label "domain number" ;
+    skos:definition "Number (01–30) of the UCIO domain module that owns a term." .
+u:depth a owl:AnnotationProperty ; rdfs:label "depth" ;
+    skos:definition "Honest implementation depth of a module: u:CoreDepth (shapes, fixtures and executed competency queries) or u:ExtensionDepth (vocabulary, one example, one competency question)." .
+u:CoreDepth a u:DepthLevel ; rdfs:label "core depth" .
+u:ExtensionDepth a u:DepthLevel ; rdfs:label "extension depth" .
+u:DepthLevel a owl:Class ; rdfs:label "Depth level" ; skos:definition "Code list for module implementation depth." .
+u:competencyQuestion a owl:AnnotationProperty ; rdfs:label "competency question" ;
+    skos:definition "A question the module is expected to answer." .
+u:expectedSource a owl:AnnotationProperty ; rdfs:label "expected source type" ;
+    skos:definition "Registry annotation: the class a relation's subject is expected to have. Deliberately NOT rdfs:domain, so it never infers a type; SHACL enforces it on input." .
+u:expectedTarget a owl:AnnotationProperty ; rdfs:label "expected target type" ;
+    skos:definition "Registry annotation: the class a relation's object is expected to have. Deliberately NOT rdfs:range." .
+u:evidenceRule a owl:AnnotationProperty ; rdfs:label "evidence rule" ;
+    skos:definition "What evidence may support an assertion of this relation, and what must not be taken as evidence." .
+u:temporalScope a owl:AnnotationProperty ; rdfs:label "temporal scope" ;
+    skos:definition "How the validity interval of an assertion of this relation is determined." .
+u:projectionName a owl:AnnotationProperty ; rdfs:label "projection name" ;
+    skos:definition "Edge label used in property-graph projections (SQL read model, Cypher export)." .
+u:inferenceBehavior a owl:AnnotationProperty ; rdfs:label "inference behaviour" ;
+    skos:definition "Whether and how the relation participates in entailment or derived-edge rules." .
+u:successor a owl:AnnotationProperty ; rdfs:subPropertyOf dcterms:isReplacedBy ; rdfs:label "successor term" ;
+    skos:definition "Machine-readable successor of a deprecated term." .
+u:deprecatedIn a owl:AnnotationProperty ; rdfs:label "deprecated in release" .
+
+# ---------------------------------------------------------------- entity kinds (§5.1)
+u:Entity a owl:Class ; rdfs:label "Entity" ;
+    skos:definition "Anything UCIO can make a time-scoped, evidenced statement about." .
+u:Resource a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Resource" ;
+    skos:definition "A deployed instance that exists (or existed) in a tenant's estate, identified by an opaque identity derived from tenant, provider partition, scope, native type, canonical native ID and incarnation." ;
+    skos:example "One particular EC2 instance is a u:VirtualMachine (a Resource). 'EC2' itself is a u:ProviderService, not a Resource." ;
+    owl:disjointWith u:ProviderProduct .
+u:ProviderProduct a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Provider product" ;
+    skos:definition "Something a provider sells or documents (service, offering, SKU) as opposed to something a tenant deployed." .
+u:UnmappedResource a owl:Class ; rdfs:subClassOf u:Resource ; rdfs:label "Unmapped resource" ;
+    skos:definition "A deployed instance whose native kind has no canonical mapping yet. Preserved as a typed unknown with its native kind rather than dropped or guessed." .
+u:DesiredConfiguration a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Desired configuration" ;
+    skos:definition "Declared intended state (for example a reviewed Terraform plan export or a Deployment spec). Kept in a desired-state graph, never merged into observed state." .
+u:RuntimeState a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Runtime state" ;
+    skos:definition "State reported for a resource during an interval (for example 'running', ready replica count)." .
+u:DerivedConclusion a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Derived conclusion" ;
+    skos:definition "An output computed from other statements (inference, forecast, simulation result). Always carries derivation references and never overwrites observed state." .
+u:Tenant a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Tenant" ; u:domainNumber "27" ;
+    skos:definition "The isolation boundary. Every instance statement belongs to exactly one tenant; nothing is joined across tenants." .
+
+# ---------------------------------------------------------------- assertions (§5.4)
+u:Assertion a owl:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Assertion" ;
+    skos:definition "A reified claim with tenant, valid time, knowledge time, evidence kind, data origin and provenance. Distinct claims about the same pair are never collapsed into one edge." .
+u:RelationAssertion a owl:Class ; rdfs:subClassOf u:Assertion ; rdfs:label "Relation assertion" ;
+    skos:definition "A claim that a registry relation holds from a subject to an object during a valid interval." .
+u:DependencyAssertion a owl:Class ; rdfs:subClassOf u:RelationAssertion ; rdfs:label "Dependency assertion" ; u:domainNumber "29" ;
+    skos:definition "A claim that a consumer requires (hard), prefers (soft) or may use (optional) a provider under explicit conditions. A trace alone never produces one." .
+u:StateAssertion a owl:Class ; rdfs:subClassOf u:Assertion ; rdfs:label "State assertion" ;
+    skos:definition "A claim about the existence and attributes of a resource during a valid interval." .
+u:ConflictRecord a owl:Class ; rdfs:subClassOf prov:Entity ; rdfs:label "Conflict record" ;
+    skos:definition "Records that two or more assertions contradict each other, and the resolution decision if one was made." .
+
+u:EvidenceKind a owl:Class ; rdfs:label "Evidence kind" ; skos:definition "How a claim came to be known." .
+u:Observed a u:EvidenceKind ; rdfs:label "observed" ; skos:definition "Seen in telemetry or inventory during a stated window." .
+u:Declared a u:EvidenceKind ; rdfs:label "declared" ; skos:definition "Stated by an accountable party or reviewed configuration." .
+u:Inferred a u:EvidenceKind ; rdfs:label "inferred" ; skos:definition "Derived by a versioned rule from recorded premises." .
+u:Simulated a u:EvidenceKind ; rdfs:label "simulated" ; skos:definition "Produced by a model run on a scenario." .
+u:Predicted a u:EvidenceKind ; rdfs:label "predicted" ; skos:definition "Produced by a forecast with a stated vintage and horizon." .
+
+u:DataOrigin a owl:Class ; rdfs:label "Data origin" ; skos:definition "Whether a claim ultimately rests on synthetic or real data. A claim derived from a fixture stays synthetic." .
+u:Synthetic a u:DataOrigin ; rdfs:label "synthetic" .
+u:Real a u:DataOrigin ; rdfs:label "real" .
+
+u:DependencyStrength a owl:Class ; rdfs:label "Dependency strength" ; skos:definition "Code list: how strongly a consumer relies on a provider." .
+u:Hard a u:DependencyStrength ; rdfs:label "hard" ; skos:definition "The consumer cannot perform the stated function without the provider." .
+u:Soft a u:DependencyStrength ; rdfs:label "soft" ; skos:definition "The consumer degrades but keeps working, usually via a stated fallback." .
+u:Optional a u:DependencyStrength ; rdfs:label "optional" ; skos:definition "Loss of the provider has no effect on the stated function." .
+u:UnknownStrength a u:DependencyStrength ; rdfs:label "unknown" ; skos:definition "Strength has not been established. Never upgraded to hard by default." .
+
+u:GroupMode a owl:Class ; rdfs:label "Group mode" ; skos:definition "Code list: how many members of a dependency group must be ready." .
+u:All a u:GroupMode ; rdfs:label "ALL" ; skos:definition "Every member must be ready." .
+u:Any a u:GroupMode ; rdfs:label "ANY" ; skos:definition "At least one member must be ready." .
+u:KOfN a u:GroupMode ; rdfs:label "K_OF_N" ; skos:definition "At least u:kRequired members must be ready." .
+
+u:Readiness a owl:Class ; rdfs:label "Readiness" ; skos:definition "Code list: whether a member can currently serve, including an explicit unknown." .
+u:Ready a u:Readiness ; rdfs:label "ready" .
+u:NotReady a u:Readiness ; rdfs:label "not ready" .
+u:ReadinessUnknown a u:Readiness ; rdfs:label "readiness unknown" ; skos:definition "No sufficient evidence. Preserved as unknown; never treated as ready or not ready." .
+
+u:ImpactState a owl:Class ; rdfs:label "Impact state" ; skos:definition "Code list: evaluated state of a service function. Degraded, unavailable and unknown are reported separately." .
+u:Operational a u:ImpactState ; rdfs:label "operational" .
+u:Degraded a u:ImpactState ; rdfs:label "degraded" .
+u:Unavailable a u:ImpactState ; rdfs:label "unavailable" .
+u:ImpactUnknown a u:ImpactState ; rdfs:label "impact unknown" .
+
+# ---------------------------------------------------------------- assertion properties
+u:tenant a owl:ObjectProperty ; rdfs:label "tenant" ; rdfs:range u:Tenant ;
+    skos:definition "The tenant a statement or resource belongs to. Derived from authenticated context on ingestion, never from the payload alone." .
+u:assertionSubject a owl:ObjectProperty ; rdfs:label "assertion subject" ; rdfs:domain u:Assertion .
+u:assertionPredicate a owl:ObjectProperty ; rdfs:label "assertion predicate" ; rdfs:domain u:RelationAssertion .
+u:assertionObject a owl:ObjectProperty ; rdfs:label "assertion object" ; rdfs:domain u:RelationAssertion .
+u:consumer a owl:ObjectProperty ; rdfs:subPropertyOf u:assertionSubject ; rdfs:label "consumer" ; rdfs:domain u:DependencyAssertion ;
+    skos:definition "The entity that needs the provider. Direction is consumer → provider." .
+u:provider a owl:ObjectProperty ; rdfs:subPropertyOf u:assertionObject ; rdfs:label "provider (dependency end)" ; rdfs:domain u:DependencyAssertion ;
+    skos:definition "The entity (or dependency group) being relied on. Not the cloud provider: see u:cloudProvider." .
+u:strength a owl:ObjectProperty ; rdfs:label "strength" ; rdfs:range u:DependencyStrength .
+u:condition a owl:DatatypeProperty ; rdfs:label "condition" ; rdfs:range xsd:string ;
+    skos:definition "The function or circumstance for which a dependency holds, e.g. 'accept-booking' or 'confirm-booking'." .
+u:validFrom a owl:DatatypeProperty ; rdfs:label "valid from" ; rdfs:range xsd:dateTime ;
+    skos:definition "Inclusive start of valid time: when the claim is true in the world." .
+u:validTo a owl:DatatypeProperty ; rdfs:label "valid to" ; rdfs:range xsd:dateTime ;
+    skos:definition "Exclusive end of valid time. Absent means open-ended, not unknown." .
+u:recordedAt a owl:DatatypeProperty ; rdfs:label "recorded at" ; rdfs:range xsd:dateTime ;
+    skos:definition "Inclusive start of knowledge time: when the system learned the claim." .
+u:recordedTo a owl:DatatypeProperty ; rdfs:label "recorded to" ; rdfs:range xsd:dateTime ;
+    skos:definition "Exclusive end of knowledge time: when this version was superseded by a correction." .
+u:evidenceKind a owl:ObjectProperty ; rdfs:label "evidence kind" ; rdfs:range u:EvidenceKind .
+u:origin a owl:ObjectProperty ; rdfs:label "data origin" ; rdfs:range u:DataOrigin .
+u:confidence a owl:DatatypeProperty ; rdfs:label "confidence" ; rdfs:range xsd:decimal ;
+    skos:definition "Reviewer- or rule-assigned confidence in [0, 1]. Not a probability of causation." .
+u:source a owl:DatatypeProperty ; rdfs:label "source" ; rdfs:range xsd:string ;
+    skos:definition "Identifier of the connector or fixture pack that produced the statement." .
+u:ruleVersion a owl:DatatypeProperty ; rdfs:label "rule version" ; rdfs:range xsd:string ;
+    skos:definition "Identifier and version of the rule that produced an inferred assertion." .
+u:premise a owl:ObjectProperty ; rdfs:subPropertyOf prov:wasDerivedFrom ; rdfs:label "premise" ;
+    skos:definition "An assertion an inferred assertion was derived from. When a premise expires the conclusion is retracted." .
+u:conflictsWith a owl:ObjectProperty , owl:SymmetricProperty ; rdfs:label "conflicts with" .
+u:resolvedBy a owl:ObjectProperty ; rdfs:label "resolved by" ; skos:definition "The decision record that resolved a conflict." .
+
+# ---------------------------------------------------------------- resource properties
+u:resourceId a owl:DatatypeProperty ; rdfs:label "resource id" ; rdfs:range xsd:string ;
+    skos:definition "Deterministic opaque identity (scheme ucio-id-v1). The native ID is not recoverable from it." .
+u:nativeKind a owl:DatatypeProperty ; rdfs:label "native kind" ; rdfs:range xsd:string ;
+    skos:definition "The provider's own type string, exactly as documented by the provider." .
+u:cloudProvider a owl:ObjectProperty ; rdfs:label "cloud provider" .
+u:displayName a owl:DatatypeProperty ; rdfs:label "display name" ; rdfs:range xsd:string ;
+    skos:definition "Human label. Never a join key and never evidence of identity." .
+u:instanceOfOffering a owl:ObjectProperty ; rdfs:label "instance of offering" ;
+    skos:definition "Links a deployed instance to the provider service or offering it was created from." ;
+    u:expectedSource u:Resource ; u:expectedTarget u:ProviderProduct ; u:projectionName "INSTANCE_OF_OFFERING" .
+u:realizedBy a owl:ObjectProperty ; rdfs:label "realized by" ;
+    skos:definition "Links a logical component (microservice, database, queue) to the deployed resource that realizes it, by declaration." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Resource ; u:projectionName "REALIZED_BY" ;
+    u:evidenceRule "Declared catalog link or verified configuration reference. Name similarity is not evidence." ;
+    u:temporalScope "Valid while the declaration is in force." ; u:inferenceBehavior "None." .
+u:unit a owl:DatatypeProperty ; rdfs:label "unit" ; rdfs:range xsd:string ;
+    skos:definition "UCUM-style unit code for a quantity (e.g. 'ms', '1/s', 'USD', 'kWh')." .
+u:numericValue a owl:DatatypeProperty ; rdfs:label "numeric value" ; rdfs:range xsd:decimal .
+u:readiness a owl:ObjectProperty ; rdfs:label "readiness" ; rdfs:range u:Readiness .
+
+# ---------------------------------------------------------------- dependency groups (§5.3)
+u:DependencyGroup a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Dependency group" ; u:domainNumber "29" ;
+    skos:definition "A first-class conditional requirement over members with ALL, ANY or K_OF_N semantics, evaluated before service impact is declared." .
+u:groupMode a owl:ObjectProperty ; rdfs:label "group mode" ; rdfs:domain u:DependencyGroup ; rdfs:range u:GroupMode .
+u:kRequired a owl:DatatypeProperty ; rdfs:label "k required" ; rdfs:range xsd:integer .
+u:member a owl:ObjectProperty ; rdfs:label "member" ; rdfs:domain u:DependencyGroup .
+u:fallback a owl:ObjectProperty ; rdfs:label "fallback" ;
+    skos:definition "What the consumer uses when a soft dependency is unavailable." .
+u:capacityCondition a owl:DatatypeProperty ; rdfs:label "capacity condition" ; rdfs:range xsd:string ;
+    skos:definition "The condition under which a fallback or reduced group still carries the load, stated so it can be evaluated." .
+u:gracePeriodSeconds a owl:DatatypeProperty ; rdfs:label "grace period (s)" ; rdfs:range xsd:decimal .
+u:retryBudget a owl:DatatypeProperty ; rdfs:label "retry budget" ; rdfs:range xsd:integer ;
+    skos:definition "Maximum retries the consumer spends on this dependency per request." .
+
+# ---------------------------------------------------------------- relationship registry (§5.3)
+# Direction is always subject → object as described. None of these is declared
+# transitive; indirect paths are computed as scoped query results.
+
+u:partOf a owl:ObjectProperty ; rdfs:label "part of" ; owl:inverseOf u:hasPart ;
+    skos:definition "Child to parent in a named containment hierarchy (pod → replica set → deployment → namespace → cluster; subnet → network)." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "PART_OF" ;
+    u:evidenceRule "Owner references by UID or provider parent IDs. A shared name prefix is not evidence." ;
+    u:temporalScope "Valid while the child reports that parent." ;
+    u:inferenceBehavior "Containment cycles are impossible and rejected. Ancestors are computed by bounded path queries, not owl:TransitiveProperty." ;
+    skos:example "ex:pod-1 u:partOf ex:booking-rs-1 ." .
+u:hasPart a owl:ObjectProperty ; rdfs:label "has part" ; skos:definition "Inverse of u:partOf; justified because containment is navigated in both directions." .
+u:locatedIn a owl:ObjectProperty ; rdfs:label "located in" ;
+    skos:definition "Resource to documented geographic scope (region, zone, jurisdiction)." ;
+    u:expectedSource u:Resource ; u:expectedTarget u:Entity ; u:projectionName "LOCATED_IN" ;
+    u:evidenceRule "Provider-reported location field. Never used to infer hidden physical infrastructure." ;
+    u:temporalScope "Valid while reported." ; u:inferenceBehavior "A common region never implies a dependency." ;
+    skos:example "ex:vm-1 u:locatedIn ex:us-east-1 ." .
+u:hostedOn a owl:ObjectProperty ; rdfs:label "hosted on" ;
+    skos:definition "Workload to its actual runtime host." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Resource ; u:projectionName "HOSTED_ON" ;
+    u:evidenceRule "Scheduler or hypervisor report (e.g. pod.spec.nodeName). Unknown when the provider does not expose it." ;
+    u:temporalScope "Valid for the placement interval." ; u:inferenceBehavior "None." ;
+    skos:example "ex:pod-1 u:hostedOn ex:node-a ." .
+u:deployedFrom a owl:ObjectProperty ; rdfs:label "deployed from" ;
+    skos:definition "Workload to the artifact or release it runs." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "DEPLOYED_FROM" ;
+    u:evidenceRule "Image digest or release record. A mutable tag is weaker evidence than a digest." ;
+    u:temporalScope "Valid for the rollout interval." ; u:inferenceBehavior "None." ;
+    skos:example "ex:booking-deployment u:deployedFrom ex:booking-image-17 ." .
+u:calls a owl:ObjectProperty ; rdfs:label "calls" ;
+    skos:definition "Caller to callee, observed during an interval." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "CALLS" ;
+    u:evidenceRule "Trace spans or flow records within a stated observation window with stated sample coverage. Proves a call in that window only; cannot alone prove a hard dependency. A selector or open port is not a call." ;
+    u:temporalScope "The observation window; expires with trace retention." ;
+    u:inferenceBehavior "May yield an inferred u:candidateDependsOn with unknown strength; never u:dependsOn." ;
+    skos:example "ex:booking u:calls ex:analytics ." .
+u:dependsOn a owl:ObjectProperty ; rdfs:label "depends on" ;
+    skos:definition "Consumer to a required or optional provider under explicit conditions." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "DEPENDS_ON" ;
+    u:evidenceRule "Declared by an accountable owner or verified by a controlled test. A connection, IAM grant, owner reference, common region or temporal correlation must not imply it." ;
+    u:temporalScope "The validity interval of the underlying u:DependencyAssertion." ;
+    u:inferenceBehavior "NOT transitive. Direct edges are generated per temporal slice from DependencyAssertions and always carry the assertion ID. Service-call cycles are retained and evaluated with strongly connected components." ;
+    skos:example "ex:booking u:dependsOn ex:orders ." .
+u:candidateDependsOn a owl:ObjectProperty ; rdfs:label "candidate depends on" ;
+    skos:definition "An inferred, unreviewed possible dependency (strength unknown) derived from observed calls." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "CANDIDATE_DEPENDS_ON" ;
+    u:evidenceRule "Inferred only; lives in the inferred graph with its premises." ;
+    u:temporalScope "Intersection of the premises' validity; retracted when a premise expires." ;
+    u:inferenceBehavior "Produced by rule R-CALL-CANDIDATE. Never used to declare service impact." .
+u:publishesTo a owl:ObjectProperty ; rdfs:label "publishes to" ;
+    skos:definition "Application to the queue or topic it writes to." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "PUBLISHES_TO" ;
+    u:evidenceRule "Declared configuration or observed produce spans." ; u:temporalScope "Declared interval or observation window." ; u:inferenceBehavior "None." ;
+    skos:example "ex:booking u:publishesTo ex:confirmations ." .
+u:consumesFrom a owl:ObjectProperty ; rdfs:label "consumes from" ;
+    skos:definition "Application to the queue or topic it reads from." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "CONSUMES_FROM" ;
+    u:evidenceRule "Declared configuration or observed consume spans." ; u:temporalScope "Declared interval or observation window." ; u:inferenceBehavior "None." ;
+    skos:example "ex:confirmation-worker u:consumesFrom ex:confirmations ." .
+u:replicatesTo a owl:ObjectProperty ; rdfs:label "replicates to" ;
+    skos:definition "Data origin to replica target." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "REPLICATES_TO" ;
+    u:evidenceRule "Provider replication configuration. Replication lag and readiness are separate observations." ; u:temporalScope "Valid while configured." ; u:inferenceBehavior "None." ;
+    skos:example "ex:orders u:replicatesTo ex:orders-replica-a ." .
+u:failsOverTo a owl:ObjectProperty ; rdfs:label "fails over to" ;
+    skos:definition "Primary to a configured alternate. Evidence of readiness is recorded separately." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "FAILS_OVER_TO" ;
+    u:evidenceRule "Failover configuration only proves intent; a recent successful test proves readiness." ; u:temporalScope "Valid while configured." ; u:inferenceBehavior "Does not imply the alternate is ready." ;
+    skos:example "ex:orders u:failsOverTo ex:orders-standby ." .
+u:ownedBy a owl:ObjectProperty ; rdfs:label "owned by" ;
+    skos:definition "Resource or service to the accountable team." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "OWNED_BY" ;
+    u:evidenceRule "Service catalog or reviewed ownership record. A tag is a hint, not ownership evidence. Absence of a record is unknown; 'unassigned' must be explicit." ;
+    u:temporalScope "Bitemporal: corrections preserve what was believed earlier." ; u:inferenceBehavior "An owner reference never implies a dependency." ;
+    skos:example "ex:booking u:ownedBy ex:team-booking-core ." .
+u:managedBy a owl:ObjectProperty ; rdfs:label "managed by" ;
+    skos:definition "Resource to the operator or controller that reconciles it." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "MANAGED_BY" ;
+    u:evidenceRule "Controller field manager, managed-service flag or declared operator." ; u:temporalScope "Valid while reported." ; u:inferenceBehavior "Used by governance to detect a competing controller." ;
+    skos:example "ex:booking-deployment u:managedBy ex:booking-hpa ." .
+u:protectedBy a owl:ObjectProperty ; rdfs:label "protected by" ;
+    skos:definition "Resource to a defensive control that covers it." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "PROTECTED_BY" ;
+    u:evidenceRule "Control assessment with evidence references." ; u:temporalScope "Assessment validity interval." ; u:inferenceBehavior "None." .
+u:governedBy a owl:ObjectProperty ; rdfs:label "governed by" ;
+    skos:definition "Resource to a policy or requirement that applies to it." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "GOVERNED_BY" ;
+    u:evidenceRule "Applicability decision recorded for review; never an automatic certification." ; u:temporalScope "Applicability interval." ; u:inferenceBehavior "None." .
+u:supports a owl:ObjectProperty ; rdfs:label "supports" ;
+    skos:definition "Technical service to the business capability it supports." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "SUPPORTS" ;
+    u:evidenceRule "Declared in the service catalog by the business owner." ; u:temporalScope "Declared interval." ; u:inferenceBehavior "None." ;
+    skos:example "ex:booking u:supports ex:accept-freight-bookings ." .
+u:measuredBy a owl:ObjectProperty ; rdfs:label "measured by" ;
+    skos:definition "Entity to a metric series. Bulk samples stay outside the graph." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "MEASURED_BY" ;
+    u:evidenceRule "Series metadata with unit and resource attributes." ; u:temporalScope "Series lifetime." ; u:inferenceBehavior "None." .
+u:attributedTo a owl:ObjectProperty ; rdfs:label "attributed to" ;
+    skos:definition "Allocated cost to a resource, workload or cost center." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "ATTRIBUTED_TO" ;
+    u:evidenceRule "Billing line resource ID or a recorded allocation rule. Each charge is allocated at most once; the rest stays unallocated." ; u:temporalScope "Charge period." ; u:inferenceBehavior "None." .
+u:derivedFrom a owl:ObjectProperty ; rdfs:subPropertyOf prov:wasDerivedFrom ; rdfs:label "derived from" ;
+    skos:definition "Assertion or output to its source evidence." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "DERIVED_FROM" ;
+    u:evidenceRule "Recorded at creation; immutable." ; u:temporalScope "Permanent." ; u:inferenceBehavior "Drives retraction of inferred statements." .
+u:proposes a owl:ObjectProperty ; rdfs:label "proposes" ;
+    skos:definition "Actor or record to the specific plan it proposes." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "PROPOSES" ;
+    u:evidenceRule "Action ledger record." ; u:temporalScope "Instant." ; u:inferenceBehavior "None." .
+u:authorizes a owl:ObjectProperty ; rdfs:label "authorizes" ;
+    skos:definition "Policy decision or approval to the specific plan digest and step it authorizes." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "AUTHORIZES" ;
+    u:evidenceRule "Action ledger record bound to plan digest, actor, target, state version, policy version and expiry." ; u:temporalScope "Until expiry or first use." ; u:inferenceBehavior "Never inferred." .
+u:verifies a owl:ObjectProperty ; rdfs:label "verifies" ;
+    skos:definition "Verification record to the execution it checked." ;
+    u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "VERIFIES" ;
+    u:evidenceRule "Measurements taken after readiness, within the declared window." ; u:temporalScope "Verification window." ; u:inferenceBehavior "None." .
+
+u:RegisteredRelation a owl:Class ; rdfs:label "Registered relation" ;
+    skos:definition "Marker class for the predicates that make up the relationship registry." .
+u:partOf a u:RegisteredRelation . u:locatedIn a u:RegisteredRelation . u:hostedOn a u:RegisteredRelation .
+u:deployedFrom a u:RegisteredRelation . u:calls a u:RegisteredRelation . u:dependsOn a u:RegisteredRelation .
+u:candidateDependsOn a u:RegisteredRelation . u:publishesTo a u:RegisteredRelation . u:consumesFrom a u:RegisteredRelation .
+u:replicatesTo a u:RegisteredRelation . u:failsOverTo a u:RegisteredRelation . u:ownedBy a u:RegisteredRelation .
+u:managedBy a u:RegisteredRelation . u:protectedBy a u:RegisteredRelation . u:governedBy a u:RegisteredRelation .
+u:supports a u:RegisteredRelation . u:measuredBy a u:RegisteredRelation . u:attributedTo a u:RegisteredRelation .
+u:derivedFrom a u:RegisteredRelation . u:proposes a u:RegisteredRelation . u:authorizes a u:RegisteredRelation .
+u:verifies a u:RegisteredRelation . u:realizedBy a u:RegisteredRelation . u:instanceOfOffering a u:RegisteredRelation .
+
+# ---------------------------------------------------------------- deprecations (machine-readable)
+u:requires a owl:ObjectProperty ; rdfs:label "requires (deprecated)" ;
+    owl:deprecated true ; u:deprecatedIn "0.1.0" ; u:successor u:dependsOn ;
+    skos:definition "Pre-release name for u:dependsOn. Kept so that the deprecation and migration path are testable; its IRI is never reused with another meaning." .
+
+# ---------------------------------------------------------------- coverage (open world vs declared-complete scope)
+u:CoverageDeclaration a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Coverage declaration" ;
+    skos:definition "States whether a source's data for a scope and predicate is complete for an interval. Closed-world checks are applied only where coverage is declared complete; otherwise an absent fact is unknown." .
+u:coversPredicate a owl:ObjectProperty ; rdfs:label "covers predicate" ; rdfs:domain u:CoverageDeclaration .
+u:coverageComplete a owl:DatatypeProperty ; rdfs:label "coverage complete" ; rdfs:range xsd:boolean ; rdfs:domain u:CoverageDeclaration .
+u:ExplicitlyUnassigned a u:Team ; rdfs:label "explicitly unassigned" ;
+    skos:definition "Object of u:ownedBy when a reviewed record states that nobody owns the subject. Different from having no ownership record." .

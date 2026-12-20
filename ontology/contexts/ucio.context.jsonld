@@ -1,0 +1,656 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "Accelerator": "u:Accelerator",
+    "Account": "u:Account",
+    "Agent": "u:Agent",
+    "Alert": "u:Alert",
+    "All": "u:All",
+    "Allocation": "u:Allocation",
+    "AlternatePath": "u:AlternatePath",
+    "Any": "u:Any",
+    "Applicability": "u:Applicability",
+    "Application": "u:Application",
+    "Approval": "u:Approval",
+    "Artifact": "u:Artifact",
+    "Assertion": "u:Assertion",
+    "Assessment": "u:Assessment",
+    "Autoscaler": "u:Autoscaler",
+    "Backup": "u:Backup",
+    "Binding": "u:Binding",
+    "Broker": "u:Broker",
+    "Bucket": "u:Bucket",
+    "Build": "u:Build",
+    "BusinessCapability": "u:BusinessCapability",
+    "BusinessService": "u:BusinessService",
+    "CacheService": "u:CacheService",
+    "CapacityPool": "u:CapacityPool",
+    "ChangeSet": "u:ChangeSet",
+    "Charge": "u:Charge",
+    "Classification": "u:Classification",
+    "CloudProvider": "u:CloudProvider",
+    "Cluster": "u:Cluster",
+    "Compartment": "u:Compartment",
+    "ComputeResource": "u:ComputeResource",
+    "ConflictRecord": "u:ConflictRecord",
+    "ConnectionPool": "u:ConnectionPool",
+    "Consumer": "u:Consumer",
+    "Container": "u:Container",
+    "Control": "u:Control",
+    "CoolingSystem": "u:CoolingSystem",
+    "CoreDepth": "u:CoreDepth",
+    "CoverageDeclaration": "u:CoverageDeclaration",
+    "Currency": "u:Currency",
+    "DNSService": "u:DNSService",
+    "DataCenter": "u:DataCenter",
+    "DataLake": "u:DataLake",
+    "DataOrigin": "u:DataOrigin",
+    "DatabaseInstance": "u:DatabaseInstance",
+    "DatabaseService": "u:DatabaseService",
+    "Dataset": "u:Dataset",
+    "Declared": "u:Declared",
+    "Degraded": "u:Degraded",
+    "DependencyAssertion": "u:DependencyAssertion",
+    "DependencyEvaluation": "u:DependencyEvaluation",
+    "DependencyGroup": "u:DependencyGroup",
+    "DependencyStrength": "u:DependencyStrength",
+    "Deployment": "u:Deployment",
+    "DepthLevel": "u:DepthLevel",
+    "DerivedConclusion": "u:DerivedConclusion",
+    "DesiredConfiguration": "u:DesiredConfiguration",
+    "DeviceFleet": "u:DeviceFleet",
+    "EdgeNode": "u:EdgeNode",
+    "EmissionFactor": "u:EmissionFactor",
+    "Endpoint": "u:Endpoint",
+    "EndpointSlice": "u:EndpointSlice",
+    "EnergyReading": "u:EnergyReading",
+    "Entity": "u:Entity",
+    "ErrorBudget": "u:ErrorBudget",
+    "EstimateBoundary": "u:EstimateBoundary",
+    "Evidence": "u:Evidence",
+    "EvidenceKind": "u:EvidenceKind",
+    "Exception": "u:Exception",
+    "Execution": "u:Execution",
+    "ExplicitlyUnassigned": "u:ExplicitlyUnassigned",
+    "ExtensionDepth": "u:ExtensionDepth",
+    "FailureDomain": "u:FailureDomain",
+    "FaultDomain": "u:FaultDomain",
+    "FileShare": "u:FileShare",
+    "Finding": "u:Finding",
+    "Framework": "u:Framework",
+    "Function": "u:Function",
+    "FunctionApp": "u:FunctionApp",
+    "GPUAllocation": "u:GPUAllocation",
+    "Gateway": "u:Gateway",
+    "GroupMode": "u:GroupMode",
+    "Hard": "u:Hard",
+    "Host": "u:Host",
+    "Hypervisor": "u:Hypervisor",
+    "ImpactState": "u:ImpactState",
+    "ImpactUnknown": "u:ImpactUnknown",
+    "Incident": "u:Incident",
+    "InferenceEndpoint": "u:InferenceEndpoint",
+    "Inferred": "u:Inferred",
+    "InstanceType": "u:InstanceType",
+    "Intent": "u:Intent",
+    "Interface": "u:Interface",
+    "Invocation": "u:Invocation",
+    "Job": "u:Job",
+    "Jurisdiction": "u:Jurisdiction",
+    "KOfN": "u:KOfN",
+    "LineageActivity": "u:LineageActivity",
+    "LoadBalancer": "u:LoadBalancer",
+    "MeasurementWindow": "u:MeasurementWindow",
+    "MetricSeries": "u:MetricSeries",
+    "Microservice": "u:Microservice",
+    "Model": "u:Model",
+    "ModelVersion": "u:ModelVersion",
+    "Namespace": "u:Namespace",
+    "NetworkResource": "u:NetworkResource",
+    "NotReady": "u:NotReady",
+    "Obligation": "u:Obligation",
+    "Observation": "u:Observation",
+    "Observed": "u:Observed",
+    "Offering": "u:Offering",
+    "Operational": "u:Operational",
+    "Optional": "u:Optional",
+    "Organization": "u:Organization",
+    "Permission": "u:Permission",
+    "Pipeline": "u:Pipeline",
+    "PlacementGroup": "u:PlacementGroup",
+    "Pod": "u:Pod",
+    "PolicyDecision": "u:PolicyDecision",
+    "PowerDomain": "u:PowerDomain",
+    "Predicted": "u:Predicted",
+    "Price": "u:Price",
+    "Principal": "u:Principal",
+    "Producer": "u:Producer",
+    "Project": "u:Project",
+    "Proposal": "u:Proposal",
+    "ProviderProduct": "u:ProviderProduct",
+    "ProviderService": "u:ProviderService",
+    "Queue": "u:Queue",
+    "Quota": "u:Quota",
+    "RPO": "u:RPO",
+    "RTO": "u:RTO",
+    "Rack": "u:Rack",
+    "Readiness": "u:Readiness",
+    "ReadinessUnknown": "u:ReadinessUnknown",
+    "Ready": "u:Ready",
+    "Real": "u:Real",
+    "RecoveryPlan": "u:RecoveryPlan",
+    "RedundancyGroup": "u:RedundancyGroup",
+    "Region": "u:Region",
+    "RegisteredRelation": "u:RegisteredRelation",
+    "RelationAssertion": "u:RelationAssertion",
+    "Release": "u:Release",
+    "Remediation": "u:Remediation",
+    "Replica": "u:Replica",
+    "ReplicaSet": "u:ReplicaSet",
+    "Repository": "u:Repository",
+    "Requirement": "u:Requirement",
+    "Reservation": "u:Reservation",
+    "Resource": "u:Resource",
+    "RestoreTest": "u:RestoreTest",
+    "Revision": "u:Revision",
+    "Role": "u:Role",
+    "Route": "u:Route",
+    "Runbook": "u:Runbook",
+    "RuntimeState": "u:RuntimeState",
+    "SKU": "u:SKU",
+    "SLA": "u:SLA",
+    "SLI": "u:SLI",
+    "SLO": "u:SLO",
+    "ScalingPolicy": "u:ScalingPolicy",
+    "Service": "u:Service",
+    "ServiceCatalogEntry": "u:ServiceCatalogEntry",
+    "Simulated": "u:Simulated",
+    "Snapshot": "u:Snapshot",
+    "Soft": "u:Soft",
+    "StateAssertion": "u:StateAssertion",
+    "Steward": "u:Steward",
+    "StorageAccount": "u:StorageAccount",
+    "StorageClass": "u:StorageClass",
+    "StorageResource": "u:StorageResource",
+    "Subnet": "u:Subnet",
+    "Subscription": "u:Subscription",
+    "Synthetic": "u:Synthetic",
+    "Team": "u:Team",
+    "Tenancy": "u:Tenancy",
+    "Tenant": "u:Tenant",
+    "Topic": "u:Topic",
+    "Trace": "u:Trace",
+    "Trigger": "u:Trigger",
+    "Unavailable": "u:Unavailable",
+    "UnknownStrength": "u:UnknownStrength",
+    "UnmappedResource": "u:UnmappedResource",
+    "UsageQuantity": "u:UsageQuantity",
+    "Verification": "u:Verification",
+    "VirtualHost": "u:VirtualHost",
+    "VirtualMachine": "u:VirtualMachine",
+    "VirtualNetwork": "u:VirtualNetwork",
+    "Volume": "u:Volume",
+    "Warehouse": "u:Warehouse",
+    "WorkloadIdentity": "u:WorkloadIdentity",
+    "Zone": "u:Zone",
+    "assertionObject": {
+      "@id": "u:assertionObject",
+      "@type": "@id"
+    },
+    "assertionPredicate": {
+      "@id": "u:assertionPredicate",
+      "@type": "@id"
+    },
+    "assertionSubject": {
+      "@id": "u:assertionSubject",
+      "@type": "@id"
+    },
+    "assesses": {
+      "@id": "u:assesses",
+      "@type": "@id"
+    },
+    "attributedTo": {
+      "@id": "u:attributedTo",
+      "@type": "@id"
+    },
+    "authorizes": {
+      "@id": "u:authorizes",
+      "@type": "@id"
+    },
+    "billedCost": {
+      "@id": "u:billedCost",
+      "@type": "xsd:decimal"
+    },
+    "billingCurrency": {
+      "@id": "u:billingCurrency",
+      "@type": "xsd:string"
+    },
+    "builtFrom": {
+      "@id": "u:builtFrom",
+      "@type": "@id"
+    },
+    "calls": {
+      "@id": "u:calls",
+      "@type": "@id"
+    },
+    "candidateDependsOn": {
+      "@id": "u:candidateDependsOn",
+      "@type": "@id"
+    },
+    "capacityCondition": {
+      "@id": "u:capacityCondition",
+      "@type": "xsd:string"
+    },
+    "capacityUnits": {
+      "@id": "u:capacityUnits",
+      "@type": "xsd:integer"
+    },
+    "classifiedAs": {
+      "@id": "u:classifiedAs",
+      "@type": "@id"
+    },
+    "cloudProvider": {
+      "@id": "u:cloudProvider",
+      "@type": "@id"
+    },
+    "comparableTo": {
+      "@id": "u:comparableTo",
+      "@type": "@id"
+    },
+    "condition": {
+      "@id": "u:condition",
+      "@type": "xsd:string"
+    },
+    "confidence": {
+      "@id": "u:confidence",
+      "@type": "xsd:decimal"
+    },
+    "conflictsWith": {
+      "@id": "u:conflictsWith",
+      "@type": "@id"
+    },
+    "connectionLimit": {
+      "@id": "u:connectionLimit",
+      "@type": "xsd:integer"
+    },
+    "consumer": {
+      "@id": "u:consumer",
+      "@type": "@id"
+    },
+    "consumesFrom": {
+      "@id": "u:consumesFrom",
+      "@type": "@id"
+    },
+    "coverageComplete": {
+      "@id": "u:coverageComplete",
+      "@type": "xsd:boolean"
+    },
+    "coversPredicate": {
+      "@id": "u:coversPredicate",
+      "@type": "@id"
+    },
+    "dataQuality": {
+      "@id": "u:dataQuality",
+      "@type": "xsd:string"
+    },
+    "dependsOn": {
+      "@id": "u:dependsOn",
+      "@type": "@id"
+    },
+    "deployedFrom": {
+      "@id": "u:deployedFrom",
+      "@type": "@id"
+    },
+    "derivedFrom": {
+      "@id": "u:derivedFrom",
+      "@type": "@id"
+    },
+    "displayName": {
+      "@id": "u:displayName",
+      "@type": "xsd:string"
+    },
+    "documentedBy": {
+      "@id": "u:documentedBy",
+      "@type": "@id"
+    },
+    "drawsFrom": {
+      "@id": "u:drawsFrom",
+      "@type": "@id"
+    },
+    "estimatedWithin": {
+      "@id": "u:estimatedWithin",
+      "@type": "@id"
+    },
+    "evidenceKind": {
+      "@id": "u:evidenceKind",
+      "@type": "@id"
+    },
+    "ex": "https://example.org/ucio/demo/",
+    "expiresAt": {
+      "@id": "u:expiresAt",
+      "@type": "xsd:dateTime"
+    },
+    "exposes": {
+      "@id": "u:exposes",
+      "@type": "@id"
+    },
+    "failsOverTo": {
+      "@id": "u:failsOverTo",
+      "@type": "@id"
+    },
+    "fallback": {
+      "@id": "u:fallback",
+      "@type": "@id"
+    },
+    "fromReplicas": {
+      "@id": "u:fromReplicas",
+      "@type": "xsd:integer"
+    },
+    "governedBy": {
+      "@id": "u:governedBy",
+      "@type": "@id"
+    },
+    "gracePeriodSeconds": {
+      "@id": "u:gracePeriodSeconds",
+      "@type": "xsd:decimal"
+    },
+    "grantedTo": {
+      "@id": "u:grantedTo",
+      "@type": "@id"
+    },
+    "groupMode": {
+      "@id": "u:groupMode",
+      "@type": "@id"
+    },
+    "hasInstanceType": {
+      "@id": "u:hasInstanceType",
+      "@type": "@id"
+    },
+    "hasPart": {
+      "@id": "u:hasPart",
+      "@type": "@id"
+    },
+    "hostedOn": {
+      "@id": "u:hostedOn",
+      "@type": "@id"
+    },
+    "id": "@id",
+    "inFailureDomain": {
+      "@id": "u:inFailureDomain",
+      "@type": "@id"
+    },
+    "inJurisdiction": {
+      "@id": "u:inJurisdiction",
+      "@type": "@id"
+    },
+    "inScope": {
+      "@id": "u:inScope",
+      "@type": "@id"
+    },
+    "incompatibleAssumption": {
+      "@id": "u:incompatibleAssumption",
+      "@type": "xsd:string"
+    },
+    "instanceOfOffering": {
+      "@id": "u:instanceOfOffering",
+      "@type": "@id"
+    },
+    "kRequired": {
+      "@id": "u:kRequired",
+      "@type": "xsd:integer"
+    },
+    "locatedIn": {
+      "@id": "u:locatedIn",
+      "@type": "@id"
+    },
+    "managedBy": {
+      "@id": "u:managedBy",
+      "@type": "@id"
+    },
+    "mapsToRequirement": {
+      "@id": "u:mapsToRequirement",
+      "@type": "@id"
+    },
+    "maximumReplicas": {
+      "@id": "u:maximumReplicas",
+      "@type": "xsd:integer"
+    },
+    "maximumStep": {
+      "@id": "u:maximumStep",
+      "@type": "xsd:integer"
+    },
+    "measuredBy": {
+      "@id": "u:measuredBy",
+      "@type": "@id"
+    },
+    "member": {
+      "@id": "u:member",
+      "@type": "@id"
+    },
+    "minimumReplicas": {
+      "@id": "u:minimumReplicas",
+      "@type": "xsd:integer"
+    },
+    "nativeKind": {
+      "@id": "u:nativeKind",
+      "@type": "xsd:string"
+    },
+    "numericValue": {
+      "@id": "u:numericValue",
+      "@type": "xsd:decimal"
+    },
+    "offeredBy": {
+      "@id": "u:offeredBy",
+      "@type": "@id"
+    },
+    "operation": {
+      "@id": "u:operation",
+      "@type": "xsd:string"
+    },
+    "origin": {
+      "@id": "u:origin",
+      "@type": "@id"
+    },
+    "outcome": {
+      "@id": "u:outcome",
+      "@type": "xsd:string"
+    },
+    "ownedBy": {
+      "@id": "u:ownedBy",
+      "@type": "@id"
+    },
+    "partOf": {
+      "@id": "u:partOf",
+      "@type": "@id"
+    },
+    "placedIn": {
+      "@id": "u:placedIn",
+      "@type": "@id"
+    },
+    "planDigest": {
+      "@id": "u:planDigest",
+      "@type": "xsd:string"
+    },
+    "poolSize": {
+      "@id": "u:poolSize",
+      "@type": "xsd:integer"
+    },
+    "poweredBy": {
+      "@id": "u:poweredBy",
+      "@type": "@id"
+    },
+    "premise": {
+      "@id": "u:premise",
+      "@type": "@id"
+    },
+    "proposes": {
+      "@id": "u:proposes",
+      "@type": "@id"
+    },
+    "protectedBy": {
+      "@id": "u:protectedBy",
+      "@type": "@id"
+    },
+    "prov": "http://www.w3.org/ns/prov#",
+    "provider": {
+      "@id": "u:provider",
+      "@type": "@id"
+    },
+    "publishesTo": {
+      "@id": "u:publishesTo",
+      "@type": "@id"
+    },
+    "queueLimit": {
+      "@id": "u:queueLimit",
+      "@type": "xsd:integer"
+    },
+    "reachable": {
+      "@id": "u:reachable",
+      "@type": "@id"
+    },
+    "readiness": {
+      "@id": "u:readiness",
+      "@type": "@id"
+    },
+    "realizedBy": {
+      "@id": "u:realizedBy",
+      "@type": "@id"
+    },
+    "recordedAt": {
+      "@id": "u:recordedAt",
+      "@type": "xsd:dateTime"
+    },
+    "recordedTo": {
+      "@id": "u:recordedTo",
+      "@type": "xsd:dateTime"
+    },
+    "replicatesTo": {
+      "@id": "u:replicatesTo",
+      "@type": "@id"
+    },
+    "requires": {
+      "@id": "u:requires",
+      "@type": "@id"
+    },
+    "reservedUnits": {
+      "@id": "u:reservedUnits",
+      "@type": "xsd:integer"
+    },
+    "resolvedBy": {
+      "@id": "u:resolvedBy",
+      "@type": "@id"
+    },
+    "resourceId": {
+      "@id": "u:resourceId",
+      "@type": "xsd:string"
+    },
+    "restoreTestOf": {
+      "@id": "u:restoreTestOf",
+      "@type": "@id"
+    },
+    "retryBudget": {
+      "@id": "u:retryBudget",
+      "@type": "xsd:integer"
+    },
+    "reviewStatus": {
+      "@id": "u:reviewStatus",
+      "@type": "xsd:string"
+    },
+    "routesTo": {
+      "@id": "u:routesTo",
+      "@type": "@id"
+    },
+    "ruleVersion": {
+      "@id": "u:ruleVersion",
+      "@type": "xsd:string"
+    },
+    "sampleCoverage": {
+      "@id": "u:sampleCoverage",
+      "@type": "xsd:decimal"
+    },
+    "selects": {
+      "@id": "u:selects",
+      "@type": "@id"
+    },
+    "servesModel": {
+      "@id": "u:servesModel",
+      "@type": "@id"
+    },
+    "snapshotOf": {
+      "@id": "u:snapshotOf",
+      "@type": "@id"
+    },
+    "source": {
+      "@id": "u:source",
+      "@type": "xsd:string"
+    },
+    "strength": {
+      "@id": "u:strength",
+      "@type": "@id"
+    },
+    "supportedByEvidence": {
+      "@id": "u:supportedByEvidence",
+      "@type": "@id"
+    },
+    "supports": {
+      "@id": "u:supports",
+      "@type": "@id"
+    },
+    "targetResource": {
+      "@id": "u:targetResource",
+      "@type": "@id"
+    },
+    "targetsService": {
+      "@id": "u:targetsService",
+      "@type": "@id"
+    },
+    "tenant": {
+      "@id": "u:tenant",
+      "@type": "@id"
+    },
+    "toReplicas": {
+      "@id": "u:toReplicas",
+      "@type": "xsd:integer"
+    },
+    "triggeredBy": {
+      "@id": "u:triggeredBy",
+      "@type": "@id"
+    },
+    "type": "@type",
+    "u": "https://example.org/ucio/core/",
+    "unit": {
+      "@id": "u:unit",
+      "@type": "xsd:string"
+    },
+    "up": "https://example.org/ucio/provider/",
+    "validFrom": {
+      "@id": "u:validFrom",
+      "@type": "xsd:dateTime"
+    },
+    "validTo": {
+      "@id": "u:validTo",
+      "@type": "xsd:dateTime"
+    },
+    "verifies": {
+      "@id": "u:verifies",
+      "@type": "@id"
+    },
+    "wasDerivedFrom": {
+      "@id": "prov:wasDerivedFrom",
+      "@type": "@id"
+    },
+    "windowEnd": {
+      "@id": "u:windowEnd",
+      "@type": "xsd:dateTime"
+    },
+    "windowStart": {
+      "@id": "u:windowStart",
+      "@type": "xsd:dateTime"
+    },
+    "writesTo": {
+      "@id": "u:writesTo",
+      "@type": "@id"
+    },
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  }
+}

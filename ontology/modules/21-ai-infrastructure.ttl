@@ -1,0 +1,35 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/ai-infrastructure> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/ai-infrastructure> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 21 — AI infrastructure" ;
+    u:domainNumber "21" ;
+    u:depth u:ExtensionDepth ;
+    u:competencyQuestion "Which inference endpoints serve which model versions?" .
+
+u:Model a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Model" ;
+    u:domainNumber "21" ; rdfs:isDefinedBy <https://example.org/ucio/module/ai-infrastructure> ;
+    skos:definition "A trained model as a governed asset." .
+u:ModelVersion a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Model Version" ;
+    u:domainNumber "21" ; rdfs:isDefinedBy <https://example.org/ucio/module/ai-infrastructure> ;
+    skos:definition "An immutable version of a model." .
+u:InferenceEndpoint a owl:Class ; rdfs:subClassOf u:Resource ; rdfs:label "Inference Endpoint" ;
+    u:domainNumber "21" ; rdfs:isDefinedBy <https://example.org/ucio/module/ai-infrastructure> ;
+    skos:definition "A deployed endpoint serving a model version." .
+u:GPUAllocation a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "GPUAllocation" ;
+    u:domainNumber "21" ; rdfs:isDefinedBy <https://example.org/ucio/module/ai-infrastructure> ;
+    skos:definition "Accelerator capacity assigned to a workload for an interval." .
+
+u:servesModel a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "serves model" ;
+    u:domainNumber "21" ; rdfs:isDefinedBy <https://example.org/ucio/module/ai-infrastructure> ; u:expectedSource u:InferenceEndpoint ; u:expectedTarget u:ModelVersion ;
+    u:projectionName "SERVES_MODEL" ; u:inferenceBehavior "None." ;
+    skos:definition "Endpoint to the model version it serves." .

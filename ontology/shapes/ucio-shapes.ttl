@@ -1,0 +1,172 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix ush: <https://example.org/ucio/shape/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# UCIO input constraints. Validation runs on asserted data BEFORE inference, so
+# a type that is only inferable (via rdfs:domain / rdfs:range) can never make
+# invalid input look valid. A second pass runs on asserted + inferred data.
+# ush:repair carries a suggested repair for machine-readable reports.
+
+<https://example.org/ucio/shape> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/shape> ; owl:versionInfo "0.1.0" ;
+    dcterms:title "UCIO SHACL shapes" ;
+    sh:declare [ sh:prefix "u" ; sh:namespace "https://example.org/ucio/core/"^^xsd:anyURI ] ,
+               [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] .
+
+ush:repair a owl:AnnotationProperty ; rdfs:label "suggested repair" .
+
+# ------------------------------------------------------------------ assertions
+ush:AssertionShape a sh:NodeShape ; sh:targetClass u:Assertion ;
+    sh:property [ sh:path u:tenant ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+        sh:message "An assertion must belong to exactly one tenant." ;
+        ush:repair "Set u:tenant from the authenticated ingestion context." ] ;
+    sh:property [ sh:path u:validFrom ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+        sh:lessThan u:validTo ;
+        sh:message "u:validFrom is required once, typed xsd:dateTime, and must precede u:validTo." ;
+        ush:repair "Provide a UTC xsd:dateTime; the valid interval is [validFrom, validTo)." ] ;
+    sh:property [ sh:path u:validTo ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+        sh:message "u:validTo, when present, must be a single xsd:dateTime." ;
+        ush:repair "Omit u:validTo for an open interval; do not use a sentinel date." ] ;
+    sh:property [ sh:path u:recordedAt ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+        sh:message "u:recordedAt (knowledge time) is required once, typed xsd:dateTime." ;
+        ush:repair "Set u:recordedAt to the instant the system learned the claim." ] ;
+    sh:property [ sh:path u:evidenceKind ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( u:Observed u:Declared u:Inferred u:Simulated u:Predicted ) ;
+        sh:message "u:evidenceKind must be exactly one of observed, declared, inferred, simulated, predicted." ;
+        ush:repair "Use one of the u:EvidenceKind individuals." ] ;
+    sh:property [ sh:path u:origin ; sh:maxCount 1 ; sh:in ( u:Synthetic u:Real ) ;
+        sh:message "u:origin must be u:Synthetic or u:Real." ;
+        ush:repair "Fixture-derived claims stay u:Synthetic." ] ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:minCount 1 ;
+        sh:message "Provenance is required: at least one prov:wasDerivedFrom (or sub-property) reference." ;
+        ush:repair "Reference the evidence record, review or source event the claim rests on." ] ;
+    sh:property [ sh:path u:confidence ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:maxInclusive 1 ;
+        sh:message "u:confidence must be within [0, 1]." ;
+        ush:repair "Clamp is not acceptable; correct the source value." ] .
+
+ush:InferredAssertionShape a sh:NodeShape ; sh:targetClass u:Assertion ;
+    sh:sparql [ sh:message "An inferred assertion must name its rule version and at least one premise." ;
+        ush:repair "Add u:ruleVersion and u:premise, or change the evidence kind." ;
+        sh:prefixes <https://example.org/ucio/shape> ;
+        sh:select """SELECT $this WHERE { $this u:evidenceKind u:Inferred .
+            FILTER ( NOT EXISTS { $this u:ruleVersion ?r } || NOT EXISTS { $this u:premise ?p } ) }""" ] .
+
+ush:DependencyAssertionShape a sh:NodeShape ; sh:targetClass u:DependencyAssertion ;
+    sh:property [ sh:path u:consumer ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ; sh:class u:Entity ;
+        sh:disjoint u:provider ;
+        sh:message "Exactly one u:consumer with an explicitly asserted u:Entity type, different from the provider." ;
+        ush:repair "Assert the consumer's class explicitly; a type implied only by domain/range is not accepted on input." ] ;
+    sh:property [ sh:path u:provider ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ; sh:class u:Entity ;
+        sh:message "Exactly one u:provider with an explicitly asserted u:Entity type." ;
+        ush:repair "Point at a deployed resource, logical component or u:DependencyGroup that is typed in the data." ] ;
+    sh:property [ sh:path u:consumer ; sh:not [ sh:class u:ProviderProduct ] ;
+        sh:message "A dependency endpoint must not be a provider product (service, offering or SKU)." ;
+        ush:repair "Reference the deployed instance, not the offering it was created from." ] ;
+    sh:property [ sh:path u:provider ; sh:not [ sh:class u:ProviderProduct ] ;
+        sh:message "A dependency endpoint must not be a provider product (service, offering or SKU)." ;
+        ush:repair "Reference the deployed instance, not the offering it was created from." ] ;
+    sh:property [ sh:path u:strength ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( u:Hard u:Soft u:Optional u:UnknownStrength ) ;
+        sh:message "u:strength must be exactly one of hard, soft, optional, unknown." ;
+        ush:repair "Use u:UnknownStrength when strength has not been established." ] ;
+    sh:sparql [ sh:message "A trace or other observation cannot by itself declare a hard dependency." ;
+        ush:repair "Record the observation as u:calls; declare the dependency separately with review evidence." ;
+        sh:prefixes <https://example.org/ucio/shape> ;
+        sh:select """SELECT $this WHERE { $this u:evidenceKind u:Observed ; u:strength u:Hard . }""" ] ;
+    sh:sparql [ sh:message "Consumer, provider and assertion must belong to the same tenant." ;
+        ush:repair "Never link across tenants; re-ingest under the correct authenticated scope." ;
+        sh:prefixes <https://example.org/ucio/shape> ;
+        sh:select """SELECT $this WHERE { $this u:tenant ?t .
+            { $this u:consumer ?e } UNION { $this u:provider ?e }
+            ?e u:tenant ?other . FILTER ( ?other != ?t ) }""" ] .
+
+# ------------------------------------------------------------------ dependency groups
+ush:DependencyGroupShape a sh:NodeShape ; sh:targetClass u:DependencyGroup ;
+    sh:property [ sh:path u:groupMode ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( u:All u:Any u:KOfN ) ;
+        sh:message "A dependency group needs exactly one mode: ALL, ANY or K_OF_N." ;
+        ush:repair "Set u:groupMode." ] ;
+    sh:property [ sh:path u:member ; sh:minCount 1 ; sh:nodeKind sh:IRI ;
+        sh:message "A dependency group needs at least one member." ;
+        ush:repair "List the member resources with u:member." ] ;
+    sh:property [ sh:path u:kRequired ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ;
+        sh:message "u:kRequired must be a single integer ≥ 1." ; ush:repair "Use an integer between 1 and the member count." ] ;
+    sh:property [ sh:path u:gracePeriodSeconds ; sh:maxCount 1 ; sh:minInclusive 0 ;
+        sh:message "Grace period must be non-negative." ; ush:repair "Use seconds ≥ 0." ] ;
+    sh:property [ sh:path u:retryBudget ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+        sh:message "Retry budget must be a non-negative integer." ; ush:repair "Use an integer ≥ 0." ] ;
+    sh:sparql [ sh:message "K_OF_N requires u:kRequired between 1 and the number of members; other modes must not set it." ;
+        ush:repair "Set u:kRequired ≤ member count for K_OF_N, or remove it." ;
+        sh:prefixes <https://example.org/ucio/shape> ;
+        sh:select """SELECT $this WHERE {
+            { SELECT $this (COUNT(DISTINCT ?m) AS ?n) WHERE { $this u:member ?m } GROUP BY $this }
+            $this u:groupMode ?mode .
+            OPTIONAL { $this u:kRequired ?k }
+            FILTER ( ( ?mode = u:KOfN && ( !BOUND(?k) || ?k > ?n ) ) || ( ?mode != u:KOfN && BOUND(?k) ) ) }""" ] .
+
+# ------------------------------------------------------------------ resources
+ush:ResourceShape a sh:NodeShape ; sh:targetClass u:Resource ;
+    sh:property [ sh:path u:tenant ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+        sh:message "A resource must belong to exactly one tenant." ; ush:repair "Set u:tenant from authenticated scope." ] ;
+    sh:property [ sh:path u:resourceId ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^r_[a-z2-7]{32}$" ;
+        sh:message "u:resourceId must be one opaque ucio-id-v1 identifier." ;
+        ush:repair "Derive it with ucio.identity.resource_id(); never use a name, address or tag." ] ;
+    sh:property [ sh:path u:nativeKind ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ;
+        sh:message "u:nativeKind (the provider's own type string) is required once." ;
+        ush:repair "Copy the provider type verbatim, e.g. 'AWS::EC2::Instance'." ] ;
+    sh:property [ sh:path u:cloudProvider ; sh:minCount 1 ; sh:maxCount 1 ; sh:class u:CloudProvider ;
+        sh:message "u:cloudProvider must reference one known u:CloudProvider." ; ush:repair "Use a provider individual from the provider extension." ] ;
+    sh:sparql [ sh:message "Containment cycle: a resource cannot be part of itself." ;
+        ush:repair "Remove the contradictory u:partOf statement; containment hierarchies are acyclic." ;
+        sh:prefixes <https://example.org/ucio/shape> ;
+        sh:select """SELECT $this WHERE { $this u:partOf+ $this . }""" ] .
+
+# ------------------------------------------------------------------ observations and quantities
+ush:ObservationShape a sh:NodeShape ; sh:targetClass u:Observation ;
+    sh:property [ sh:path u:numericValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:Literal ;
+        sh:message "An observation needs exactly one numeric value." ; ush:repair "Provide u:numericValue." ] ;
+    sh:property [ sh:path u:unit ; sh:minCount 1 ; sh:maxCount 1 ; sh:minLength 1 ;
+        sh:message "A quantity without a unit is rejected." ; ush:repair "Add u:unit, e.g. 'ms', '1/s', '1' for a ratio." ] ;
+    sh:property [ sh:path u:windowStart ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ; sh:lessThan u:windowEnd ;
+        sh:message "u:windowStart is required, typed xsd:dateTime, and must precede u:windowEnd." ; ush:repair "State the measurement window [start, end)." ] ;
+    sh:property [ sh:path u:windowEnd ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+        sh:message "u:windowEnd is required once, typed xsd:dateTime." ; ush:repair "State the measurement window [start, end)." ] ;
+    sh:property [ sh:path u:sampleCoverage ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:maxInclusive 1 ;
+        sh:message "u:sampleCoverage must be within [0, 1]." ; ush:repair "Report the sampled fraction." ] .
+
+ush:ChargeShape a sh:NodeShape ; sh:targetClass u:Charge ;
+    sh:property [ sh:path u:billedCost ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:Literal ;
+        sh:message "A charge needs exactly one billed cost." ; ush:repair "Provide u:billedCost." ] ;
+    sh:property [ sh:path u:billingCurrency ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^[A-Z]{3}$" ;
+        sh:message "A charge needs one ISO 4217 currency code; amounts without currency are rejected." ;
+        ush:repair "Add u:billingCurrency; do not assume USD." ] ;
+    sh:property [ sh:path u:attributedTo ; sh:maxCount 1 ;
+        sh:message "A charge can be allocated at most once." ; ush:repair "Split the charge into allocations instead of attributing it twice." ] .
+
+# ------------------------------------------------------------------ action scope
+ush:ProposalShape a sh:NodeShape ; sh:targetClass u:Proposal ;
+    sh:property [ sh:path u:tenant ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A proposal belongs to exactly one tenant." ; ush:repair "Set u:tenant server-side." ] ;
+    sh:property [ sh:path u:operation ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "set_replicas" ) ;
+        sh:message "Only the typed operation 'set_replicas' is in scope for this release." ;
+        ush:repair "No arbitrary commands, deletes, credential, network or privilege changes can be proposed." ] ;
+    sh:property [ sh:path u:targetResource ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ;
+        sh:message "A proposal targets exactly one resource." ; ush:repair "Reference the single Deployment by opaque ID." ] ;
+    sh:property [ sh:path u:planDigest ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^sha256:[0-9a-f]{64}$" ;
+        sh:message "A proposal carries exactly one sha256 plan digest." ; ush:repair "Recompute the digest over the canonical plan serialization." ] ;
+    sh:property [ sh:path u:expiresAt ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:dateTime ;
+        sh:message "A proposal must expire." ; ush:repair "Set u:expiresAt." ] ;
+    sh:property [ sh:path u:fromReplicas ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ; sh:message "u:fromReplicas is required (integer ≥ 0)." ; ush:repair "State the expected current replica count." ] ;
+    sh:property [ sh:path u:toReplicas ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ; sh:message "u:toReplicas is required (integer ≥ 0)." ; ush:repair "State the requested replica count." ] ;
+    sh:property [ sh:path u:minimumReplicas ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:message "Bounds are required." ; ush:repair "Bounds come from trusted server policy." ] ;
+    sh:property [ sh:path u:maximumReplicas ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:message "Bounds are required." ; ush:repair "Bounds come from trusted server policy." ] ;
+    sh:property [ sh:path u:maximumStep ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:message "Bounds are required." ; ush:repair "Bounds come from trusted server policy." ] ;
+    sh:sparql [ sh:message "The requested replica count is outside the policy bounds or exceeds the maximum step." ;
+        ush:repair "Propose a change within [minimum, maximum] and at most maximumStep away from the current count." ;
+        sh:prefixes <https://example.org/ucio/shape> ;
+        sh:select """SELECT $this WHERE { $this u:fromReplicas ?f ; u:toReplicas ?t ; u:minimumReplicas ?lo ; u:maximumReplicas ?hi ; u:maximumStep ?s .
+            FILTER ( ?t < ?lo || ?t > ?hi || ( ?t - ?f ) > ?s || ( ?f - ?t ) > ?s ) }""" ] .

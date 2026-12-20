@@ -1,0 +1,8 @@
+# CQ6 (facts). Dependency groups a consumer relies on, their mode, members, readiness and
+# failure domains. The verdict is computed by ucio/aci dependency evaluation from these facts.
+PREFIX u: <https://example.org/ucio/core/>
+SELECT ?consumer ?group ?mode ?k ?member ?readiness ?failureDomain WHERE {
+  ?assertion a u:DependencyAssertion ; u:consumer ?consumer ; u:provider ?group ; u:tenant ?tenant .
+  ?group u:groupMode ?mode ; u:member ?member .
+  OPTIONAL { ?group u:kRequired ?k } OPTIONAL { ?member u:readiness ?readiness } OPTIONAL { ?member u:inFailureDomain ?failureDomain }
+} ORDER BY ?consumer ?group ?member

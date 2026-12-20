@@ -1,0 +1,44 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/storage> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/storage> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 05 — Storage" ;
+    u:domainNumber "05" ;
+    u:depth u:CoreDepth ;
+    u:competencyQuestion "Which object-storage containers exist per tenant, and under which parent scope?" .
+
+u:StorageResource a owl:Class ; rdfs:subClassOf u:Resource ; rdfs:label "Storage Resource" ;
+    u:domainNumber "05" ; rdfs:isDefinedBy <https://example.org/ucio/module/storage> ;
+    skos:definition "A deployed resource that stores data." .
+u:Bucket a owl:Class ; rdfs:subClassOf u:StorageResource ; rdfs:label "Bucket" ;
+    u:domainNumber "05" ; rdfs:isDefinedBy <https://example.org/ucio/module/storage> ;
+    skos:definition "An object-storage container (S3 bucket, Blob container, Cloud Storage bucket, OCI bucket)." .
+u:StorageAccount a owl:Class ; rdfs:subClassOf u:StorageResource ; rdfs:label "Storage Account" ;
+    u:domainNumber "05" ; rdfs:isDefinedBy <https://example.org/ucio/module/storage> ;
+    skos:definition "An Azure storage account: the parent scope of blob containers, not itself a bucket." .
+u:Volume a owl:Class ; rdfs:subClassOf u:StorageResource ; rdfs:label "Volume" ;
+    u:domainNumber "05" ; rdfs:isDefinedBy <https://example.org/ucio/module/storage> ;
+    skos:definition "A block volume." .
+u:FileShare a owl:Class ; rdfs:subClassOf u:StorageResource ; rdfs:label "File Share" ;
+    u:domainNumber "05" ; rdfs:isDefinedBy <https://example.org/ucio/module/storage> ;
+    skos:definition "A shared file system." .
+u:Snapshot a owl:Class ; rdfs:subClassOf u:StorageResource ; rdfs:label "Snapshot" ;
+    u:domainNumber "05" ; rdfs:isDefinedBy <https://example.org/ucio/module/storage> ;
+    skos:definition "A point-in-time copy of a volume or database." .
+u:StorageClass a owl:Class ; rdfs:subClassOf u:ProviderProduct ; rdfs:label "Storage Class" ;
+    u:domainNumber "05" ; rdfs:isDefinedBy <https://example.org/ucio/module/storage> ;
+    skos:definition "A provider storage tier or class." .
+
+u:snapshotOf a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "snapshot of" ;
+    u:domainNumber "05" ; rdfs:isDefinedBy <https://example.org/ucio/module/storage> ; u:expectedSource u:Snapshot ; u:expectedTarget u:Resource ;
+    u:projectionName "SNAPSHOT_OF" ; u:inferenceBehavior "None." ;
+    skos:definition "Snapshot to the resource it was taken from." .

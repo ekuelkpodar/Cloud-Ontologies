@@ -1,0 +1,11 @@
+# The first required query: the booking service's DECLARED database dependency.
+# Returns the underlying assertion id; an observed call alone never appears here.
+PREFIX u: <https://example.org/ucio/core/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?assertion ?database ?strength ?condition ?validFrom ?recordedAt ?evidence WHERE {
+  ?assertion a u:DependencyAssertion ; u:consumer ?service ; u:provider ?database ; u:strength ?strength ;
+             u:evidenceKind u:Declared ; u:validFrom ?validFrom ; u:recordedAt ?recordedAt ; prov:wasDerivedFrom ?evidence .
+  ?service u:displayName "booking-api" ; u:tenant ?tenant .
+  ?database a/<http://www.w3.org/2000/01/rdf-schema#subClassOf>* u:DatabaseInstance .
+  OPTIONAL { ?assertion u:condition ?condition }
+} ORDER BY ?assertion

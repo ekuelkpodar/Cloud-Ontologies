@@ -1,0 +1,8 @@
+# CQ9. Inferred edges and the source of every premise. An inferred edge disappears when
+# any premise's source expires.
+PREFIX u: <https://example.org/ucio/core/>
+SELECT ?inferred ?subject ?predicate ?object ?rule ?premise ?premiseSource WHERE {
+  ?inferred u:evidenceKind u:Inferred ; u:tenant ?tenant ; u:assertionSubject ?subject ; u:assertionPredicate ?predicate ;
+            u:assertionObject ?object ; u:ruleVersion ?rule ; u:premise ?premise .
+  OPTIONAL { ?premise u:source ?premiseSource }
+} ORDER BY ?inferred ?premise

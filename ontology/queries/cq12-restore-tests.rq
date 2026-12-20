@@ -1,0 +1,8 @@
+# CQ12. Recovery targets with their restore tests. Configuration (a backup existing) is not
+# evidence; only a dated successful u:RestoreTest is. Recency is judged by the caller's as-of time.
+PREFIX u: <https://example.org/ucio/core/>
+SELECT ?target ?test ?outcome ?testedAt ?backup WHERE {
+  ?target u:tenant ?tenant .
+  { ?test a u:RestoreTest ; u:restoreTestOf ?target ; u:outcome ?outcome ; u:validFrom ?testedAt . }
+  UNION { ?backup a u:Backup ; u:snapshotOf ?target . FILTER NOT EXISTS { ?t2 a u:RestoreTest ; u:restoreTestOf ?target } }
+} ORDER BY ?target ?testedAt

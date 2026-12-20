@@ -1,0 +1,41 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/capacity> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/capacity> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 26 — Capacity" ;
+    u:domainNumber "26" ;
+    u:depth u:CoreDepth ;
+    u:competencyQuestion "How many full API connection pools fit in the database connection budget after reservations?" .
+
+u:Quota a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Quota" ;
+    u:domainNumber "26" ; rdfs:isDefinedBy <https://example.org/ucio/module/capacity> ;
+    skos:definition "A provider- or policy-imposed limit on a quantity in a scope." .
+u:Reservation a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Reservation" ;
+    u:domainNumber "26" ; rdfs:isDefinedBy <https://example.org/ucio/module/capacity> ;
+    skos:definition "Capacity set aside for a consumer (e.g. reserved database connections)." .
+u:CapacityPool a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Capacity Pool" ;
+    u:domainNumber "26" ; rdfs:isDefinedBy <https://example.org/ucio/module/capacity> ;
+    skos:definition "A shared, finite capacity that several consumers draw from." .
+u:ScalingPolicy a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Scaling Policy" ;
+    u:domainNumber "26" ; rdfs:isDefinedBy <https://example.org/ucio/module/capacity> ;
+    skos:definition "Declared bounds and rules for changing replica count." .
+
+u:drawsFrom a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "draws from" ;
+    u:domainNumber "26" ; rdfs:isDefinedBy <https://example.org/ucio/module/capacity> ; u:expectedSource u:Entity ; u:expectedTarget u:CapacityPool ;
+    u:projectionName "DRAWS_FROM" ; u:inferenceBehavior "None." ;
+    skos:definition "Consumer to the finite pool it reserves capacity from." .
+u:reservedUnits a owl:DatatypeProperty ; rdfs:label "reserved units" ; rdfs:range xsd:integer ;
+    u:domainNumber "26" ; rdfs:isDefinedBy <https://example.org/ucio/module/capacity> ; u:expectedSource u:Reservation ;
+    skos:definition "Units reserved (datatype property)." .
+u:capacityUnits a owl:DatatypeProperty ; rdfs:label "capacity units" ; rdfs:range xsd:integer ;
+    u:domainNumber "26" ; rdfs:isDefinedBy <https://example.org/ucio/module/capacity> ; u:expectedSource u:CapacityPool ;
+    skos:definition "Total units in the pool (datatype property)." .

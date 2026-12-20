@@ -1,0 +1,9 @@
+# CQ5. Providers that can fail without stopping the consumer: soft dependencies, their
+# fallback and the capacity condition under which the fallback holds.
+PREFIX u: <https://example.org/ucio/core/>
+SELECT ?assertion ?provider ?fallback ?capacityCondition ?condition WHERE {
+  ?consumer u:displayName ?consumerName ; u:tenant ?tenant .
+  ?assertion a u:DependencyAssertion ; u:consumer ?consumer ; u:provider ?provider ; u:strength u:Soft .
+  OPTIONAL { ?assertion u:fallback ?fallback } OPTIONAL { ?assertion u:capacityCondition ?capacityCondition }
+  OPTIONAL { ?assertion u:condition ?condition }
+} ORDER BY ?provider

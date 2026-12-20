@@ -1,0 +1,13 @@
+# CQ4. Services without owner evidence. Three different answers, never conflated:
+#   explicitly-unassigned : a record says nobody owns it
+#   no-record-coverage-complete : ownership source is declared complete for the tenant → a real gap
+#   unknown-coverage-incomplete : open world; absence proves nothing
+PREFIX u: <https://example.org/ucio/core/>
+SELECT ?service ?status WHERE {
+  ?service a ?type ; u:tenant ?tenant .
+  ?type <http://www.w3.org/2000/01/rdf-schema#subClassOf>* u:Application .
+  OPTIONAL { ?service u:ownedBy ?owner }
+  BIND( EXISTS { ?cov a u:CoverageDeclaration ; u:tenant ?tenant ; u:coversPredicate u:ownedBy ; u:coverageComplete true } AS ?complete )
+  FILTER ( !BOUND(?owner) || ?owner = u:ExplicitlyUnassigned )
+  BIND( IF( BOUND(?owner), "explicitly-unassigned", IF( ?complete, "no-record-coverage-complete", "unknown-coverage-incomplete" ) ) AS ?status )
+} ORDER BY ?service

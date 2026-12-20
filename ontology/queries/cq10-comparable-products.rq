@@ -1,0 +1,10 @@
+# CQ10. Provider products with comparable function and the stated assumptions that make
+# them non-interchangeable. Comparable is never "same".
+PREFIX u: <https://example.org/ucio/core/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?product ?productLabel ?other ?otherLabel ?assumption ?otherAssumption WHERE {
+  { ?product u:comparableTo ?other } UNION { ?other u:comparableTo ?product } UNION
+  { ?hub u:comparableTo ?product , ?other . FILTER ( ?product != ?other ) }
+  ?product rdfs:label ?productLabel . ?other rdfs:label ?otherLabel .
+  OPTIONAL { ?product u:incompatibleAssumption ?assumption } OPTIONAL { ?other u:incompatibleAssumption ?otherAssumption }
+} ORDER BY ?product ?other

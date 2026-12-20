@@ -1,0 +1,9 @@
+# CQ2. Capability a service supports and its owner in THIS temporal slice, with the
+# knowledge time (recordedAt) of the ownership claim: "when did we learn that?".
+PREFIX u: <https://example.org/ucio/core/>
+SELECT ?capability ?owner ?ownerAssertion ?ownerRecordedAt ?ownerValidFrom WHERE {
+  ?service u:displayName ?serviceName ; u:tenant ?tenant .
+  ?sa u:assertionSubject ?service ; u:assertionPredicate u:supports ; u:assertionObject ?capability .
+  OPTIONAL { ?ownerAssertion u:assertionSubject ?service ; u:assertionPredicate u:ownedBy ; u:assertionObject ?owner ;
+             u:recordedAt ?ownerRecordedAt ; u:validFrom ?ownerValidFrom . }
+} ORDER BY ?capability

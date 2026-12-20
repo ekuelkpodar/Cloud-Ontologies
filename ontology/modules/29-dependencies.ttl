@@ -1,0 +1,28 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/dependencies> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/dependencies> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 29 — Dependencies" ;
+    u:domainNumber "29" ;
+    u:depth u:CoreDepth ;
+    u:competencyQuestion "Which cache can fail without stopping booking, with what fallback and capacity condition?" .
+
+u:AlternatePath a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Alternate Path" ;
+    u:domainNumber "29" ; rdfs:isDefinedBy <https://example.org/ucio/module/dependencies> ;
+    skos:definition "A documented alternative way to satisfy a dependency (fallback route, standby)." .
+u:DependencyEvaluation a owl:Class ; rdfs:subClassOf u:DerivedConclusion ; rdfs:label "Dependency Evaluation" ;
+    u:domainNumber "29" ; rdfs:isDefinedBy <https://example.org/ucio/module/dependencies> ;
+    skos:definition "The evaluated impact state of a service function for a scenario, with the groups and assertions used." .
+
+u:incompatibleAssumption a owl:DatatypeProperty ; rdfs:label "incompatible assumption" ; rdfs:range xsd:string ;
+    u:domainNumber "29" ; rdfs:isDefinedBy <https://example.org/ucio/module/dependencies> ; u:expectedSource u:Entity ;
+    skos:definition "A stated assumption that makes two comparable things non-interchangeable for a workload (datatype property)." .

@@ -1,0 +1,38 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix up: <https://example.org/ucio/provider/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/module/delivery> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/delivery> ;
+    owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO domain 20 — Delivery" ;
+    u:domainNumber "20" ;
+    u:depth u:ExtensionDepth ;
+    u:competencyQuestion "Which release is each deployment running, by artifact digest?" .
+
+u:Repository a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Repository" ;
+    u:domainNumber "20" ; rdfs:isDefinedBy <https://example.org/ucio/module/delivery> ;
+    skos:definition "A source repository." .
+u:Build a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Build" ;
+    u:domainNumber "20" ; rdfs:isDefinedBy <https://example.org/ucio/module/delivery> ;
+    skos:definition "One execution of a build pipeline." .
+u:Artifact a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Artifact" ;
+    u:domainNumber "20" ; rdfs:isDefinedBy <https://example.org/ucio/module/delivery> ;
+    skos:definition "An immutable build output, identified by digest." .
+u:Release a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Release" ;
+    u:domainNumber "20" ; rdfs:isDefinedBy <https://example.org/ucio/module/delivery> ;
+    skos:definition "A versioned set of artifacts approved for deployment." .
+u:ChangeSet a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Change Set" ;
+    u:domainNumber "20" ; rdfs:isDefinedBy <https://example.org/ucio/module/delivery> ;
+    skos:definition "A reviewed set of changes." .
+
+u:builtFrom a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "built from" ;
+    u:domainNumber "20" ; rdfs:isDefinedBy <https://example.org/ucio/module/delivery> ; u:expectedSource u:Artifact ; u:expectedTarget u:Repository ;
+    u:projectionName "BUILT_FROM" ; u:inferenceBehavior "None." ;
+    skos:definition "Artifact to the repository revision it was built from." .
