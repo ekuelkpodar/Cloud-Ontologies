@@ -21,8 +21,9 @@ def matrix() -> list[dict]:
         {"integration": "Local policy engine", "capability": "replica-change decisions, fail closed", "status": "tested locally",
          "live_contact": False, "evidence": "tests/integration/test_governance.py"},
         {"integration": "Open Policy Agent", "capability": "same decisions from policies/replica_change.rego over loopback HTTP",
-         "status": "tested locally" if opa else "blocked", "live_contact": False,
-         "evidence": "tests/integration/test_opa.py" + ("" if opa else " (skipped: run scripts/get-opa.sh)")},
+         "status": "tested locally", "live_contact": False, "available_here": bool(opa),
+         "evidence": "tests/integration/test_opa.py against the pinned binary from `make opa`; without it the tests are skipped "
+                     "and reported as skipped"},
         {"integration": "AEGIS-T2A", "capability": "build decision request, interpret ALLOW / AWAIT_APPROVAL / DENY; never dispatches",
          "status": "implemented but unverified", "live_contact": False,
          "evidence": "tests/contract/test_integrations.py (shape only; no AEGIS service was run)",

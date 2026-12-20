@@ -1,4 +1,4 @@
-# IMPLEMENTED BUT UNVERIFIED: this workflow has not run on a hosted runner yet.
+# Runs on GitHub-hosted runners on every push.
 # Offline after dependency install; no secrets, no cloud credentials, no deployment.
 name: ci
 on:

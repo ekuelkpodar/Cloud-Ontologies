@@ -9,7 +9,7 @@ Status vocabulary: tested locally · fixture-tested · implemented but unverifie
 | Integration | Capability | Status | Evidence | Blocker |
 |---|---|---|---|---|
 | Local policy engine | replica-change decisions, fail closed | **tested locally** | tests/integration/test_governance.py |  |
-| Open Policy Agent | same decisions from policies/replica_change.rego over loopback HTTP | **tested locally** | tests/integration/test_opa.py |  |
+| Open Policy Agent | same decisions from policies/replica_change.rego over loopback HTTP | **tested locally** | tests/integration/test_opa.py against the pinned binary from `make opa`; without it the tests are skipped and reported as skipped |  |
 | AEGIS-T2A | build decision request, interpret ALLOW / AWAIT_APPROVAL / DENY; never dispatches | **implemented but unverified** | tests/contract/test_integrations.py (shape only; no AEGIS service was run) | installed revision decides once per intent and cannot bind a decision to a plan digest and state version |
 | Network Dynamics Engine | export_snapshot, validate_capabilities, run_experiment (M/M/1, Erlang-B), import_results | **tested locally** | scripts/unde-crosscheck.sh against unde 0.1.0 in a throwaway environment (analytic helpers and StaticGraph.from_edges, 2026-12-20); tests/contract/test_integrations.py runs without the engine and then uses the labelled local reference | upstream has no licence, so it is neither vendored nor a dependency; the cross-check is opt-in, not part of the default suite |
 | Autonomous-Cyber-Defense | export cloud-ontology-resources 0.1 envelope (opaque references only) | **fixture-tested** | tests/contract/test_integrations.py | contract is a proposal in the sibling repository; its validator needs a live PostgreSQL and was not run |

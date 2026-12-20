@@ -609,7 +609,8 @@ HTTP 200
    "capability": "same decisions from policies/replica_change.rego over loopback HTTP",
    "status": "tested locally",
    "live_contact": false,
-   "evidence": "tests/integration/test_opa.py"
+   "available_here": true,
+   "evidence": "tests/integration/test_opa.py against the pinned binary from `make opa`; without it the tests are skipped a…"
   },
   "… 10 more"
  ]
@@ -628,7 +629,7 @@ GET /v1/resources/<id of another tenant>   → HTTP 404
  "status": 404,
  "detail": "resource not found",
  "instance": "/v1/resources/r_3w5fh2yxgtqva53q6nnl5sjnhqg6n4f4",
- "request_id": "ad3128dfca3c4eaeb47be608e62bac4f"
+ "request_id": "c90250cd05004a889ce2854b6f8acd63"
 }
 ```
 
@@ -640,7 +641,7 @@ GET /v1/resources   (no token)   → HTTP 401
  "status": 401,
  "detail": "missing bearer credential",
  "instance": "/v1/resources",
- "request_id": "1f3d1bb8a65641389cdd2aeb2c9fe7be"
+ "request_id": "a50528346bca453f9173104fb1824367"
 }
 ```
 

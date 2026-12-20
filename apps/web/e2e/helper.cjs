@@ -1,6 +1,6 @@
 // Shared e2e helper. It builds nothing (expects apps/web/dist), starts the Python API on a free
 // loopback port with a fresh data dir under os.tmpdir(), and stops only the process it started.
-// Playwright and Chromium are expected to be installed globally; nothing is downloaded.
+// Playwright is a pinned devDependency; its Chromium comes from PLAYWRIGHT_BROWSERS_PATH or `npx playwright install chromium`.
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const net = require("node:net");
