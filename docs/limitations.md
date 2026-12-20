@@ -1,0 +1,49 @@
+# Limitations
+
+Read this before relying on anything in the repository.
+
+## What this is not
+
+- **Not connected to anything real.** No cloud, cluster, tenant, sibling service or external model was contacted at any
+  point. Live collectors exist only as mappers exercised on recorded synthetic payloads.
+- **Not a measurement.** Every latency, failure rate, queue age, capacity and cost figure comes from a simulator with
+  invented, uncalibrated parameters (`fixtures/twin/reference-workload.yaml`). The cost rate is hypothetical.
+- **Not Kubernetes HPA.** The `reactive` controller is a Python approximation. No claim about real HPA savings follows.
+- **Not an executor.** Only isolated synthetic rows change. Lab modes are refused; no Kubernetes or provider executor exists.
+- **Not authentication.** Demo bearer tokens are fixed strings.
+
+## Measurement targets of the brief — where they stand
+
+| Target | Outcome |
+|---|---|
+| Golden fixtures match identifiers, temporal answers and policy outcomes exactly | met on the synthetic fixtures (tests) |
+| ≥ 99 % inventory recall on an independent labelled corpus | **not evaluated** — no independent corpus exists |
+| Hard-dependency precision ≥ 95 % / recall ≥ 90 % on a held-out set | **not evaluated** — only the generated fixture graph exists, which cannot be its own truth set |
+| Forecast WAPE ≤ 15 % | 4–6 % on the untouched test window, but the synthetic history repeats the same hourly surge, which flatters every seasonal method. Not evidence about real demand. |
+| Simulated P95 relative error ≤ 20 % against held-out data | **not evaluated** — there is no real system to compare with |
+| ≥ 15 % lower modelled cost than the reactive baseline with no more objective violations | forecast arm: 8.7 % fewer pod-seconds than reactive (8928 vs 9777, 5 seeds) while reactive missed the objective in 5/5 seeds. **The 15 % target is not met.** Against the feasible fixed-peak baseline the forecast arm uses 25.6 % fewer pod-seconds. |
+| Zero unauthorized mutations, zero missing audit records, successful recovery for eligible rollbacks | met in the simulated tests; one rollback is deliberately halted, not recovered, when it would overwrite a later change |
+| Graph/history timings at two fixture sizes | in `experiments/benchmarks/report.md`; single machine, small sizes, in-process SQLite |
+
+## Known gaps
+
+- Identity alias/merge decisions are recorded but not applied in views.
+- Remote projections (Neo4j, external RDF store) and the outbox consumer for them are not implemented; the in-process
+  read model is the only projection.
+- PostgreSQL: the store contract lane passes (3 tests); scenario, experiment and governance tables are exercised on SQLite only.
+- The tree forecasting model is never trained on the demo data (two seasons of history; eight are required).
+- The receding-horizon controller missed the objective in one of five seeds in an earlier run with a different
+  seed set; it passes 5/5 in the committed report. Treat its margin as thin.
+- Plan search is a grid over one deployment's replica count plus two illustrative alternatives. No multi-resource optimization.
+- Only one operation (`set_replicas`) and one target type exist in governance.
+- A proposal made in `advise` mode still carries `plan.mode: "simulated"` in its document (it stops at `evaluated`).
+- Simulated targets appear only after the first execution, so fault injection has no target before then.
+- `mypy` reports 140 errors across 25 files; type checking is not part of the CI gate.
+- The AEGIS adapter was never exchanged with a running AEGIS; the Network Dynamics Engine is not installed, so its
+  cross-checks return the local analytic reference, labelled as such; the defense export contract is an unconfirmed proposal.
+- `deploy/` (Dockerfile, Compose, kind manifests) was never built, run or applied.
+- Provider type strings and API shapes were written from recall and are marked `provisional` (`docs/sources.md`).
+- Extension-depth ontology modules (10 of 30) have one meaningful class, relation, example and question each, no more.
+- Web client: forecast evaluation, CQ14–17 and the capability endpoints are not surfaced; the experiment list needs a
+  manual refresh; kill switch, resume and cancel are implemented but not covered by browser tests.
+- `/v1/docs` needs a CDN for Swagger UI assets. See `docs/threat-model.md` for security weaknesses.

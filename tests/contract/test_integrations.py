@@ -21,8 +21,8 @@ def test_export_keeps_direction_explicit_and_hides_identifiers(view, ids):
     assert ex["direction"] == "consumer_to_provider" and ex["impact_direction"] == "provider_to_consumer"
     assert (ex["impact_src"], ex["impact_dst"]) == (ex["dst"], ex["src"])
     booking, orders = ex["index_to_id"].index(ids.booking), ex["index_to_id"].index(ids.orders)
-    assert (booking, orders) in set(zip(ex["src"], ex["dst"]))
-    assert (orders, booking) in set(zip(ex["impact_src"], ex["impact_dst"]))
+    assert (booking, orders) in set(zip(ex["src"], ex["dst"], strict=True))
+    assert (orders, booking) in set(zip(ex["impact_src"], ex["impact_dst"], strict=True))
     assert len(ex["edge_assertions"]) == len(ex["src"]) and all(ex["edge_assertions"])
     numeric = {k: v for k, v in ex.items() if k != "index_to_id"}
     assert "r_" not in str({k: numeric[k] for k in ("src", "dst", "impact_src", "impact_dst")})

@@ -2,6 +2,7 @@
 // Adding a phase-2 endpoint = add its response type in types.ts and one function below.
 import { request } from "./client";
 import type * as T from "./types";
+import type * as O from "./opsTypes";
 
 export interface Times { valid_at: string | null; known_at: string | null }
 const t = (times: Times) => ({ valid_at: times.valid_at, known_at: times.known_at });
@@ -39,3 +40,45 @@ export const getDiff = (from: T.TimePoint, to: T.TimePoint) =>
 
 export const getQuality = () => request<T.Quality>("/v1/quality");
 export const getQuestion = <A,>(n: number) => request<T.QuestionAnswer<A>>(`/v1/questions/${n}`);
+
+// ---------------------------------------------------------------- phase 2: twin, simulation, governance
+
+export const createSnapshot = (name: string) => request<O.Snapshot>("/v1/snapshots", { method: "POST", body: { name } });
+export const getTwinReference = () => request<O.TwinReference>("/v1/twin/reference");
+export const listScenarios = () => request<{ items: O.ScenarioRow[] }>("/v1/scenarios");
+export const getScenario = (id: string) => request<O.Scenario>(`/v1/scenarios/${encodeURIComponent(id)}`);
+export const createScenario = (body: { name: string; snapshot_id?: string; parent_id?: string; overrides?: Record<string, unknown>; interventions?: O.Intervention[] }) =>
+  request<O.Scenario>("/v1/scenarios", { method: "POST", body });
+/** A scenario forked from a snapshot taken at the server's "now". Writes no observed state. */
+export const createBaselineScenario = async (name: string) => createScenario({ name, snapshot_id: (await createSnapshot(name)).snapshot_id });
+
+export const postForecast = (horizon_s: number) => request<O.Forecast>("/v1/forecasts", { method: "POST", body: { horizon_s } });
+export const getForecastEvaluation = () => request<O.ForecastEvaluation>("/v1/forecasts/evaluation");
+
+export interface ExperimentRequest { scenario_id: string; kind: O.Job["kind"]; controller?: string; seed?: number; seeds?: number[]; overrides?: Record<string, unknown> }
+export const createExperiment = <R,>(body: ExperimentRequest) => request<O.Job<R>>("/v1/experiments", { method: "POST", body });
+export const getExperiment = <R,>(id: string, series: boolean) => request<O.Job<R>>(`/v1/experiments/${encodeURIComponent(id)}`, { params: { series } });
+export const listExperiments = () => request<{ items: O.JobRow[] }>("/v1/experiments");
+export const cancelExperiment = (id: string) => request<unknown>(`/v1/experiments/${encodeURIComponent(id)}/cancel`, { method: "POST" });
+export const replayExperiment = (id: string) => request<O.Replay>(`/v1/experiments/${encodeURIComponent(id)}/replay`, { method: "POST" });
+/** Returns the job at once (wait_seconds 0); poll it with getExperiment. */
+export const comparePlans = (scenario_id: string, seeds: number[]) =>
+  request<O.Job<O.PlanResult>>("/v1/plans/compare", { method: "POST", body: { scenario_id, seeds, wait_seconds: 0 } });
+export const explainReplicas = (scenario_id: string, replicas: number, workers_known: boolean) =>
+  request<O.ReplicaExplanation>("/v1/explanations/replica-rejection", { params: { scenario_id, replicas, workers_known } });
+
+export const getGovernance = () => request<O.Governance>("/v1/governance");
+export const putGovernance = (body: { mode?: string; kill_switch?: boolean }) => request<O.GovSettings>("/v1/governance", { method: "PUT", body });
+export const listProposals = () => request<{ items: O.ProposalRow[] }>("/v1/proposals");
+export const getProposal = (id: string) => request<O.Proposal>(`/v1/proposals/${encodeURIComponent(id)}`);
+export const createProposal = (body: { scenario_id: string; experiment_id: string; to: number }, idempotencyKey: string) =>
+  request<O.Proposal>("/v1/proposals", { method: "POST", body, idempotencyKey });
+export const reviewProposal = (id: string, decision: "approve" | "reject", digest: string) =>
+  request<O.Proposal>(`/v1/proposals/${encodeURIComponent(id)}/review`, { method: "POST", body: { decision, digest } });
+export const executeProposal = (id: string, idempotencyKey: string) =>
+  request<O.Proposal>(`/v1/proposals/${encodeURIComponent(id)}/execute`, { method: "POST", idempotencyKey });
+export const resumeProposal = (id: string) => request<O.Proposal>(`/v1/proposals/${encodeURIComponent(id)}/resume`, { method: "POST" });
+export const cancelProposal = (id: string) => request<O.Proposal>(`/v1/proposals/${encodeURIComponent(id)}/cancel`, { method: "POST" });
+export const getDecision = (id: string) => request<O.Decision>(`/v1/decisions/${encodeURIComponent(id)}`);
+export const injectSimulated = (targetUid: string, body: { fault?: Record<string, unknown>; redeploy?: boolean }) =>
+  request<O.SimTarget>(`/v1/simulated-environment/${encodeURIComponent(targetUid)}/inject`, { method: "POST", body });

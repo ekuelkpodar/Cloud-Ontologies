@@ -4,13 +4,24 @@ import { ProblemBanner } from "./components/ProblemBanner";
 import { ClockIndicator, TimeControls } from "./components/TimeControls";
 import { Link, matchPath, navigate, usePath } from "./lib/router";
 import { DEMO_IDENTITIES, SessionProvider, useSession } from "./session";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { DependencyMapView } from "./views/DependencyMap";
 import { ExplorerView } from "./views/Explorer";
 import { HistoryView } from "./views/History";
 import { OntologyView } from "./views/Ontology";
 import { QualityView } from "./views/Quality";
 import { StartView } from "./views/Start";
+import { GovernanceView } from "./views/Governance";
+import { SimulationLabView } from "./views/SimulationLab";
+import { TwinStudioView } from "./views/TwinStudio";
 import { UnavailableView } from "./views/Unavailable";
+import type { Feature } from "./session";
+import { useFeature } from "./session";
+
+/** Renders a phase-2 view only when the running API publishes its backend; otherwise the honest "not available" panel. */
+function Gate({ feature, children }: { feature: Feature; children: ReactNode }) {
+  return useFeature(feature) === true ? <>{children}</> : <UnavailableView feature={feature} />;
+}
 
 /** The route table. To add a view: write it under views/ and add one entry here. */
 interface Route { pattern: string; nav: string; base: string; render: (params: Record<string, string>) => ReactNode }
@@ -20,9 +31,9 @@ const ROUTES: Route[] = [
   { pattern: "/explorer", nav: "Cloud explorer", base: "/explorer", render: () => <ExplorerView /> },
   { pattern: "/map/:id?", nav: "Dependency map", base: "/map", render: (p) => <DependencyMapView id={p.id} /> },
   { pattern: "/history", nav: "History", base: "/history", render: () => <HistoryView /> },
-  { pattern: "/twin", nav: "Twin studio", base: "/twin", render: () => <UnavailableView feature="twin" /> },
-  { pattern: "/simulation", nav: "Simulation lab", base: "/simulation", render: () => <UnavailableView feature="simulation" /> },
-  { pattern: "/governance", nav: "Governance & audit", base: "/governance", render: () => <UnavailableView feature="governance" /> },
+  { pattern: "/twin/:id?", nav: "Twin studio", base: "/twin", render: (p) => <Gate feature="twin"><TwinStudioView id={p.id} /></Gate> },
+  { pattern: "/simulation/:id?", nav: "Simulation lab", base: "/simulation", render: (p) => <Gate feature="simulation"><SimulationLabView id={p.id} /></Gate> },
+  { pattern: "/governance/:id?", nav: "Governance & audit", base: "/governance", render: (p) => <Gate feature="governance"><GovernanceView id={p.id} /></Gate> },
   { pattern: "/quality", nav: "Coverage & quality", base: "/quality", render: () => <QualityView /> },
 ];
 
@@ -109,7 +120,7 @@ function Shell() {
         {s.me.error ? <ProblemBanner problem={s.me.error} onRetry={s.me.reload} context="Could not resolve the demo identity" /> : null}
         {s.clock.error ? <ProblemBanner problem={s.clock.error} onRetry={s.clock.reload} context="Could not read the clock" /> : null}
         {current ? (
-          current.render(params)
+          <ErrorBoundary key={path}>{current.render(params)}</ErrorBoundary>
         ) : (
           <section>
             <h1>Page not found</h1>

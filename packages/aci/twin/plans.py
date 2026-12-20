@@ -99,6 +99,7 @@ def compare(config: dict, *, history=None, seeds: list[int] | None = None, inter
         if row["reasons"]:
             row["status"] = "rejected"
             row["evaluated"] = False
+            row["executable_as_proposal"] = False      # outside a hard gate: policy would deny it
             rows.append(row)
             continue
         ok = True

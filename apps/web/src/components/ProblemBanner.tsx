@@ -20,6 +20,7 @@ export function ProblemBanner({ problem, onRetry, context }: { problem: ProblemB
         </ul>
       ) : null}
       <p className="problem-meta">
+        {problem.code ? <>Code: <code>{problem.code}</code> · </> : null}
         Request id: <code>{problem.request_id || "not available"}</code>
         {onRetry ? (
           <button type="button" className="btn small" onClick={onRetry}>

@@ -9,6 +9,8 @@ export interface ProblemBody {
   instance?: string;
   request_id?: string | null;
   errors?: { field: string; problem: string }[];
+  /** Machine-readable refusal code (governance and twin endpoints). */
+  code?: string;
 }
 
 export class ApiProblem extends Error {
@@ -39,10 +41,11 @@ function queryString(params?: Params): string {
   return s ? `?${s}` : "";
 }
 
-export async function request<T>(path: string, opts: { params?: Params; method?: "GET" | "POST"; body?: unknown; auth?: boolean } = {}): Promise<T> {
+export async function request<T>(path: string, opts: { params?: Params; method?: "GET" | "POST" | "PUT"; body?: unknown; auth?: boolean; idempotencyKey?: string } = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (opts.auth !== false) headers.Authorization = `Bearer ${currentToken}`;
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+  if (opts.idempotencyKey) headers["Idempotency-Key"] = opts.idempotencyKey;
   let response: Response;
   try {
     response = await fetch(path + queryString(opts.params), {

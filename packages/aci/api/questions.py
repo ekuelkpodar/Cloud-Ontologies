@@ -424,3 +424,63 @@ def cq17(db, tenant, *, now, decision_id=None):
                    None, [], "Replay is exact (same digest): the simulator is deterministic for a fixed seed and configuration.",
                    ["Reproduction needs the stored snapshot, experiment manifest and metric history of this data directory."],
                    valid_at=d["snapshot"]["as_of"] if d["snapshot"] else None, known_at=d["snapshot"]["known_at"] if d["snapshot"] else None)
+
+
+@register(18, "Can a second tenant infer any first-tenant resource via search, counts, traversal, exports, errors, caches, events or scenario reports? "
+              "Expected answer is no.")
+def cq18(db, tenant, *, now):
+    """Executable probe: every other tenant context (plus an empty one) tries to reach this tenant's identifiers through the
+    same service functions the API uses. Other tenants are neither named nor counted in the answer."""
+    from ..twin import experiments, scenario
+    mine = GraphView(db, tenant, now, now)
+    my_ids = sorted(mine.nodes)
+    my_assertions = sorted({e["assertion_id"] for e in mine.edges} | {s["assertion_id"] for n in mine.nodes.values() for s in n.sources})
+    my_labels = sorted({n.label for n in mine.nodes.values() if n.label != n.id})
+    my_scenarios = {s["scenario_id"] for s in scenario.list_scenarios(db, tenant)}
+    my_experiments = {e["experiment_id"] for e in experiments.list_experiments(db, tenant, 500)}
+    others = [r["tenant_id"] for r in db.query("SELECT DISTINCT tenant_id FROM events WHERE tenant_id != ?", (tenant,))] + ["~isolation-probe"]
+    probes = {k: {"attempts": 0, "leaks": 0} for k in ("search", "counts", "traversal", "detail", "assertions", "exports", "errors",
+                                                         "events", "scenario_reports")}
+
+    def hit(kind, leaked):
+        probes[kind]["attempts"] += 1
+        probes[kind]["leaks"] += 1 if leaked else 0
+
+    def message(fn):
+        try:
+            fn()
+        except service.NotFound as exc:
+            return str(exc)
+        return None
+
+    for other in others:
+        theirs = GraphView(db, other, now, now)
+        own_total = service.list_resources(db, other, now, now, limit=1)["total"]
+        hit("counts", own_total != sum(1 for n in theirs.nodes.values() if n.present) or bool(set(theirs.nodes) & set(my_ids)))
+        for label in my_labels:
+            found = service.list_resources(db, other, now, now, q=label, limit=500)["items"]
+            hit("search", any(item["id"] in mine.nodes for item in found))
+        hit("traversal", any(e["subject_id"] in mine.nodes or e["object_id"] in mine.nodes for e in theirs.edges))
+        missing = message(lambda: service.resource_detail(db, other, "r_doesnotexistdoesnotexistdoesnot00", now, now))  # noqa: B023
+        for rid in my_ids:
+            got = message(lambda: service.resource_detail(db, other, rid, now, now))  # noqa: B023
+            hit("detail", got is None)
+            hit("errors", got is not None and missing is not None and got.replace(rid, "") != missing.replace("r_doesnotexistdoesnotexistdoesnot00", ""))
+            hit("traversal", bool(theirs.neighborhood(rid, depth=2)["nodes"]) if rid in theirs.nodes else False)
+        for aid in my_assertions:
+            hit("assertions", message(lambda: service.assertion_detail(db, other, aid)) is None)  # noqa: B023
+        bundle = message(lambda: service.evidence_bundle(db, other, my_assertions[:25], now))  # noqa: B023
+        hit("exports", bundle is None)
+        seqs = {r["seq"] for r in db.query("SELECT seq FROM events WHERE tenant_id = ?", (other,))}
+        hit("events", bool(seqs & {r["seq"] for r in db.query("SELECT seq FROM events WHERE tenant_id = ?", (tenant,))}))
+        hit("scenario_reports", bool(my_scenarios & {s["scenario_id"] for s in scenario.list_scenarios(db, other)})
+            or bool(my_experiments & {e["experiment_id"] for e in experiments.list_experiments(db, other, 500)}))
+        for sid in sorted(my_scenarios)[:20]:
+            hit("scenario_reports", message(lambda: scenario.resolve(db, other, sid)) is None)  # noqa: B023
+    leaks = sum(p["leaks"] for p in probes.values())
+    probes = {k: {"attempts_per_probing_context": p["attempts"] // len(others), "leaks": p["leaks"]} for k, p in probes.items()}
+    return _result({"can_infer": leaks > 0, "leaks": leaks, "probes": probes,
+                    "caches": "the read model is rebuilt per (tenant, valid time, known time); there is no shared cache to probe"},
+                   mine, [], "A probe shows the absence of the leaks it tries, not the absence of all leaks.",
+                   ["Covers the service layer used by every API route; HTTP-level probes are in tests/e2e and tests/integration.",
+                    "Timing side channels are not measured."])

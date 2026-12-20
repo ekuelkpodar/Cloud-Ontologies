@@ -1,0 +1,42 @@
+# IMPLEMENTED BUT UNVERIFIED: this workflow has not run on a hosted runner yet.
+# Offline after dependency install; no secrets, no cloud credentials, no deployment.
+name: ci
+on:
+  push: { branches: ["**"] }
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: make setup
+      - run: make ci            # lint, codegen drift, ontology validation, fast tests, generated-docs check
+      - run: .venv/bin/python -m pip check
+  slow:                         # heavier lane, kept separate; skipped services are reported as skipped
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: make setup
+      - run: make opa
+      - run: .venv/bin/python -m pytest tests -m slow -rs
+      - run: make demo
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: make setup
+      - run: make setup-web
+      - run: cd apps/web && npx playwright install --with-deps chromium && npm run e2e

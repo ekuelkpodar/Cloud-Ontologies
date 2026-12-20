@@ -1,1 +1,87 @@
-# Cloud-Ontologies
+# Cloud-Ontologies — Universal Cloud Infrastructure Ontology (UCIO) and the Autonomous Cloud Intelligence reference application
+
+A reusable, provider-neutral ontology for cloud infrastructure, plus a reference application that uses it to answer
+"**can we absorb the next booking surge?**" for a fictional freight-booking service: evidence-backed dependency
+graph → bitemporal history → queueing twin → forecast and bounded plan search → governed, **simulated** change with
+verification and rollback.
+
+> **Everything here runs offline on synthetic fixtures.** No cloud account, cluster, tenant or external model is
+> contacted. Every latency, failure, capacity and cost figure is simulation output with uncalibrated parameters, not a
+> measurement. The only execution mode is `simulated`; the default mode is `advise`.
+
+## Quickstart
+
+Needs Python ≥ 3.11 (3.13 used here) and, for the web client only, Node ≥ 20. No Docker, credentials or keys.
+
+```bash
+make setup        # .venv + pinned dependencies (requirements.lock)
+make validate     # ontology parses, SHACL shapes, generated artifacts in sync
+make test         # fast lane
+make demo         # the eight-step walkthrough with self-checks (~70 s), writes .demo/
+make serve        # API on http://127.0.0.1:8765 (+ web client after `make setup-web`)
+```
+
+Other targets: `make test-all` (adds slow simulations), `make e2e`, `make benchmark` (experiment report),
+`make export` (reproducibility bundle), `make projection-rebuild`, `make docs`, `make lint`, `make opa`
+(optional pinned OPA binary for the real-policy-engine tests), `make clean-demo`.
+
+The ontology toolkit works alone — no application, simulator or dashboard needed:
+
+```bash
+.venv/bin/ucio validate ontology/examples/freight-booking.ttl
+.venv/bin/ucio codegen --check
+```
+
+## What runs today
+
+| Area | What exists | Status |
+|---|---|---|
+| Ontology | Turtle core + 30 domain modules (20 core depth, 10 extension depth), SHACL shapes, JSON-LD context, relationship registry, alignments, SPARQL competency queries | tested locally |
+| Provider mapping | AWS, Azure, Google Cloud, OCI and Kubernetes packs (44 native kinds), plus Terraform, OpenTelemetry, billing and catalog connectors | fixture-tested; no live connector verified |
+| History | Append-only event/assertion store (SQLite; PostgreSQL contract lane), bitemporal queries, late corrections, rebuildable graph projection | tested locally |
+| Questions | 18 executable competency questions with time scope, evidence, uncertainty and limitations | tested locally |
+| Twin | Discrete-event queueing simulator and fluid model of the booking workload, copy-on-write scenarios, deterministic replay | tested locally (synthetic) |
+| Decisions | Baseline forecasts with rolling-origin evaluation, four controllers, bounded plan comparison with infeasibility reporting | tested locally (synthetic) |
+| Governance | Proposal lifecycle, fail-closed policy (local engine and real OPA), independent approval, simulated executor, verification, compensation, safe halt, audit | tested locally (simulated only) |
+| API / CLI | FastAPI under `/v1`, `aci` and `ucio` commands | tested locally |
+| Web client | React + Cytoscape: dependency map, history, twin studio, simulation lab, governance | tested locally (4 browser tests) |
+| Integrations | AEGIS-T2A, Network Dynamics Engine, Autonomous-Cyber-Defense adapters; Compose and kind manifests | proposal-only / fixture-tested / unverified — `docs/integrations/status.md` |
+
+## Where things are
+
+```
+ontology/            authoritative Turtle, shapes, mappings, queries (edit here, then `ucio codegen`)
+packages/ucio/       reusable toolkit: identity, vocabulary, validation, temporal helpers, codegen
+packages/aci/        application: store, ingestion, connectors, graph, twin, governance, agent, api, cli, integrations
+packages/contracts/  generated JSON Schemas and registry
+fixtures/            synthetic provider payloads, traces, the reference workload
+policies/            demo policy (YAML) and its Rego mirror
+apps/web/            web client
+deploy/              Compose and kind manifests — unverified, never run
+experiments/         generated benchmark report
+tests/               unit, semantic, contract, integration, e2e
+docs/                see below
+```
+
+## Documentation
+
+- `docs/architecture.md` — components, data flow and the diagram
+- `docs/ontology/vocabulary.md`, `docs/ontology/mapping-coverage.md` — dictionary and coverage table
+- `docs/competency-queries.md` — the 18 questions with real answers
+- `docs/api-examples.md` — requests and responses
+- `docs/demo-transcript.md` — the eight-step demonstration output
+- `experiments/benchmarks/report.md` — four-controller experiment report
+- `docs/integrations/status.md` — capability matrix
+- `docs/limitations.md` — what this is not; **read before relying on anything**
+- `docs/threat-model.md`, `docs/adr/`, `docs/runbooks/`, `docs/sources.md`, `docs/test-results.md`
+- `docs/implementation-status.md`, `docs/resume.md` — ledger and continuation notes
+
+## Safety boundaries
+
+- Tenant identity comes from the authenticated context; nothing joins across tenants; names, addresses and tags are never keys.
+- Scenarios, experiments and simulated actions never write observed state (the demo asserts this).
+- Policy failures deny. A decision on an intent never authorizes an unchecked step.
+- Lab modes (`approved-lab`, `bounded-lab`) are refused by the service; no Kubernetes or provider executor exists.
+- Demo bearer tokens are fixed strings for the offline walkthrough, **not authentication**; the server refuses non-loopback binds unless explicitly overridden.
+
+Licence: Apache-2.0 (`pyproject.toml`).

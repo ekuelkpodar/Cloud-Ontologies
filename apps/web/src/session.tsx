@@ -10,6 +10,7 @@ export const DEMO_IDENTITIES = [
   { token: "demo-freight-analyst", label: "demo-freight · analyst" },
   { token: "demo-freight-operator", label: "demo-freight · operator" },
   { token: "demo-freight-approver", label: "demo-freight · approver" },
+  { token: "demo-freight-agent", label: "demo-freight · agent (automation)" },
   { token: "demo-rival-analyst", label: "demo-rival · analyst" },
   { token: "demo-rival-operator", label: "demo-rival · operator" },
 ] as const;

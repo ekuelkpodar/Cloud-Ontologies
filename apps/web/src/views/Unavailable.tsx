@@ -27,14 +27,6 @@ export function UnavailableView({ feature }: { feature: Feature }) {
             </p>
           </>
         ) : null}
-        {available === true ? (
-          <>
-            <h2>Backend detected, client view not built yet</h2>
-            <p>
-              The API publishes <code>{FEATURE_PATHS[feature]}</code>, but this version of the web client has no view for it. Use the API documentation at <a href="/v1/docs">/v1/docs</a>.
-            </p>
-          </>
-        ) : null}
       </div>
     </section>
   );

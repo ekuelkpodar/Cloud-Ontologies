@@ -165,7 +165,7 @@ def import_results(envelope: dict, export: dict | None = None) -> dict:
 def reverse_reachability(export: dict, provider_index: int) -> dict:
     """Exploratory only: consumers that transitively declare a dependency on the provider."""
     incoming: dict[int, list[int]] = {}
-    for s, d in zip(export["impact_src"], export["impact_dst"]):
+    for s, d in zip(export["impact_src"], export["impact_dst"], strict=True):
         incoming.setdefault(s, []).append(d)
     seen, stack = set(), [provider_index]
     while stack:

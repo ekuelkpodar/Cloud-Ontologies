@@ -1,0 +1,223 @@
+// Phase-2 walkthrough: surge assessment, twin studio, simulation lab, governed proposal.
+// Each viewport gets its own API server because the governance flow changes tenant state
+// (mode, an executed proposal, the synthetic target) and must start from a fresh store.
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const fs = require("node:fs");
+const { chromium } = require("playwright");
+const { startServer, watchPage, SCREENSHOTS } = require("./helper.cjs");
+
+async function goTo(page, name) {
+  const toggle = page.getByRole("button", { name: "Menu" });
+  if (await toggle.isVisible()) await toggle.click();
+  await page.getByRole("navigation", { name: "Views" }).getByRole("link", { name, exact: true }).click();
+}
+
+async function noHorizontalOverflow(page, where) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(overflow <= 1, `${where}: page scrolls horizontally by ${overflow}px`);
+}
+
+async function shot(page, shots, name) {
+  if (!shots) return;
+  await page.evaluate(() => { window.scrollTo(0, 0); if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(SCREENSHOTS, name), fullPage: true });
+}
+
+async function identity(page, token) {
+  await page.getByLabel("Demo identity").selectOption(token);
+  await page.locator(".identity-who").filter({ hasText: token.endsWith("approver") ? "approver" : token.endsWith("operator") ? "operator" : "roles analyst" }).waitFor();
+}
+
+async function walkthrough(viewport, shots) {
+  const server = await startServer();
+  const browser = await chromium.launch();
+  fs.mkdirSync(SCREENSHOTS, { recursive: true });
+  try {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
+    const page = await context.newPage();
+    page.setDefaultTimeout(20000);
+    // The only failures allowed are the two refusals this test provokes and asserts on: an analyst
+    // changing the mode (403 on PUT /v1/governance) and the author approving their own proposal (403 on /review).
+    const problems = watchPage(page, (kind, textValue) => /\b403\b/.test(textValue) && /\/v1\/(governance|proposals\/[^/]+\/review)(\s|$)/.test(textValue));
+
+    // ---- 1. start page: assess the surge and reach a stated decision
+    await page.goto(server.baseURL + "/");
+    await page.getByRole("heading", { level: 1, name: "Can we absorb the next booking surge?" }).waitFor();
+    await page.getByRole("img", { name: /Booking demand: observed and projected, in requests\/s/ }).waitFor();
+    await page.getByText("projected (dashed)").first().waitFor();
+    await page.getByTestId("forecast-vintage").filter({ hasText: "2026-01-01 10:39" }).waitFor();
+    assert.equal(await page.getByTestId("verdict").count(), 0, "no decision is shown before the user asks for one");
+    await page.getByRole("button", { name: "Assess the surge" }).click();
+    await page.getByText(/Surge assessment: (queued|running|succeeded)/).first().waitFor();
+    const verdict = page.getByTestId("verdict");
+    await verdict.waitFor({ timeout: 90000 });
+    const verdictText = await verdict.innerText();
+    assert.match(verdictText, /Not with 4 replicas/);
+    assert.match(verdictText, /8 replicas/);
+    assert.match(verdictText, /first step 4→5/);
+    assert.match(verdictText, /synthetic simulation/);
+    const objectives = page.getByRole("region", { name: /Service objectives and simulated outcomes/ });
+    assert.match(await objectives.innerText(), /≤ 200 ms[\s\S]*≤ 30 s/);
+    await page.getByText("CQ5").first().waitFor();
+    await noHorizontalOverflow(page, "start");
+    await shot(page, shots, "start-desktop.png");
+
+    // ---- 2. twin studio: graph inputs with evidence, 80 / 8 / 72 arithmetic, ten-replica rejection
+    await page.getByRole("link", { name: "See the inputs in the twin studio" }).click();
+    await page.getByTestId("scenario-name").filter({ hasText: "surge assessment" }).waitFor();
+    assert.match(await page.getByTestId("budget-arithmetic").innerText(), /80 connections − 8 reserved = 72 available/);
+    const why = page.getByTestId("replica-explanation");
+    await why.filter({ hasText: "10 replicas: rejected." }).waitFor();
+    assert.match(await why.innerText(), /10 API pods need 80 \+ 8 = 88 of 72: EXCEEDS the budget/);
+    assert.match(await why.innerText(), /Bound: 8 API pods/);
+    await page.getByLabel("Worker connection pools are known").uncheck();
+    await why.filter({ hasText: "upper bound" }).filter({ hasText: "Bound: 9 API pods" }).waitFor();
+    await page.getByLabel("Worker connection pools are known").check();
+    await why.filter({ hasText: "Bound: 8 API pods" }).waitFor();
+    // evidence ids open the existing claim inspector
+    await page.getByRole("region", { name: "Graph inputs" }).getByRole("button", { name: /^Claim a_/ }).first().click();
+    const claim = page.getByRole("dialog", { name: "Claim inspector" });
+    await claim.getByRole("button", { name: "Download evidence bundle" }).waitFor();
+    await page.keyboard.press("Escape");
+    await claim.waitFor({ state: "detached" });
+    // client-side range validation, then a server-validated fork
+    await page.getByLabel("Parameter", { exact: true }).selectOption("cache.hit_rate");
+    await page.locator("#ov-value").fill("3");
+    await page.getByRole("button", { name: "Add override" }).click();
+    await page.getByText("cache.hit_rate must be between 0 and 1.").waitFor();
+    await page.locator("#ov-value").fill("0.6");
+    await page.getByRole("button", { name: "Add override" }).click();
+    await page.getByLabel("Overrides to apply").getByText("cache.hit_rate").waitFor();
+    await noHorizontalOverflow(page, "twin");
+    await shot(page, shots, "twin-studio-desktop.png");
+    await page.getByRole("button", { name: "Create fork" }).click();
+    await page.getByTestId("scenario-name").filter({ hasText: "surge assessment fork" }).waitFor();
+    await page.getByRole("region", { name: "Effective overrides" }).getByText("cache.hit_rate").waitFor();
+
+    // ---- 3. simulation lab: one short run at 5 pods with charts, summary and replay
+    await goTo(page, "Simulation lab");
+    await page.getByLabel("Open a scenario").selectOption({ index: 1 });
+    await page.getByRole("heading", { level: 2, name: "Single run" }).waitFor();
+    await page.getByLabel(/Starting ready pods/).fill("5");
+    await page.getByLabel(/Quick check/).check();
+    await page.getByRole("button", { name: "Start run" }).click();
+    const run = page.getByTestId("run-result");
+    await run.waitFor({ timeout: 60000 });
+    assert.match(await run.innerText(), /Accept-booking objective met\s*yes \(P95 ≤ 200 ms\)/);
+    assert.match(await run.innerText(), /synthetic simulation output \(not a measurement\)/);
+    assert.equal(await page.getByTestId("run-charts").locator("svg[role=img]").count(), 4, "four time-series charts");
+    await page.getByRole("img", { name: /Accept-booking latency P95, in ms/ }).waitFor();
+    await page.getByText("objective 200 ms (dotted)").first().waitFor();
+    await page.getByRole("button", { name: "Replay this run and compare digests" }).click();
+    await page.getByTestId("replay").filter({ hasText: "Digests match" }).waitFor();
+    // four-controller benchmark and plan-comparison table (desktop only: about 30 s of simulation)
+    if (viewport.width >= 1000) {
+      await page.locator("#bench-seeds").fill("1,2");
+      await page.getByRole("button", { name: "Start benchmark" }).click();
+      await page.getByRole("button", { name: "Compare plans" }).click();
+      const bench = page.getByTestId("benchmark-result");
+      await bench.waitFor({ timeout: 180000 });
+      const benchText = await bench.innerText();
+      for (const arm of ["fixed-peak", "reactive", "forecast", "mpc"]) assert.ok(benchText.includes(arm), `benchmark lists ${arm}`);
+      assert.match(benchText, /Paired differences versus fixed-peak/);
+      assert.match(benchText, /fewer than three matched seeds: no interval reported/);
+      assert.match(benchText, /approximation of HPA behaviour, not Kubernetes HPA/);
+      assert.match(benchText, /not a billed amount/);
+      const plan = page.getByTestId("plan-result");
+      await plan.waitFor({ timeout: 180000 });
+      const planText = await plan.innerText();
+      assert.match(planText, /set replicas to 8 \(rank 1\)\s*feasible/);
+      assert.match(planText, /set replicas to 10\s*rejected/);
+      assert.match(planText, /No-action baseline/);
+      assert.match(planText, /Pareto-efficient/);
+    }
+    await noHorizontalOverflow(page, "lab");
+    await shot(page, shots, "simulation-lab-desktop.png");
+
+    // ---- 4. governance: advise is the default; operator switches to simulated and proposes 4 → 5
+    await goTo(page, "Governance & audit");
+    assert.equal(await page.getByTestId("mode").innerText(), "advise");
+    await page.getByLabel("Change mode to").selectOption("simulated");
+    await page.getByRole("button", { name: "Set mode" }).click();
+    await page.getByText("only a human operator may change the governance mode").first().waitFor().catch(() => { throw new Error("an analyst must be refused with the server's detail"); });
+    assert.equal(await page.getByTestId("mode").innerText(), "advise");
+    return { page, context, problems, browser, server, claim };
+  } catch (e) {
+    await browser.close();
+    await server.stop();
+    throw e;
+  }
+}
+
+async function governance(ctx, shots) {
+  const { page, problems } = ctx;
+  await identity(page, "demo-freight-operator");
+  await page.getByLabel("Change mode to").selectOption("simulated");
+  await page.getByRole("button", { name: "Set mode" }).click();
+  await page.getByTestId("mode").filter({ hasText: "simulated" }).waitFor();
+
+  await page.getByLabel("Backing simulation run").selectOption({ index: 1 });
+  await page.getByLabel("Set replicas to").fill("5");
+  await page.getByRole("button", { name: "Create proposal" }).click();
+  const state = page.getByTestId("proposal-state");
+  await state.filter({ hasText: "pending_approval" }).waitFor();
+  await page.getByTestId("proposal-reasons").filter({ hasText: "an independent approval is required" }).waitFor();
+  assert.match(await page.getByTestId("proposal-digest").innerText(), /^sha256:[0-9a-f]{64}$/);
+
+  // the author (operator) cannot approve: the server's 403 detail is shown
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
+  await page.getByText("only a human with role 'approver' may review").first().waitFor();
+  assert.equal(await state.innerText(), "pending_approval");
+
+  await identity(page, "demo-freight-approver");
+  await page.getByRole("region", { name: "Proposals" }).getByRole("link", { name: /^p_/ }).first().click();
+  await state.filter({ hasText: "pending_approval" }).waitFor();
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
+  await state.filter({ hasText: "authorized" }).waitFor();
+
+  await identity(page, "demo-freight-operator");
+  await page.getByRole("region", { name: "Proposals" }).getByRole("link", { name: /^p_/ }).first().click();
+  await state.filter({ hasText: "authorized" }).waitFor();
+  await page.getByRole("button", { name: "Execute (simulated)" }).click();
+  await state.filter({ hasText: "succeeded" }).waitFor();
+  const decision = page.getByTestId("decision");
+  const timeline = await decision.getByRole("region", { name: "State transitions" }).innerText();
+  for (const step of ["pending_approval → authorized", "authorized → preflight", "executing → verifying", "verifying → succeeded"]) assert.ok(timeline.includes(step), `timeline has ${step}`);
+  assert.match(timeline, /approver@demo-freight/);
+  assert.match(await decision.getByRole("region", { name: "Executions" }).innerText(), /4 replicas, resource version 17[\s\S]*5 replicas, resource version 18/);
+  assert.match(await decision.getByRole("region", { name: "Approvals" }).innerText(), /approver@demo-freight[\s\S]*approve/);
+  assert.match(await decision.innerText(), /passed/);
+
+  // synthetic environment: the target now has 5 replicas; inject a database slowdown and see it on the target
+  const target = page.getByTestId("sim-target");
+  await target.filter({ hasText: "isolated synthetic copy" }).waitFor();
+  assert.equal(await page.getByTestId("target-fault").innerText(), "none");
+  await page.getByRole("button", { name: "Inject database slowdown (synthetic)" }).click();
+  await page.getByTestId("target-fault").filter({ hasText: "database_slowdown" }).waitFor();
+  assert.match(await page.getByTestId("target-fault").innerText(), /factor: 4/);
+  await noHorizontalOverflow(page, "governance");
+  await shot(page, shots, "governance-desktop.png");
+
+  assert.deepEqual(problems, [], "no console errors or failed requests other than the two deliberate 403s");
+}
+
+async function full(viewport, shots) {
+  const ctx = await walkthrough(viewport, shots);
+  try {
+    await governance(ctx, shots);
+  } finally {
+    await ctx.browser.close();
+    await ctx.server.stop();
+  }
+}
+
+test("phase 2 walkthrough at desktop width (1280x800)", { timeout: 300000 }, async () => {
+  await full({ width: 1280, height: 800 }, true);
+});
+
+test("phase 2 walkthrough at narrow width (390x844)", { timeout: 300000 }, async () => {
+  await full({ width: 390, height: 844 }, false);
+});

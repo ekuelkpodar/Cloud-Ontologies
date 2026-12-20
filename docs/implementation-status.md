@@ -22,13 +22,13 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 |---|---|---|---|
 | M0 | Baseline, skeleton, harness | tested locally | `make test` |
 | M1 | Ontology, shapes, mappings, fixture graph, vocabulary docs | tested locally | `make validate`, `tests/semantic` |
-| M2 | Event history, bitemporal, provider packs, projection | fixture-tested | `pytest tests` → 197 passed, 3 skipped (SQLite); 200 passed with `ACI_TEST_POSTGRES_URL` (local PostgreSQL 16) |
-| M3 | API, CLI, interactive graph | planned | |
-| M4 | Twin and simulation | planned | |
-| M5 | Forecasts and optimization | planned | |
-| M6 | Governance boundary, simulated execution | planned | |
-| M7 | Optional integrations | planned | |
-| M8 | Release hardening | planned | |
+| M2 | Event history, bitemporal, provider packs, projection | fixture-tested | `pytest tests -m postgres` → 3 passed on local PostgreSQL 16; SQLite in the main suite |
+| M3 | API, CLI, interactive graph | tested locally | `tests/e2e`, `apps/web` `npm run e2e` → 4 passed (commits `ac7532b`, `ece3c97`) |
+| M4 | Twin and simulation | tested locally (synthetic) | `tests/unit/test_twin.py`, `tests/integration/test_scenarios.py`: 2,400 backlog, 9-pool bound, soft fallback, conservation, isolation (`a96dcc7`) |
+| M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
+| M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
+| M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; `deploy/` never run (`8762580`) |
+| M8 | Release hardening | tested locally, except hosted CI (unverified) | `docs/test-results.md`: 334 passed, 3 skipped; `make ci`, `make demo` pass; `.github/workflows/ci.yml` not yet run on a runner |
 
 ## Requirement ledger
 
@@ -60,3 +60,29 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 - `make demo|e2e|benchmark|export|serve` reference CLI commands that arrive in M3–M6.
 - No live connector exists; nothing in this repository can contact a provider or cluster.
 
+
+## Later milestones (M3–M8) — requirement ledger
+
+| Req | Implementation | Test | Outcome | Remaining |
+|---|---|---|---|---|
+| §12 API, tenant from principal, problem+json | `packages/aci/api/` | `tests/e2e/test_api*.py` | tested locally | real identity provider |
+| §12 CLI | `packages/aci/cli/` | `tests/e2e/test_cli*.py` | tested locally | |
+| §7 18 competency questions | `packages/aci/api/questions.py`, `ontology/queries/` | integration + semantic tests; `docs/competency-queries.md` | tested locally | |
+| §8 twin, scenarios, replay | `packages/aci/twin/{des,fluid,scenario,experiments}.py` | `tests/unit/test_twin.py`, `tests/integration/test_scenarios.py` | tested locally (synthetic) | calibration against any real system |
+| §8.3 UNDE adapter | `packages/aci/integrations/unde.py` | `tests/contract` | fixture-tested (engine not installed) | run against installed `unde` |
+| §9 forecast, controllers, plans | `packages/aci/twin/{forecast,controllers,plans}.py` | `tests/unit/test_forecast.py`, `tests/integration/test_benchmark.py` | tested locally (synthetic) | tree model never trained; 15 % cost target not met |
+| §10 governance lifecycle, fail closed | `packages/aci/governance/`, `policies/` | `tests/integration/test_governance.py`, `test_opa.py` | tested locally (simulated) | lab executor (not authorized) |
+| §10 AEGIS boundary | `packages/aci/governance/policy.py::AegisAdapter` | `tests/contract` | implemented but unverified | exchange with a running AEGIS |
+| §11 typed capabilities, no model | `packages/aci/agent/` | `tests/e2e/test_api_ops.py` | tested locally | |
+| §13 web client | `apps/web/` | `apps/web/e2e/*.test.cjs` | tested locally (4 browser tests) | CQ14–17 and forecast evaluation views |
+| §14 measurement targets | — | — | see `docs/limitations.md` | independent labelled corpus |
+| §15 final demonstration | `packages/aci/cli/ops.py::cmd_demo` | `tests/e2e/test_cli_ops.py` | tested locally | |
+| Deliverable documents | `README.md`, `docs/` | `scripts/build_docs.py --check` in `make ci` | tested locally | |
+| CI | `.github/workflows/ci.yml` | — | implemented but unverified | first hosted run |
+| Compose / kind | `deploy/` | static parse test only | implemented but unverified | never run or applied |
+
+## Contact with external systems
+
+None. No cloud, cluster, tenant, sibling service or external model was contacted, and no real resource was changed.
+Network use was limited to package installs, read-only clones of the sibling repositories, and one checksum-verified
+download of the OPA binary into the git-ignored `.tools/`.

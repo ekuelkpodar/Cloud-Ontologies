@@ -43,7 +43,7 @@ async function walkthrough(viewport, shots) {
     await page.getByRole("heading", { level: 1, name: "Can we absorb the next booking surge?" }).waitFor();
     await page.getByText("fixed demo clock (not live)").first().waitFor();
     await page.locator(".identity-who").filter({ hasText: "tenant demo-freight" }).waitFor();
-    await page.getByText("Not answerable in this build").first().waitFor();
+    await page.getByRole("button", { name: "Assess the surge" }).waitFor();
     await page.getByText("CQ5").first().waitFor();
     await page.getByText("stale series cache.hit_ratio").first().waitFor();
     await noHorizontalOverflow(page, "start");
@@ -153,10 +153,6 @@ async function walkthrough(viewport, shots) {
     await page.getByText("AWS::DynamoDB::Table").first().waitFor();
     await page.getByText("No live connector exists in this release", { exact: false }).first().waitFor();
     await noHorizontalOverflow(page, "quality");
-
-    // 8. backends that do not exist say so
-    await goTo(page, "Simulation lab");
-    await page.getByRole("heading", { name: "Not available in this build" }).waitFor();
 
     assert.deepEqual(problems, [], "no console errors, page errors, failed requests or HTTP error responses");
   } finally {

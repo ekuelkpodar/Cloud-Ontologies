@@ -75,12 +75,13 @@ async function startServer() {
 }
 
 /** Collects console errors, uncaught page errors, failed requests and HTTP error responses. */
-function watchPage(page) {
+function watchPage(page, allow = () => false) {
   const problems = [];
-  page.on("console", (msg) => { if (msg.type() === "error") problems.push(`console error: ${msg.text()}`); });
+  // `allow(kind, text)` lets a test name the one failure it provokes on purpose (e.g. a 403 it asserts on).
+  page.on("console", (msg) => { if (msg.type() === "error" && !allow("console", `${msg.text()} ${msg.location().url || ""}`)) problems.push(`console error: ${msg.text()}`); });
   page.on("pageerror", (err) => problems.push(`page error: ${err.message}`));
   page.on("requestfailed", (req) => problems.push(`request failed: ${req.method()} ${req.url()} ${req.failure() ? req.failure().errorText : ""}`));
-  page.on("response", (res) => { if (res.status() >= 400) problems.push(`HTTP ${res.status()}: ${res.request().method()} ${res.url()}`); });
+  page.on("response", (res) => { if (res.status() >= 400 && !allow("response", `${res.status()} ${res.url()}`)) problems.push(`HTTP ${res.status()}: ${res.request().method()} ${res.url()}`); });
   return problems;
 }
 

@@ -5,7 +5,7 @@ PY := .venv/bin/python
 DEMO_DIR ?= .demo
 export ACI_DATA_DIR ?= $(DEMO_DIR)
 
-.PHONY: setup setup-web demo validate test test-all e2e benchmark export projection-rebuild clean-demo lint typecheck codegen serve web ci opa
+.PHONY: setup setup-web demo validate test test-all e2e benchmark export projection-rebuild clean-demo lint typecheck codegen serve web ci opa docs
 
 setup:            ## create .venv and install pinned dependencies
 	@if command -v uv >/dev/null 2>&1; then \
@@ -49,7 +49,7 @@ clean-demo:       ## remove ONLY demo artifacts (the directory must carry the .a
 	else echo "refusing: $(DEMO_DIR) has no .aci-demo marker"; fi
 
 lint:
-	$(PY) -m ruff check packages tests
+	$(PY) -m ruff check packages tests scripts
 
 typecheck:
 	$(PY) -m mypy
@@ -63,4 +63,8 @@ serve:            ## API + built web client on http://127.0.0.1:8765 (loopback o
 opa:              ## download the pinned OPA binary into .tools/ (optional; enables OPA tests)
 	bash scripts/get-opa.sh
 
+docs:             ## regenerate derived documentation (coverage, competency answers, API examples, integration status)
+	$(PY) scripts/build_docs.py
+
 ci: lint validate test
+	$(PY) scripts/build_docs.py --check
