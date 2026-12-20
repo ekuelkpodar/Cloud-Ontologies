@@ -8,7 +8,7 @@ import uuid
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -63,6 +63,7 @@ class AppState:
         self.loader = FixtureLoader(db, clock if isinstance(clock, FixedClock) else None)
         self.rate: dict[tuple[str, int], int] = {}
         self.idempotency: dict[tuple[str, str], dict] = {}
+        self.runner: Any = None        # the experiment runner, attached by routes_ops.extend
 
 
 def problem_response(request: Request, status: int, title: str, detail: str = "", **extra) -> JSONResponse:
@@ -272,10 +273,13 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         return {"items": [{"id": n, "question": text} for n, (text, _) in sorted(questions.QUESTIONS.items())]}
 
     @v1.get("/questions/{number}", tags=["questions"])
-    def question(number: int, who: Who, valid_at: str | None = None, known_at: str | None = None, at: str | None = None,
+    def question(number: int, who: Who, response: Response, valid_at: str | None = None, known_at: str | None = None, at: str | None = None,
                  scenario_id: Annotated[str | None, Query(max_length=80)] = None, decision_id: Annotated[str | None, Query(max_length=80)] = None,
                  seeds: Annotated[str | None, Query(max_length=40, pattern=r"^[0-9,]+$")] = None,
-                 burst_rps: Annotated[float | None, Query(ge=0, le=2000)] = None, burst_seconds: Annotated[float | None, Query(ge=1, le=3600)] = None):
+                 burst_rps: Annotated[float | None, Query(ge=0, le=2000)] = None, burst_seconds: Annotated[float | None, Query(ge=1, le=3600)] = None,
+                 wait_seconds: Annotated[float | None, Query(ge=0, le=120)] = None):
+        """CQ15 runs a plan comparison (about half a minute). With `wait_seconds` it runs as a background job: 200 with the
+        answer if it finishes in time, otherwise 202 with the job; repeat the same request to poll. Without it the call blocks."""
         params: dict[str, Any] = {}
         if number in (1, 2, 4):
             params = {"valid_at": valid_at, "known_at": known_at}
@@ -285,6 +289,24 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
             params = {k: v for k, v in (("burst_rps", burst_rps), ("burst_seconds", burst_seconds)) if v is not None}
         elif number == 15:
             params = {"scenario_id": scenario_id} | ({"seeds": seeds} if seeds else {})
+            if wait_seconds is not None and scenario_id:
+                from ..twin import experiments as twin_experiments
+                try:
+                    seed_list = questions.cq15_seeds(seeds or "1,2")
+                    job = state.runner.submit(who.tenant_id, who.actor, scenario_id=scenario_id, kind="plan-comparison",
+                                              request={"seeds": seed_list},
+                                              idempotency_key=f"cq15:{scenario_id}:{','.join(map(str, seed_list))}")
+                except ValueError as exc:
+                    raise Problem(422, "Invalid request", str(exc)[:200]) from exc
+                state.runner.wait(job["experiment_id"], wait_seconds)
+                job = twin_experiments.get(state.db, who.tenant_id, job["experiment_id"], include_series=False)
+                if job["status"] in ("queued", "running"):
+                    response.status_code = 202
+                    return {"question_id": "CQ15", "status": job["status"], "experiment_id": job["experiment_id"],
+                            "poll": "repeat this request"}
+                if job["status"] != "succeeded":
+                    raise Problem(409, "Comparison did not finish", f"the plan comparison job ended as '{job['status']}'")
+                params["comparison"] = job["result"]
         elif number in (16, 17):
             params = {"decision_id": decision_id}
         try:

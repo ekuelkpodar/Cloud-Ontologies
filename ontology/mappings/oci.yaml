@@ -4,9 +4,9 @@ provider: oci
 source: fixture.oci.search
 api: {name: "OCI Resource Search", version: "ResourceSummary (resourceType, identifier, compartmentId, displayName, lifecycleState, availabilityDomain, additionalDetails)"}
 status: provisional   # resourceType strings and additionalDetails keys are the least certain of the four packs
-# doc check 2026-12-20 (docs/sources.md): the public overview lists these types in lowercase (instance, vcn, clusterscluster, ...), `Tenancy` is not listed, and ResourceSummary field names could not be read; everything stays provisional
+# doc check 2026-12-20 (docs/sources.md): ResourceSummary field names (resourceType, identifier, compartmentId, displayName, lifecycleState, availabilityDomain, additionalDetails, ...) were read in the SDK model; type names are documented in lowercase and their returned casing is undocumented, so kinds match case-insensitively; `Tenancy` is not a documented Search type; additionalDetails keys are unverified
 sources: ["https://docs.oracle.com/en-us/iaas/Content/Search/Concepts/queryoverview.htm"]
-record: {kind_path: resourceType}
+record: {kind_path: resourceType, kind_match: case-insensitive}   # docs list lowercase names (instance, vcn); returned casing is not documented
 defaults:
   identity: {native_id: identifier}   # OCIDs are globally unique
   links:

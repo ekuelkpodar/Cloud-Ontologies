@@ -4,7 +4,7 @@ provider: aws
 source: fixture.aws.config
 api: {name: "AWS Config configuration item", version: "configuration item schema (resourceType, resourceId, awsAccountId, awsRegion, configuration, relationships)"}
 status: provisional   # native type strings follow the provider documentation as recalled; re-verify online before any live use (docs/sources.md)
-# doc check 2026-12-20 (docs/sources.md): per-kind `status` records what was read in the live supported-types page; attribute paths remain provisional
+# doc check 2026-12-20 (docs/sources.md): type strings read in the live supported-types page (AWS Config records no ElastiCache type at all); resourceType, resourceId, resourceName, awsRegion, availabilityZone, configurationItemCaptureTime, configurationItemStatus (incl. both ResourceDeleted values), configuration, supplementaryConfiguration, relationships and tags were read in the API reference. The API names the account member `accountId` and returns `configuration` as a JSON string; `awsAccountId` and an object-valued `configuration` follow the delivered configuration-item file format, which was not verified
 sources: ["https://docs.aws.amazon.com/config/latest/developerguide/config-item-table.html"]
 record: {kind_path: resourceType}
 defaults:
@@ -34,6 +34,7 @@ kinds:
       - {predicate: partOf, kind: "AWS::EC2::Subnet", id_path: configuration.subnetId, scope: same}
     unsupported: [configuration.blockDeviceMappings, configuration.networkInterfaces, configuration.securityGroups, configuration.iamInstanceProfile, supplementaryConfiguration]
   - native_kind: "AWS::S3::Bucket"
+    status: type-verified
     family: Object storage
     canonical_class: Bucket
     offering: aws-s3
@@ -75,6 +76,7 @@ kinds:
       display_name: {path: resourceName}
     unsupported: [configuration.ResourcesVpcConfig, configuration.Logging, "workloads inside the cluster (ingested by the kubernetes pack)"]
   - native_kind: "AWS::Lambda::Function"
+    status: type-verified
     family: Function
     canonical_class: Function
     offering: aws-lambda
@@ -86,6 +88,7 @@ kinds:
       display_name: {path: resourceName}
     unsupported: [configuration.environment, configuration.role, configuration.codeSha256]
   - native_kind: "AWS::RDS::DBInstance"
+    status: type-verified
     family: Relational service
     canonical_class: DatabaseInstance
     class_when:
@@ -103,6 +106,7 @@ kinds:
       - {predicate: replicatesTo, kind: "AWS::RDS::DBInstance", id_path: configuration.readReplicaDBInstanceIdentifiers, scope: same}
     unsupported: [configuration.masterUsername, configuration.endpoint, configuration.dBParameterGroups, "connection limit (engine parameter; declared in the service catalog instead)"]
   - native_kind: "AWS::SQS::Queue"
+    status: type-verified
     family: Messaging (workload)
     canonical_class: Queue
     fixture: "fixtures/raw/aws/config-recording.json#AWS::SQS::Queue"

@@ -114,7 +114,12 @@ class MappingPack:
         found, value = dig(record, self.kind_path)
         if not found or not isinstance(value, str):
             return None
-        return apply_transform(value, self.kind_transform)
+        value = apply_transform(value, self.kind_transform)
+        if self.doc["record"].get("kind_match") == "case-insensitive" and isinstance(value, str):
+            # the documented casing of this provider's type names is not settled: accept any casing, keep one canonical key
+            folded = {k.lower(): k for k in self.kinds}
+            value = folded.get(value.lower(), value)
+        return value
 
     def map(self, record: dict, *, tenant_id: str, source_scope: str, default_observed_at: str) -> list[dict]:
         """Map one provider-shaped record to normalized envelopes (subject first, then derived scopes)."""

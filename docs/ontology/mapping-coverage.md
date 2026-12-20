@@ -8,7 +8,7 @@ Status per native kind: `type-verified` — the type string was read in the prov
 
 | Provider | Kinds mapped | Canonical classes | Status |
 |---|---|---|---|
-| aws | 9 | 9 | not-in-docs (1), provisional (4), type-verified (4) |
+| aws | 9 | 9 | not-in-docs (1), type-verified (8) |
 | azure | 10 | 10 | not-in-docs (2), type-verified (8) |
 | gcp | 7 | 7 | type-verified (7) |
 | kubernetes | 8 | 8 | provisional (8) |
@@ -21,13 +21,13 @@ Total: 44 native kinds across 5 packs.
 | Pack | Native kind | Status | Family | Canonical class | Source API | Fixture | Fields knowingly not mapped |
 |---|---|---|---|---|---|---|---|
 | aws aws-1.0.0 | `AWS::EC2::Instance` | type-verified | VM | `VirtualMachine` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EC2::Instance` | configuration.blockDeviceMappings, configuration.networkInterfaces, configuration.securityGroups, configuration.iamInstanceProfile, supplementaryConfiguration |
-| aws aws-1.0.0 | `AWS::S3::Bucket` | provisional | Object storage | `Bucket` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::S3::Bucket` | supplementaryConfiguration.BucketPolicy, supplementaryConfiguration.AccessControlList |
+| aws aws-1.0.0 | `AWS::S3::Bucket` | type-verified | Object storage | `Bucket` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::S3::Bucket` | supplementaryConfiguration.BucketPolicy, supplementaryConfiguration.AccessControlList |
 | aws aws-1.0.0 | `AWS::EC2::VPC` | type-verified | Network | `VirtualNetwork` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EC2::VPC` | — |
 | aws aws-1.0.0 | `AWS::EC2::Subnet` | type-verified | Network | `Subnet` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EC2::Subnet` | — |
 | aws aws-1.0.0 | `AWS::EKS::Cluster` | type-verified | Managed Kubernetes | `Cluster` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EKS::Cluster` | configuration.ResourcesVpcConfig, configuration.Logging, workloads inside the cluster (ingested by the kubernetes pack) |
-| aws aws-1.0.0 | `AWS::Lambda::Function` | provisional | Function | `Function` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::Lambda::Function` | configuration.environment, configuration.role, configuration.codeSha256 |
-| aws aws-1.0.0 | `AWS::RDS::DBInstance` | provisional | Relational service | `DatabaseInstance` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::RDS::DBInstance` | configuration.masterUsername, configuration.endpoint, configuration.dBParameterGroups, connection limit (engine parameter; declared in the service catalog instead) |
-| aws aws-1.0.0 | `AWS::SQS::Queue` | provisional | Messaging (workload) | `Queue` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::SQS::Queue` | — |
+| aws aws-1.0.0 | `AWS::Lambda::Function` | type-verified | Function | `Function` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::Lambda::Function` | configuration.environment, configuration.role, configuration.codeSha256 |
+| aws aws-1.0.0 | `AWS::RDS::DBInstance` | type-verified | Relational service | `DatabaseInstance` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::RDS::DBInstance` | configuration.masterUsername, configuration.endpoint, configuration.dBParameterGroups, connection limit (engine parameter; declared in the service catalog instead) |
+| aws aws-1.0.0 | `AWS::SQS::Queue` | type-verified | Messaging (workload) | `Queue` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::SQS::Queue` | — |
 | aws aws-1.0.0 | `AWS::ElastiCache::CacheCluster` | not-in-docs | Cache (workload) | `CacheService` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::ElastiCache::CacheCluster` | — |
 | azure azure-1.0.0 | `microsoft.compute/virtualmachines` | type-verified | VM | `VirtualMachine` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.compute/virtualmachines` | properties.osProfile, properties.storageProfile, properties.networkProfile, identity |
 | azure azure-1.0.0 | `microsoft.storage/storageaccounts` | type-verified | Object storage (parent scope) | `StorageAccount` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.storage/storageaccounts` | properties.primaryEndpoints, properties.networkAcls, properties.encryption |

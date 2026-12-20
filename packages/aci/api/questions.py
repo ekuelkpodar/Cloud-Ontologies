@@ -357,18 +357,26 @@ def cq14(db, tenant, *, now, burst_rps=140.0, burst_seconds=600.0, seed=1):
                    valid_at=facts["valid_at"], known_at=facts["known_at"])
 
 
+def cq15_seeds(seeds) -> list[int]:
+    try:
+        return [int(s) for s in str(seeds).split(",")][:5]
+    except ValueError as exc:
+        raise ValueError("seeds must be a comma-separated list of integers") from exc
+
+
 @register(15, "Which candidate meets all constraints across the chosen uncertainty scenarios? Return infeasible if none do.")
-def cq15(db, tenant, *, now, scenario_id=None, seeds="1,2"):
+def cq15(db, tenant, *, now, scenario_id=None, seeds="1,2", comparison=None):
+    """`comparison` is the result of a finished plan-comparison job for the same scenario and seeds; without it the
+    comparison is computed here, synchronously (about half a minute)."""
     from ..twin import experiments, plans, scenario
     if not scenario_id:
         raise ValueError("scenario_id is required: create a scenario from a snapshot first (POST /v1/scenarios)")
-    try:
-        seed_list = [int(s) for s in str(seeds).split(",")][:5]
-    except ValueError as exc:
-        raise ValueError("seeds must be a comma-separated list of integers") from exc
+    seed_list = cq15_seeds(seeds)
     sc = scenario.resolve(db, tenant, scenario_id)
-    history = experiments.demand_history(db, tenant, sc["snapshot"], float(sc["config"]["control"]["interval_s"]))
-    out = plans.compare(sc["config"], history=history["values"], seeds=seed_list, interventions=sc["interventions"])
+    if comparison is None:
+        history = experiments.demand_history(db, tenant, sc["snapshot"], float(sc["config"]["control"]["interval_s"]))
+        comparison = plans.compare(sc["config"], history=history["values"], seeds=seed_list, interventions=sc["interventions"])
+    out = comparison
     keep = ("decision", "recommendation", "feasible", "rejected", "pareto_frontier", "uncertainty_scenarios", "hard_gates",
             "no_action_baseline", "infeasibility_report", "seeds", "data_label")
     evidence = sorted({a for f in sc["graph_inputs"].values() for a in f["evidence"]})

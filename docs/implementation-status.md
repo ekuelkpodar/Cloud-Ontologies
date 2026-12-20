@@ -28,7 +28,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
 | M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; `deploy/` never run (`8762580`) |
-| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 341 passed (SQLite) + 45 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
+| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 343 passed (SQLite) + 45 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
 
 ## Requirement ledger
 
@@ -45,7 +45,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | §6.2 envelope, redaction, quarantine, idempotency | M2 | `packages/aci/ingestion/{envelope,redaction,pipeline}.py` | `tests/integration/test_ingestion.py` | fixture-tested | |
 | §6.2 bitemporal history, late correction, deletion | M2 | `packages/aci/store/history.py` | `tests/integration/test_bitemporal.py` (golden replay, half-open bounds, hypothesis invariants) | tested locally | |
 | §6.1 collection contract (pagination, throttling, access denied, partial, resume) | M2 | `packages/aci/connectors/collect.py` | `test_ingestion.py` | fixture-tested (recorded transport only) | live transports: not implemented; none verified |
-| §6.1 provider packs AWS / Azure / Google Cloud / OCI, 6 families each | M2 | `ontology/mappings/*.yaml`, `packages/aci/connectors/mapping.py` | `test_ingestion.py` | fixture-tested; native type strings **provisional** (recalled, not re-verified online) | verify against provider docs → `docs/sources.md` |
+| §6.1 provider packs AWS / Azure / Google Cloud / OCI, 6 families each | M2 | `ontology/mappings/*.yaml`, `packages/aci/connectors/mapping.py` | `test_ingestion.py` | fixture-tested; type strings checked against live docs per kind (`docs/sources.md`) | |
 | §6.2 Kubernetes mapper (UID identity, owner refs, Secrets refused) | M2 | `packages/aci/connectors/kubernetes.py` | `test_ingestion.py` | fixture-tested; no cluster contacted | |
 | §6.2 traces → window-scoped `calls`, candidate rule | M2 | `connectors/otel.py`, `graph/inference.py` | `test_ingestion.py` | fixture-tested | |
 | Terraform desired state, FOCUS-shaped billing, metrics store | M2 | `connectors/{terraform,billing}.py`, `store/metrics.py` | `test_ingestion.py` | fixture-tested | cost allocation rules → M5 |
@@ -56,7 +56,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | PostgreSQL profile | M2 | `packages/aci/store/db.py`, `scripts/pg-local.sh` | `tests/integration/test_postgres.py` | tested locally against local PostgreSQL 16 (skipped unless `ACI_TEST_POSTGRES_URL` is set) | Compose profile blocked: no Docker daemon here |
 
 ## Known gaps after M2
-- Identity alias/merge decisions are recorded (`record_identity_decision`) but views do not yet apply merges.
+- Identity merges are applied in views (added after M8); alias decisions are recorded only (ADR 0008).
 - `make demo|e2e|benchmark|export|serve` reference CLI commands that arrive in M3–M6.
 - No live connector exists; nothing in this repository can contact a provider or cluster.
 
@@ -101,4 +101,7 @@ download of the OPA binary into the git-ignored `.tools/`.
 | Hosted CI | `.github/workflows/ci.yml` | GitHub Actions run on `8c8e6b2` | fast, slow and web jobs succeeded |
 | HTTP operations walkthrough on PostgreSQL | `tests/integration/test_postgres.py` | 45 passed in the lane | tested locally |
 | RDF slice follows merges | `packages/aci/graph/rdf.py` (via the view) | `tests/integration/test_identity_merge.py` | tested locally |
-| Provider type strings against live documentation | `ontology/mappings/*.yaml` per-kind `status` | `tests/integration/test_ingestion.py`; `docs/sources.md` | 19 type-verified, 3 not-in-docs, rest provisional |
+| Provider type strings against live documentation | `ontology/mappings/*.yaml` per-kind `status` | `tests/integration/test_ingestion.py`; `docs/sources.md` | 23 type-verified, 3 not-in-docs, 10 OCI provisional; record fields read for AWS, Azure, OCI, Kubernetes |
+| CQ15 as a background job (`wait_seconds`) | `packages/aci/api/app.py`, `questions.py` | `tests/e2e/test_api_ops.py::test_cq15_as_a_background_job` | tested locally |
+| OCI kinds match in any casing | `packages/aci/connectors/mapping.py` (`kind_match`) | `tests/integration/test_ingestion.py` | tested locally |
+| Alias decisions: recorded, never applied | `docs/adr/0008-aliases-are-recorded-not-applied.md` | — | decided; lookup by alias planned |

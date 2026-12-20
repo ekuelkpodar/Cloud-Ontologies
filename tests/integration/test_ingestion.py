@@ -172,6 +172,16 @@ def test_unmapped_kind_is_preserved_as_a_typed_unknown(demo):
     assert demo.db.one("SELECT native_kind, seen FROM unmapped_kinds WHERE tenant_id = ?", (A,)) == {"native_kind": "AWS::DynamoDB::Table", "seen": 1}
 
 
+def test_oci_kinds_match_in_any_casing_and_keep_one_identity():
+    """The OCI docs list type names in lowercase and do not settle the casing of returned values."""
+    packs = load_packs()
+    oci = packs["oci"]
+    assert oci.native_kind({"resourceType": "instance"}) == oci.native_kind({"resourceType": "INSTANCE"}) == "Instance"
+    assert oci.native_kind({"resourceType": "functionsfunction"}) == "FunctionsFunction"
+    assert oci.native_kind({"resourceType": "somethingelse"}) == "somethingelse"  # unknown kinds stay as received
+    assert packs["aws"].native_kind({"resourceType": "aws::ec2::instance"}) == "aws::ec2::instance"  # other packs stay exact
+
+
 def test_azure_ids_are_case_insensitive_and_shared_vpc_keeps_its_project(demo):
     view = GraphView(demo.db, A, T("10:40"))
     vm = next(n for n in view.nodes.values() if n.provider == "azure" and n.cls == "VirtualMachine")

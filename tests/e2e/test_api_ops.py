@@ -253,3 +253,27 @@ def test_api_reference_page_is_self_contained(api):
     hosts = set(re.findall(r"""(?:src|href)=["'](https?://[^"']+)""", r.text))
     assert hosts == set() and "cdn" not in r.text.lower() and "default-src 'self'" in r.headers["content-security-policy"]
     assert "/v1/docs" not in api.get("/v1/openapi.json").json()["paths"]
+
+
+def test_cq15_as_a_background_job(app, sc):
+    """With wait_seconds the plan comparison runs as a job: 202 while it runs, then the same request returns the answer."""
+    url, params = "/v1/questions/15", {"scenario_id": sc["scenario_id"], "seeds": "1", "wait_seconds": 0}
+    first = app.get(url, params=params, headers=ANALYST)
+    assert first.status_code in (200, 202)
+    if first.status_code == 202:
+        assert first.json()["status"] in ("queued", "running") and first.json()["experiment_id"].startswith("x_")
+    deadline = time.time() + 180
+    out = first
+    while out.status_code == 202 and time.time() < deadline:
+        out = app.get(url, params={**params, "wait_seconds": 5}, headers=ANALYST)
+    assert out.status_code == 200
+    body = out.json()
+    assert body["question_id"] == "CQ15" and body["answer"]["decision"] and body["time_scope"]["valid_at"]
+    assert body["answer"]["feasible"] and body["answer"]["scenario_id"] == sc["scenario_id"]
+    jobs = [j for j in app.get("/v1/experiments", headers=ANALYST).json()["items"] if j["kind"] == "plan-comparison"]
+    again = app.get(url, params=params, headers=ANALYST)
+    assert again.status_code == 200 and again.json()["answer"] == body["answer"]
+    assert len([j for j in app.get("/v1/experiments", headers=ANALYST).json()["items"] if j["kind"] == "plan-comparison"]) == len(jobs)
+    assert app.get(url, params={**params, "scenario_id": "sc_nope"}, headers=ANALYST).status_code == 404
+    assert app.get(url, params=params, headers=RIVAL).status_code == 404
+    assert app.get(url, params={**params, "wait_seconds": 500}, headers=ANALYST).status_code == 422
