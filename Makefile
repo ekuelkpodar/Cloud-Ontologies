@@ -36,7 +36,7 @@ e2e:              ## API + CLI end-to-end, then browser walkthrough if the web b
 	@if [ -d apps/web/dist ]; then cd apps/web && npm run e2e; else echo "SKIPPED browser tests: run 'make setup-web' first"; fi
 
 benchmark:        ## four-controller benchmark + graph/history performance at two fixture sizes
-	$(PY) -m aci.cli.main benchmark --out experiments/benchmarks
+	$(PY) -m aci.cli.main benchmark --out experiments/benchmarks --seeds 5
 
 export:           ## ontology, shapes, context, snapshot, evidence manifest, experiment and decisions
 	$(PY) -m aci.cli.main export --data-dir $(DEMO_DIR) --out $(DEMO_DIR)/export

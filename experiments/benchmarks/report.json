@@ -1,0 +1,2391 @@
+{
+ "benchmark": {
+  "baselines": {
+   "fixed": "replicas held at the scenario's current value (no action)",
+   "fixed-peak": "replicas held at 8, the largest count the bounds and connection budget allow: the strongest no-scaling baseline"
+  },
+  "cheapest_feasible": "forecast",
+  "controllers": {
+   "fixed": {
+    "initial_replicas": 4,
+    "kind": "fixed",
+    "name": "fixed",
+    "note": "no scaling action"
+   },
+   "fixed-peak": {
+    "initial_replicas": 8,
+    "kind": "fixed",
+    "name": "fixed",
+    "note": "no scaling action"
+   },
+   "forecast": {
+    "forecast_model": "seasonal-naive + observed level shift",
+    "history_points": 480,
+    "initial_replicas": 4,
+    "kind": "forecast",
+    "lead_time_s": 45.0,
+    "name": "forecast",
+    "target_utilization": 0.7
+   },
+   "mpc": {
+    "hard_gates": [
+     "replica bounds",
+     "step limit",
+     "connection budget",
+     "objective cleared by end of horizon"
+    ],
+    "history_points": 480,
+    "horizon_s": 180.0,
+    "infeasible_intervals": 5,
+    "initial_replicas": 4,
+    "kind": "receding-horizon grid search",
+    "name": "mpc",
+    "note": "The utilisation ceiling stands in for the P95 objective inside the planner; outcomes are measured by the discrete-event run.",
+    "planning_model": "fluid",
+    "uncertainty_scenarios": {
+     "high_demand": 1.1,
+     "nominal": 1.0
+    },
+    "utilization_ceiling": 0.72,
+    "weight_units": {
+     "churn": "replica changes in the first step \u00f7 maximum step",
+     "compute": "pod-seconds in the horizon \u00f7 (maximum replicas \u00d7 horizon seconds)",
+     "failed": "requests the fluid model rejects \u00f7 requests arriving in the horizon",
+     "latency": "fraction of horizon seconds in which utilisation exceeds the ceiling or a backlog exists (stand-in for P95 exceedance)",
+     "uncertainty": "extra latency cost under the high-demand scenario"
+    },
+    "weights": {
+     "churn": 0.15,
+     "compute": 1.0,
+     "failed": 6.0,
+     "latency": 4.0,
+     "uncertainty": 0.5
+    }
+   },
+   "reactive": {
+    "approximation_of": "Kubernetes HorizontalPodAutoscaler",
+    "initial_replicas": 4,
+    "is_real_hpa": false,
+    "kind": "reactive",
+    "name": "reactive",
+    "not_modelled": [
+     "metrics-server sampling",
+     "pod readiness and missing-metric rules",
+     "behavior policies"
+    ],
+    "scale_down_stabilization_s": 300.0,
+    "target_utilization": 0.6,
+    "tolerance": 0.1
+   }
+  },
+  "finding": "'forecast' is the cheapest arm that met both objectives in every seed",
+  "kind": "benchmark",
+  "notes": [
+   "Synthetic workload and parameters: differences are properties of this model, not measured savings.",
+   "Modelled cost is a hypothetical rate \u00d7 modelled pod-seconds; it is not a billed amount and counts API pods only.",
+   "'reactive' is a Python approximation of HPA behaviour, not Kubernetes HPA.",
+   "One controller acts per run; none competes with another reconciler."
+  ],
+  "paired_differences": {
+   "vs_fixed": {
+    "fixed-peak": {
+     "capacity_seconds": {
+      "ci95": [
+       6000.0,
+       6000.0
+      ],
+      "mean": 6000.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "failed_request_fraction": {
+      "ci95": [
+       -0.18865240812313852,
+       -0.18689914520477544
+      ],
+      "mean": -0.18779045690009735,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "modeled_cost": {
+      "ci95": [
+       0.08,
+       0.08
+      ],
+      "mean": 0.08,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "p95_ms": {
+      "ci95": [
+       -1973.3694541379693,
+       -1972.3139946596802
+      ],
+      "mean": -1972.8637923256883,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "time_outside_slo_s": {
+      "ci95": [
+       -615.0,
+       -615.0
+      ],
+      "mean": -615.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     }
+    },
+    "forecast": {
+     "capacity_seconds": {
+      "ci95": [
+       2916.0,
+       2943.0
+      ],
+      "mean": 2928.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "failed_request_fraction": {
+      "ci95": [
+       -0.18865240812313852,
+       -0.18689914520477544
+      ],
+      "mean": -0.18779045690009735,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "modeled_cost": {
+      "ci95": [
+       0.03888,
+       0.03924
+      ],
+      "mean": 0.03904,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "p95_ms": {
+      "ci95": [
+       -1970.6906181732163,
+       -1969.9857483723688
+      ],
+      "mean": -1970.2336934421965,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "time_outside_slo_s": {
+      "ci95": [
+       -615.0,
+       -606.0
+      ],
+      "mean": -612.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     }
+    },
+    "mpc": {
+     "capacity_seconds": {
+      "ci95": [
+       3576.0,
+       3612.0
+      ],
+      "mean": 3594.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "failed_request_fraction": {
+      "ci95": [
+       -0.18865240812313852,
+       -0.18689914520477544
+      ],
+      "mean": -0.18779045690009735,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "modeled_cost": {
+      "ci95": [
+       0.047679999999999986,
+       0.04816
+      ],
+      "mean": 0.04792,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "p95_ms": {
+      "ci95": [
+       -1972.8885272613638,
+       -1972.1315304635823
+      ],
+      "mean": -1972.4368053588819,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "time_outside_slo_s": {
+      "ci95": [
+       -615.0,
+       -615.0
+      ],
+      "mean": -615.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     }
+    },
+    "reactive": {
+     "capacity_seconds": {
+      "ci95": [
+       3630.0,
+       3882.0
+      ],
+      "mean": 3777.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "failed_request_fraction": {
+      "ci95": [
+       -0.18352643898006923,
+       -0.1749962805440321
+      ],
+      "mean": -0.18029692016376705,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "modeled_cost": {
+      "ci95": [
+       0.0484,
+       0.05176000000000001
+      ],
+      "mean": 0.05036,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "p95_ms": {
+      "ci95": [
+       -538.1655288352931,
+       -228.0756045343992
+      ],
+      "mean": -405.5158762445558,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "time_outside_slo_s": {
+      "ci95": [
+       -525.0,
+       -516.0
+      ],
+      "mean": -522.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     }
+    }
+   },
+   "vs_fixed-peak": {
+    "fixed": {
+     "capacity_seconds": {
+      "ci95": [
+       -6000.0,
+       -6000.0
+      ],
+      "mean": -6000.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "failed_request_fraction": {
+      "ci95": [
+       0.18689914520477544,
+       0.18865240812313852
+      ],
+      "mean": 0.18779045690009735,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "modeled_cost": {
+      "ci95": [
+       -0.08,
+       -0.08
+      ],
+      "mean": -0.08,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "p95_ms": {
+      "ci95": [
+       1972.3139946596802,
+       1973.3694541379693
+      ],
+      "mean": 1972.8637923256883,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "time_outside_slo_s": {
+      "ci95": [
+       615.0,
+       615.0
+      ],
+      "mean": 615.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     }
+    },
+    "forecast": {
+     "capacity_seconds": {
+      "ci95": [
+       -3084.0,
+       -3057.0
+      ],
+      "mean": -3072.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "failed_request_fraction": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "modeled_cost": {
+      "ci95": [
+       -0.041120000000000004,
+       -0.040760000000000005
+      ],
+      "mean": -0.04096000000000001,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "p95_ms": {
+      "ci95": [
+       2.2051173172826566,
+       3.02452328861591
+      ],
+      "mean": 2.6300988834918826,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "time_outside_slo_s": {
+      "ci95": [
+       0.0,
+       9.0
+      ],
+      "mean": 3.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     }
+    },
+    "mpc": {
+     "capacity_seconds": {
+      "ci95": [
+       -2424.0,
+       -2388.0
+      ],
+      "mean": -2406.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "failed_request_fraction": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "modeled_cost": {
+      "ci95": [
+       -0.03232000000000001,
+       -0.03183999999999999
+      ],
+      "mean": -0.032080000000000004,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "p95_ms": {
+      "ci95": [
+       -0.01950674189856727,
+       0.8734806755114732
+      ],
+      "mean": 0.426986966806453,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "time_outside_slo_s": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "mean": 0.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     }
+    },
+    "reactive": {
+     "capacity_seconds": {
+      "ci95": [
+       -2370.0,
+       -2118.0
+      ],
+      "mean": -2223.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "failed_request_fraction": {
+      "ci95": [
+       0.004562213927997731,
+       0.012884464652506616
+      ],
+      "mean": 0.007493536736330293,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "modeled_cost": {
+      "ci95": [
+       -0.0316,
+       -0.028239999999999998
+      ],
+      "mean": -0.02964,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "p95_ms": {
+      "ci95": [
+       1434.492173695628,
+       1745.2771456952519
+      ],
+      "mean": 1567.3479160811326,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     },
+     "time_outside_slo_s": {
+      "ci95": [
+       90.0,
+       99.0
+      ],
+      "mean": 93.0,
+      "method": "paired bootstrap, 2000 resamples",
+      "n": 5
+     }
+    }
+   }
+  },
+  "price_table": {
+   "api_pod_hour": 0.048,
+   "currency": "USD",
+   "version": "synthetic-prices-1"
+  },
+  "runs": {
+   "fixed": [
+    {
+     "accept_slo_met": false,
+     "capacity_seconds": 6000.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.1892379461341005,
+     "max_confirmation_queue_age_s": 0.017038207802158922,
+     "modeled_cost": 0.08,
+     "p50_ms": 2029.9433253921393,
+     "p95_ms": 2106.0487469752616,
+     "p99_ms": 2136.3358842548905,
+     "scale_events": 0,
+     "seed": 1,
+     "time_outside_slo_s": 615.0,
+     "time_to_recover_s": 15.0
+    },
+    {
+     "accept_slo_met": false,
+     "capacity_seconds": 6000.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.1860737133581591,
+     "max_confirmation_queue_age_s": 0.015484899863395185,
+     "modeled_cost": 0.08,
+     "p50_ms": 2029.180489142277,
+     "p95_ms": 2105.4122303154372,
+     "p99_ms": 2136.2190542790813,
+     "scale_events": 0,
+     "seed": 2,
+     "time_outside_slo_s": 615.0,
+     "time_to_recover_s": 15.0
+    },
+    {
+     "accept_slo_met": false,
+     "capacity_seconds": 6000.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.1877741011066956,
+     "max_confirmation_queue_age_s": 0.012233747728430444,
+     "modeled_cost": 0.08,
+     "p50_ms": 2029.976821334742,
+     "p95_ms": 2106.063928292997,
+     "p99_ms": 2136.207640139787,
+     "scale_events": 0,
+     "seed": 3,
+     "time_outside_slo_s": 615.0,
+     "time_to_recover_s": 15.0
+    },
+    {
+     "accept_slo_met": false,
+     "capacity_seconds": 6000.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.1873660390588273,
+     "max_confirmation_queue_age_s": 0.014177585941240523,
+     "modeled_cost": 0.08,
+     "p50_ms": 2029.3410046519966,
+     "p95_ms": 2105.892503508585,
+     "p99_ms": 2135.5949637850244,
+     "scale_events": 0,
+     "seed": 4,
+     "time_outside_slo_s": 615.0,
+     "time_to_recover_s": 15.0
+    },
+    {
+     "accept_slo_met": false,
+     "capacity_seconds": 6000.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.18850048484270432,
+     "max_confirmation_queue_age_s": 0.014952158282312666,
+     "modeled_cost": 0.08,
+     "p50_ms": 2030.412786130114,
+     "p95_ms": 2106.4962146149355,
+     "p99_ms": 2137.605802344069,
+     "scale_events": 0,
+     "seed": 5,
+     "time_outside_slo_s": 615.0,
+     "time_to_recover_s": 15.0
+    }
+   ],
+   "fixed-peak": [
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 12000.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.1631039197282007,
+     "modeled_cost": 0.16,
+     "p50_ms": 78.06432910012973,
+     "p95_ms": 132.69523138967543,
+     "p99_ms": 161.67413753370852,
+     "scale_events": 0,
+     "seed": 1,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 12000.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.2786152998235707,
+     "modeled_cost": 0.16,
+     "p50_ms": 78.48838930175361,
+     "p95_ms": 133.63132941344702,
+     "p99_ms": 162.69192746904082,
+     "scale_events": 0,
+     "seed": 2,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 12000.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.22408187005407854,
+     "modeled_cost": 0.16,
+     "p50_ms": 78.30028293903979,
+     "p95_ms": 133.1066537445622,
+     "p99_ms": 162.47743449957852,
+     "scale_events": 0,
+     "seed": 3,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 12000.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.2393401723269335,
+     "modeled_cost": 0.16,
+     "p50_ms": 78.25170539297233,
+     "p95_ms": 133.2567154012736,
+     "p99_ms": 161.10288906872938,
+     "scale_events": 0,
+     "seed": 4,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 12000.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.3686706934222457,
+     "modeled_cost": 0.16,
+     "p50_ms": 78.08761255751051,
+     "p95_ms": 132.90473212981624,
+     "p99_ms": 161.253571198813,
+     "scale_events": 0,
+     "seed": 5,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    }
+   ],
+   "forecast": [
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 8925.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.16329446621057286,
+     "modeled_cost": 0.119,
+     "p50_ms": 79.52621309289043,
+     "p95_ms": 136.01289534233274,
+     "p99_ms": 167.21838932232913,
+     "scale_events": 25,
+     "seed": 1,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 8925.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.2616318569473606,
+     "modeled_cost": 0.119,
+     "p50_ms": 79.34310729478966,
+     "p95_ms": 135.45742409701234,
+     "p99_ms": 165.61992026936423,
+     "scale_events": 25,
+     "seed": 2,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 8925.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.24082104261327686,
+     "modeled_cost": 0.119,
+     "p50_ms": 79.25716610310474,
+     "p95_ms": 136.0466397466098,
+     "p99_ms": 167.42062798408597,
+     "scale_events": 23,
+     "seed": 3,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 8955.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.18747935716953634,
+     "modeled_cost": 0.1194,
+     "p50_ms": 79.0281089562086,
+     "p95_ms": 135.86403193494334,
+     "p99_ms": 166.72380572674683,
+     "scale_events": 19,
+     "seed": 4,
+     "time_outside_slo_s": 15.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 8910.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.27494738256962137,
+     "modeled_cost": 0.1188,
+     "p50_ms": 79.11257121395465,
+     "p95_ms": 135.3641653753357,
+     "p99_ms": 165.54245577640359,
+     "scale_events": 25,
+     "seed": 5,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    }
+   ],
+   "mpc": [
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 9570.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.16329446621057286,
+     "modeled_cost": 0.1276,
+     "p50_ms": 78.64868605054198,
+     "p95_ms": 133.7731194779508,
+     "p99_ms": 163.55064972799482,
+     "scale_events": 7,
+     "seed": 1,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 9600.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.2616318569473606,
+     "modeled_cost": 0.128,
+     "p50_ms": 78.54447917765128,
+     "p95_ms": 133.21618039293526,
+     "p99_ms": 161.40336536511768,
+     "scale_events": 9,
+     "seed": 2,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 9570.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.24082104261327686,
+     "modeled_cost": 0.1276,
+     "p50_ms": 78.50053573883997,
+     "p95_ms": 134.0530139425482,
+     "p99_ms": 163.76618141407562,
+     "scale_events": 7,
+     "seed": 3,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 9615.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.18747935716953634,
+     "modeled_cost": 0.1282,
+     "p50_ms": 78.23640178776259,
+     "p95_ms": 133.4636441645216,
+     "p99_ms": 162.01886454069836,
+     "scale_events": 7,
+     "seed": 4,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": true,
+     "capacity_seconds": 9615.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.0,
+     "max_confirmation_queue_age_s": 0.27494738256962137,
+     "modeled_cost": 0.1282,
+     "p50_ms": 78.32112866026364,
+     "p95_ms": 133.2236389348509,
+     "p99_ms": 161.56303664996585,
+     "scale_events": 7,
+     "seed": 5,
+     "time_outside_slo_s": 0.0,
+     "time_to_recover_s": 0.0
+    }
+   ],
+   "reactive": [
+    {
+     "accept_slo_met": false,
+     "capacity_seconds": 9840.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.005010629806134465,
+     "max_confirmation_queue_age_s": 0.28934386299448533,
+     "modeled_cost": 0.1312,
+     "p50_ms": 81.60313744878067,
+     "p95_ms": 1649.2656398621648,
+     "p99_ms": 2070.7042858786053,
+     "scale_events": 8,
+     "seed": 1,
+     "time_outside_slo_s": 90.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": false,
+     "capacity_seconds": 9945.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.005362758533281581,
+     "max_confirmation_queue_age_s": 0.2298183964439886,
+     "modeled_cost": 0.1326,
+     "p50_ms": 81.7269510615688,
+     "p95_ms": 1654.97665890598,
+     "p99_ms": 2070.8912987909116,
+     "scale_events": 9,
+     "seed": 2,
+     "time_outside_slo_s": 90.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": false,
+     "capacity_seconds": 9735.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.004422881463600559,
+     "max_confirmation_queue_age_s": 0.20026494282979002,
+     "modeled_cost": 0.1298,
+     "p50_ms": 81.5389823485475,
+     "p95_ms": 1504.96494396225,
+     "p99_ms": 2067.49317317815,
+     "scale_events": 9,
+     "seed": 3,
+     "time_outside_slo_s": 90.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": false,
+     "capacity_seconds": 9840.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.004477338453326535,
+     "max_confirmation_queue_age_s": 0.1858687808767172,
+     "modeled_cost": 0.1312,
+     "p50_ms": 81.3567605642902,
+     "p95_ms": 1668.7973837338177,
+     "p99_ms": 2067.7504171007968,
+     "scale_events": 8,
+     "seed": 4,
+     "time_outside_slo_s": 90.0,
+     "time_to_recover_s": 0.0
+    },
+    {
+     "accept_slo_met": false,
+     "capacity_seconds": 9525.0,
+     "confirmation_slo_met": true,
+     "conservation_holds": true,
+     "failed_request_fraction": 0.018194075425308324,
+     "max_confirmation_queue_age_s": 0.2803262138434093,
+     "modeled_cost": 0.127,
+     "p50_ms": 82.13116941851695,
+     "p95_ms": 2024.3296160202249,
+     "p99_ms": 2088.660765727866,
+     "scale_events": 8,
+     "seed": 5,
+     "time_outside_slo_s": 105.0,
+     "time_to_recover_s": 0.0
+    }
+   ]
+  },
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "summary": [
+   {
+    "accept_slo_met_runs": 0,
+    "capacity_seconds": {
+     "max": 6000.0,
+     "mean": 6000.0,
+     "min": 6000.0,
+     "n": 5
+    },
+    "confirmation_slo_met_runs": 5,
+    "controller": "fixed",
+    "failed_request_fraction": {
+     "max": 0.1892379461341005,
+     "mean": 0.18779045690009735,
+     "min": 0.1860737133581591,
+     "n": 5
+    },
+    "max_confirmation_queue_age_s": {
+     "max": 0.017038207802158922,
+     "mean": 0.014777319923507549,
+     "min": 0.012233747728430444,
+     "n": 5
+    },
+    "meets_all_objectives": false,
+    "modeled_cost": {
+     "max": 0.08,
+     "mean": 0.08,
+     "min": 0.08,
+     "n": 5
+    },
+    "p50_ms": {
+     "max": 2030.412786130114,
+     "mean": 2029.7708853302538,
+     "min": 2029.180489142277,
+     "n": 5
+    },
+    "p95_ms": {
+     "max": 2106.4962146149355,
+     "mean": 2105.9827247414432,
+     "min": 2105.4122303154372,
+     "n": 5
+    },
+    "p99_ms": {
+     "max": 2137.605802344069,
+     "mean": 2136.3926689605705,
+     "min": 2135.5949637850244,
+     "n": 5
+    },
+    "runs": 5,
+    "scale_events": {
+     "max": 0,
+     "mean": 0.0,
+     "min": 0,
+     "n": 5
+    },
+    "time_outside_slo_s": {
+     "max": 615.0,
+     "mean": 615.0,
+     "min": 615.0,
+     "n": 5
+    },
+    "time_to_recover_s": {
+     "max": 15.0,
+     "mean": 15.0,
+     "min": 15.0,
+     "n": 5
+    }
+   },
+   {
+    "accept_slo_met_runs": 5,
+    "capacity_seconds": {
+     "max": 12000.0,
+     "mean": 12000.0,
+     "min": 12000.0,
+     "n": 5
+    },
+    "confirmation_slo_met_runs": 5,
+    "controller": "fixed-peak",
+    "failed_request_fraction": {
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "n": 5
+    },
+    "max_confirmation_queue_age_s": {
+     "max": 0.3686706934222457,
+     "mean": 0.25476239107100584,
+     "min": 0.1631039197282007,
+     "n": 5
+    },
+    "meets_all_objectives": true,
+    "modeled_cost": {
+     "max": 0.16,
+     "mean": 0.16,
+     "min": 0.16,
+     "n": 5
+    },
+    "p50_ms": {
+     "max": 78.48838930175361,
+     "mean": 78.2384638582812,
+     "min": 78.06432910012973,
+     "n": 5
+    },
+    "p95_ms": {
+     "max": 133.63132941344702,
+     "mean": 133.1189324157549,
+     "min": 132.69523138967543,
+     "n": 5
+    },
+    "p99_ms": {
+     "max": 162.69192746904082,
+     "mean": 161.83999195397405,
+     "min": 161.10288906872938,
+     "n": 5
+    },
+    "runs": 5,
+    "scale_events": {
+     "max": 0,
+     "mean": 0.0,
+     "min": 0,
+     "n": 5
+    },
+    "time_outside_slo_s": {
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "n": 5
+    },
+    "time_to_recover_s": {
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "n": 5
+    }
+   },
+   {
+    "accept_slo_met_runs": 0,
+    "capacity_seconds": {
+     "max": 9945.0,
+     "mean": 9777.0,
+     "min": 9525.0,
+     "n": 5
+    },
+    "confirmation_slo_met_runs": 5,
+    "controller": "reactive",
+    "failed_request_fraction": {
+     "max": 0.018194075425308324,
+     "mean": 0.007493536736330293,
+     "min": 0.004422881463600559,
+     "n": 5
+    },
+    "max_confirmation_queue_age_s": {
+     "max": 0.28934386299448533,
+     "mean": 0.23712443939767808,
+     "min": 0.1858687808767172,
+     "n": 5
+    },
+    "meets_all_objectives": false,
+    "modeled_cost": {
+     "max": 0.1326,
+     "mean": 0.13036,
+     "min": 0.127,
+     "n": 5
+    },
+    "p50_ms": {
+     "max": 82.13116941851695,
+     "mean": 81.67140016834082,
+     "min": 81.3567605642902,
+     "n": 5
+    },
+    "p95_ms": {
+     "max": 2024.3296160202249,
+     "mean": 1700.4668484968875,
+     "min": 1504.96494396225,
+     "n": 5
+    },
+    "p99_ms": {
+     "max": 2088.660765727866,
+     "mean": 2073.099988135266,
+     "min": 2067.49317317815,
+     "n": 5
+    },
+    "runs": 5,
+    "scale_events": {
+     "max": 9,
+     "mean": 8.4,
+     "min": 8,
+     "n": 5
+    },
+    "time_outside_slo_s": {
+     "max": 105.0,
+     "mean": 93.0,
+     "min": 90.0,
+     "n": 5
+    },
+    "time_to_recover_s": {
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "n": 5
+    }
+   },
+   {
+    "accept_slo_met_runs": 5,
+    "capacity_seconds": {
+     "max": 8955.0,
+     "mean": 8928.0,
+     "min": 8910.0,
+     "n": 5
+    },
+    "confirmation_slo_met_runs": 5,
+    "controller": "forecast",
+    "failed_request_fraction": {
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "n": 5
+    },
+    "max_confirmation_queue_age_s": {
+     "max": 0.27494738256962137,
+     "mean": 0.2256348211020736,
+     "min": 0.16329446621057286,
+     "n": 5
+    },
+    "meets_all_objectives": true,
+    "modeled_cost": {
+     "max": 0.1194,
+     "mean": 0.11903999999999999,
+     "min": 0.1188,
+     "n": 5
+    },
+    "p50_ms": {
+     "max": 79.52621309289043,
+     "mean": 79.25343333218962,
+     "min": 79.0281089562086,
+     "n": 5
+    },
+    "p95_ms": {
+     "max": 136.0466397466098,
+     "mean": 135.74903129924678,
+     "min": 135.3641653753357,
+     "n": 5
+    },
+    "p99_ms": {
+     "max": 167.42062798408597,
+     "mean": 166.50503981578595,
+     "min": 165.54245577640359,
+     "n": 5
+    },
+    "runs": 5,
+    "scale_events": {
+     "max": 25,
+     "mean": 23.4,
+     "min": 19,
+     "n": 5
+    },
+    "time_outside_slo_s": {
+     "max": 15.0,
+     "mean": 3.0,
+     "min": 0.0,
+     "n": 5
+    },
+    "time_to_recover_s": {
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "n": 5
+    }
+   },
+   {
+    "accept_slo_met_runs": 5,
+    "capacity_seconds": {
+     "max": 9615.0,
+     "mean": 9594.0,
+     "min": 9570.0,
+     "n": 5
+    },
+    "confirmation_slo_met_runs": 5,
+    "controller": "mpc",
+    "failed_request_fraction": {
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "n": 5
+    },
+    "max_confirmation_queue_age_s": {
+     "max": 0.27494738256962137,
+     "mean": 0.2256348211020736,
+     "min": 0.16329446621057286,
+     "n": 5
+    },
+    "meets_all_objectives": true,
+    "modeled_cost": {
+     "max": 0.1282,
+     "mean": 0.12791999999999998,
+     "min": 0.1276,
+     "n": 5
+    },
+    "p50_ms": {
+     "max": 78.64868605054198,
+     "mean": 78.4502462830119,
+     "min": 78.23640178776259,
+     "n": 5
+    },
+    "p95_ms": {
+     "max": 134.0530139425482,
+     "mean": 133.54591938256135,
+     "min": 133.21618039293526,
+     "n": 5
+    },
+    "p99_ms": {
+     "max": 163.76618141407562,
+     "mean": 162.46041953957047,
+     "min": 161.40336536511768,
+     "n": 5
+    },
+    "runs": 5,
+    "scale_events": {
+     "max": 9,
+     "mean": 7.4,
+     "min": 7,
+     "n": 5
+    },
+    "time_outside_slo_s": {
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "n": 5
+    },
+    "time_to_recover_s": {
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "n": 5
+    }
+   }
+  ]
+ },
+ "data_label": "synthetic simulation output",
+ "forecast_evaluation": {
+  "horizons": [
+   {
+    "horizon_s": 300,
+    "horizon_steps": 20,
+    "label": "evaluated",
+    "models": [
+     {
+      "interval": {
+       "n": 120,
+       "nominal": 0.8,
+       "residual_high": 86.63999999999999,
+       "residual_low": -85.64399999999999,
+       "test_coverage": 1.0
+      },
+      "model": "last-value",
+      "params": {},
+      "test": {
+       "bias": 0.0804166666666666,
+       "defined": true,
+       "mae": 3.006583333333334,
+       "n": 120,
+       "wape": 0.06015121581180551
+      },
+      "validation": {
+       "bias": -0.03733333333333301,
+       "defined": true,
+       "mae": 30.847500000000004,
+       "n": 120,
+       "wape": 0.3864584507836284
+      }
+     },
+     {
+      "interval": {
+       "n": 120,
+       "nominal": 0.8,
+       "residual_high": 3.5469999999999984,
+       "residual_low": -4.434,
+       "test_coverage": 0.825
+      },
+      "model": "seasonal-naive",
+      "params": {
+       "period_steps": 240
+      },
+      "test": {
+       "bias": -0.007583333333333601,
+       "defined": true,
+       "mae": 2.329916666666666,
+       "n": 120,
+       "wape": 0.046613482715215766
+      },
+      "validation": {
+       "bias": 0.6141666666666654,
+       "defined": true,
+       "mae": 2.405333333333334,
+       "n": 120,
+       "wape": 0.030134091696838353
+      }
+     },
+     {
+      "interval": {
+       "n": 120,
+       "nominal": 0.8,
+       "residual_high": 86.68900000000004,
+       "residual_low": -85.88825,
+       "test_coverage": 1.0
+      },
+      "model": "moving-average",
+      "params": {
+       "window_steps": 4
+      },
+      "test": {
+       "bias": 0.07187499999999988,
+       "defined": true,
+       "mae": 2.733708333333334,
+       "n": 120,
+       "wape": 0.05469194154766967
+      },
+      "validation": {
+       "bias": -0.041520833333333465,
+       "defined": true,
+       "mae": 32.8238125,
+       "n": 120,
+       "wape": 0.411217755979003
+      }
+     }
+    ],
+    "selected": "seasonal-naive",
+    "selected_on": "validation window",
+    "selected_test_wape": 0.046613482715215766,
+    "strongest_on_test": "seasonal-naive"
+   },
+   {
+    "horizon_s": 900,
+    "horizon_steps": 60,
+    "label": "evaluated",
+    "models": [
+     {
+      "interval": {
+       "n": 120,
+       "nominal": 0.8,
+       "residual_high": 90.33000000000001,
+       "residual_low": -90.5,
+       "test_coverage": 1.0
+      },
+      "model": "last-value",
+      "params": {},
+      "test": {
+       "bias": 0.23533333333333306,
+       "defined": true,
+       "mae": 2.158166666666667,
+       "n": 120,
+       "wape": 0.04317736597727595
+      },
+      "validation": {
+       "bias": -0.13125000000000037,
+       "defined": true,
+       "mae": 60.370250000000006,
+       "n": 120,
+       "wape": 0.7563203918768244
+      }
+     },
+     {
+      "interval": {
+       "n": 120,
+       "nominal": 0.8,
+       "residual_high": 3.5469999999999984,
+       "residual_low": -4.434,
+       "test_coverage": 0.825
+      },
+      "model": "seasonal-naive",
+      "params": {
+       "period_steps": 240
+      },
+      "test": {
+       "bias": -0.007583333333333601,
+       "defined": true,
+       "mae": 2.329916666666666,
+       "n": 120,
+       "wape": 0.046613482715215766
+      },
+      "validation": {
+       "bias": 0.6141666666666654,
+       "defined": true,
+       "mae": 2.405333333333334,
+       "n": 120,
+       "wape": 0.030134091696838353
+      }
+     },
+     {
+      "interval": {
+       "n": 120,
+       "nominal": 0.8,
+       "residual_high": 90.28150000000001,
+       "residual_low": -90.41,
+       "test_coverage": 1.0
+      },
+      "model": "moving-average",
+      "params": {
+       "window_steps": 4
+      },
+      "test": {
+       "bias": 1.3168749999999994,
+       "defined": true,
+       "mae": 2.923375,
+       "n": 120,
+       "wape": 0.05848650811513742
+      },
+      "validation": {
+       "bias": -1.2264375000000003,
+       "defined": true,
+       "mae": 59.1685625,
+       "n": 120,
+       "wape": 0.74126561305922
+      }
+     }
+    ],
+    "selected": "seasonal-naive",
+    "selected_on": "validation window",
+    "selected_test_wape": 0.046613482715215766,
+    "strongest_on_test": "last-value"
+   },
+   {
+    "horizon_s": 3600,
+    "horizon_steps": 240,
+    "label": "evaluated",
+    "models": [
+     {
+      "interval": {
+       "n": 120,
+       "nominal": 0.8,
+       "residual_high": 3.5469999999999984,
+       "residual_low": -4.434,
+       "test_coverage": 0.825
+      },
+      "model": "last-value",
+      "params": {},
+      "test": {
+       "bias": -0.007583333333333601,
+       "defined": true,
+       "mae": 2.329916666666666,
+       "n": 120,
+       "wape": 0.046613482715215766
+      },
+      "validation": {
+       "bias": 0.6141666666666654,
+       "defined": true,
+       "mae": 2.405333333333334,
+       "n": 120,
+       "wape": 0.030134091696838353
+      }
+     },
+     {
+      "interval": {
+       "n": 120,
+       "nominal": 0.8,
+       "residual_high": 3.5469999999999984,
+       "residual_low": -4.434,
+       "test_coverage": 0.825
+      },
+      "model": "seasonal-naive",
+      "params": {
+       "period_steps": 240
+      },
+      "test": {
+       "bias": -0.007583333333333601,
+       "defined": true,
+       "mae": 2.329916666666666,
+       "n": 120,
+       "wape": 0.046613482715215766
+      },
+      "validation": {
+       "bias": 0.6141666666666654,
+       "defined": true,
+       "mae": 2.405333333333334,
+       "n": 120,
+       "wape": 0.030134091696838353
+      }
+     },
+     {
+      "interval": {
+       "n": 120,
+       "nominal": 0.8,
+       "residual_high": 2.7057500000000014,
+       "residual_low": -3.646000000000005,
+       "test_coverage": 0.875
+      },
+      "model": "moving-average",
+      "params": {
+       "window_steps": 4
+      },
+      "test": {
+       "bias": -0.024208333333333817,
+       "defined": true,
+       "mae": 1.825166666666667,
+       "n": 120,
+       "wape": 0.036515200773584756
+      },
+      "validation": {
+       "bias": 0.6052222222222206,
+       "defined": true,
+       "mae": 3.9628611111111116,
+       "n": 120,
+       "wape": 0.049646848712883974
+      }
+     }
+    ],
+    "selected": "last-value",
+    "selected_on": "validation window",
+    "selected_test_wape": 0.046613482715215766,
+    "strongest_on_test": "moving-average"
+   }
+  ],
+  "lag_steps": 0,
+  "missing_points": 0,
+  "model_revision": "forecast-1.0.0",
+  "note": "Forecast accuracy says nothing about the effect of an intervention.",
+  "period_steps": 240,
+  "points": 480,
+  "step_s": 15.0,
+  "tree_model": {
+   "model": "gradient-tree",
+   "reason": "2.0 seasons of history; at least 8 are required before a tree model is trained",
+   "status": "planned",
+   "trained": false
+  },
+  "windows": {
+   "test": [
+    360,
+    480
+   ],
+   "train": [
+    0,
+    240
+   ],
+   "validation": [
+    240,
+    360
+   ]
+  }
+ },
+ "performance": {
+  "note": "wall-clock on the machine that ran the benchmark; indicative only",
+  "sizes": [
+   {
+    "assertions": 475,
+    "build_view_s": 0.0025,
+    "events": 319,
+    "ingest_and_project_s": 0.177,
+    "neighborhood_depth2_s": 0.0001,
+    "projection_rebuild_s": 0.005,
+    "projection_rows": 465,
+    "size": "demo fixtures",
+    "tenant": "demo-freight",
+    "view_edges": 166,
+    "view_nodes": 113
+   },
+   {
+    "assertions": 1267,
+    "build_view_s": 0.009,
+    "events": 631,
+    "ingest_and_project_s": 0.396,
+    "neighborhood_depth2_s": 0.0001,
+    "projection_rebuild_s": 0.014,
+    "projection_rows": 1257,
+    "size": "demo fixtures + 12 synthetic cluster copies",
+    "tenant": "perf-lab",
+    "view_edges": 492,
+    "view_nodes": 300
+   }
+  ],
+  "store": "SQLite in memory"
+ },
+ "plan_comparison": {
+  "bounds": {
+   "maximum": 8,
+   "maximum_step": 1,
+   "minimum": 3
+  },
+  "candidates": [
+   {
+    "candidate": "set replicas to 3",
+    "evaluated": true,
+    "executable_as_proposal": true,
+    "is_no_op": false,
+    "kind": "replicas",
+    "metrics": {
+     "capacity_seconds": 4500.0,
+     "modeled_cost": 0.06,
+     "nominal_p95_ms": 2107.449798384721,
+     "runs": 1,
+     "scenarios_completed": 0,
+     "worst_confirmation_queue_age_s": 0.0052500341577683685,
+     "worst_failed_request_fraction": 0.3059682499284192,
+     "worst_p95_ms": 2107.449798384721
+    },
+    "overrides": {},
+    "pareto_efficient": true,
+    "reasons": [
+     {
+      "detail": "accept P95 / failed requests objective missed in scenario 'nominal' (seed 1): P95 2107 ms, failed 30.60%, 615 s outside the objective",
+      "gate": "required service objective"
+     }
+    ],
+    "replicas": 3,
+    "scenarios": [
+     {
+      "runs": [
+       {
+        "accept_slo_met": false,
+        "capacity_seconds": 4500.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.3059682499284192,
+        "max_confirmation_queue_age_s": 0.0052500341577683685,
+        "modeled_cost": 0.06,
+        "p95_ms": 2107.449798384721,
+        "seed": 1,
+        "time_outside_slo_s": 615.0
+       }
+      ],
+      "scenario": "nominal"
+     }
+    ],
+    "status": "rejected",
+    "steps_required": 1
+   },
+   {
+    "candidate": "keep 4 replicas (no action)",
+    "evaluated": true,
+    "executable_as_proposal": false,
+    "is_no_op": true,
+    "kind": "replicas",
+    "metrics": {
+     "capacity_seconds": 6000.0,
+     "modeled_cost": 0.08,
+     "nominal_p95_ms": 2106.0487469752616,
+     "runs": 1,
+     "scenarios_completed": 0,
+     "worst_confirmation_queue_age_s": 0.017038207802158922,
+     "worst_failed_request_fraction": 0.1892379461341005,
+     "worst_p95_ms": 2106.0487469752616
+    },
+    "overrides": {},
+    "pareto_efficient": false,
+    "reasons": [
+     {
+      "detail": "accept P95 / failed requests objective missed in scenario 'nominal' (seed 1): P95 2106 ms, failed 18.92%, 615 s outside the objective",
+      "gate": "required service objective"
+     }
+    ],
+    "replicas": 4,
+    "scenarios": [
+     {
+      "runs": [
+       {
+        "accept_slo_met": false,
+        "capacity_seconds": 6000.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.1892379461341005,
+        "max_confirmation_queue_age_s": 0.017038207802158922,
+        "modeled_cost": 0.08,
+        "p95_ms": 2106.0487469752616,
+        "seed": 1,
+        "time_outside_slo_s": 615.0
+       }
+      ],
+      "scenario": "nominal"
+     }
+    ],
+    "status": "rejected",
+    "steps_required": 0
+   },
+   {
+    "candidate": "set replicas to 5",
+    "evaluated": true,
+    "executable_as_proposal": true,
+    "is_no_op": false,
+    "kind": "replicas",
+    "metrics": {
+     "capacity_seconds": 7500.0,
+     "modeled_cost": 0.1,
+     "nominal_p95_ms": 2095.927070062885,
+     "runs": 1,
+     "scenarios_completed": 0,
+     "worst_confirmation_queue_age_s": 0.030381333408456612,
+     "worst_failed_request_fraction": 0.06674664717472828,
+     "worst_p95_ms": 2095.927070062885
+    },
+    "overrides": {},
+    "pareto_efficient": true,
+    "reasons": [
+     {
+      "detail": "accept P95 / failed requests objective missed in scenario 'nominal' (seed 1): P95 2096 ms, failed 6.67%, 615 s outside the objective",
+      "gate": "required service objective"
+     }
+    ],
+    "replicas": 5,
+    "scenarios": [
+     {
+      "runs": [
+       {
+        "accept_slo_met": false,
+        "capacity_seconds": 7500.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.06674664717472828,
+        "max_confirmation_queue_age_s": 0.030381333408456612,
+        "modeled_cost": 0.1,
+        "p95_ms": 2095.927070062885,
+        "seed": 1,
+        "time_outside_slo_s": 615.0
+       }
+      ],
+      "scenario": "nominal"
+     }
+    ],
+    "status": "rejected",
+    "steps_required": 1
+   },
+   {
+    "candidate": "set replicas to 6",
+    "evaluated": true,
+    "executable_as_proposal": true,
+    "is_no_op": false,
+    "kind": "replicas",
+    "metrics": {
+     "capacity_seconds": 9000.0,
+     "modeled_cost": 0.12,
+     "nominal_p95_ms": 207.81210900793212,
+     "runs": 1,
+     "scenarios_completed": 0,
+     "worst_confirmation_queue_age_s": 0.09201652033226537,
+     "worst_failed_request_fraction": 0.0,
+     "worst_p95_ms": 207.81210900793212
+    },
+    "overrides": {},
+    "pareto_efficient": true,
+    "reasons": [
+     {
+      "detail": "accept P95 / failed requests objective missed in scenario 'nominal' (seed 1): P95 208 ms, failed 0.00%, 330 s outside the objective",
+      "gate": "required service objective"
+     }
+    ],
+    "replicas": 6,
+    "scenarios": [
+     {
+      "runs": [
+       {
+        "accept_slo_met": false,
+        "capacity_seconds": 9000.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.0,
+        "max_confirmation_queue_age_s": 0.09201652033226537,
+        "modeled_cost": 0.12,
+        "p95_ms": 207.81210900793212,
+        "seed": 1,
+        "time_outside_slo_s": 330.0
+       }
+      ],
+      "scenario": "nominal"
+     }
+    ],
+    "status": "rejected",
+    "steps_required": 2
+   },
+   {
+    "candidate": "set replicas to 7",
+    "evaluated": true,
+    "executable_as_proposal": true,
+    "is_no_op": false,
+    "kind": "replicas",
+    "metrics": {
+     "capacity_seconds": 10500.0,
+     "modeled_cost": 0.14,
+     "nominal_p95_ms": 138.62882053635417,
+     "runs": 3,
+     "scenarios_completed": 1,
+     "worst_confirmation_queue_age_s": 17.444994833712713,
+     "worst_failed_request_fraction": 0.0,
+     "worst_p95_ms": 161.53636277977057
+    },
+    "overrides": {},
+    "pareto_efficient": true,
+    "reasons": [
+     {
+      "detail": "accept P95 / failed requests objective missed in scenario 'demand +10%' (seed 1): P95 162 ms, failed 0.00%, 60 s outside the objective",
+      "gate": "required service objective"
+     }
+    ],
+    "replicas": 7,
+    "scenarios": [
+     {
+      "runs": [
+       {
+        "accept_slo_met": true,
+        "capacity_seconds": 10500.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.0,
+        "max_confirmation_queue_age_s": 0.1816407868972192,
+        "modeled_cost": 0.14,
+        "p95_ms": 139.7881409431534,
+        "seed": 1,
+        "time_outside_slo_s": 0.0
+       },
+       {
+        "accept_slo_met": true,
+        "capacity_seconds": 10500.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.0,
+        "max_confirmation_queue_age_s": 0.12957611152103254,
+        "modeled_cost": 0.14,
+        "p95_ms": 137.46950012955494,
+        "seed": 2,
+        "time_outside_slo_s": 0.0
+       }
+      ],
+      "scenario": "nominal"
+     },
+     {
+      "runs": [
+       {
+        "accept_slo_met": false,
+        "capacity_seconds": 10500.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.0,
+        "max_confirmation_queue_age_s": 17.444994833712713,
+        "modeled_cost": 0.14,
+        "p95_ms": 161.53636277977057,
+        "seed": 1,
+        "time_outside_slo_s": 60.0
+       }
+      ],
+      "scenario": "demand +10%"
+     }
+    ],
+    "status": "rejected",
+    "steps_required": 3
+   },
+   {
+    "candidate": "set replicas to 8",
+    "cost": 2.642701,
+    "evaluated": true,
+    "executable_as_proposal": true,
+    "is_no_op": false,
+    "kind": "replicas",
+    "metrics": {
+     "capacity_seconds": 12000.0,
+     "modeled_cost": 0.16,
+     "nominal_p95_ms": 133.16328040156122,
+     "runs": 6,
+     "scenarios_completed": 3,
+     "worst_confirmation_queue_age_s": 20.083266549017594,
+     "worst_failed_request_fraction": 0.0,
+     "worst_p95_ms": 143.23448982469245
+    },
+    "overrides": {},
+    "pareto_efficient": true,
+    "rank": 1,
+    "reasons": [],
+    "replicas": 8,
+    "scenarios": [
+     {
+      "runs": [
+       {
+        "accept_slo_met": true,
+        "capacity_seconds": 12000.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.0,
+        "max_confirmation_queue_age_s": 0.1631039197282007,
+        "modeled_cost": 0.16,
+        "p95_ms": 132.69523138967543,
+        "seed": 1,
+        "time_outside_slo_s": 0.0
+       },
+       {
+        "accept_slo_met": true,
+        "capacity_seconds": 12000.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.0,
+        "max_confirmation_queue_age_s": 0.2786152998235707,
+        "modeled_cost": 0.16,
+        "p95_ms": 133.63132941344702,
+        "seed": 2,
+        "time_outside_slo_s": 0.0
+       }
+      ],
+      "scenario": "nominal"
+     },
+     {
+      "runs": [
+       {
+        "accept_slo_met": true,
+        "capacity_seconds": 12000.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.0,
+        "max_confirmation_queue_age_s": 20.083266549017594,
+        "modeled_cost": 0.16,
+        "p95_ms": 137.2755998251023,
+        "seed": 1,
+        "time_outside_slo_s": 0.0
+       },
+       {
+        "accept_slo_met": true,
+        "capacity_seconds": 12000.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.0,
+        "max_confirmation_queue_age_s": 17.148009268387455,
+        "modeled_cost": 0.16,
+        "p95_ms": 136.89305719231015,
+        "seed": 2,
+        "time_outside_slo_s": 0.0
+       }
+      ],
+      "scenario": "demand +10%"
+     },
+     {
+      "runs": [
+       {
+        "accept_slo_met": true,
+        "capacity_seconds": 12000.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.0,
+        "max_confirmation_queue_age_s": 0.28426158965987725,
+        "modeled_cost": 0.16,
+        "p95_ms": 143.23448982469245,
+        "seed": 1,
+        "time_outside_slo_s": 0.0
+       },
+       {
+        "accept_slo_met": true,
+        "capacity_seconds": 12000.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.0,
+        "max_confirmation_queue_age_s": 0.292154332688483,
+        "modeled_cost": 0.16,
+        "p95_ms": 141.20543047715728,
+        "seed": 2,
+        "time_outside_slo_s": 0.0
+       }
+      ],
+      "scenario": "cache hit rate 0.6"
+     }
+    ],
+    "status": "feasible",
+    "steps_required": 4
+   },
+   {
+    "candidate": "set replicas to 9",
+    "evaluated": false,
+    "executable_as_proposal": true,
+    "is_no_op": false,
+    "kind": "replicas",
+    "overrides": {},
+    "reasons": [
+     {
+      "detail": "9 is outside the policy bounds [3, 8]",
+      "gate": "replica bounds"
+     },
+     {
+      "arithmetic": [
+       "80 connections \u2212 8 reserved = 72 available",
+       "each API pod reserves a pool of 8: 72 \u00f7 8 = 9 \u2192 at most 9 full pools if only API pods used the budget",
+       "worker pools reserve 8: (72 \u2212 8) \u00f7 8 = 8 \u2192 at most 8 API pods",
+       "9 API pods need 72 + 8 = 80 of 72: EXCEEDS the budget"
+      ],
+      "detail": "9 API pods need 72 + 8 = 80 of 72: EXCEEDS the budget",
+      "gate": "connection budget"
+     }
+    ],
+    "replicas": 9,
+    "scenarios": [],
+    "status": "rejected",
+    "steps_required": 5
+   },
+   {
+    "candidate": "set replicas to 10",
+    "evaluated": false,
+    "executable_as_proposal": true,
+    "is_no_op": false,
+    "kind": "replicas",
+    "overrides": {},
+    "reasons": [
+     {
+      "detail": "10 is outside the policy bounds [3, 8]",
+      "gate": "replica bounds"
+     },
+     {
+      "arithmetic": [
+       "80 connections \u2212 8 reserved = 72 available",
+       "each API pod reserves a pool of 8: 72 \u00f7 8 = 9 \u2192 at most 9 full pools if only API pods used the budget",
+       "worker pools reserve 8: (72 \u2212 8) \u00f7 8 = 8 \u2192 at most 8 API pods",
+       "10 API pods need 80 + 8 = 88 of 72: EXCEEDS the budget"
+      ],
+      "detail": "10 API pods need 80 + 8 = 88 of 72: EXCEEDS the budget",
+      "gate": "connection budget"
+     }
+    ],
+    "replicas": 10,
+    "scenarios": [],
+    "status": "rejected",
+    "steps_required": 6
+   },
+   {
+    "candidate": "keep 4 replicas, raise cache hit rate to 0.95",
+    "evaluated": true,
+    "executable_as_proposal": false,
+    "is_no_op": false,
+    "kind": "cache",
+    "metrics": {
+     "capacity_seconds": 6000.0,
+     "modeled_cost": 0.08,
+     "nominal_p95_ms": 2101.253348084697,
+     "runs": 1,
+     "scenarios_completed": 0,
+     "worst_confirmation_queue_age_s": 0.013662489868011107,
+     "worst_failed_request_fraction": 0.17236045782998738,
+     "worst_p95_ms": 2101.253348084697
+    },
+    "note": "simulation-only alternative: no executable operation exists for it in this release",
+    "overrides": {
+     "cache.hit_rate": 0.95
+    },
+    "pareto_efficient": true,
+    "reasons": [
+     {
+      "detail": "accept P95 / failed requests objective missed in scenario 'nominal' (seed 1): P95 2101 ms, failed 17.24%, 615 s outside the objective",
+      "gate": "required service objective"
+     }
+    ],
+    "replicas": 4,
+    "scenarios": [
+     {
+      "runs": [
+       {
+        "accept_slo_met": false,
+        "capacity_seconds": 6000.0,
+        "confirmation_slo_met": true,
+        "failed_request_fraction": 0.17236045782998738,
+        "max_confirmation_queue_age_s": 0.013662489868011107,
+        "modeled_cost": 0.08,
+        "p95_ms": 2101.253348084697,
+        "seed": 1,
+        "time_outside_slo_s": 615.0
+       }
+      ],
+      "scenario": "nominal"
+     }
+    ],
+    "status": "rejected",
+    "steps_required": 0
+   },
+   {
+    "candidate": "10 replicas with 6-connection pools",
+    "evaluated": false,
+    "executable_as_proposal": false,
+    "is_no_op": false,
+    "kind": "pool",
+    "note": "simulation-only alternative: no executable operation exists for it in this release",
+    "overrides": {
+     "api.pool_size_per_pod": 6
+    },
+    "reasons": [
+     {
+      "detail": "10 is outside the policy bounds [3, 8]",
+      "gate": "replica bounds"
+     }
+    ],
+    "replicas": 10,
+    "scenarios": [],
+    "status": "rejected",
+    "steps_required": 6
+   }
+  ],
+  "current_replicas": 4,
+  "data_label": "synthetic simulation output (not a measurement)",
+  "decision": "recommend",
+  "feasible": [
+   "set replicas to 8"
+  ],
+  "hard_gates": [
+   "replica bounds",
+   "connection budget",
+   "accept P95 objective",
+   "confirmation queue-age objective",
+   "tenant boundary and authorization (enforced when a proposal is made)"
+  ],
+  "kind": "plan-comparison",
+  "no_action_baseline": {
+   "candidate": "keep 4 replicas (no action)",
+   "meets_objectives": false,
+   "metrics": {
+    "capacity_seconds": 6000.0,
+    "modeled_cost": 0.08,
+    "nominal_p95_ms": 2106.0487469752616,
+    "runs": 1,
+    "scenarios_completed": 0,
+    "worst_confirmation_queue_age_s": 0.017038207802158922,
+    "worst_failed_request_fraction": 0.1892379461341005,
+    "worst_p95_ms": 2106.0487469752616
+   },
+   "reasons": [
+    {
+     "detail": "accept P95 / failed requests objective missed in scenario 'nominal' (seed 1): P95 2106 ms, failed 18.92%, 615 s outside the objective",
+     "gate": "required service objective"
+    }
+   ],
+   "status": "rejected"
+  },
+  "notes": [
+   "A rejected candidate stops being simulated at its first violation; its metrics cover the runs made.",
+   "Modelled cost is a hypothetical rate \u00d7 modelled pod-seconds, not a billed amount.",
+   "Replica counts are held for the whole scenario: this compares end states, not scaling trajectories."
+  ],
+  "pareto_frontier": [
+   "set replicas to 3",
+   "set replicas to 5",
+   "set replicas to 6",
+   "set replicas to 7",
+   "set replicas to 8",
+   "keep 4 replicas, raise cache hit rate to 0.95"
+  ],
+  "recommendation": {
+   "candidate": "set replicas to 8",
+   "cost": 2.642701,
+   "first_step": {
+    "from": 4,
+    "operation": "set_replicas",
+    "to": 5
+   },
+   "note": "Only the first bounded step may be proposed; later steps are re-evaluated on new telemetry.",
+   "steps_required": 4,
+   "target_replicas": 8,
+   "why": "lowest weighted cost among 1 executable candidates that pass every hard gate"
+  },
+  "rejected": [
+   {
+    "candidate": "set replicas to 3",
+    "reasons": [
+     {
+      "detail": "accept P95 / failed requests objective missed in scenario 'nominal' (seed 1): P95 2107 ms, failed 30.60%, 615 s outside the objective",
+      "gate": "required service objective"
+     }
+    ]
+   },
+   {
+    "candidate": "keep 4 replicas (no action)",
+    "reasons": [
+     {
+      "detail": "accept P95 / failed requests objective missed in scenario 'nominal' (seed 1): P95 2106 ms, failed 18.92%, 615 s outside the objective",
+      "gate": "required service objective"
+     }
+    ]
+   },
+   {
+    "candidate": "set replicas to 5",
+    "reasons": [
+     {
+      "detail": "accept P95 / failed requests objective missed in scenario 'nominal' (seed 1): P95 2096 ms, failed 6.67%, 615 s outside the objective",
+      "gate": "required service objective"
+     }
+    ]
+   },
+   {
+    "candidate": "set replicas to 6",
+    "reasons": [
+     {
+      "detail": "accept P95 / failed requests objective missed in scenario 'nominal' (seed 1): P95 208 ms, failed 0.00%, 330 s outside the objective",
+      "gate": "required service objective"
+     }
+    ]
+   },
+   {
+    "candidate": "set replicas to 7",
+    "reasons": [
+     {
+      "detail": "accept P95 / failed requests objective missed in scenario 'demand +10%' (seed 1): P95 162 ms, failed 0.00%, 60 s outside the objective",
+      "gate": "required service objective"
+     }
+    ]
+   },
+   {
+    "candidate": "set replicas to 9",
+    "reasons": [
+     {
+      "detail": "9 is outside the policy bounds [3, 8]",
+      "gate": "replica bounds"
+     },
+     {
+      "arithmetic": [
+       "80 connections \u2212 8 reserved = 72 available",
+       "each API pod reserves a pool of 8: 72 \u00f7 8 = 9 \u2192 at most 9 full pools if only API pods used the budget",
+       "worker pools reserve 8: (72 \u2212 8) \u00f7 8 = 8 \u2192 at most 8 API pods",
+       "9 API pods need 72 + 8 = 80 of 72: EXCEEDS the budget"
+      ],
+      "detail": "9 API pods need 72 + 8 = 80 of 72: EXCEEDS the budget",
+      "gate": "connection budget"
+     }
+    ]
+   },
+   {
+    "candidate": "set replicas to 10",
+    "reasons": [
+     {
+      "detail": "10 is outside the policy bounds [3, 8]",
+      "gate": "replica bounds"
+     },
+     {
+      "arithmetic": [
+       "80 connections \u2212 8 reserved = 72 available",
+       "each API pod reserves a pool of 8: 72 \u00f7 8 = 9 \u2192 at most 9 full pools if only API pods used the budget",
+       "worker pools reserve 8: (72 \u2212 8) \u00f7 8 = 8 \u2192 at most 8 API pods",
+       "10 API pods need 80 + 8 = 88 of 72: EXCEEDS the budget"
+      ],
+      "detail": "10 API pods need 80 + 8 = 88 of 72: EXCEEDS the budget",
+      "gate": "connection budget"
+     }
+    ]
+   },
+   {
+    "candidate": "keep 4 replicas, raise cache hit rate to 0.95",
+    "reasons": [
+     {
+      "detail": "accept P95 / failed requests objective missed in scenario 'nominal' (seed 1): P95 2101 ms, failed 17.24%, 615 s outside the objective",
+      "gate": "required service objective"
+     }
+    ]
+   },
+   {
+    "candidate": "10 replicas with 6-connection pools",
+    "reasons": [
+     {
+      "detail": "10 is outside the policy bounds [3, 8]",
+      "gate": "replica bounds"
+     }
+    ]
+   }
+  ],
+  "seeds": [
+   1,
+   2
+  ],
+  "sensitivity": {
+   "churn-averse": {
+    "best": "set replicas to 8",
+    "changes_recommendation": false,
+    "weights": {
+     "churn": 2.0,
+     "compute": 1.0,
+     "failed": 6.0,
+     "latency": 2.0,
+     "uncertainty": 1.0
+    }
+   },
+   "cost-heavy": {
+    "best": "set replicas to 8",
+    "changes_recommendation": false,
+    "weights": {
+     "churn": 0.2,
+     "compute": 3.0,
+     "failed": 6.0,
+     "latency": 2.0,
+     "uncertainty": 1.0
+    }
+   },
+   "latency-heavy": {
+    "best": "set replicas to 8",
+    "changes_recommendation": false,
+    "weights": {
+     "churn": 0.2,
+     "compute": 1.0,
+     "failed": 6.0,
+     "latency": 6.0,
+     "uncertainty": 1.0
+    }
+   }
+  },
+  "uncertainty_scenarios": [
+   "nominal",
+   "demand +10%",
+   "cache hit rate 0.6"
+  ],
+  "weight_units": {
+   "churn": "governed one-replica steps needed \u00f7 (maximum \u2212 minimum replicas)",
+   "compute": "pod-seconds \u00f7 (maximum replicas \u00d7 workload seconds)",
+   "failed": "worst-scenario failed-request fraction",
+   "latency": "worst-scenario P95 \u00f7 the P95 objective",
+   "uncertainty": "(worst-scenario P95 \u2212 nominal P95) \u00f7 the P95 objective"
+  },
+  "weights": {
+   "churn": 0.2,
+   "compute": 1.0,
+   "failed": 6.0,
+   "latency": 2.0,
+   "uncertainty": 1.0
+  }
+ },
+ "result_digest": "sha256:3e7292992e17aa38a158364e6a2bd348ebd487ea551b2268479ef3cce55b86a1",
+ "scenario": {
+  "config": {
+   "api": {
+    "concurrency_per_pod": 2,
+    "cpu_ms": 30,
+    "drain_time_s": 0,
+    "max_replicas": 8,
+    "max_step": 1,
+    "min_replicas": 3,
+    "pool_size_per_pod": 8,
+    "queue_limit": 2000,
+    "readiness_delay_s": 30,
+    "ready_pods": 4,
+    "request_timeout_s": 2.0
+   },
+   "arrival_process": "poisson",
+   "cache": {
+    "hit_ms": 4,
+    "hit_rate": 0.8,
+    "miss_read_ms": 24
+   },
+   "calibration": {
+    "evidence": "none (synthetic defaults)",
+    "status": "uncalibrated-synthetic",
+    "valid_api_pods": [
+     1,
+     9
+    ],
+    "valid_arrival_rate_rps": [
+     0,
+     160
+    ]
+   },
+   "confirmation_queue": {
+    "limit": 20000
+   },
+   "control": {
+    "interval_s": 15,
+    "observation_delay_s": 15
+   },
+   "database": {
+    "concurrent_queries": 10,
+    "connection_limit": 80,
+    "reserved_connections": 8,
+    "write_ms": 42
+   },
+   "model_version": "twin-1.0.0",
+   "price_table": {
+    "api_pod_hour": 0.048,
+    "currency": "USD",
+    "version": "synthetic-prices-1"
+   },
+   "retries": {
+    "backoff_s": 0.5,
+    "max_retries": 0,
+    "probability": 0.0
+   },
+   "service_time_cv": 0.5,
+   "service_time_distribution": "gamma",
+   "slo": {
+    "accept_p95_ms": 200,
+    "confirmation_queue_age_s": 30,
+    "max_time_outside_fraction": 0.02
+   },
+   "workers": {
+    "count": 2,
+    "pool_size_per_pod": 4,
+    "rate_per_worker_rps": 75
+   },
+   "workload": {
+    "duration_s": 1500,
+    "segments": [
+     {
+      "rate_rps": 50,
+      "start_s": 0
+     },
+     {
+      "rate_rps": 140,
+      "start_s": 300
+     },
+     {
+      "rate_rps": 50,
+      "start_s": 900
+     }
+    ],
+    "warmup_s": 60
+   }
+  },
+  "config_digest": "sha256:abce265eb4bc37282685808aa3e5e3fc98324ed3564aa00145eea571623ab8b7",
+  "model_version": "twin-1.0.0",
+  "scenario_id": "sc_a5oxredefyyccjbcqtscybcr",
+  "snapshot": {
+   "as_of": "2026-01-01T10:40:00.000000Z",
+   "created_at": "2026-01-01T10:40:00.000000Z",
+   "digest": "sha256:93a0737e74184c8dd9013b50ce1fd29ae6ce097155c0e23afb1aa66e5f8e22fc",
+   "head_seq": 319,
+   "known_at": "2026-01-01T10:40:00.000000Z",
+   "name": null,
+   "snapshot_id": "s_tnmjnpntxb3kzoz6yxmhg3wq"
+  }
+ }
+}

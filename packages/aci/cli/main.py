@@ -244,6 +244,7 @@ COMMANDS: list = []     # fn(subparsers, common) registering extra commands
 
 
 def build_parser() -> argparse.ArgumentParser:
+    from . import ops  # noqa: F401 — registers the twin, governance and demo commands
     parser = argparse.ArgumentParser(prog="aci", description=__doc__)
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--data-dir", default=".demo")
@@ -299,4 +300,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from aci.cli.main import main as _main  # run the importable module, so extension registries are shared
+
+    sys.exit(_main())

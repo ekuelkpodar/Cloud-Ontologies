@@ -173,8 +173,9 @@ def inject(db: Database, who: Principal, target_uid: str, *, fault: dict | None 
     if state is None:
         raise core.NotFound("simulated target not found")
     if fault is not None:
-        if set(fault) - {"kind", "factor"} or fault.get("kind") not in ("database_slowdown", "none"):
-            raise Refused(422, "invalid_fault", "fault must be {kind: database_slowdown, factor} or {kind: none}")
+        if set(fault) - {"kind", "factor", "concurrent_deployment"} or fault.get("kind") not in ("database_slowdown", "none") \
+                or not isinstance(fault.get("concurrent_deployment", False), bool):
+            raise Refused(422, "invalid_fault", "fault must be {kind: database_slowdown, factor, concurrent_deployment?} or {kind: none}")
         if fault["kind"] != "none" and not (1 <= float(fault.get("factor", 1)) <= 20):
             raise Refused(422, "invalid_fault", "factor must be in [1, 20]")
         db.execute("UPDATE sim_targets SET fault = ? WHERE tenant_id = ? AND target_uid = ?",
@@ -533,6 +534,10 @@ class Governance:
             seed = int(row["digest"][-8:], 16) % 1_000_000
             m = simulate(config, seed=seed, interventions=interventions)["metrics"]
             baseline = simulate(twin_config.apply_overrides(config, {"api.ready_pods": plan["from"]}), seed=seed)["metrics"]
+            if fault and fault.get("concurrent_deployment"):
+                # synthetic fault: someone else deploys to the target while the change is being verified
+                db.execute("UPDATE sim_targets SET resource_version = resource_version + 1, generation = generation + 1, last_change_id = ? "
+                           "WHERE tenant_id = ? AND target_uid = ?", ("external-deployment", tenant, plan["target_uid"]))
             passed = bool(m["latency_ms"]["p95"] is not None and m["latency_ms"]["p95"] <= plan["verification"]["p95_limit_ms"]
                           and m["failed_request_fraction"] == 0 and m["confirmation_slo_met"])
             verification = {"status": "passed" if passed else "regressed", "passed": passed, "window_seconds": window,
