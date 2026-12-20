@@ -488,7 +488,7 @@ def billing_csv():
 
 # --------------------------------------------------------------------------- metrics (bulk; outside the graph)
 def demand(t: int) -> float:
-    """Reference demand in requests/s at second t of the scenario (t=0 is 10:00:00)."""
+    """Reference demand in requests/s at second t of an hour (t=0 is the top of the hour)."""
     return 140.0 if 300 <= t < 900 else 50.0
 
 
@@ -497,7 +497,8 @@ def metrics():
     step = 15
     history = []  # 08:00–10:40 observed request rate for booking-api, synthetic
     for t in range(-7200, 2400, step):
-        base = demand(t) if t >= 0 else 50.0 + 6.0 * math.sin(2 * math.pi * (t % 3600) / 3600)
+        # The surge recurs hourly (a booking cut-off at five past the hour), so history contains earlier occurrences.
+        base = demand(t % 3600) + (2.0 * math.sin(2 * math.pi * (t % 900) / 900) if t < 0 else 0.0)
         history.append([t, round(max(0.0, base + rng.gauss(0, 2.0)), 2)])
     return {"synthetic": True, "epoch": ts("10:00"), "step_seconds": step,
             "series": [

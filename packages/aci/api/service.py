@@ -27,6 +27,10 @@ class NotFound(LookupError):
     pass
 
 
+class Conflict(RuntimeError):
+    """The request conflicts with stored state (HTTP 409)."""
+
+
 def canonical_json(doc) -> str:
     return json.dumps(doc, sort_keys=True, separators=(",", ":"), default=str)
 

@@ -1,0 +1,61 @@
+# Reference workload of the freight-booking twin (brief §8.1). Every number is a SYNTHETIC
+# laboratory assumption, editable here; none is a measurement of a real system.
+# Values marked (graph) are replaced by facts from the tenant graph when a scenario is forked.
+model_version: twin-1.0.0
+calibration:
+  status: uncalibrated-synthetic      # no real trace was used; results are exploratory
+  evidence: "none (synthetic defaults)"
+  valid_arrival_rate_rps: [0, 160]    # outside this range the model reports 'outside calibrated range'
+  valid_api_pods: [1, 9]
+api:
+  ready_pods: 4                       # (graph) ready replicas of the booking Deployment
+  concurrency_per_pod: 2              # in-flight requests one pod serves at a time
+  cpu_ms: 30                          # mean application time per request
+  pool_size_per_pod: 8                # (graph) database connections reserved by each pod
+  readiness_delay_s: 30               # from scale-up decision to ready
+  drain_time_s: 0                     # a removed pod finishes in-flight work; it takes no new requests
+  request_timeout_s: 2.0              # a request that waited longer than this for a pod is dropped
+  queue_limit: 2000                   # pending requests before new arrivals are rejected
+  min_replicas: 3                     # (graph) scaling policy bounds
+  max_replicas: 8
+  max_step: 1
+cache:
+  hit_rate: 0.8
+  hit_ms: 4
+  miss_read_ms: 24                    # database read performed on a miss (the soft fallback)
+database:
+  connection_limit: 80                # (graph)
+  reserved_connections: 8             # (graph) admin and replication
+  write_ms: 42                        # mean booking write
+  concurrent_queries: 10               # queries the database serves at once before requests wait
+workers:
+  count: 2                            # (graph)
+  rate_per_worker_rps: 75        # 2 workers → 150 confirmations/s, above the 140 requests/s burst
+  pool_size_per_pod: 4                # (graph)
+confirmation_queue:
+  limit: 20000
+service_time_distribution: gamma         # gamma | exponential | deterministic
+service_time_cv: 0.5                     # coefficient of variation of each service stage (gamma only)
+arrival_process: poisson                 # poisson | deterministic
+retries:
+  max_retries: 0                      # per request; bounded so retries cannot loop
+  probability: 0.0
+  backoff_s: 0.5
+workload:
+  duration_s: 1500
+  warmup_s: 60                        # excluded from summary statistics
+  segments:                           # piecewise-constant demand, requests/s
+    - {start_s: 0, rate_rps: 50}
+    - {start_s: 300, rate_rps: 140}
+    - {start_s: 900, rate_rps: 50}
+slo:
+  accept_p95_ms: 200                  # (graph)
+  confirmation_queue_age_s: 30        # (graph)
+  max_time_outside_fraction: 0.02     # share of 15 s buckets that may exceed the P95 limit before the objective counts as missed
+control:
+  interval_s: 15
+  observation_delay_s: 15
+price_table:
+  version: synthetic-prices-1
+  currency: USD
+  api_pod_hour: 0.048                 # hypothetical rate; not a billed price

@@ -318,3 +318,58 @@ def cq13(db, tenant, *, now):
     return _result({"assessments": rows, "requirements_awaiting_review": awaiting}, view, evidence,
                    "Assessments are records awaiting human review; nothing here is a compliance determination.",
                    ["An assessment without attached evidence is listed with has_evidence=false and result 'unknown'."])
+
+
+@register(14, "What is the estimated effect of a demand burst on queue age and P95 latency?")
+def cq14(db, tenant, *, now, burst_rps=140.0, burst_seconds=600.0, seed=1):
+    from ..twin import config as twin_config
+    from ..twin import scenario
+    from ..twin.des import simulate
+    from ..twin.fluid import run_fluid
+    burst_rps, burst_seconds = float(burst_rps), float(burst_seconds)
+    if not (0 <= burst_rps <= 2000) or not (1 <= burst_seconds <= 3600):
+        raise ValueError("burst_rps must be in [0, 2000] and burst_seconds in [1, 3600]")
+    base, facts = scenario.base_config(db, tenant, {"as_of": now, "known_at": now})
+    quiet = base["workload"]["segments"][0]["rate_rps"]
+    steady = twin_config.apply_overrides(base, {"workload.segments": [{"start_s": 0, "rate_rps": quiet}],
+                                                "workload.duration_s": 300 + burst_seconds + 300})
+    burst = twin_config.apply_overrides(steady, {"workload.segments": [
+        {"start_s": 0, "rate_rps": quiet}, {"start_s": 300, "rate_rps": burst_rps}, {"start_s": 300 + burst_seconds, "rate_rps": quiet}]})
+    runs = {}
+    for name, cfg in (("no_burst", steady), ("burst", burst)):
+        sim, fluid = simulate(cfg, seed=int(seed)), run_fluid(cfg)
+        m = sim["metrics"]
+        runs[name] = {"p95_ms": m["latency_ms"]["p95"], "p50_ms": m["latency_ms"]["p50"], "failed_request_fraction": m["failed_request_fraction"],
+                      "max_confirmation_queue_age_s": m["max_confirmation_queue_age_s"], "time_outside_slo_s": m["time_outside_slo_s"],
+                      "accept_slo_met": m["accept_slo_met"], "confirmation_slo_met": m["confirmation_slo_met"],
+                      "fluid_max_api_backlog": fluid["max_backlog"], "fluid_max_api_wait_s": fluid["max_wait_s"],
+                      "outside_calibrated_range": sim["outside_calibrated_range"], "config_digest": sim["config_digest"]}
+    evidence = sorted({a for f in facts["facts"].values() for a in f["evidence"]})
+    return _result({"ready_pods": base["api"]["ready_pods"], "burst_rps": burst_rps, "burst_seconds": burst_seconds, "seed": int(seed),
+                    "estimate": runs, "graph_inputs": {k: v["value"] for k, v in facts["facts"].items()},
+                    "missing_graph_inputs": facts["missing"], "data_label": "synthetic simulation output (not a measurement)"},
+                   None, evidence,
+                   "One seed of an uncalibrated synthetic model with replicas held fixed; an estimate of direction and size, not a prediction.",
+                   ["Service times, worker rate and cache behaviour are laboratory assumptions (fixtures/twin/reference-workload.yaml).",
+                    "The timeout bounds latency of completed requests: under overload read the failed-request fraction with P95."],
+                   valid_at=facts["valid_at"], known_at=facts["known_at"])
+
+
+@register(15, "Which candidate meets all constraints across the chosen uncertainty scenarios? Return infeasible if none do.")
+def cq15(db, tenant, *, now, scenario_id=None, seeds="1,2"):
+    from ..twin import experiments, plans, scenario
+    if not scenario_id:
+        raise ValueError("scenario_id is required: create a scenario from a snapshot first (POST /v1/scenarios)")
+    try:
+        seed_list = [int(s) for s in str(seeds).split(",")][:5]
+    except ValueError as exc:
+        raise ValueError("seeds must be a comma-separated list of integers") from exc
+    sc = scenario.resolve(db, tenant, scenario_id)
+    history = experiments.demand_history(db, tenant, sc["snapshot"], float(sc["config"]["control"]["interval_s"]))
+    out = plans.compare(sc["config"], history=history["values"], seeds=seed_list, interventions=sc["interventions"])
+    keep = ("decision", "recommendation", "feasible", "rejected", "pareto_frontier", "uncertainty_scenarios", "hard_gates",
+            "no_action_baseline", "infeasibility_report", "seeds", "data_label")
+    evidence = sorted({a for f in sc["graph_inputs"].values() for a in f["evidence"]})
+    return _result({k: out[k] for k in keep if k in out} | {"scenario_id": scenario_id}, None, evidence,
+                   f"{len(seed_list)} seed(s) × {len(out['uncertainty_scenarios'])} scenarios of an uncalibrated synthetic model.",
+                   out["notes"], valid_at=sc["snapshot"]["as_of"], known_at=sc["snapshot"]["known_at"])
