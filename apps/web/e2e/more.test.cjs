@@ -169,7 +169,8 @@ async function walkthrough(viewport, shots) {
       answer = await runQuestion(page, 15);
       await page.getByLabel("Scenario", { exact: true }).selectOption({ index: 1 });
       await page.getByRole("button", { name: "Run this question" }).click();
-      await page.getByText(/Waiting for the server… \d+ s elapsed \(no progress is reported/).waitFor();
+      await page.getByTestId("question-job").waitFor({ timeout: 30000 });
+      assert.match(await page.getByTestId("question-job").innerText(), /Background job\s+x_[a-z0-9]+\s+is (queued|running)\. \d+ s elapsed\./);
       await answer.waitFor({ timeout: 150000 });
       assert.match(await answer.innerText(), /synthetic simulation output \(not a measurement\)/);
       await noHorizontalOverflow(page, "questions CQ15");

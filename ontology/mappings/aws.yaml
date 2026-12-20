@@ -4,9 +4,13 @@ provider: aws
 source: fixture.aws.config
 api: {name: "AWS Config configuration item", version: "configuration item schema (resourceType, resourceId, awsAccountId, awsRegion, configuration, relationships)"}
 status: provisional   # native type strings follow the provider documentation as recalled; re-verify online before any live use (docs/sources.md)
-# doc check 2026-12-20 (docs/sources.md): type strings read in the live supported-types page (AWS Config records no ElastiCache type at all); resourceType, resourceId, resourceName, awsRegion, availabilityZone, configurationItemCaptureTime, configurationItemStatus (incl. both ResourceDeleted values), configuration, supplementaryConfiguration, relationships and tags were read in the API reference. The API names the account member `accountId` and returns `configuration` as a JSON string; `awsAccountId` and an object-valued `configuration` follow the delivered configuration-item file format, which was not verified
+# doc check 2026-12-20 (docs/sources.md): type strings read in the live supported-types page (AWS Config records no ElastiCache type at all). Record keys were read in two documented forms: the API reference (accountId, configuration as a JSON string) and the notification examples (awsAccountId, configuration as an object; relationship entries with resourceId, resourceType, name). Paths inside `configuration` are not verified
 sources: ["https://docs.aws.amazon.com/config/latest/developerguide/config-item-table.html"]
-record: {kind_path: resourceType}
+record:
+  kind_path: resourceType
+  # delivered items (notifications, files) carry awsAccountId and an object `configuration`; the API's ConfigurationItem
+  # carries accountId and `configuration` as a JSON string. Both are accepted and give the same identity.
+  accept: {aliases: {awsAccountId: accountId}, json_fields: [configuration]}
 defaults:
   observed_at: configurationItemCaptureTime
   identity: {native_id: resourceId, partition: "=aws", scope: "{awsAccountId}/{awsRegion}"}

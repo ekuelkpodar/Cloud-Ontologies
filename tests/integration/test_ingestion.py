@@ -172,6 +172,38 @@ def test_unmapped_kind_is_preserved_as_a_typed_unknown(demo):
     assert demo.db.one("SELECT native_kind, seen FROM unmapped_kinds WHERE tenant_id = ?", (A,)) == {"native_kind": "AWS::DynamoDB::Table", "seen": 1}
 
 
+def test_aws_api_form_and_delivered_form_map_to_the_same_resource():
+    """AWS documents two shapes: delivered items (awsAccountId, object configuration) and the API (accountId, JSON string)."""
+    aws = load_packs()["aws"]
+    recording = json.loads((fixtures_dir() / "raw/aws/config-recording.json").read_text())
+    delivered = recording["kinds"]["AWS::EC2::Instance"]["pages"][0]["records"][0]
+    api_form = {k: v for k, v in delivered.items() if k != "awsAccountId"}
+    api_form["accountId"] = delivered["awsAccountId"]
+    api_form["configuration"] = json.dumps(delivered["configuration"])
+    kw = {"tenant_id": A, "source_scope": "s", "default_observed_at": "2026-01-01T08:00:00Z"}
+    assert aws.map(api_form, **kw) == aws.map(delivered, **kw)
+    assert isinstance(api_form["configuration"], str)  # the caller's record is not modified
+    broken = {**api_form, "configuration": "{not json"}
+    subject = aws.map(broken, **kw)[-1]
+    assert subject["identity"] == aws.map(delivered, **kw)[-1]["identity"] and subject["attributes"]["state"] is None
+
+
+def test_a_field_that_should_exist_but_is_missing_is_stored_as_unknown(loader, ids):
+    """`null: unknown` in a pack: the attribute is recorded as an explicit null, not dropped and not guessed."""
+    loader.run(packs=["inventory"], tenants=[A], until=T("08:02"))
+    recording = json.loads((fixtures_dir() / "raw/aws/config-recording.json").read_text())
+    record = dict(recording["kinds"]["AWS::EC2::Instance"]["pages"][0]["records"][0])
+    record["configuration"] = {k: v for k, v in record["configuration"].items() if k != "state"}
+    record["configurationItemCaptureTime"] = T("09:00")
+    envelopes = load_packs()["aws"].map(record, tenant_id=A, source_scope="111111111111/us-east-1", default_observed_at=T("09:00"))
+    assert envelopes[-1]["attributes"]["state"] is None and "instance_type" in envelopes[-1]["attributes"]
+    loader.clock.set(T("09:00"))
+    report = loader.pipeline.ingest(IngestContext(A, "tester"), envelopes)
+    assert report.accepted and not report.quarantined
+    node = GraphView(loader.db, A, T("09:05")).nodes[ids.bastion]
+    assert "state" in node.attrs and node.attrs["state"] is None and node.present
+
+
 def test_oci_kinds_match_in_any_casing_and_keep_one_identity():
     """The OCI docs list type names in lowercase and do not settle the casing of returned values."""
     packs = load_packs()

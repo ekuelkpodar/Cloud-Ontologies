@@ -11,6 +11,7 @@ Unmapped kinds are preserved as typed unknowns (u:UnmappedResource) with no attr
 from __future__ import annotations
 
 import hashlib
+import json
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -110,6 +111,30 @@ class MappingPack:
                  "unsupported_fields": s.get("unsupported", []), "provenance": s.get("provenance", self.doc.get("sources", []))}
                 for k, s in self.kinds.items()]
 
+    def normalize(self, record: dict) -> dict:
+        """Bring documented variants of one record shape to the form the pack's paths read (`record.accept`).
+
+        `aliases` copies a field under its other documented name when the expected one is missing; `json_fields`
+        decodes a field that one API returns as a JSON string. Undecodable text is left as it is, so paths below it
+        simply do not resolve. The input is never modified.
+        """
+        accept = self.doc["record"].get("accept")
+        if not accept:
+            return record
+        out = dict(record)
+        for expected, other in accept.get("aliases", {}).items():
+            if expected not in out and other in out:
+                out[expected] = out[other]
+        for name in accept.get("json_fields", []):
+            if isinstance(out.get(name), str):
+                try:
+                    decoded = json.loads(out[name])
+                except ValueError:
+                    continue
+                if isinstance(decoded, dict):
+                    out[name] = decoded
+        return out
+
     def native_kind(self, record: dict) -> str | None:
         found, value = dig(record, self.kind_path)
         if not found or not isinstance(value, str):
@@ -123,6 +148,7 @@ class MappingPack:
 
     def map(self, record: dict, *, tenant_id: str, source_scope: str, default_observed_at: str) -> list[dict]:
         """Map one provider-shaped record to normalized envelopes (subject first, then derived scopes)."""
+        record = self.normalize(record)
         kind = self.native_kind(record)
         if kind is None:
             raise ValueError("record has no native kind")
@@ -160,7 +186,7 @@ class MappingPack:
             ok, value = dig(record, a["path"])
             if not ok or value is None:
                 # null semantics: 'absent' = field does not apply, omit; 'unknown' = should exist, record explicitly
-                if a.get("null", "absent") == "unknown":
+                if a.get("null", a.get(None, "absent")) == "unknown":  # YAML reads an unquoted `null` key as None
                     attributes[name] = None
                 continue
             attributes[name] = apply_transform(value, a.get("transform"))
