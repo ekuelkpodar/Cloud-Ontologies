@@ -1,0 +1,41 @@
+# IMPLEMENTED BUT UNVERIFIED — this file has never been run (no Docker daemon in the authoring workspace).
+# Isolated local profile: synthetic fixtures only, no cloud credentials, no kubeconfig, nothing mounted from the host
+# except the read-only policy bundle. The internal network has no route out; only the API is published, on loopback.
+#
+#   docker compose -f deploy/compose.yaml up --build
+#
+# Demo bearer tokens are NOT authentication. Do not publish this beyond 127.0.0.1.
+name: ucio-local
+services:
+  api:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    environment:
+      ACI_AUTH: demo
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [internal, edge]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes: [api-data:/data]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  opa:
+    image: openpolicyagent/opa:1.4.2-static
+    command: ["run", "--server", "--addr", "0.0.0.0:8181", "/policies/replica_change.rego"]
+    volumes: ["../policies:/policies:ro"]
+    networks: [internal]
+    read_only: true
+    cap_drop: [ALL]
+  postgres:
+    profiles: ["postgres"]          # only for the PostgreSQL test lane
+    image: postgres:16
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust   # internal network only, synthetic data only
+      POSTGRES_DB: ucio
+    networks: [internal]
+    volumes: [pg-data:/var/lib/postgresql/data]
+networks:
+  internal: { internal: true }
+  edge: {}
+volumes:
+  api-data: {}
+  pg-data: {}

@@ -1,0 +1,8 @@
+# UNVERIFIED — never applied.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ucio-lab
+  labels:
+    ucio.example/lab: "true"
+    pod-security.kubernetes.io/enforce: restricted

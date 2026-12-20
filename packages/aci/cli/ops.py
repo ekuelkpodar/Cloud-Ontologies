@@ -466,7 +466,20 @@ def exporter(db, loader, tenant) -> dict:
     return files
 
 
+def cmd_integrations(args) -> int:
+    from ..integrations import matrix
+    if args.markdown:
+        print(matrix.as_markdown())
+        return 0
+    print(_table([[r["integration"], r["status"], r["capability"][:90]] for r in matrix.matrix()], ["integration", "status", "capability"]))
+    print("\nno external system is contacted by any row; see docs/integrations/status.md")
+    return 0
+
+
 def register(sub, common) -> None:
+    p = sub.add_parser("integrations", parents=[common], help="capability matrix of the optional integrations")
+    p.add_argument("--markdown", action="store_true")
+    p.set_defaults(fn=cmd_integrations)
     p = sub.add_parser("forecast", parents=[common], help="baseline demand forecast, or --evaluate for rolling-origin scores")
     p.add_argument("--horizon", type=int, default=900, choices=[300, 900, 3600])
     p.add_argument("--evaluate", action="store_true")

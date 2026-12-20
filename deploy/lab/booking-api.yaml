@@ -1,0 +1,20 @@
+# UNVERIFIED — never applied. A pause container stands in for the workload; it serves nothing.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking-api
+  namespace: ucio-lab
+  labels: { app: booking-api, ucio.example/lab: "true" }
+spec:
+  replicas: 4
+  selector: { matchLabels: { app: booking-api } }
+  template:
+    metadata: { labels: { app: booking-api } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 65535, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+          resources: { requests: { cpu: 10m, memory: 8Mi }, limits: { cpu: 10m, memory: 8Mi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }

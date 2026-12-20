@@ -237,3 +237,10 @@ def test_other_tenant_sees_none_of_it(app, sc):
         assert out.status_code in (404, 409), (path, out.status_code, out.text)
         assert "demo-freight" not in out.text and sc["scenario_id"] not in out.text.replace(path, "")
     assert out.status_code != 200
+
+
+def test_integration_matrix_endpoint(api):
+    r = api.get("/v1/integrations", headers=auth())
+    assert r.status_code == 200 and len(r.json()["rows"]) >= 10
+    assert {row["status"] for row in r.json()["rows"]} <= set(r.json()["statuses"])
+    assert api.get("/v1/integrations").status_code == 401

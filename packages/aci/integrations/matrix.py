@@ -1,0 +1,63 @@
+"""Capability matrix: what each optional integration does today, with an honest status label.
+
+Statuses: tested locally · fixture-tested · implemented but unverified · blocked · planned.
+"""
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+
+from . import unde
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _opa() -> str | None:
+    local = ROOT / ".tools" / "opa"
+    return str(local) if local.exists() else shutil.which("opa")
+
+
+def matrix() -> list[dict]:
+    caps = unde.validate_capabilities()
+    opa = _opa()
+    return [
+        {"integration": "Local policy engine", "capability": "replica-change decisions, fail closed", "status": "tested locally",
+         "live_contact": False, "evidence": "tests/integration/test_governance.py"},
+        {"integration": "Open Policy Agent", "capability": "same decisions from policies/replica_change.rego over loopback HTTP",
+         "status": "tested locally" if opa else "blocked", "live_contact": False,
+         "evidence": "tests/integration/test_opa.py" + ("" if opa else " (skipped: run scripts/get-opa.sh)")},
+        {"integration": "AEGIS-T2A", "capability": "build decision request, interpret ALLOW / AWAIT_APPROVAL / DENY; never dispatches",
+         "status": "implemented but unverified", "live_contact": False,
+         "evidence": "tests/contract/test_integrations.py (shape only; no AEGIS service was run)",
+         "blocker": "installed revision decides once per intent and cannot bind a decision to a plan digest and state version"},
+        {"integration": "Network Dynamics Engine", "capability": "export_snapshot, validate_capabilities, run_experiment (M/M/1, Erlang-B), import_results",
+         "status": "tested locally" if caps["installed"] else "fixture-tested", "live_contact": False,
+         "evidence": "tests/contract/test_integrations.py" + ("" if caps["installed"] else " (unde not installed: local analytic reference only, labelled as such)"),
+         "blocker": None if caps["installed"] else "upstream has no licence, so it is neither vendored nor installed"},
+        {"integration": "Autonomous-Cyber-Defense", "capability": "export cloud-ontology-resources 0.1 envelope (opaque references only)",
+         "status": "fixture-tested", "live_contact": False, "evidence": "tests/contract/test_integrations.py",
+         "blocker": "contract is a proposal in the sibling repository; its validator needs a live PostgreSQL and was not run"},
+        {"integration": "Sector extension", "capability": "freight example module layered on the core vocabulary", "status": "tested locally",
+         "live_contact": False, "evidence": "tests/semantic"},
+        {"integration": "PostgreSQL store", "capability": "event/assertion store with the same migrations as SQLite",
+         "status": "tested locally", "live_contact": False,
+         "evidence": "ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start) pytest -m postgres (3 store tests, local throwaway server; "
+                     "scenario and governance tables are exercised on SQLite only)"},
+        {"integration": "Neo4j projection", "capability": "rebuildable graph projection via outbox", "status": "planned", "live_contact": False,
+         "evidence": "none", "blocker": "no Neo4j available offline; the in-process read model is the only projection"},
+        {"integration": "Compose profile", "capability": "API + PostgreSQL + OPA on an internal network", "status": "implemented but unverified",
+         "live_contact": False, "evidence": "deploy/compose.yaml (no Docker daemon here)", "blocker": "no container runtime in the build workspace"},
+        {"integration": "Kubernetes lab (kind)", "capability": "namespaced lab manifests and a default-deny network policy", "status": "implemented but unverified",
+         "live_contact": False, "evidence": "deploy/lab/ (never applied)", "blocker": "lab modes are refused by the service; no cluster is authorized"},
+        {"integration": "Live provider collection (AWS Config, Kubernetes, Azure, GCP, OCI)", "capability": "read-only collectors behind explicit opt-in profiles",
+         "status": "fixture-tested", "live_contact": False, "evidence": "tests/integration (recorded pagination, throttling, access-denied fixtures)",
+         "blocker": "no credentials are assumed; live reads were never attempted"},
+        {"integration": "External language model", "capability": "none — explanations are deterministic templates over typed capabilities",
+         "status": "planned", "live_contact": False, "evidence": "packages/aci/agent", "blocker": "infrastructure data is never sent to an external model by default"},
+    ]
+
+
+def as_markdown() -> str:
+    rows = ["| Integration | Capability | Status | Evidence | Blocker |", "|---|---|---|---|---|"]
+    rows += [f"| {r['integration']} | {r['capability']} | **{r['status']}** | {r['evidence']} | {r.get('blocker') or ''} |" for r in matrix()]
+    return "\n".join(rows)

@@ -268,6 +268,13 @@ def extend(app, state, Who, Problem):   # noqa: N803 — names follow app.py
         """Change the isolated synthetic environment (fault, competing controller, new deployment). Simulated mode only."""
         return guarded(lambda: gov.inject(state.db, who, target_uid, fault=body.fault, controllers=body.controllers, redeploy=body.redeploy))
 
+    # ---------------------------------------------------------------------- integrations
+    @app.get("/v1/integrations", tags=["integrations"])
+    def integration_matrix(who: Who):
+        """Capability matrix of optional integrations with honest status labels. Nothing external is contacted."""
+        from ..integrations import matrix
+        return {"statuses": ["tested locally", "fixture-tested", "implemented but unverified", "blocked", "planned"], "rows": matrix.matrix()}
+
     # ---------------------------------------------------------------------- capabilities
     @app.get("/v1/capabilities", tags=["agent"])
     def capability_list(who: Who):

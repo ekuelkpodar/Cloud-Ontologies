@@ -61,3 +61,10 @@ def test_full_demonstration(tmp_path, capsys):
     names = set(manifest["files"])
     assert any(n.startswith("experiments/") for n in names) and any(n.startswith("decisions/") for n in names) and "metrics/series.json" in names
     assert (tmp_path / "demo/demo-transcript.txt").read_text().count("=== Step") == 8
+
+
+def test_integration_matrix_command(data, capsys):
+    code, out = run(capsys, "integrations", "--data-dir", data)
+    assert code == 0 and "AEGIS-T2A" in out and "implemented but unverified" in out
+    code, out = run(capsys, "integrations", "--data-dir", data, "--markdown")
+    assert code == 0 and out.startswith("| Integration |")
