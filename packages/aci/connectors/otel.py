@@ -10,6 +10,7 @@ unresolved and are counted.
 from __future__ import annotations
 
 import hashlib
+from typing import Any
 
 from ucio.temporal import norm_ts, parse_ts
 
@@ -25,7 +26,7 @@ def map_spans(doc: dict, *, tenant_id: str) -> tuple[list[dict], dict]:
     seconds = (parse_ts(end) - parse_ts(start)).total_seconds()
     resolution = doc.get("resolution", {})
     pairs: dict[tuple[str, str], dict] = {}
-    stats = {"spans": 0, "client_spans": 0, "unresolved_peer_spans": 0, "unresolved_peers": {}, "outside_window": 0}
+    stats: dict[str, Any] = {"spans": 0, "client_spans": 0, "unresolved_peer_spans": 0, "unresolved_peers": {}, "outside_window": 0}
     for span in doc.get("spans", []):
         stats["spans"] += 1
         if span.get("kind") != "CLIENT":

@@ -66,5 +66,5 @@ opa:              ## download the pinned OPA binary into .tools/ (optional; enab
 docs:             ## regenerate derived documentation (coverage, competency answers, API examples, integration status)
 	$(PY) scripts/build_docs.py
 
-ci: lint validate test
+ci: lint typecheck validate test
 	$(PY) scripts/build_docs.py --check

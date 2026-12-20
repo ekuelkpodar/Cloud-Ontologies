@@ -27,10 +27,10 @@ Read this before relying on anything in the repository.
 
 ## Known gaps
 
-- Identity alias/merge decisions are recorded but not applied in views.
+- Identity merges are applied in the point-in-time view and in resource detail (reversible, history untouched); alias decisions are recorded only. The RDF slice and the stored projection do not apply merges.
 - Remote projections (Neo4j, external RDF store) and the outbox consumer for them are not implemented; the in-process
   read model is the only projection.
-- PostgreSQL: the store contract lane passes (3 tests); scenario, experiment and governance tables are exercised on SQLite only.
+- PostgreSQL: the store, scenario, governance and identity-merge suites pass on a local throwaway server (43 tests); the API, CLI and experiment runner are exercised on SQLite only.
 - The tree forecasting model is never trained on the demo data (two seasons of history; eight are required).
 - The receding-horizon controller missed the objective in one of five seeds in an earlier run with a different
   seed set; it passes 5/5 in the committed report. Treat its margin as thin.
@@ -38,12 +38,12 @@ Read this before relying on anything in the repository.
 - Only one operation (`set_replicas`) and one target type exist in governance.
 - A proposal made in `advise` mode still carries `plan.mode: "simulated"` in its document (it stops at `evaluated`).
 - Simulated targets appear only after the first execution, so fault injection has no target before then.
-- `mypy` reports 140 errors across 25 files; type checking is not part of the CI gate.
-- The AEGIS adapter was never exchanged with a running AEGIS; the Network Dynamics Engine is not installed, so its
-  cross-checks return the local analytic reference, labelled as such; the defense export contract is an unconfirmed proposal.
+- The AEGIS adapter was never exchanged with a running AEGIS; the Network Dynamics Engine is not a dependency (no licence): the opt-in
+  `scripts/unde-crosscheck.sh` passed against version 0.1.0, while the default suite uses the labelled local reference; the defense export contract is an unconfirmed proposal.
 - `deploy/` (Dockerfile, Compose, kind manifests) was never built, run or applied.
 - Provider type strings and API shapes were written from recall and are marked `provisional` (`docs/sources.md`).
 - Extension-depth ontology modules (10 of 30) have one meaningful class, relation, example and question each, no more.
-- Web client: forecast evaluation, CQ14–17 and the capability endpoints are not surfaced; the experiment list needs a
-  manual refresh; kill switch, resume and cancel are implemented but not covered by browser tests.
-- `/v1/docs` needs a CDN for Swagger UI assets. See `docs/threat-model.md` for security weaknesses.
+- Web client: browser tests assert 6 of the 18 questions (2, 5, 14, 15, 16, 18); resume, the agent identity and the
+  merged-record notice have no browser coverage; the typed capability endpoints are not surfaced.
+- CQ15 over the API is a synchronous request of about 30 s with no progress; CQ14 and CQ17 report their time scope at the top level.
+- See `docs/threat-model.md` for security weaknesses.

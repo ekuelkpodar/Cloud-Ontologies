@@ -39,7 +39,10 @@ export const getDiff = (from: T.TimePoint, to: T.TimePoint) =>
   request<T.Diff>("/v1/snapshots/diff", { params: { from_valid: from.valid_at, from_known: from.known_at, to_valid: to.valid_at, to_known: to.known_at } });
 
 export const getQuality = () => request<T.Quality>("/v1/quality");
-export const getQuestion = <A,>(n: number) => request<T.QuestionAnswer<A>>(`/v1/questions/${n}`);
+export const getQuestion = <A,>(n: number, params?: Record<string, string | number | null | undefined>) =>
+  request<T.QuestionAnswer<A>>(`/v1/questions/${n}`, { params });
+export const listQuestions = () => request<{ items: { id: number; question: string }[] }>("/v1/questions");
+export const listIntegrations = () => request<T.Integrations>("/v1/integrations");
 
 // ---------------------------------------------------------------- phase 2: twin, simulation, governance
 

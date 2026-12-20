@@ -39,11 +39,13 @@ export interface Forecast {
   recent_observations?: { step_s: number; ends_at: string; values: number[] };
   note?: string;
 }
+export interface ForecastScore { wape: number | null; defined?: boolean; mae: number | null; bias: number | null; n: number }
 export interface ForecastEvaluation {
-  status?: string; reason?: string; model_revision?: string; points?: number;
-  horizons?: { horizon_s: number; selected: string; selected_on: string; label: string;
-    models: { model: string; test: { wape: number; mae: number; bias: number; n: number }; interval: { nominal: number; test_coverage: number } }[] }[];
-  tree_model?: { trained: boolean; reason: string };
+  status?: string; reason?: string; model_revision?: string; points?: number; step_s?: number; period_steps?: number; missing_points?: number;
+  windows?: Record<string, [number, number]>; note?: string; origin?: string; series_id?: string;
+  horizons?: { horizon_s: number; selected: string | null; selected_on?: string; strongest_on_test?: string | null; label?: string;
+    models: { model: string; validation?: ForecastScore; test?: ForecastScore; interval?: { nominal: number; test_coverage: number | null; n?: number } }[] }[];
+  tree_model?: { model?: string; trained: boolean; status?: string; reason?: string };
 }
 
 export type JobStatus = "queued" | "running" | "succeeded" | "failed" | "canceled" | "timed_out";

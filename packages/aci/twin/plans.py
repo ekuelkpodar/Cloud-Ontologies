@@ -9,6 +9,7 @@ Only a replica change can ever become an executable proposal; cache and pool alt
 from __future__ import annotations
 
 import statistics
+from typing import Any
 
 from . import config as cfg
 from .des import simulate
@@ -22,7 +23,7 @@ PLAN_WEIGHT_UNITS = {
     "uncertainty": "(worst-scenario P95 − nominal P95) ÷ the P95 objective",
 }
 SENSITIVITY = {"cost-heavy": {"compute": 3.0}, "latency-heavy": {"latency": 6.0}, "churn-averse": {"churn": 2.0}}
-UNCERTAINTY = [
+UNCERTAINTY: list[dict[str, Any]] = [
     {"name": "nominal", "overrides": {}, "demand_factor": 1.0},
     {"name": "demand +10%", "overrides": {}, "demand_factor": 1.1},
     {"name": "cache hit rate 0.6", "overrides": {"cache.hit_rate": 0.6}, "demand_factor": 1.0},

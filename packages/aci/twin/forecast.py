@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 import random
+from typing import Any
 
 MODEL_REVISION = "forecast-1.0.0"
 HORIZONS_S = (300, 900, 3600)
@@ -134,13 +135,13 @@ def evaluate(values: list, *, step_s: float, period_s: float = 3600.0, horizons_
     """
     n, period = len(values), int(round(period_s / step_s))
     train_end, val_end = int(n * train_fraction), int(n * (train_fraction + validation_fraction))
-    out = {"model_revision": MODEL_REVISION, "points": n, "step_s": step_s, "period_steps": period, "lag_steps": lag_steps,
+    out: dict[str, Any] = {"model_revision": MODEL_REVISION, "points": n, "step_s": step_s, "period_steps": period, "lag_steps": lag_steps,
            "windows": {"train": [0, train_end], "validation": [train_end, val_end], "test": [val_end, n]},
            "missing_points": sum(1 for v in values if v is None), "horizons": [], "tree_model": tree_model_status(n, period),
            "note": "Forecast accuracy says nothing about the effect of an intervention."}
     for horizon_s in horizons_s:
         h = int(round(horizon_s / step_s))
-        entry = {"horizon_s": horizon_s, "horizon_steps": h, "models": []}
+        entry: dict[str, Any] = {"horizon_s": horizon_s, "horizon_steps": h, "models": []}
 
         def roll(model, start, end, h=h):
             actual, pred = [], []

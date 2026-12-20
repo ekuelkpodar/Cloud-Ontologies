@@ -7,6 +7,13 @@ import { toProblem } from "./useAsync";
 export const TERMINAL: JobStatus[] = ["succeeded", "failed", "canceled", "timed_out"];
 export const isTerminal = (status: JobStatus) => TERMINAL.includes(status);
 
+/** Listeners told whenever a watched job is first seen or changes status (the lab's experiment list re-reads itself on this). */
+const listeners = new Set<() => void>();
+export function onJobChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
 export interface JobState<R> {
   job: Job<R> | undefined;
   problem: ProblemBody | undefined;
@@ -34,6 +41,7 @@ export function useJob<R>(experimentId: string | null, scopeKey: string, withSer
     if (!experimentId) return;
     let timer = 0;
     const started = Date.now();
+    let lastStatus: JobStatus | null = null;
     const poll = async () => {
       try {
         let next = await getExperiment<R>(experimentId, false);
@@ -41,6 +49,10 @@ export function useJob<R>(experimentId: string | null, scopeKey: string, withSer
         if (isTerminal(next.status) && withSeries && next.status === "succeeded") {
           next = await getExperiment<R>(experimentId, true);
           if (generation.current !== mine) return;
+        }
+        if (next.status !== lastStatus) {
+          lastStatus = next.status;
+          listeners.forEach((l) => l());
         }
         setJob(next);
         setWatched(Math.round((Date.now() - started) / 1000));

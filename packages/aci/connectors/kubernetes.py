@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import hashlib
+from typing import Any
 
 from ucio.temporal import norm_ts
 
@@ -54,7 +55,7 @@ def map_objects(objects: list[dict], *, tenant_id: str, cluster_uid: str, cluste
                 cluster_version: str | None = None) -> tuple[list[dict], dict]:
     """Return (envelopes, stats). Objects of kinds outside the allowlist are counted, not ingested."""
     observed_at = norm_ts(observed_at)
-    stats = {"skipped_kinds": {}, "refused_secrets": 0, "unresolved_owner": 0, "unresolved_scale_target": 0}
+    stats: dict[str, Any] = {"skipped_kinds": {}, "refused_secrets": 0, "unresolved_owner": 0, "unresolved_scale_target": 0}
     scope = f"cluster/{cluster_uid}"
     by_uid = {o["metadata"]["uid"]: o for o in objects if o.get("metadata", {}).get("uid")}
     namespaces = {o["metadata"]["name"]: o["metadata"]["uid"] for o in objects if _kind_key(o) == "v1/Namespace"}
@@ -72,7 +73,7 @@ def map_objects(objects: list[dict], *, tenant_id: str, cluster_uid: str, cluste
 
     out = [envelope("kubernetes/Cluster", cluster_uid, "Cluster", {"name": cluster_name, "version": cluster_version}, [])]
     for obj in objects:
-        key = (obj.get("apiVersion"), obj.get("kind"))
+        key: tuple[Any, Any] = (obj.get("apiVersion"), obj.get("kind"))
         if obj.get("kind") == "Secret":
             stats["refused_secrets"] += 1
             continue

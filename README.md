@@ -44,7 +44,7 @@ The ontology toolkit works alone — no application, simulator or dashboard need
 | Decisions | Baseline forecasts with rolling-origin evaluation, four controllers, bounded plan comparison with infeasibility reporting | tested locally (synthetic) |
 | Governance | Proposal lifecycle, fail-closed policy (local engine and real OPA), independent approval, simulated executor, verification, compensation, safe halt, audit | tested locally (simulated only) |
 | API / CLI | FastAPI under `/v1`, `aci` and `ucio` commands | tested locally |
-| Web client | React + Cytoscape: dependency map, history, twin studio, simulation lab, governance | tested locally (4 browser tests) |
+| Web client | React + Cytoscape: dependency map, history, questions, twin studio, simulation lab, governance, integrations | tested locally (6 browser tests) |
 | Integrations | AEGIS-T2A, Network Dynamics Engine, Autonomous-Cyber-Defense adapters; Compose and kind manifests | proposal-only / fixture-tested / unverified — `docs/integrations/status.md` |
 
 ## Where things are

@@ -8,6 +8,7 @@ Every step reloads state and re-evaluates policy; a denial leaves the executor c
 from __future__ import annotations
 
 import json
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -99,7 +100,9 @@ class SimulatedExecutor:
         if self.fail_acknowledgement:
             self.fail_acknowledgement = False
             raise TimeoutError("acknowledgement lost")
-        return target_state(self.db, tenant, target_uid)
+        applied = target_state(self.db, tenant, target_uid)
+        assert applied is not None   # the row was just compared-and-set above
+        return applied
 
 
 # ------------------------------------------------------------------------------------- settings
@@ -187,7 +190,9 @@ def inject(db: Database, who: Principal, target_uid: str, *, fault: dict | None 
     if redeploy:
         db.execute("UPDATE sim_targets SET resource_version = resource_version + 1, generation = generation + 1, last_change_id = ? "
                    "WHERE tenant_id = ? AND target_uid = ?", ("external-deployment", who.tenant_id, target_uid))
-    return target_state(db, who.tenant_id, target_uid)
+    updated = target_state(db, who.tenant_id, target_uid)
+    assert updated is not None   # existence was checked above; nothing here deletes the target
+    return updated
 
 
 # ------------------------------------------------------------------------------------ helpers
@@ -225,7 +230,7 @@ def _seconds(a: str, b: str) -> float:
 
 def _evidence(db: Database, tenant: str, plan: dict, now: str) -> dict:
     """Reload what the proposal rests on. Nothing is trusted from the request."""
-    out = {"experiment_ok": False, "sources_complete": False, "snapshot_age_seconds": float("inf"), "metric_age_seconds": None, "notes": []}
+    out: dict[str, Any] = {"experiment_ok": False, "sources_complete": False, "snapshot_age_seconds": float("inf"), "metric_age_seconds": None, "notes": []}
     try:
         sc = scenario.resolve(db, tenant, plan["scenario_id"])
         exp = experiments.get(db, tenant, plan["experiment_id"], include_series=False)
@@ -519,12 +524,17 @@ class Governance:
         db, tenant, plan = self.db, row["tenant_id"], row["plan"]
         state = target_state(db, tenant, plan["target_uid"])
         ev = _evidence(db, tenant, plan, now)
-        if state is None or "config" not in ev or ev["metric_age_seconds"] is None:
+        demand = None
+        for series in metric_store.freshness(db, tenant, now):      # freshest point over every demand series of the tenant
+            if series["name"] != experiments.DEMAND_SERIES:
+                continue
+            point = db.one("SELECT value, ts FROM metric_points WHERE tenant_id = ? AND series_id = ? ORDER BY ts DESC LIMIT 1",
+                           (tenant, series["series_id"]))
+            if point is not None and (demand is None or point["ts"] > demand["ts"]):
+                demand = point
+        if state is None or "config" not in ev or ev["metric_age_seconds"] is None or demand is None:
             verification = {"status": "unknown", "passed": False, "reason": "no evidence to verify against"}
         else:
-            booking_series = [s for s in metric_store.freshness(db, tenant, now) if s["name"] == experiments.DEMAND_SERIES][0]
-            demand = db.one("SELECT value, ts FROM metric_points WHERE tenant_id = ? AND series_id = ? ORDER BY ts DESC LIMIT 1",
-                            (tenant, booking_series["series_id"]))
             window = float(plan["verification"]["window_seconds"])
             config = twin_config.apply_overrides(ev["config"], {
                 "api.ready_pods": state["replicas"], "workload.duration_s": window + 30.0, "workload.warmup_s": 30.0,

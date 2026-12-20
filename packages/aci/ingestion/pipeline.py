@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from typing import Any
 
 from pydantic import ValidationError
 
@@ -277,7 +278,7 @@ class Pipeline:
             return keys
         if env.operation == "upsert":
             self._ensure_resource(ctx, env, subject_id, canonical, seq)
-            base = dict(tenant_id=tenant, subject_id=subject_id, valid_from=env.observed_at, valid_to=env.valid_to,
+            base: dict[str, Any] = dict(tenant_id=tenant, subject_id=subject_id, valid_from=env.observed_at, valid_to=env.valid_to,
                         evidence_kind=kind, origin=origin, source=env.source)
             result = self.history.put(Claim(kind="group" if canonical in ("DependencyGroup", "RedundancyGroup") else "state",
                                             predicate="state", value={"class": canonical, **env.attributes}, **base),
@@ -369,6 +370,12 @@ class Pipeline:
         for rid in (subject_id, other_id):
             if rid and self.db.one("SELECT 1 AS x FROM resources WHERE tenant_id = ? AND resource_id = ?", (ctx.tenant_id, rid)) is None:
                 raise ValueError("identity decisions can only reference resources of the authenticated tenant")
+        if decision == "merge" and (not other_id or other_id == subject_id):
+            raise ValueError("a merge needs two different resources: subject_id survives and absorbs other_id")
+        if decision == "reverse":
+            target = self.db.one("SELECT decision FROM identity_decisions WHERE tenant_id = ? AND id = ?", (ctx.tenant_id, reverses))
+            if target is None or target["decision"] == "reverse":
+                raise ValueError("a reversal must name an alias or merge decision of the authenticated tenant")
         now = self.clock.now()
         return self.db.insert("identity_decisions", {
             "tenant_id": ctx.tenant_id, "decision": decision, "subject_id": subject_id, "other_id": other_id,

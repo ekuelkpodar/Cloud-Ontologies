@@ -6,7 +6,7 @@ No endpoint executes caller-supplied SQL, SPARQL updates, file paths or URLs."""
 import time
 import uuid
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -80,8 +80,10 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         state.loader.run()
     app = FastAPI(title="Applied Insight Autonomous Cloud Intelligence Platform — UCIO API", version=UCIO_VERSION,
                   description="Offline, synthetic-data release. No endpoint contacts a cloud provider or cluster.",
-                  docs_url="/v1/docs", openapi_url="/v1/openapi.json", redoc_url=None)
+                  docs_url=None, openapi_url="/v1/openapi.json", redoc_url=None)
     app.state.aci = state
+    from .docs_page import docs_page
+    app.add_api_route("/v1/docs", docs_page, include_in_schema=False)   # self-contained page: no CDN, works offline
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):
@@ -274,7 +276,7 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
                  scenario_id: Annotated[str | None, Query(max_length=80)] = None, decision_id: Annotated[str | None, Query(max_length=80)] = None,
                  seeds: Annotated[str | None, Query(max_length=40, pattern=r"^[0-9,]+$")] = None,
                  burst_rps: Annotated[float | None, Query(ge=0, le=2000)] = None, burst_seconds: Annotated[float | None, Query(ge=1, le=3600)] = None):
-        params = {}
+        params: dict[str, Any] = {}
         if number in (1, 2, 4):
             params = {"valid_at": valid_at, "known_at": known_at}
         elif number == 3 and at:

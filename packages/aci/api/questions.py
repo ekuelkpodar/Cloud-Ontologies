@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from decimal import Decimal
+from typing import Any
 
 from ucio.query import packaged_query, select
 from ucio.temporal import add_seconds, norm_ts
@@ -58,7 +59,7 @@ def _service(db: Database, tenant: str, service_id: str | None) -> str:
 def cq1(db, tenant, *, now, valid_at=None, known_at=None):
     view = GraphView(db, tenant, valid_at or now, known_at or now)
     vms = [n for n in view.nodes.values() if n.cls == "VirtualMachine" and n.present]
-    rows = [{"id": n.id, "provider": n.provider, "label": n.label, "native_kind": n.native_kind, "offering": n.attrs.get("offering")}
+    rows: list[dict[str, Any]] = [{"id": n.id, "provider": n.provider, "label": n.label, "native_kind": n.native_kind, "offering": n.attrs.get("offering")}
             for n in sorted(vms, key=lambda n: (n.provider, n.id))]
     return _result({"count": len(rows), "by_provider": {p: sum(1 for r in rows if r["provider"] == p) for p in sorted({r["provider"] for r in rows})},
                     "virtual_machines": rows}, view, [s["assertion_id"] for n in vms for s in n.sources],

@@ -21,8 +21,8 @@ RIVAL = DEMO_PRINCIPALS["demo-rival-operator"]
 
 
 class World:
-    def __init__(self, engine=None, simulated=True):
-        self.loader = FixtureLoader(open_database())
+    def __init__(self, engine=None, simulated=True, db=None):
+        self.loader = FixtureLoader(db or open_database())
         self.loader.run()
         self.db, self.clock = self.loader.db, self.loader.clock
         self.gov = gov.Governance(self.db, self.clock, engine=engine)
@@ -515,3 +515,19 @@ def test_cq16_and_cq17(w):
     assert out["answer"]["reproducible"] is True and all(out["answer"]["checks"].values()), out["answer"]
     with pytest.raises(service.NotFound):
         questions.answer(w.db, "demo-rival", 17, now=w.clock.now(), decision_id=ok["proposal_id"])
+
+
+def test_verification_halts_when_the_demand_series_loses_its_points(w):
+    """If demand evidence disappears between dispatch and verification the outcome is unknown: halted, never a pass, no crash."""
+    p = w.propose()
+    p = w.gov.review(APPROVER, p["proposal_id"], decision="approve", digest=p["digest"])
+    apply = w.gov.executor.set_replicas
+
+    def apply_then_lose_metrics(*args, **kw):
+        out = apply(*args, **kw)
+        w.db.execute("DELETE FROM metric_points WHERE tenant_id = ?", (A,))
+        return out
+
+    w.gov.executor.set_replicas = apply_then_lose_metrics
+    done = w.gov.execute(OPERATOR, p["proposal_id"], idempotency_key="exec-lost")
+    assert done["state"] == "halted" and done["verification"]["status"] == "unknown" and done["verification"]["passed"] is False

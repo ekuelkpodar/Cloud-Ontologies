@@ -34,8 +34,6 @@ use would need this redone.
 - Demo tokens are static strings. Anyone who can reach the port can act as any demo principal.
 - `GET /v1/assertions/{id}` and evidence bundles show native provider ids and the caller's own tenant id to that
   tenant's users. Fine locally; review before sharing bundles outside a tenant.
-- `/v1/docs` loads Swagger UI assets from a public CDN, so that one page is not offline and reveals the visit to the CDN.
-  `/v1/openapi.json` is local.
 - No rate limiting, no TLS, no audit of read access. SQLite file permissions are whatever the user's umask gives.
 - Timing side channels between tenants are not measured.
 - Web client dev tooling has two published advisories in the Vite/esbuild development server (not part of the built

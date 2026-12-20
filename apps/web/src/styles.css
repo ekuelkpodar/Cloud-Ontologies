@@ -222,3 +222,19 @@ ul.inline { list-style: none; padding: 0; margin: 0; display: flex; gap: 10px; f
 .checkline { font-weight: 400; font-size: 1em; display: block; }
 .checkline input { min-height: 0; margin-right: 6px; }
 @media (max-width: 700px) { .inline-form > div, .inline-form input:not([type="checkbox"]), .inline-form select { width: 100%; } }
+
+/* generic data view (competency-question answers) */
+.dv { margin: 0; }
+.dv-row { display: grid; grid-template-columns: minmax(120px, 220px) minmax(0, 1fr); gap: 4px 12px; padding: 3px 0; }
+.dv-row > dt { color: var(--muted); overflow-wrap: anywhere; }
+.dv-row > dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.dv-row.dv-block { display: block; }
+.dv-row.dv-block > dt { font-weight: 600; color: var(--text); margin-top: 6px; }
+.dv-row.dv-block > dd { padding-left: 12px; border-left: 2px solid var(--line); margin-top: 2px; }
+.dv-list { margin: 0; padding-left: 18px; }
+ul.plain.dv-list { padding-left: 0; }
+.raw-json { max-height: 420px; overflow: auto; background: var(--bg); border: 1px solid var(--line); padding: 8px; font-size: 0.85em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.question-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.question-list button { width: 100%; text-align: left; white-space: normal; height: auto; }
+.question-list button[aria-current="true"] { border-color: var(--accent); font-weight: 600; }
+@media (max-width: 700px) { .dv-row { grid-template-columns: 1fr; gap: 0; } }

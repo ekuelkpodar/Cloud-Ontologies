@@ -244,3 +244,12 @@ def test_integration_matrix_endpoint(api):
     assert r.status_code == 200 and len(r.json()["rows"]) >= 10
     assert {row["status"] for row in r.json()["rows"]} <= set(r.json()["statuses"])
     assert api.get("/v1/integrations").status_code == 401
+
+
+def test_api_reference_page_is_self_contained(api):
+    r = api.get("/v1/docs")
+    assert r.status_code == 200 and "text/html" in r.headers["content-type"]
+    import re
+    hosts = set(re.findall(r"""(?:src|href)=["'](https?://[^"']+)""", r.text))
+    assert hosts == set() and "cdn" not in r.text.lower() and "default-src 'self'" in r.headers["content-security-policy"]
+    assert "/v1/docs" not in api.get("/v1/openapi.json").json()["paths"]

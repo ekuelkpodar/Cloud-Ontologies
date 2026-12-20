@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from typing import Any
 
 ADAPTER_VERSION = "unde-adapter-0.1"
 INSPECTED_UNDE = {"package": "unde", "version": "0.1.0", "commit": "1588dfdc84063fc3b31226ce82ebac772f381cec"}
@@ -44,7 +45,8 @@ def export_snapshot(view, predicate: str = "dependsOn") -> dict:
     """
     ids = sorted(view.nodes)
     index = {rid: i for i, rid in enumerate(ids)}
-    pairs, alternatives = {}, []
+    pairs: dict[tuple[int, int], list[dict]] = {}
+    alternatives: list[dict] = []
     for e in view.edges:
         if e["predicate"] != predicate or e["subject_id"] not in index or e["object_id"] not in index:
             continue
@@ -55,7 +57,7 @@ def export_snapshot(view, predicate: str = "dependsOn") -> dict:
             alternatives.append({"consumer": key[0], "primary": key[1], "fallback": index.get(fallback),
                                  "condition": e["value"].get("condition"), "assertion_id": e["assertion_id"]})
     keys = sorted(pairs)
-    body = {
+    body: dict[str, Any] = {
         "adapter": ADAPTER_VERSION, "directed": True, "n_nodes": len(ids), "predicate": predicate,
         "direction": "consumer_to_provider", "src": [k[0] for k in keys], "dst": [k[1] for k in keys],
         "impact_direction": "provider_to_consumer", "impact_src": [k[1] for k in keys], "impact_dst": [k[0] for k in keys],

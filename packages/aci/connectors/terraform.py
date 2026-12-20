@@ -8,6 +8,7 @@ Desired configuration is kept apart from observed state (it never overwrites it)
 from __future__ import annotations
 
 import hashlib
+from typing import Any
 
 from ucio.temporal import norm_ts
 
@@ -24,7 +25,7 @@ class UnreviewedPlan(ValueError):
     pass
 
 
-def drop_sensitive(after, sensitive) -> tuple[object, int]:
+def drop_sensitive(after, sensitive) -> tuple[Any, int]:
     """Remove every value whose mirror in `after_sensitive` is true. Returns (clean, dropped count)."""
     if sensitive is True:
         return None, 1

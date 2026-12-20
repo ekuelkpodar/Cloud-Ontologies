@@ -403,6 +403,7 @@ def cmd_demo(args) -> int:
     p2 = governance.review(APPROVER, p2["proposal_id"], decision="approve", digest=p2["digest"])
     p2 = governance.execute(OPERATOR, p2["proposal_id"], idempotency_key="demo-exec-2")
     state = gov.target_state(db, tenant, target)
+    assert state is not None   # the demo seeded this synthetic target in the earlier steps
     t.say(f"  5→6 with an injected database slowdown → verification {p2['verification']['status']} (P95 {p2['verification']['p95_ms']:.0f} ms) → {p2['state']}; "
           f"synthetic target back at {state['replicas']} replicas")
     t.check(p2["state"] == "compensated" and state["replicas"] == 5, "the regression was compensated by a governed rollback and the restored state verified")
@@ -414,7 +415,9 @@ def cmd_demo(args) -> int:
     d3 = governance.decision(OPERATOR, p3["proposal_id"])
     t.say(f"  5→6 again, with another deployment landing during verification → {p3['state']}: {d3['timeline'][-1]['detail']['reason']}")
     t.say(f"  runbook: {d3['timeline'][-1]['detail']['runbook']}")
-    t.check(p3["state"] == "halted" and gov.target_state(db, tenant, target)["replicas"] == 6, "safe halt: the rollback was not forced over someone else's change")
+    halted = gov.target_state(db, tenant, target)
+    assert halted is not None
+    t.check(p3["state"] == "halted" and halted["replicas"] == 6, "safe halt: the rollback was not forced over someone else's change")
     gov.inject(db, OPERATOR, target, fault={"kind": "none"})
     t.say("  audit history of the compensated decision:")
     d2 = governance.decision(OPERATOR, p2["proposal_id"])

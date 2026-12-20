@@ -5,9 +5,11 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from functools import lru_cache
 from pathlib import Path
+from typing import cast
 
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, SKOS
+from rdflib.term import Identifier, Node
 
 from .ns import BASE, U, bind_all
 from .paths import ontology_dir
@@ -91,8 +93,9 @@ REGISTRY_FIELDS = {
 def _terms(root: str) -> tuple[Term, ...]:
     g = _load(root)[0]
     terms: dict[str, Term] = {}
-    subjects = {s for s in g.subjects() if isinstance(s, URIRef) and str(s).startswith(BASE + "core/")}
-    subjects |= {s for s in g.subjects(RDF.type, U.ProviderService)} | {s for s in g.subjects(RDF.type, U.CloudProvider)}
+    subjects: set[Identifier] = {s for s in g.subjects() if isinstance(s, URIRef) and str(s).startswith(BASE + "core/")}
+    # every subject rdflib stores is an Identifier (IRI or blank node); the stubs only promise the Node base class
+    subjects |= cast("set[Identifier]", {s for s in g.subjects(RDF.type, U.ProviderService)} | {s for s in g.subjects(RDF.type, U.CloudProvider)})
     for s in sorted(subjects):
         types = set(g.objects(s, RDF.type))
         if OWL.Class in types:
@@ -154,10 +157,10 @@ def modules(root: Path | None = None) -> list[dict]:
     g = load_vocabulary(root)
     out = []
     for onto in g.subjects(RDF.type, OWL.Ontology):
-        number = g.value(onto, U.domainNumber)
-        if number is None:
+        raw_number = g.value(onto, U.domainNumber)
+        if raw_number is None:
             continue
-        number = str(number)
+        number = str(raw_number)
         out.append({
             "number": number, "iri": str(onto), "version_iri": _one(g, onto, OWL.versionIRI),
             "title": _one(g, onto, URIRef("http://purl.org/dc/terms/title")),
@@ -175,7 +178,7 @@ def deprecations(root: Path | None = None) -> list[dict]:
 
 def migrate_deprecated(graph: Graph, root: Path | None = None) -> tuple[Graph, int]:
     """Rewrite deprecated predicates/classes to their successors. Returns (new graph, rewrites)."""
-    mapping = {U[d["term"]]: U[d["successor"]] for d in deprecations(root) if d["successor"]}
+    mapping: dict[Node, Node] = {U[d["term"]]: U[d["successor"]] for d in deprecations(root) if d["successor"]}
     out = bind_all(Graph())
     count = 0
     for s, p, o in graph:

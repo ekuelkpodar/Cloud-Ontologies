@@ -53,6 +53,16 @@ export function ResourcePanel({ id }: { id: string }) {
             <p className="muted">
               Valid {fmtTime(d.valid_at)}, as known at {fmtTime(d.known_at)}
             </p>
+            {(() => {
+              const others = d.merged ? d.merged.members.filter((m) => m !== d.merged!.resolved_to) : (d.resource.merged_ids ?? []).filter((m) => m !== d.resource.id);
+              if (others.length === 0) return null;
+              return (
+                <Note>
+                  This record absorbs {others.length} other identity record{others.length === 1 ? "" : "s"}: {others.map((m, i) => <span key={m}>{i ? ", " : ""}<code>{m}</code></span>)}.
+                  {d.merged && d.merged.requested !== d.merged.resolved_to ? <> You asked for <code>{d.merged.requested}</code>, which was merged into this record.</> : null}
+                </Note>
+              );
+            })()}
             {!d.resource.present ? <Note kind="warn">This resource has no recorded state at the chosen valid/knowledge time (deleted, or not yet observed).</Note> : null}
             <p>
               <Link className="btn small" to={`/map/${encodeURIComponent(d.resource.id)}`} onClick={closeAll}>

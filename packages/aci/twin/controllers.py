@@ -106,8 +106,8 @@ class ForecastController:
         self.pod_rate = cfg.pod_rate_rps(config)
 
     def decide(self, obs: dict):
-        peaks = [self.demand.predict(obs, off) for off in (0.0, self.lead_s, 2 * self.lead_s, 3 * self.lead_s, 4 * self.lead_s)]
-        peaks = [p for p in peaks if p is not None]
+        predicted = [self.demand.predict(obs, off) for off in (0.0, self.lead_s, 2 * self.lead_s, 3 * self.lead_s, 4 * self.lead_s)]
+        peaks = [p for p in predicted if p is not None]
         if not peaks:
             return None
         # with a step limit, a ramp needs several lead times: size for the largest demand within that window
@@ -135,6 +135,7 @@ class RecedingHorizonController:
         self.trace: list[dict] = []
         api = config["api"]
         budget = cfg.connection_budget(config)
+        assert budget.max_api_pods is not None   # worker pools are counted (workers_known defaults to True)
         self.lo, self.hi = api["min_replicas"], min(api["max_replicas"], budget.max_api_pods)
         self.max_step = api["max_step"]
 

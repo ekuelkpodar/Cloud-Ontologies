@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ProblemBody } from "../api/client";
 import { comparePlans, createExperiment, getScenario, listExperiments, replayExperiment } from "../api/endpoints";
 import type { BenchmarkResult, JobRow, PlanResult, Replay, RunResult, Scenario, Stat } from "../api/opsTypes";
@@ -10,9 +10,10 @@ import { ProblemBanner } from "../components/ProblemBanner";
 import { text } from "../lib/download";
 import { ms, num, pct, podSeconds, secs, yesNo } from "../lib/format";
 import { Link, navigate } from "../lib/router";
+import { ForecastEvaluationPanel } from "./ForecastEvaluation";
 import { fmtTime } from "../lib/time";
 import { toProblem, useAsync } from "../lib/useAsync";
-import { useJob, useStored } from "../lib/useJob";
+import { onJobChange, useJob, useStored } from "../lib/useJob";
 import { useSession } from "../session";
 
 const CONTROLLERS = ["fixed", "reactive", "forecast", "mpc"];
@@ -301,10 +302,12 @@ function PlanPanel({ sc, scopeKey }: { sc: Scenario; scopeKey: string }) {
 function History({ scenarioId, onOpen }: { scenarioId: string; onOpen: (row: JobRow) => void }) {
   const { token } = useSession();
   const list = useAsync(() => listExperiments(), [token, scenarioId]);
+  const reload = list.reload;
+  useEffect(() => onJobChange(reload), [reload]); // re-read when a watched job is created or changes status
   return (
     <div className="panel">
       <h2>Experiments of this tenant</h2>
-      <p><button type="button" className="btn small" onClick={list.reload}>Refresh list</button></p>
+      <p className="muted">This list re-reads itself when a job started on this page changes status. <button type="button" className="btn small" onClick={list.reload}>Refresh now</button></p>
       <Async state={list} label="experiments">
         {(l) => (
           <DataTable<JobRow> caption="Experiments" hideCaption rows={l.items} rowKey={(j) => j.experiment_id} empty="No experiment has been submitted yet."
@@ -360,6 +363,7 @@ export function SimulationLabView({ id }: { id?: string }) {
       <p className="lede">Run the twin on a scenario. Everything on this page is synthetic simulation output from an uncalibrated model: it shows how this model behaves, not what production will do.</p>
       <ScenarioPicker value={id ?? null} onChange={(next) => navigate(`/simulation/${next}`)} />
       {id ? <LabBody key={id} id={id} /> : <div className="panel"><Empty>Choose a scenario above, or create a baseline, to run experiments.</Empty></div>}
+      <ForecastEvaluationPanel />
     </section>
   );
 }

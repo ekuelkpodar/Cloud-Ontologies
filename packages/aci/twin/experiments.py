@@ -12,7 +12,8 @@ import random
 import statistics
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
+from typing import Any
 
 from ucio.identity import opaque_id
 from ucio.temporal import parse_ts
@@ -89,8 +90,9 @@ def benchmark(config: dict, *, history: list[float] | None, seeds: list[int], in
     if not seeds or len(seeds) > MAX_SEEDS:
         raise cfg.ConfigError(f"between 1 and {MAX_SEEDS} seeds are required")
     budget = cfg.connection_budget(config)
+    assert budget.max_api_pods is not None   # worker pools are counted (workers_known defaults to True)
     peak = min(config["api"]["max_replicas"], budget.max_api_pods)
-    arms = [("fixed", config, "fixed", {}),
+    arms: list[tuple[str, dict, str, dict]] = [("fixed", config, "fixed", {}),
             ("fixed-peak", cfg.apply_overrides(config, {"api.ready_pods": peak}), "fixed", {}),
             ("reactive", config, "reactive", {}), ("forecast", config, "forecast", {}), ("mpc", config, "mpc", {})]
     runs: dict[str, list[dict]] = {}
@@ -109,7 +111,7 @@ def benchmark(config: dict, *, history: list[float] | None, seeds: list[int], in
                 progress(done, total)
     table = []
     for name, rows in runs.items():
-        entry = {"controller": name, "runs": len(rows),
+        entry: dict[str, Any] = {"controller": name, "runs": len(rows),
                  "accept_slo_met_runs": sum(r["accept_slo_met"] for r in rows), "confirmation_slo_met_runs": sum(r["confirmation_slo_met"] for r in rows)}
         for key in SUMMARY_METRICS:
             seen = [r[key] for r in rows if r[key] is not None]
@@ -146,7 +148,7 @@ class Runner:
     def __init__(self, db: Database, clock, synchronous: bool = False, max_seconds: float = MAX_JOB_SECONDS):
         self.db, self.clock, self.synchronous, self.max_seconds = db, clock, synchronous, max_seconds
         self.pool = None if synchronous else ThreadPoolExecutor(max_workers=1, thread_name_prefix="aci-experiment")
-        self.futures: dict[str, object] = {}
+        self.futures: dict[str, Future] = {}
         self.lock = threading.Lock()
 
     def submit(self, tenant: str, actor: str, *, scenario_id: str, kind: str, request: dict, idempotency_key: str | None = None) -> dict:
@@ -169,6 +171,7 @@ class Runner:
         if self.synchronous:
             self._run(tenant, experiment_id, sc, kind, request)
         else:
+            assert self.pool is not None   # a pool exists whenever the runner is not synchronous
             with self.lock:
                 self.futures[experiment_id] = self.pool.submit(self._run, tenant, experiment_id, sc, kind, request)
         return get(self.db, tenant, experiment_id)

@@ -28,7 +28,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
 | M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; `deploy/` never run (`8762580`) |
-| M8 | Release hardening | tested locally, except hosted CI (unverified) | `docs/test-results.md`: 334 passed, 3 skipped; `make ci`, `make demo` pass; `.github/workflows/ci.yml` not yet run on a runner |
+| M8 | Release hardening | tested locally, except hosted CI (unverified) | `docs/test-results.md`: 340 passed (SQLite) + 43 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; web 6 browser tests; `.github/workflows/ci.yml` not yet run on a runner |
 
 ## Requirement ledger
 
@@ -86,3 +86,15 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 None. No cloud, cluster, tenant, sibling service or external model was contacted, and no real resource was changed.
 Network use was limited to package installs, read-only clones of the sibling repositories, and one checksum-verified
 download of the OPA binary into the git-ignored `.tools/`.
+
+## After M8 (resume list, 2026-12-20)
+
+| Item | Implementation | Test | Outcome |
+|---|---|---|---|
+| Identity merges applied in views | `packages/aci/graph/view.py`, `api/service.py::resource_detail`, `ingestion/pipeline.py` | `tests/integration/test_identity_merge.py` (4) | tested locally (SQLite and PostgreSQL) |
+| Governance, scenarios, merges on PostgreSQL | `tests/integration/test_postgres.py` | 43 passed | tested locally |
+| Type checking | whole of `packages/` | `make typecheck`, in `make ci` | tested locally (0 errors) |
+| Network Dynamics Engine cross-check | `scripts/unde-crosscheck.sh`, `scripts/unde_live_check.py` | run once against 0.1.0 | tested locally (opt-in) |
+| Offline API reference | `packages/aci/api/docs_page.py` | `tests/e2e/test_api_ops.py`, browser test | tested locally |
+| Verification with missing demand evidence halts | `packages/aci/governance/service.py::_verify` | `tests/integration/test_governance.py` | tested locally |
+| Web: questions, integrations, forecast evaluation, auto-refresh | `apps/web/src/views/` | `apps/web/e2e/more.test.cjs` | tested locally |

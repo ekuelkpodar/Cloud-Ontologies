@@ -56,7 +56,9 @@ export interface HistoryRow {
 }
 export interface MetricSeries { series_id: string; name: string; unit: string; origin: string }
 export interface ResourceDetail {
-  valid_at: string; known_at: string; resource: Resource;
+  valid_at: string; known_at: string; resource: Resource & { merged_ids?: string[] };
+  /** Present only when identity records were merged into this one. */
+  merged?: { requested: string; resolved_to: string; members: string[] };
   provenance: { provider: string; native_kind: string; source_scope: string; origin: string; native_id: string };
   owner: Owner; relationships: { outgoing: Edge[]; incoming: Edge[] }; dependencies: Dependency[];
   metric_series: MetricSeries[]; history: HistoryRow[];
@@ -133,3 +135,6 @@ export interface FreshnessAnswer {
   decision_scope: string; stale_after_seconds: number;
   lacking: { resource: string; id: string; problem: string; last_point_at: string | null; age_seconds: number | null }[];
 }
+
+export interface IntegrationRow { integration: string; capability: string; status: string; live_contact?: boolean; evidence?: string; blocker?: string }
+export interface Integrations { statuses: string[]; rows: IntegrationRow[] }

@@ -69,16 +69,19 @@ def resource_detail(db: Database, tenant: str, resource_id: str, valid_at: str, 
     if res is None:  # also the answer for another tenant's id: existence is not disclosed
         raise NotFound("resource not found")
     view = GraphView(db, tenant, valid_at, known_at)
+    requested, resource_id = resource_id, view.canonical(resource_id)   # an absorbed id resolves to the surviving record
     node = view.nodes.get(resource_id)
+    members = [resource_id] + sorted(k for k, v in view.merged_into.items() if v == resource_id)
     history = [{"assertion_id": r["assertion_id"], "kind": r["kind"], "predicate": r["predicate"], "object": r["object_id"],
                 "object_label": view.label(r["object_id"]) if r["object_id"] else None, "subject": r["subject_id"],
                 "valid_from": r["valid_from"], "valid_to": r["valid_to"], "recorded_from": r["recorded_from"],
                 "recorded_to": r["recorded_to"], "evidence_kind": r["evidence_kind"], "source": r["source"],
                 "details": r["value"] if r["kind"] != "state" else None}
-               for r in History(db).subject_history(tenant, resource_id) if r["recorded_from"] <= view.known_at]
+               for member in members for r in History(db).subject_history(tenant, member) if r["recorded_from"] <= view.known_at]
     series = [{"series_id": s["series_id"], "name": s["name"], "unit": s["unit"], "origin": s["origin"]}
               for s in metrics.list_series(db, tenant, resource_id)]
     return {"valid_at": view.valid_at, "known_at": view.known_at,
+            **({"merged": {"requested": requested, "resolved_to": resource_id, "members": members}} if len(members) > 1 else {}),
             "resource": node.as_dict() if node else {"id": resource_id, "class": res["canonical_class"], "provider": res["provider"],
                                                      "native_kind": res["native_kind"], "origin": res["origin"], "present": False,
                                                      "label": resource_id, "attributes": {}, "sources": []},
@@ -189,7 +192,7 @@ def _classify_node(before: dict, after: dict) -> tuple[str, list[str]]:
 def diff(db: Database, tenant: str, a: tuple[str, str], b: tuple[str, str]) -> dict:
     """Changes from point a=(valid, known) to b=(valid, known), each with a reason category."""
     va, vb = GraphView(db, tenant, *a), GraphView(db, tenant, *b)
-    changes = []
+    changes: list[dict] = []
 
     def late(row_recorded_from: str, row_valid_from: str) -> bool:
         # learned after the first snapshot's knowledge time about something effective at or before its valid time

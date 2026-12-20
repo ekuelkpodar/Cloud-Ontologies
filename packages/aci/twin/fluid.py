@@ -6,6 +6,8 @@ It is a mean-value model: it has no latency distribution and says so.
 
 from __future__ import annotations
 
+from typing import Any
+
 from .config import database_rate_rps, pod_rate_rps, rate_at
 
 
@@ -31,7 +33,7 @@ def run_fluid(config: dict, *, replicas_plan=None, hit_rate: float | None = None
     limit = api["queue_limit"] if bounded else float("inf")
     arrived = served = rejected = confirmed = 0.0
     capacity_seconds = 0.0
-    series = []
+    series: list[dict[str, Any]] = []
     steps = int(round(duration / dt))
     for _ in range(steps):
         if replicas_plan is not None:

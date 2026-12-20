@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
       - run: make setup
-      - run: make ci            # lint, codegen drift, ontology validation, fast tests, generated-docs check
+      - run: make ci            # lint, type check, codegen drift, ontology validation, fast tests, generated-docs check
       - run: .venv/bin/python -m pip check
   slow:                         # heavier lane, kept separate; skipped services are reported as skipped
     runs-on: ubuntu-latest

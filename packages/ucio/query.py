@@ -4,12 +4,17 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 from rdflib import Graph
 from rdflib.term import Identifier, Literal
 
 from .ns import SPARQL_PREFIXES
 from .paths import ontology_dir
+
+if TYPE_CHECKING:
+    from rdflib.query import ResultRow
+    from rdflib.term import Variable
 
 _FORBIDDEN = re.compile(r"\b(SERVICE|LOAD|INSERT|DELETE|CLEAR|DROP|CREATE|COPY|MOVE|ADD)\b", re.IGNORECASE)
 
@@ -49,7 +54,8 @@ def select(graph: Graph, query: str, bindings: dict | None = None) -> list[dict]
         return [{"ask": bool(result.askAnswer)}]
     rows = []
     for row in result:
-        rows.append({str(var): _plain(row[var]) for var in result.vars})
+        # a SELECT result: rdflib types rows and vars for every query form, so narrow for the checker only
+        rows.append({str(var): _plain(cast("ResultRow", row)[var]) for var in cast("list[Variable]", result.vars)})
     return rows
 
 

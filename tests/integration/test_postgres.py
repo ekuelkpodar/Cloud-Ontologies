@@ -10,6 +10,9 @@ from aci.ingestion.loader import FixtureLoader
 from aci.store.db import open_database
 from aci.store.history import History
 from tests.conftest import A, Ids, T
+from tests.integration import test_governance as tg
+from tests.integration import test_identity_merge as tm
+from tests.integration import test_scenarios as ts
 
 URL = os.environ.get("ACI_TEST_POSTGRES_URL")
 pytestmark = [pytest.mark.postgres, pytest.mark.skipif(not URL, reason="ACI_TEST_POSTGRES_URL not set")]
@@ -52,3 +55,29 @@ def test_a_failed_transaction_leaves_no_partial_event(pg):
         pg.insert("outbox", {"tenant_id": "t", "topic": "x", "subject": "s", "event_seq": 1, "payload": "{}", "created_at": T("10:00")})
         raise RuntimeError("boom")
     assert pg.scalar("SELECT COUNT(*) FROM outbox") == 0
+
+
+# ------------------------------------------------------------- the SQLite suites again, on PostgreSQL
+def _single_arg_tests(module, arg):
+    import inspect
+    return sorted(name for name, fn in vars(module).items()
+                  if name.startswith("test_") and inspect.isfunction(fn) and list(inspect.signature(fn).parameters) == [arg])
+
+
+@pytest.mark.parametrize("name", _single_arg_tests(tg, "w"))
+def test_governance_suite_on_postgresql(pg, name):
+    getattr(tg, name)(tg.World(db=pg))
+
+
+@pytest.mark.parametrize("name", _single_arg_tests(ts, "world"))
+def test_scenario_suite_on_postgresql(pg, name):
+    FixtureLoader(pg).run()
+    snap = ts.service.create_snapshot(pg, A, name="before-burst", as_of=ts.NOW, known_at=ts.NOW, now=ts.NOW)
+    getattr(ts, name)((pg, snap))
+
+
+@pytest.mark.parametrize("name", _single_arg_tests(tm, "world"))
+def test_identity_merge_suite_on_postgresql(pg, name):
+    loader = FixtureLoader(pg)
+    loader.run()
+    getattr(tm, name)(loader)

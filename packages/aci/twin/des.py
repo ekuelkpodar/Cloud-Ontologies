@@ -18,6 +18,7 @@ from __future__ import annotations
 import heapq
 import random
 from collections import deque
+from typing import Any
 
 from .config import MODEL_VERSION, ConfigError, connection_budget, digest
 
@@ -92,7 +93,7 @@ def simulate(config: dict, *, seed: int = 0, controller=None, interventions: lis
              confirmation_rejected=0, confirmed=0, budget_clamps=0, scale_events=0, events=0)
     latencies: list[float] = []          # ms, completed requests that arrived after warm-up
     conf_sojourn: list[float] = []       # s
-    bucket = dict(arrivals=0, completed=0, rejected=0, timed_out=0, failed=0, lat=[])
+    bucket: dict[str, Any] = dict(arrivals=0, completed=0, rejected=0, timed_out=0, failed=0, lat=[])
     series: list[dict] = []
     obs_log: list[dict] = []             # per control interval, for delayed observation
     interval_arrivals = 0

@@ -8,7 +8,9 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { DependencyMapView } from "./views/DependencyMap";
 import { ExplorerView } from "./views/Explorer";
 import { HistoryView } from "./views/History";
+import { IntegrationsView } from "./views/Integrations";
 import { OntologyView } from "./views/Ontology";
+import { QuestionsView } from "./views/Questions";
 import { QualityView } from "./views/Quality";
 import { StartView } from "./views/Start";
 import { GovernanceView } from "./views/Governance";
@@ -34,7 +36,9 @@ const ROUTES: Route[] = [
   { pattern: "/twin/:id?", nav: "Twin studio", base: "/twin", render: (p) => <Gate feature="twin"><TwinStudioView id={p.id} /></Gate> },
   { pattern: "/simulation/:id?", nav: "Simulation lab", base: "/simulation", render: (p) => <Gate feature="simulation"><SimulationLabView id={p.id} /></Gate> },
   { pattern: "/governance/:id?", nav: "Governance & audit", base: "/governance", render: (p) => <Gate feature="governance"><GovernanceView id={p.id} /></Gate> },
+  { pattern: "/questions/:n?", nav: "Questions", base: "/questions", render: (p) => <QuestionsView n={p.n} /> },
   { pattern: "/quality", nav: "Coverage & quality", base: "/quality", render: () => <QualityView /> },
+  { pattern: "/integrations", nav: "Integrations", base: "/integrations", render: () => <IntegrationsView /> },
 ];
 
 function TopBar({ current }: { current: Route | undefined }) {
@@ -132,6 +136,7 @@ function Shell() {
       </main>
       <footer className="footer">
         Synthetic data on a fixed demo clock. No cloud provider, cluster or tenant is contacted; default mode is advise.
+        {" "}<a href="/v1/docs">API reference</a> (served by this build, works offline).
       </footer>
     </>
   );

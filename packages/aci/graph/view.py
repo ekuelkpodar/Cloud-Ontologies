@@ -9,6 +9,7 @@ never joined to a same-named resource elsewhere.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any, overload
 
 from ucio.temporal import norm_ts
 
@@ -31,6 +32,7 @@ class Node:
     present: bool
     attrs: dict = field(default_factory=dict)
     sources: list = field(default_factory=list)
+    merged_ids: list = field(default_factory=list)   # ids absorbed into this node by a recorded merge decision
 
     @property
     def label(self) -> str:
@@ -39,7 +41,7 @@ class Node:
     def as_dict(self) -> dict:
         return {"id": self.id, "class": self.cls, "provider": self.provider, "native_kind": self.native_kind,
                 "origin": self.origin, "present": self.present, "label": self.label, "attributes": self.attrs,
-                "sources": self.sources}
+                "sources": self.sources, **({"merged_ids": sorted(self.merged_ids)} if self.merged_ids else {})}
 
 
 class GraphView:
@@ -52,6 +54,9 @@ class GraphView:
         self.nodes: dict[str, Node] = {}
         self.edges: list[dict] = []
         self.unresolved: list[dict] = []
+        self.merged_into: dict[str, str] = self._merges(db)
+        if self.merged_into:
+            rows = self._apply_merges(rows)
         for row in rows:
             if row["kind"] in ("state", "group"):
                 res = resources.get(row["subject_id"])
@@ -82,7 +87,50 @@ class GraphView:
         for e in self.edges:
             self._out.setdefault(e["subject_id"], []).append(e)
             self._in.setdefault(e["object_id"], []).append(e)
-        self._conflicts = None
+        self._conflicts: list[dict] | None = None
+        for absorbed, survivor in self.merged_into.items():
+            if survivor in self.nodes:
+                self.nodes[survivor].merged_ids.append(absorbed)
+
+    # ------------------------------------------------------------------ identity merges
+    def _merges(self, db: Database) -> dict[str, str]:
+        """absorbed id -> surviving id, from merge decisions effective at `valid_at` and recorded by `known_at`, minus reversed
+        ones. The store is untouched: a merge only changes how this view presents the two histories, and a reversal undoes it."""
+        decisions = db.query("SELECT id, decision, subject_id, other_id, reverses FROM identity_decisions WHERE tenant_id = ? "
+                             "AND recorded_at <= ? AND valid_from <= ? ORDER BY id", (self.tenant_id, self.known_at, self.valid_at))
+        reversed_ids = {d["reverses"] for d in decisions if d["decision"] == "reverse" and d["reverses"] is not None}
+        parent: dict[str, str] = {}
+
+        def root(x: str) -> str:
+            while x in parent:
+                x = parent[x]
+            return x
+
+        for d in decisions:
+            if d["decision"] != "merge" or d["id"] in reversed_ids or not d["other_id"]:
+                continue
+            survivor, absorbed = root(d["subject_id"]), root(d["other_id"])
+            if survivor != absorbed:
+                parent[absorbed] = survivor
+        return {x: root(x) for x in parent}
+
+    def _apply_merges(self, rows: list[dict]) -> list[dict]:
+        out: list[dict] = []
+        absorbed_state: list[dict] = []
+        for row in rows:
+            s, o = self.merged_into.get(row["subject_id"]), self.merged_into.get(row["object_id"]) if row["object_id"] else None
+            if s is None and o is None:
+                out.append(row)
+                continue
+            new = {**row, "subject_id": s or row["subject_id"], "object_id": o or row["object_id"],
+                   "merged_from": {k: row[k] for k, m in (("subject_id", s), ("object_id", o)) if m}}
+            if new["kind"] in EDGE_KINDS and new["subject_id"] == new["object_id"]:
+                continue                      # an edge between the two merged records is not a self-dependency
+            (absorbed_state if s and new["kind"] in ("state", "group") else out).append(new)
+        return absorbed_state + out           # the survivor's own attributes are applied last, so they win
+
+    def canonical(self, node_id: str) -> str:
+        return self.merged_into.get(node_id, node_id)
 
     # ------------------------------------------------------------------ navigation
     def out_edges(self, node_id: str, predicate: str | None = None) -> list[dict]:
@@ -90,6 +138,12 @@ class GraphView:
 
     def in_edges(self, node_id: str, predicate: str | None = None) -> list[dict]:
         return [e for e in self._in.get(node_id, []) if predicate is None or e["predicate"] == predicate]
+
+    @overload
+    def label(self, node_id: str) -> str: ...
+
+    @overload
+    def label(self, node_id: None) -> None: ...
 
     def label(self, node_id: str | None) -> str | None:
         return self.nodes[node_id].label if node_id in self.nodes else node_id
@@ -168,7 +222,7 @@ class GraphView:
     def evaluate(self, node_id: str, function: str | None = None, unavailable: frozenset[str] | set[str] = frozenset(),
                  _stack: tuple[str, ...] = ()) -> dict:
         """State of `node_id` for `function` given a set of unavailable entities (a what-if; nothing is written)."""
-        result = {"entity": node_id, "label": self.label(node_id), "function": function, "state": "Operational",
+        result: dict[str, Any] = {"entity": node_id, "label": self.label(node_id), "function": function, "state": "Operational",
                   "reasons": [], "evidence": [], "contested": []}
 
         def worsen(state: str, reason: str, evidence: list[str] | None = None):

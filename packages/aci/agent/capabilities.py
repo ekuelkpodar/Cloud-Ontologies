@@ -76,7 +76,7 @@ class ExplainReplicaRejection(_Args):
     workers_known: bool = True
 
 
-CAPABILITIES = {
+CAPABILITIES: dict[str, tuple[type[BaseModel], str, str]] = {
     "list_resources": (ListResources, "analyst", "List deployed resources of the caller's tenant."),
     "explain_relationship": (ExplainRelationship, "analyst", "Explain one claim: source, evidence kind, validity and conflicts."),
     "compare_snapshots": (CompareSnapshots, "analyst", "What changed between two (valid, known) points, with reason categories."),

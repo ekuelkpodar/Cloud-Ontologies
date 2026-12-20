@@ -1,7 +1,7 @@
 """Twin, optimizer, governance and capability endpoints (M4–M6). Registered through app.EXTENSIONS."""
 
 
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 from fastapi import Header, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -14,7 +14,11 @@ from ..twin import experiments, plans, scenario
 from ..twin import forecast as fc
 from ..twin.des import INTERVENTIONS
 from . import service
-from .auth import require
+from .auth import Principal, require
+
+if TYPE_CHECKING:
+    # For the type checker only: `Who` is the Annotated[Principal, Depends(...)] alias app.py passes to extend().
+    Who = Principal
 
 MAX_EXPERIMENTS_PER_TENANT = 500
 
@@ -77,7 +81,11 @@ class CapabilityCall(_Body):
     arguments: dict = Field(default_factory=dict)
 
 
-def extend(app, state, Who, Problem):   # noqa: N803 — names follow app.py
+def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow app.py
+    if not TYPE_CHECKING:
+        # FastAPI resolves route annotations when each route is defined, so the injected alias must be a real local
+        # named `Who` at runtime (this module must not use `from __future__ import annotations`).
+        Who = who_dependency  # noqa: N806
     state.runner = experiments.Runner(state.db, state.clock)
     state.gov = gov.Governance(state.db, state.clock)
     state.agent_calls = {}

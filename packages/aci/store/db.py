@@ -11,6 +11,7 @@ import sqlite3
 import threading
 from contextlib import contextmanager
 from pathlib import Path
+from typing import overload
 
 MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
 
@@ -20,11 +21,13 @@ class Database:
         self.url = url
         self._lock = threading.RLock()
         self._depth = 0
+        self._conn: sqlite3.Connection
         if url.startswith("postgresql://") or url.startswith("postgres://"):
             import psycopg  # optional dependency: pip install ucio[postgres]
             from psycopg.rows import dict_row
             self.dialect = "postgresql"
-            self._conn = psycopg.connect(url, row_factory=dict_row, autocommit=False)
+            # psycopg's Connection is used through the DB-API subset it shares with sqlite3; the stubs have no common base
+            self._conn = psycopg.connect(url, row_factory=dict_row, autocommit=False)  # type: ignore[assignment]
         else:
             self.dialect = "sqlite"
             path = url.removeprefix("sqlite:///")
@@ -65,6 +68,12 @@ class Database:
     def execute(self, sql: str, params: tuple | list = ()) -> None:
         with self.transaction():
             self._conn.execute(self._sql(sql), tuple(params))
+
+    @overload
+    def insert(self, table: str, row: dict, pk: str) -> int: ...
+
+    @overload
+    def insert(self, table: str, row: dict, pk: None = None) -> int | None: ...
 
     def insert(self, table: str, row: dict, pk: str | None = None) -> int | None:
         if not re.fullmatch(r"[a-z_]+", table) or not all(re.fullmatch(r"[a-z_]+", c) for c in row):

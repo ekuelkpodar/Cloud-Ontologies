@@ -7,8 +7,6 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from . import unde
-
 ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -18,7 +16,6 @@ def _opa() -> str | None:
 
 
 def matrix() -> list[dict]:
-    caps = unde.validate_capabilities()
     opa = _opa()
     return [
         {"integration": "Local policy engine", "capability": "replica-change decisions, fail closed", "status": "tested locally",
@@ -31,9 +28,10 @@ def matrix() -> list[dict]:
          "evidence": "tests/contract/test_integrations.py (shape only; no AEGIS service was run)",
          "blocker": "installed revision decides once per intent and cannot bind a decision to a plan digest and state version"},
         {"integration": "Network Dynamics Engine", "capability": "export_snapshot, validate_capabilities, run_experiment (M/M/1, Erlang-B), import_results",
-         "status": "tested locally" if caps["installed"] else "fixture-tested", "live_contact": False,
-         "evidence": "tests/contract/test_integrations.py" + ("" if caps["installed"] else " (unde not installed: local analytic reference only, labelled as such)"),
-         "blocker": None if caps["installed"] else "upstream has no licence, so it is neither vendored nor installed"},
+         "status": "tested locally", "live_contact": False,
+         "evidence": "scripts/unde-crosscheck.sh against unde 0.1.0 in a throwaway environment (analytic helpers and StaticGraph.from_edges, "
+                     "2026-12-20); tests/contract/test_integrations.py runs without the engine and then uses the labelled local reference",
+         "blocker": "upstream has no licence, so it is neither vendored nor a dependency; the cross-check is opt-in, not part of the default suite"},
         {"integration": "Autonomous-Cyber-Defense", "capability": "export cloud-ontology-resources 0.1 envelope (opaque references only)",
          "status": "fixture-tested", "live_contact": False, "evidence": "tests/contract/test_integrations.py",
          "blocker": "contract is a proposal in the sibling repository; its validator needs a live PostgreSQL and was not run"},

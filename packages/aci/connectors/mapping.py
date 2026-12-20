@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -138,7 +139,7 @@ class MappingPack:
                     "incarnation": _template(ident.get("incarnation", "=" + ABSENT), record) or ABSENT}
         digest = hashlib.sha256(f"{kind}|{native_id}|{observed}".encode()).hexdigest()[:20]
         found_event, event_id = dig(record, defaults.get("event_id", "__none__"))
-        base = {"schema_version": "1.0.0", "tenant_id": tenant_id, "source": self.source, "source_scope": source_scope,
+        base: dict[str, Any] = {"schema_version": "1.0.0", "tenant_id": tenant_id, "source": self.source, "source_scope": source_scope,
                 "observed_at": observed, "native_kind": kind, "native_id": native_id, "identity": identity,
                 "evidence_kind": "observed", "mapping_version": self.version,
                 "event_id": f"{self.name}:{event_id}" if found_event and event_id else f"{self.name}:{digest}"}
@@ -149,7 +150,7 @@ class MappingPack:
             ok, value = dig(record, deleted["path"])
             if ok and value in deleted["in"]:
                 return [{**base, "operation": "delete", "canonical_class": spec["canonical_class"], "attributes": {}, "links": []}]
-        attributes = {}
+        attributes: dict[str, Any] = {}
         for name, a in spec.get("attributes", {}).items():
             ok, value = dig(record, a["path"])
             if not ok or value is None:
@@ -161,7 +162,7 @@ class MappingPack:
             if "unit" in a:
                 attributes[name + "_unit"] = a["unit"]
         links, derived = [], []
-        default_links = [] if spec.get("defaults_links") is False else list(defaults.get("links", []))
+        default_links: list[dict] = [] if spec.get("defaults_links") is False else list(defaults.get("links", []))
         fold = (lambda v: v.lower()) if self.provider == "azure" else (lambda v: v)
         for link in default_links + list(spec.get("links", [])):
             if "id_template" in link:

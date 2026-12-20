@@ -159,9 +159,13 @@ async function governance(ctx, shots) {
   await page.getByRole("button", { name: "Set mode" }).click();
   await page.getByTestId("mode").filter({ hasText: "simulated" }).waitFor();
 
-  await page.getByLabel("Backing simulation run").selectOption({ index: 1 });
-  await page.getByLabel("Set replicas to").fill("5");
-  await page.getByRole("button", { name: "Create proposal" }).click();
+  // the form starts empty each time a proposal is opened, so every proposal is filled in again
+  const propose = async () => {
+    await page.getByLabel("Backing simulation run").selectOption({ index: 1 });
+    await page.getByLabel("Set replicas to").fill("5");
+    await page.getByRole("button", { name: "Create proposal" }).click();
+  };
+  await propose();
   const state = page.getByTestId("proposal-state");
   await state.filter({ hasText: "pending_approval" }).waitFor();
   await page.getByTestId("proposal-reasons").filter({ hasText: "an independent approval is required" }).waitFor();
@@ -172,14 +176,38 @@ async function governance(ctx, shots) {
   await page.getByText("only a human with role 'approver' may review").first().waitFor();
   assert.equal(await state.innerText(), "pending_approval");
 
+  // cancel the pending proposal: it becomes final
+  const firstId = new URL(page.url()).pathname.split("/").pop();
+  assert.match(firstId, /^p_/);
+  await page.getByRole("button", { name: "Cancel proposal" }).click();
+  await state.filter({ hasText: "canceled" }).waitFor();
+  await page.getByText("This proposal is final (canceled)").waitFor();
+
+  // kill switch on: the next proposal is denied by policy, with the reason in words
+  await page.getByRole("button", { name: "Turn kill switch on" }).click();
+  await page.getByTestId("kill-switch").filter({ hasText: "ON (all execution refused)" }).waitFor();
+  await propose();
+  await state.filter({ hasText: "denied" }).waitFor();
+  await page.getByTestId("proposal-reasons").filter({ hasText: "the kill switch is engaged" }).waitFor();
+  const deniedId = new URL(page.url()).pathname.split("/").pop();
+  assert.notEqual(deniedId, firstId);
+
+  // kill switch off again: a new proposal reaches pending approval
+  await page.getByRole("button", { name: "Turn kill switch off" }).click();
+  await page.getByTestId("kill-switch").filter({ hasText: "off" }).waitFor();
+  await propose();
+  await state.filter({ hasText: "pending_approval" }).waitFor();
+  const liveId = new URL(page.url()).pathname.split("/").pop();
+  assert.ok(liveId !== deniedId && liveId !== firstId, "a third, distinct proposal");
+
   await identity(page, "demo-freight-approver");
-  await page.getByRole("region", { name: "Proposals" }).getByRole("link", { name: /^p_/ }).first().click();
+  await page.getByRole("region", { name: "Proposals" }).getByRole("link", { name: liveId, exact: true }).click();
   await state.filter({ hasText: "pending_approval" }).waitFor();
   await page.getByRole("button", { name: "Approve", exact: true }).click();
   await state.filter({ hasText: "authorized" }).waitFor();
 
   await identity(page, "demo-freight-operator");
-  await page.getByRole("region", { name: "Proposals" }).getByRole("link", { name: /^p_/ }).first().click();
+  await page.getByRole("region", { name: "Proposals" }).getByRole("link", { name: liveId, exact: true }).click();
   await state.filter({ hasText: "authorized" }).waitFor();
   await page.getByRole("button", { name: "Execute (simulated)" }).click();
   await state.filter({ hasText: "succeeded" }).waitFor();
@@ -200,6 +228,17 @@ async function governance(ctx, shots) {
   assert.match(await page.getByTestId("target-fault").innerText(), /factor: 4/);
   await noHorizontalOverflow(page, "governance");
   await shot(page, shots, "governance-desktop.png");
+
+  // CQ16 on the denied decision: why it was denied and which policy version applied
+  await goTo(page, "Questions");
+  await page.getByRole("button", { name: /^CQ16 / }).click();
+  await page.getByLabel("Decision (proposal)").selectOption(deniedId);
+  await page.getByRole("button", { name: "Run this question" }).click();
+  const cq16 = page.getByTestId("question-answer");
+  await cq16.waitFor();
+  assert.match(await cq16.innerText(), /the kill switch is engaged/);
+  assert.match(await cq16.innerText(), /policy version\s*demo-v1/);
+  await noHorizontalOverflow(page, "CQ16");
 
   assert.deepEqual(problems, [], "no console errors or failed requests other than the two deliberate 403s");
 }
