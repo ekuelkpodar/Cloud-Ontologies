@@ -1,0 +1,29 @@
+[
+ {
+  "attributes": {
+   "evidence_ref": "catalog-export-2",
+   "object": {
+    "native_id": "team-dispatch-platform",
+    "native_kind": "catalog/Team",
+    "provider": "catalog"
+   },
+   "predicate": "ownedBy"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-owner-0900",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "booking-api",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T09:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-freight"
+ }
+]

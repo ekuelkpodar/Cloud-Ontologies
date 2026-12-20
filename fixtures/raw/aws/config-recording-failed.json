@@ -1,0 +1,27 @@
+{
+ "captured_at": "2026-01-01T09:45:00Z",
+ "kinds": {
+  "AWS::EC2::Instance": {
+   "pages": [
+    {
+     "error": "InternalFailure: scan aborted (recorded)"
+    }
+   ]
+  },
+  "AWS::EC2::Subnet": {
+   "pages": [
+    {
+     "next": "p2",
+     "records": []
+    },
+    {
+     "cursor": "p2",
+     "error": "InternalFailure (recorded)"
+    }
+   ]
+  }
+ },
+ "recording": "aws-config-failed",
+ "scope": "111111111111/us-east-1",
+ "synthetic": true
+}

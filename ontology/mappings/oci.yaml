@@ -1,0 +1,103 @@
+pack: oci
+version: oci-1.0.0
+provider: oci
+source: fixture.oci.search
+api: {name: "OCI Resource Search", version: "ResourceSummary (resourceType, identifier, compartmentId, displayName, lifecycleState, availabilityDomain, additionalDetails)"}
+status: provisional   # resourceType strings and additionalDetails keys are the least certain of the four packs
+sources: ["https://docs.oracle.com/en-us/iaas/Content/Search/Concepts/queryoverview.htm"]
+record: {kind_path: resourceType}
+defaults:
+  identity: {native_id: identifier}   # OCIDs are globally unique
+  links:
+    # The root compartment of a tenancy carries the tenancy OCID: pick the kind from the OCID type segment.
+    - {predicate: inScope, kind: "Compartment", id_path: compartmentId, kind_by_prefix: {"ocid1.tenancy.": "Tenancy"}}
+kinds:
+  - native_kind: "Instance"
+    family: VM
+    canonical_class: VirtualMachine
+    offering: oci-compute
+    fixture: "fixtures/raw/oci/resource-search-recording.json#Instance"
+    attributes:
+      state: {path: lifecycleState, null: unknown}
+      instance_type: {path: additionalDetails.shape}
+      zone: {path: availabilityDomain, null: unknown}
+      display_name: {path: displayName}
+    links:
+      - {predicate: locatedIn, kind: "oci/AvailabilityDomain", id_path: availabilityDomain, ensure: Zone}
+  - native_kind: "Bucket"
+    family: Object storage
+    canonical_class: Bucket
+    offering: oci-object-storage
+    fixture: "fixtures/raw/oci/resource-search-recording.json#Bucket"
+    attributes:
+      namespace_ref: {path: additionalDetails.namespace}
+      display_name: {path: displayName}
+  - native_kind: "Vcn"
+    family: Network
+    canonical_class: VirtualNetwork
+    offering: oci-vcn
+    fixture: "fixtures/raw/oci/resource-search-recording.json#Vcn"
+    attributes:
+      cidr_blocks: {path: additionalDetails.cidrBlocks}
+      state: {path: lifecycleState, null: unknown}
+      display_name: {path: displayName}
+  - native_kind: "ClustersCluster"
+    family: Managed Kubernetes
+    canonical_class: Cluster
+    offering: oci-oke
+    fixture: "fixtures/raw/oci/resource-search-recording.json#ClustersCluster"
+    attributes:
+      kubernetes_version: {path: additionalDetails.kubernetesVersion}
+      status: {path: lifecycleState, null: unknown}
+      display_name: {path: displayName}
+    unsupported: ["workloads inside the cluster"]
+  - native_kind: "FunctionsApplication"
+    family: Function (parent scope)
+    canonical_class: FunctionApp
+    fixture: "fixtures/raw/oci/resource-search-recording.json#FunctionsApplication"
+    attributes:
+      state: {path: lifecycleState, null: unknown}
+      display_name: {path: displayName}
+  - native_kind: "FunctionsFunction"
+    family: Function
+    canonical_class: Function
+    offering: oci-functions
+    fixture: "fixtures/raw/oci/resource-search-recording.json#FunctionsFunction"
+    attributes:
+      state: {path: lifecycleState, null: unknown}
+      memory: {path: additionalDetails.memoryInMBs, unit: MiBy}
+      display_name: {path: displayName}
+    links:
+      - {predicate: partOf, kind: "FunctionsApplication", id_path: additionalDetails.applicationId}
+  - native_kind: "DbSystem"
+    family: Relational service (parent scope)
+    canonical_class: DatabaseService
+    fixture: "fixtures/raw/oci/resource-search-recording.json#DbSystem"
+    attributes:
+      shape: {path: additionalDetails.shape}
+      state: {path: lifecycleState, null: unknown}
+      display_name: {path: displayName}
+  - native_kind: "Database"
+    family: Relational service
+    canonical_class: DatabaseInstance
+    offering: oci-base-database
+    fixture: "fixtures/raw/oci/resource-search-recording.json#Database"
+    attributes:
+      status: {path: lifecycleState, null: unknown}
+      display_name: {path: displayName}
+    links:
+      - {predicate: partOf, kind: "DbSystem", id_path: additionalDetails.dbSystemId}
+  - native_kind: "Compartment"
+    family: Scope
+    canonical_class: Compartment
+    fixture: "fixtures/raw/oci/resource-search-recording.json#Compartment"
+    attributes:
+      state: {path: lifecycleState, null: unknown}
+      display_name: {path: displayName}
+  - native_kind: "Tenancy"
+    family: Scope
+    canonical_class: Tenancy
+    fixture: "fixtures/raw/oci/resource-search-recording.json#Tenancy"
+    defaults_links: false
+    attributes:
+      display_name: {path: displayName}

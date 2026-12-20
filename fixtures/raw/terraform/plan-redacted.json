@@ -1,0 +1,80 @@
+{
+ "format_version": "1.2",
+ "redacted": true,
+ "resource_changes": [
+  {
+   "address": "kubernetes_deployment.booking_api",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "spec": {
+      "replicas": 4
+     }
+    },
+    "after_sensitive": {
+     "spec": {
+      "template": {
+       "env": true
+      }
+     }
+    }
+   },
+   "type": "kubernetes_deployment",
+   "ucio_ref": {
+    "native_id": "00000000-0000-4000-8000-000000000300",
+    "native_kind": "apps/v1/Deployment",
+    "provider": "kubernetes",
+    "scope": "c1a57e00-0000-4000-8000-00000000c001"
+   }
+  },
+  {
+   "address": "kubernetes_deployment.confirmation_worker",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "after": {
+     "spec": {
+      "replicas": 3
+     }
+    },
+    "after_sensitive": {}
+   },
+   "type": "kubernetes_deployment",
+   "ucio_ref": {
+    "native_id": "00000000-0000-4000-8000-000000000400",
+    "native_kind": "apps/v1/Deployment",
+    "provider": "kubernetes",
+    "scope": "c1a57e00-0000-4000-8000-00000000c001"
+   }
+  },
+  {
+   "address": "aws_db_instance.orders",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "instance_class": "db.m6g.large",
+     "password": "must-never-be-stored"
+    },
+    "after_sensitive": {
+     "password": true
+    }
+   },
+   "type": "aws_db_instance",
+   "ucio_ref": {
+    "native_id": "db-ORDERS0000000000000000001",
+    "native_kind": "AWS::RDS::DBInstance",
+    "partition": "aws",
+    "provider": "aws",
+    "scope": "111111111111/us-east-1"
+   }
+  }
+ ],
+ "reviewed_at": "2026-01-01T07:30:00Z",
+ "reviewed_by": "reviewer-synthetic-2",
+ "synthetic": true
+}

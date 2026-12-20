@@ -39,7 +39,7 @@ UNKNOWN = Missing.UNKNOWN
 Component = str | Missing
 
 CASE_INSENSITIVE_PROVIDERS = frozenset({"azure"})
-KNOWN_PROVIDERS = frozenset({"aws", "azure", "gcp", "oci", "kubernetes", "private", "catalog", "otel", "terraform"})
+KNOWN_PROVIDERS = frozenset({"aws", "azure", "gcp", "oci", "kubernetes", "private", "catalog", "otel", "terraform", "billing"})
 
 
 class IdentityError(ValueError):

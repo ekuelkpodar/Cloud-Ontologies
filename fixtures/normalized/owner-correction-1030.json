@@ -1,0 +1,30 @@
+[
+ {
+  "attributes": {
+   "evidence_ref": "reorg-notice-14",
+   "object": {
+    "native_id": "team-booking-core",
+    "native_kind": "catalog/Team",
+    "provider": "catalog"
+   },
+   "predicate": "ownedBy",
+   "rationale": "late correction: ownership moved at 10:00, recorded at 10:30"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-owner-correction-1000",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "booking-api",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T10:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-freight"
+ }
+]

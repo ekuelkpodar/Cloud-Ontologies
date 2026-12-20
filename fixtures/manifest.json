@@ -1,0 +1,144 @@
+{
+ "description": "Ordered ingestion steps of the freight-booking demo. `at` is the injected server clock (knowledge time).",
+ "now": "2026-01-01T10:40:00Z",
+ "packs": {
+  "catalog": [
+   {
+    "at": "2026-01-01T08:10:00Z",
+    "file": "normalized/catalog.json",
+    "kind": "envelopes",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T08:11:00Z",
+    "file": "normalized/ops.json",
+    "kind": "envelopes",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T08:12:00Z",
+    "file": "normalized/catalog-rival.json",
+    "kind": "envelopes",
+    "tenant": "demo-rival"
+   },
+   {
+    "at": "2026-01-01T08:13:00Z",
+    "file": "raw/terraform/plan-redacted.json",
+    "kind": "terraform",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T09:00:00Z",
+    "file": "normalized/owner-0900.json",
+    "kind": "envelopes",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T09:12:00Z",
+    "file": "normalized/cmdb-conflict.json",
+    "kind": "envelopes",
+    "tenant": "demo-freight"
+   }
+  ],
+  "inventory": [
+   {
+    "at": "2026-01-01T08:02:00Z",
+    "file": "raw/aws/config-recording.json",
+    "kind": "recording",
+    "pack": "aws",
+    "scan_id": "scan-aws-1",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T08:03:00Z",
+    "file": "raw/azure/resource-graph-recording.json",
+    "kind": "recording",
+    "pack": "azure",
+    "scan_id": "scan-azure-1",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T08:04:00Z",
+    "file": "raw/gcp/asset-inventory-recording.json",
+    "kind": "recording",
+    "pack": "gcp",
+    "scan_id": "scan-gcp-1",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T08:05:00Z",
+    "file": "raw/oci/resource-search-recording.json",
+    "kind": "recording",
+    "pack": "oci",
+    "scan_id": "scan-oci-1",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T08:06:00Z",
+    "file": "raw/kubernetes/freight-cluster.json",
+    "kind": "kubernetes",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T08:07:00Z",
+    "file": "raw/aws/config-recording-rival.json",
+    "kind": "recording",
+    "pack": "aws",
+    "scan_id": "scan-aws-rival-1",
+    "tenant": "demo-rival"
+   },
+   {
+    "at": "2026-01-01T08:08:00Z",
+    "file": "raw/kubernetes/rival-cluster.json",
+    "kind": "kubernetes",
+    "tenant": "demo-rival"
+   }
+  ],
+  "operations": [
+   {
+    "at": "2026-01-01T09:32:00Z",
+    "file": "raw/aws/config-recording-followup.json",
+    "kind": "recording",
+    "kinds": [
+     "AWS::EC2::Instance"
+    ],
+    "pack": "aws",
+    "scan_id": "scan-aws-2",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T10:05:00Z",
+    "file": "raw/billing/focus-sample.csv",
+    "kind": "billing",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T10:16:00Z",
+    "file": "raw/otel/spans.json",
+    "kind": "otel",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T10:38:00Z",
+    "file": "traces/metrics.json",
+    "kind": "metrics",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T10:39:00Z",
+    "file": "raw/kubernetes/freight-cluster-1039.json",
+    "kind": "kubernetes",
+    "tenant": "demo-freight"
+   }
+  ],
+  "owner-correction": [
+   {
+    "at": "2026-01-01T10:30:00Z",
+    "file": "normalized/owner-correction-1030.json",
+    "kind": "envelopes",
+    "tenant": "demo-freight"
+   }
+  ]
+ },
+ "synthetic": true
+}

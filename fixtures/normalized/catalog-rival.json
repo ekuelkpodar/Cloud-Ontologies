@@ -1,0 +1,1183 @@
+[
+ {
+  "attributes": {
+   "display_name": "Freight booking"
+  },
+  "canonical_class": "BusinessService",
+  "event_id": "catalog-001",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "freight-booking",
+  "native_kind": "catalog/BusinessService",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "display_name": "Accept freight bookings"
+  },
+  "canonical_class": "BusinessCapability",
+  "event_id": "catalog-002",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "partOf",
+    "target": {
+     "native_id": "freight-booking",
+     "native_kind": "catalog/BusinessService",
+     "provider": "catalog"
+    }
+   }
+  ],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "accept-freight-bookings",
+  "native_kind": "catalog/BusinessCapability",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "display_name": "Confirm freight bookings"
+  },
+  "canonical_class": "BusinessCapability",
+  "event_id": "catalog-003",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "partOf",
+    "target": {
+     "native_id": "freight-booking",
+     "native_kind": "catalog/BusinessService",
+     "provider": "catalog"
+    }
+   }
+  ],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "confirm-freight-bookings",
+  "native_kind": "catalog/BusinessCapability",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "display_name": "team-dispatch-platform"
+  },
+  "canonical_class": "Team",
+  "event_id": "catalog-004",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "team-dispatch-platform",
+  "native_kind": "catalog/Team",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "display_name": "team-booking-core"
+  },
+  "canonical_class": "Team",
+  "event_id": "catalog-005",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "team-booking-core",
+  "native_kind": "catalog/Team",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "display_name": "team-data"
+  },
+  "canonical_class": "Team",
+  "event_id": "catalog-006",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "team-data",
+  "native_kind": "catalog/Team",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "display_name": "@unassigned"
+  },
+  "canonical_class": "Team",
+  "event_id": "catalog-007",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "@unassigned",
+  "native_kind": "catalog/Team",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "display_name": "Freight gateway"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-008",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "gateway",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "display_name": "Booking API"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-009",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "booking-api",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "display_name": "Confirmation worker"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-010",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "confirmation-worker",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "display_name": "Analytics"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-011",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "analytics",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "display_name": "Rate reader"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-012",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "rate-reader",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "evidence_ref": "catalog-export-1",
+   "object": {
+    "native_id": "00000000-0000-4000-8000-000000000200",
+    "native_kind": "apps/v1/Deployment",
+    "provider": "kubernetes",
+    "scope": "c1a57e00-0000-4000-8000-00000000c001"
+   },
+   "predicate": "realizedBy"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-013",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "gateway",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "evidence_ref": "catalog-export-1",
+   "object": {
+    "native_id": "00000000-0000-4000-8000-000000000300",
+    "native_kind": "apps/v1/Deployment",
+    "provider": "kubernetes",
+    "scope": "c1a57e00-0000-4000-8000-00000000c001"
+   },
+   "predicate": "realizedBy"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-014",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "booking-api",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "evidence_ref": "catalog-export-1",
+   "object": {
+    "native_id": "00000000-0000-4000-8000-000000000400",
+    "native_kind": "apps/v1/Deployment",
+    "provider": "kubernetes",
+    "scope": "c1a57e00-0000-4000-8000-00000000c001"
+   },
+   "predicate": "realizedBy"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-015",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "confirmation-worker",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "evidence_ref": "catalog-export-1",
+   "object": {
+    "native_id": "freight-eks",
+    "native_kind": "AWS::EKS::Cluster",
+    "partition": "aws",
+    "provider": "aws",
+    "scope": "222222222222/us-east-1"
+   },
+   "predicate": "realizedBy"
+  },
+  "canonical_class": "Cluster",
+  "event_id": "catalog-016",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "kubernetes",
+   "scope": "c1a57e00-0000-4000-8000-00000000c001"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "c1a57e00-0000-4000-8000-00000000c001",
+  "native_kind": "kubernetes/Cluster",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "condition": "accept-booking",
+   "evidence_ref": "catalog-export-1",
+   "object": {
+    "native_id": "accept-freight-bookings",
+    "native_kind": "catalog/BusinessCapability",
+    "provider": "catalog"
+   },
+   "predicate": "supports"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-017",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "booking-api",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "condition": "confirm-booking",
+   "evidence_ref": "catalog-export-1",
+   "object": {
+    "native_id": "confirm-freight-bookings",
+    "native_kind": "catalog/BusinessCapability",
+    "provider": "catalog"
+   },
+   "predicate": "supports"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-018",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "booking-api",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "condition": "confirm-booking",
+   "evidence_ref": "catalog-export-1",
+   "object": {
+    "native_id": "confirm-freight-bookings",
+    "native_kind": "catalog/BusinessCapability",
+    "provider": "catalog"
+   },
+   "predicate": "supports"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-019",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "confirmation-worker",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "evidence_ref": "catalog-export-1",
+   "object": {
+    "native_id": "booking-api",
+    "native_kind": "catalog/Microservice",
+    "provider": "catalog"
+   },
+   "predicate": "routesTo"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-020",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "gateway",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "condition": "accept-booking",
+   "confidence": 0.95,
+   "evidence_ref": "architecture-review-7",
+   "object": {
+    "native_id": "db-ORDERS0000000000000000001",
+    "native_kind": "AWS::RDS::DBInstance",
+    "partition": "aws",
+    "provider": "aws",
+    "scope": "222222222222/us-east-1"
+   },
+   "predicate": "dependsOn",
+   "strength": "hard"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-021",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "booking-api",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "capacity_condition": "orders read load at cache hit rate 0 stays within database capacity and the connection budget",
+   "condition": "accept-booking",
+   "confidence": 0.95,
+   "evidence_ref": "architecture-review-7",
+   "fallback": {
+    "native_id": "db-ORDERS0000000000000000001",
+    "native_kind": "AWS::RDS::DBInstance",
+    "partition": "aws",
+    "provider": "aws",
+    "scope": "222222222222/us-east-1"
+   },
+   "object": {
+    "native_id": "rate-cache-0001",
+    "native_kind": "AWS::ElastiCache::CacheCluster",
+    "partition": "aws",
+    "provider": "aws",
+    "scope": "222222222222/us-east-1"
+   },
+   "predicate": "dependsOn",
+   "strength": "soft"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-022",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "booking-api",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "condition": "confirm-booking",
+   "confidence": 0.95,
+   "evidence_ref": "architecture-review-7",
+   "object": {
+    "native_id": "confirmations-queue-0001",
+    "native_kind": "AWS::SQS::Queue",
+    "partition": "aws",
+    "provider": "aws",
+    "scope": "222222222222/us-east-1"
+   },
+   "predicate": "dependsOn",
+   "strength": "hard"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-023",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "booking-api",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "evidence_ref": "architecture-review-7",
+   "object": {
+    "native_id": "confirmations-queue-0001",
+    "native_kind": "AWS::SQS::Queue",
+    "partition": "aws",
+    "provider": "aws",
+    "scope": "222222222222/us-east-1"
+   },
+   "predicate": "publishesTo"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-024",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "booking-api",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "evidence_ref": "architecture-review-7",
+   "object": {
+    "native_id": "confirmations-queue-0001",
+    "native_kind": "AWS::SQS::Queue",
+    "partition": "aws",
+    "provider": "aws",
+    "scope": "222222222222/us-east-1"
+   },
+   "predicate": "consumesFrom"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-025",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "confirmation-worker",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "condition": "confirm-booking",
+   "confidence": 0.95,
+   "evidence_ref": "architecture-review-7",
+   "object": {
+    "native_id": "confirmations-queue-0001",
+    "native_kind": "AWS::SQS::Queue",
+    "partition": "aws",
+    "provider": "aws",
+    "scope": "222222222222/us-east-1"
+   },
+   "predicate": "dependsOn",
+   "strength": "hard"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-026",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "confirmation-worker",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "condition": "confirm-booking",
+   "confidence": 0.95,
+   "evidence_ref": "architecture-review-7",
+   "object": {
+    "native_id": "db-ORDERS0000000000000000001",
+    "native_kind": "AWS::RDS::DBInstance",
+    "partition": "aws",
+    "provider": "aws",
+    "scope": "222222222222/us-east-1"
+   },
+   "predicate": "dependsOn",
+   "strength": "hard"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-027",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "confirmation-worker",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "condition": "accept-booking",
+   "confidence": 0.95,
+   "evidence_ref": "architecture-review-7",
+   "object": {
+    "native_id": "booking-api",
+    "native_kind": "catalog/Microservice",
+    "provider": "catalog"
+   },
+   "predicate": "dependsOn",
+   "strength": "hard"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-028",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "gateway",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "display_name": "orders read replicas",
+   "grace_period_seconds": 5,
+   "mode": "ANY",
+   "retry_budget": 1
+  },
+  "canonical_class": "RedundancyGroup",
+  "event_id": "catalog-029",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "member",
+    "target": {
+     "native_id": "db-ORDERS0000000000000000002",
+     "native_kind": "AWS::RDS::DBInstance",
+     "partition": "aws",
+     "provider": "aws",
+     "scope": "222222222222/us-east-1"
+    }
+   },
+   {
+    "predicate": "member",
+    "target": {
+     "native_id": "db-ORDERS0000000000000000003",
+     "native_kind": "AWS::RDS::DBInstance",
+     "partition": "aws",
+     "provider": "aws",
+     "scope": "222222222222/us-east-1"
+    }
+   }
+  ],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "orders-read-replicas",
+  "native_kind": "catalog/DependencyGroup",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "condition": "read-rates",
+   "confidence": 0.95,
+   "evidence_ref": "architecture-review-7",
+   "object": {
+    "native_id": "orders-read-replicas",
+    "native_kind": "catalog/DependencyGroup",
+    "provider": "catalog"
+   },
+   "predicate": "dependsOn",
+   "strength": "hard"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-030",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "rate-reader",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "capacity_units": 80,
+   "evidence_ref": "db-parameter-review-3",
+   "unit": "connections"
+  },
+  "canonical_class": "CapacityPool",
+  "event_id": "catalog-031",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "partOf",
+    "target": {
+     "native_id": "db-ORDERS0000000000000000001",
+     "native_kind": "AWS::RDS::DBInstance",
+     "partition": "aws",
+     "provider": "aws",
+     "scope": "222222222222/us-east-1"
+    }
+   }
+  ],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "orders-connections",
+  "native_kind": "catalog/CapacityPool",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "purpose": "admin and replication",
+   "reserved_units": 8,
+   "unit": "connections"
+  },
+  "canonical_class": "Reservation",
+  "event_id": "catalog-032",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "drawsFrom",
+    "target": {
+     "native_id": "orders-connections",
+     "native_kind": "catalog/CapacityPool",
+     "provider": "catalog"
+    }
+   }
+  ],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "orders-admin-reserve",
+  "native_kind": "catalog/Reservation",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "per": "pod",
+   "pool_size": 8,
+   "unit": "connections"
+  },
+  "canonical_class": "ConnectionPool",
+  "event_id": "catalog-033",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "drawsFrom",
+    "target": {
+     "native_id": "orders-connections",
+     "native_kind": "catalog/CapacityPool",
+     "provider": "catalog"
+    }
+   },
+   {
+    "predicate": "partOf",
+    "target": {
+     "native_id": "booking-api",
+     "native_kind": "catalog/Microservice",
+     "provider": "catalog"
+    }
+   }
+  ],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "booking-api-pool",
+  "native_kind": "catalog/ConnectionPool",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "per": "pod",
+   "pool_size": 4,
+   "unit": "connections"
+  },
+  "canonical_class": "ConnectionPool",
+  "event_id": "catalog-034",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "drawsFrom",
+    "target": {
+     "native_id": "orders-connections",
+     "native_kind": "catalog/CapacityPool",
+     "provider": "catalog"
+    }
+   },
+   {
+    "predicate": "partOf",
+    "target": {
+     "native_id": "confirmation-worker",
+     "native_kind": "catalog/Microservice",
+     "provider": "catalog"
+    }
+   }
+  ],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "confirmation-worker-pool",
+  "native_kind": "catalog/ConnectionPool",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "numeric_value": 200,
+   "objective": "p95 latency",
+   "unit": "ms",
+   "window_seconds": 300
+  },
+  "canonical_class": "SLO",
+  "event_id": "catalog-035",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "targetsService",
+    "target": {
+     "native_id": "booking-api",
+     "native_kind": "catalog/Microservice",
+     "provider": "catalog"
+    }
+   }
+  ],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "accept-booking-p95",
+  "native_kind": "catalog/SLO",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "numeric_value": 30,
+   "objective": "max queue age",
+   "unit": "s",
+   "window_seconds": 300
+  },
+  "canonical_class": "SLO",
+  "event_id": "catalog-036",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "targetsService",
+    "target": {
+     "native_id": "confirmation-worker",
+     "native_kind": "catalog/Microservice",
+     "provider": "catalog"
+    }
+   }
+  ],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "confirmation-queue-age",
+  "native_kind": "catalog/SLO",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "maximum": 8,
+   "maximum_step": 1,
+   "minimum": 3,
+   "unit": "replicas"
+  },
+  "canonical_class": "ScalingPolicy",
+  "event_id": "catalog-037",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "governedBy",
+    "target": {
+     "native_id": "booking-api",
+     "native_kind": "catalog/Microservice",
+     "provider": "catalog"
+    }
+   }
+  ],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "booking-api-bounds",
+  "native_kind": "catalog/ScalingPolicy",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "evidence_ref": "catalog-export-1",
+   "object": {
+    "native_id": "team-data",
+    "native_kind": "catalog/Team",
+    "provider": "catalog"
+   },
+   "predicate": "ownedBy"
+  },
+  "canonical_class": "DatabaseInstance",
+  "event_id": "catalog-038",
+  "evidence_kind": "declared",
+  "identity": {
+   "partition": "aws",
+   "provider": "aws",
+   "scope": "222222222222/us-east-1"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "db-ORDERS0000000000000000001",
+  "native_kind": "AWS::RDS::DBInstance",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "evidence_ref": "catalog-export-1",
+   "object": {
+    "native_id": "@unassigned",
+    "native_kind": "catalog/Team",
+    "provider": "catalog"
+   },
+   "predicate": "ownedBy"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-039",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "rate-reader",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "evidence_ref": "catalog-export-1",
+   "object": {
+    "native_id": "team-booking-core",
+    "native_kind": "catalog/Team",
+    "provider": "catalog"
+   },
+   "predicate": "ownedBy"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-040",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "confirmation-worker",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ },
+ {
+  "attributes": {
+   "evidence_ref": "catalog-export-1",
+   "object": {
+    "native_id": "team-dispatch-platform",
+    "native_kind": "catalog/Team",
+    "provider": "catalog"
+   },
+   "predicate": "ownedBy"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "catalog-041",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "catalog-1.0.0",
+  "native_id": "gateway",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.catalog",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-rival"
+ }
+]

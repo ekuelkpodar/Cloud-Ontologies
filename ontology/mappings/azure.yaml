@@ -1,0 +1,113 @@
+pack: azure
+version: azure-1.0.0
+provider: azure
+source: fixture.azure.resourcegraph
+api: {name: "Azure Resource Graph", version: "Resources / ResourceContainers tables (id, name, type, location, subscriptionId, resourceGroup, kind, properties)"}
+status: provisional
+sources: ["https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview"]
+record: {kind_path: type, kind_transform: lower}   # Azure type strings and resource IDs are case-insensitive
+defaults:
+  identity: {native_id: id}                         # the ARM resource ID embeds subscription and resource group
+  links:
+    - {predicate: inScope, kind: "microsoft.resources/subscriptions", id_template: "/subscriptions/{subscriptionId}"}
+    - {predicate: locatedIn, kind: "azure/Region", id_path: location, ensure: Region}
+derived_kinds:
+  - {native_kind: "azure/Region", attributes: [derived_from_field]}
+kinds:
+  - native_kind: "microsoft.compute/virtualmachines"
+    family: VM
+    canonical_class: VirtualMachine
+    offering: azure-virtual-machines
+    fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.compute/virtualmachines"
+    attributes:
+      state: {path: properties.extended.instanceView.powerState.code, null: unknown}
+      instance_type: {path: properties.hardwareProfile.vmSize}
+      zone: {path: zones.0, null: absent}           # absent = not a zonal deployment
+      display_name: {path: name}
+    unsupported: [properties.osProfile, properties.storageProfile, properties.networkProfile, identity]
+  - native_kind: "microsoft.storage/storageaccounts"
+    family: Object storage (parent scope)
+    canonical_class: StorageAccount
+    fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.storage/storageaccounts"
+    attributes:
+      sku: {path: sku.name}
+      account_kind: {path: kind}
+      display_name: {path: name}
+    unsupported: [properties.primaryEndpoints, properties.networkAcls, properties.encryption]
+  - native_kind: "microsoft.storage/storageaccounts/blobservices/containers"
+    family: Object storage
+    canonical_class: Bucket
+    offering: azure-blob-storage
+    fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.storage/storageaccounts/blobservices/containers"
+    attributes:
+      public_access: {path: properties.publicAccess, null: unknown}
+      display_name: {path: name}
+    links:
+      - {predicate: partOf, kind: "microsoft.storage/storageaccounts", id_path: id, transform: "strip_segments:4"}
+  - native_kind: "microsoft.network/virtualnetworks"
+    family: Network
+    canonical_class: VirtualNetwork
+    offering: azure-vnet
+    fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.network/virtualnetworks"
+    attributes:
+      address_prefixes: {path: properties.addressSpace.addressPrefixes}
+      subnet_count: {path: properties.subnets, transform: count}
+      display_name: {path: name}
+  - native_kind: "microsoft.containerservice/managedclusters"
+    family: Managed Kubernetes
+    canonical_class: Cluster
+    offering: azure-aks
+    fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.containerservice/managedclusters"
+    attributes:
+      kubernetes_version: {path: properties.kubernetesVersion}
+      status: {path: properties.provisioningState, null: unknown}
+      display_name: {path: name}
+    unsupported: [properties.agentPoolProfiles, properties.servicePrincipalProfile, "workloads inside the cluster"]
+  - native_kind: "microsoft.web/sites"
+    family: Function (parent scope)
+    canonical_class: FunctionApp
+    fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.web/sites"
+    attributes:
+      site_kind: {path: kind}                       # 'functionapp,...' identifies a Function App; other site kinds are web apps
+      state: {path: properties.state, null: unknown}
+      display_name: {path: name}
+    unsupported: [properties.siteConfig, properties.hostNames]
+  - native_kind: "microsoft.web/sites/functions"
+    family: Function
+    canonical_class: Function
+    offering: azure-functions
+    fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.web/sites/functions"
+    attributes:
+      language: {path: properties.language}
+      is_disabled: {path: properties.isDisabled}
+      display_name: {path: name}
+    links:
+      - {predicate: partOf, kind: "microsoft.web/sites", id_path: id, transform: "strip_segments:2"}
+    unsupported: [properties.config, properties.script_href]
+  - native_kind: "microsoft.sql/servers"
+    family: Relational service (parent scope)
+    canonical_class: DatabaseService
+    fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.sql/servers"
+    attributes:
+      version: {path: properties.version}
+      state: {path: properties.state, null: unknown}
+      display_name: {path: name}
+    unsupported: [properties.administratorLogin, properties.fullyQualifiedDomainName]
+  - native_kind: "microsoft.sql/servers/databases"
+    family: Relational service
+    canonical_class: DatabaseInstance
+    offering: azure-sql
+    fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.sql/servers/databases"
+    attributes:
+      service_objective: {path: properties.currentServiceObjectiveName}
+      status: {path: properties.status, null: unknown}
+      display_name: {path: name}
+    links:
+      - {predicate: partOf, kind: "microsoft.sql/servers", id_path: id, transform: "strip_segments:2"}
+  - native_kind: "microsoft.resources/subscriptions"
+    family: Scope
+    canonical_class: Subscription
+    fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.resources/subscriptions"
+    attributes:
+      state: {path: properties.state, null: unknown}
+      display_name: {path: name}

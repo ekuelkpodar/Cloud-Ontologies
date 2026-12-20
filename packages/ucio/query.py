@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from rdflib import Graph, Literal
+from rdflib import Graph
+from rdflib.term import Identifier, Literal
 
 from .ns import SPARQL_PREFIXES
 from .paths import ontology_dir
@@ -41,7 +42,9 @@ def select(graph: Graph, query: str, bindings: dict | None = None) -> list[dict]
         raise ValueError("only read-only, non-federated SPARQL is allowed")
     if "PREFIX" not in body.upper():
         body = SPARQL_PREFIXES + body
-    result = graph.query(body, initBindings=bindings or {})
+    # Plain Python values are bound as literals (never spliced into the query text).
+    bound = {k: v if isinstance(v, Identifier) else Literal(v) for k, v in (bindings or {}).items()}
+    result = graph.query(body, initBindings=bound)
     if result.type == "ASK":
         return [{"ask": bool(result.askAnswer)}]
     rows = []

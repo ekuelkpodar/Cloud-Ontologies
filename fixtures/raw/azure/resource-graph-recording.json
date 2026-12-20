@@ -1,0 +1,282 @@
+{
+ "captured_at": "2026-01-01T08:01:00Z",
+ "kinds": {
+  "microsoft.compute/virtualmachines": {
+   "pages": [
+    {
+     "records": [
+      {
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.Compute/virtualMachines/Bastion",
+       "kind": null,
+       "location": "eastus",
+       "name": "bastion",
+       "properties": {
+        "extended": {
+         "instanceView": {
+          "powerState": {
+           "code": "PowerState/running"
+          }
+         }
+        },
+        "hardwareProfile": {
+         "vmSize": "Standard_D2s_v5"
+        },
+        "osProfile": {
+         "adminPassword": "must-be-dropped",
+         "adminUsername": "synthetic"
+        }
+       },
+       "resourceGroup": "rg-freight",
+       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
+       "tags": {
+        "env": "demo"
+       },
+       "tenantId": "00000000-0000-0000-0000-00000000aad1",
+       "type": "Microsoft.Compute/virtualMachines",
+       "zones": [
+        "1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "microsoft.containerservice/managedclusters": {
+   "pages": [
+    {
+     "records": [
+      {
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.ContainerService/managedClusters/aks-freight",
+       "kind": null,
+       "location": "eastus",
+       "name": "aks-freight",
+       "properties": {
+        "kubernetesVersion": "1.31.2",
+        "provisioningState": "Succeeded"
+       },
+       "resourceGroup": "rg-freight",
+       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
+       "tags": {
+        "env": "demo"
+       },
+       "tenantId": "00000000-0000-0000-0000-00000000aad1",
+       "type": "Microsoft.ContainerService/managedClusters"
+      }
+     ]
+    }
+   ]
+  },
+  "microsoft.network/virtualnetworks": {
+   "pages": [
+    {
+     "records": [
+      {
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.Network/virtualNetworks/vnet-freight",
+       "kind": null,
+       "location": "eastus",
+       "name": "vnet-freight",
+       "properties": {
+        "addressSpace": {
+         "addressPrefixes": [
+          "10.1.0.0/16"
+         ]
+        },
+        "subnets": [
+         {
+          "name": "a"
+         },
+         {
+          "name": "b"
+         }
+        ]
+       },
+       "resourceGroup": "rg-freight",
+       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
+       "tags": {
+        "env": "demo"
+       },
+       "tenantId": "00000000-0000-0000-0000-00000000aad1",
+       "type": "Microsoft.Network/virtualNetworks"
+      }
+     ]
+    }
+   ]
+  },
+  "microsoft.resources/subscriptions": {
+   "pages": [
+    {
+     "records": [
+      {
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1",
+       "name": "demo-freight-sub",
+       "properties": {
+        "state": "Enabled"
+       },
+       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
+       "type": "microsoft.resources/subscriptions"
+      }
+     ]
+    }
+   ]
+  },
+  "microsoft.sql/servers": {
+   "pages": [
+    {
+     "records": [
+      {
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.Sql/servers/sql-freight",
+       "kind": null,
+       "location": "eastus",
+       "name": "sql-freight",
+       "properties": {
+        "administratorLogin": "synthetic_admin",
+        "state": "Ready",
+        "version": "12.0"
+       },
+       "resourceGroup": "rg-freight",
+       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
+       "tags": {
+        "env": "demo"
+       },
+       "tenantId": "00000000-0000-0000-0000-00000000aad1",
+       "type": "Microsoft.Sql/servers"
+      }
+     ]
+    }
+   ]
+  },
+  "microsoft.sql/servers/databases": {
+   "pages": [
+    {
+     "records": [
+      {
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.Sql/servers/sql-freight/databases/rates",
+       "kind": null,
+       "location": "eastus",
+       "name": "rates",
+       "properties": {
+        "currentServiceObjectiveName": "GP_S_Gen5_2",
+        "status": "Online"
+       },
+       "resourceGroup": "rg-freight",
+       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
+       "tags": {
+        "env": "demo"
+       },
+       "tenantId": "00000000-0000-0000-0000-00000000aad1",
+       "type": "Microsoft.Sql/servers/databases"
+      }
+     ]
+    }
+   ]
+  },
+  "microsoft.storage/storageaccounts": {
+   "pages": [
+    {
+     "records": [
+      {
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.Storage/storageAccounts/stfreightdocs",
+       "kind": "StorageV2",
+       "location": "eastus",
+       "name": "stfreightdocs",
+       "properties": {
+        "primaryEndpoints": {
+         "blob": "https://stfreightdocs.blob.core.windows.net/"
+        }
+       },
+       "resourceGroup": "rg-freight",
+       "sku": {
+        "name": "Standard_LRS"
+       },
+       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
+       "tags": {
+        "env": "demo"
+       },
+       "tenantId": "00000000-0000-0000-0000-00000000aad1",
+       "type": "Microsoft.Storage/storageAccounts"
+      }
+     ]
+    }
+   ]
+  },
+  "microsoft.storage/storageaccounts/blobservices/containers": {
+   "pages": [
+    {
+     "records": [
+      {
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.Storage/storageAccounts/stfreightdocs/blobServices/default/containers/manifests",
+       "kind": null,
+       "location": "eastus",
+       "name": "manifests",
+       "properties": {
+        "publicAccess": "None"
+       },
+       "resourceGroup": "rg-freight",
+       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
+       "tags": {
+        "env": "demo"
+       },
+       "tenantId": "00000000-0000-0000-0000-00000000aad1",
+       "type": "Microsoft.Storage/storageAccounts/blobServices/containers"
+      }
+     ]
+    }
+   ]
+  },
+  "microsoft.web/sites": {
+   "pages": [
+    {
+     "records": [
+      {
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.Web/sites/fa-freight",
+       "kind": "functionapp,linux",
+       "location": "eastus",
+       "name": "fa-freight",
+       "properties": {
+        "state": "Running"
+       },
+       "resourceGroup": "rg-freight",
+       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
+       "tags": {
+        "env": "demo"
+       },
+       "tenantId": "00000000-0000-0000-0000-00000000aad1",
+       "type": "Microsoft.Web/sites"
+      }
+     ]
+    }
+   ]
+  },
+  "microsoft.web/sites/functions": {
+   "pages": [
+    {
+     "records": [
+      {
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.Web/sites/fa-freight/functions/notify",
+       "kind": null,
+       "location": "eastus",
+       "name": "notify",
+       "properties": {
+        "config": {
+         "bindings": []
+        },
+        "isDisabled": false,
+        "language": "python"
+       },
+       "resourceGroup": "rg-freight",
+       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
+       "tags": {
+        "env": "demo"
+       },
+       "tenantId": "00000000-0000-0000-0000-00000000aad1",
+       "type": "Microsoft.Web/sites/functions"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "azure-resource-graph",
+ "scope": "subscription/00000000-0000-0000-0000-0000000000a1",
+ "synthetic": true
+}

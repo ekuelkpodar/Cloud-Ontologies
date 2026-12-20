@@ -1,0 +1,446 @@
+{
+ "captured_at": "2026-01-01T08:00:00Z",
+ "kinds": {
+  "AWS::DynamoDB::Table": {
+   "pages": [
+    {
+     "records": [
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:rate-audit",
+       "availabilityZone": null,
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "tableStatus": "ACTIVE"
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254404433",
+       "relationships": [],
+       "resourceId": "rate-audit",
+       "resourceName": "rate-audit",
+       "resourceType": "AWS::DynamoDB::Table",
+       "supplementaryConfiguration": {},
+       "tags": {},
+       "version": "1.3"
+      }
+     ]
+    }
+   ]
+  },
+  "AWS::EC2::Instance": {
+   "pages": [
+    {
+     "next": "page-2",
+     "records": [
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:i-00000000000000001",
+       "availabilityZone": "us-east-1a",
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "blockDeviceMappings": [
+         {
+          "deviceName": "/dev/xvda"
+         }
+        ],
+        "instanceId": "i-00000000000000001",
+        "instanceType": "m6i.large",
+        "launchTime": "2026-01-01T06:00:00Z",
+        "state": {
+         "name": "running"
+        },
+        "subnetId": "subnet-0a1",
+        "userData": "IyEvYmluL2Jhc2gKZXhwb3J0IERCX1BBU1NXT1JEPWh1bnRlcjI="
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254403808",
+       "relationships": [],
+       "resourceId": "i-00000000000000001",
+       "resourceName": null,
+       "resourceType": "AWS::EC2::Instance",
+       "supplementaryConfiguration": {},
+       "tags": {
+        "Name": "bastion",
+        "note": "password=hunter2 (synthetic secret for the redaction test)",
+        "owner": "dispatch"
+       },
+       "version": "1.3"
+      }
+     ]
+    },
+    {
+     "cursor": "page-2",
+     "records": [
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:i-00000000000000002",
+       "availabilityZone": "us-east-1b",
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "blockDeviceMappings": [
+         {
+          "deviceName": "/dev/xvda"
+         }
+        ],
+        "instanceId": "i-00000000000000002",
+        "instanceType": "m6i.large",
+        "launchTime": "2026-01-01T06:00:00Z",
+        "state": {
+         "name": "running"
+        },
+        "subnetId": "subnet-0a1",
+        "userData": "IyEvYmluL2Jhc2gKZXhwb3J0IERCX1BBU1NXT1JEPWh1bnRlcjI="
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254414925",
+       "relationships": [],
+       "resourceId": "i-00000000000000002",
+       "resourceName": null,
+       "resourceType": "AWS::EC2::Instance",
+       "supplementaryConfiguration": {},
+       "tags": {
+        "Name": "batch-old",
+        "note": "password=hunter2 (synthetic secret for the redaction test)",
+        "owner": "dispatch"
+       },
+       "version": "1.3"
+      }
+     ],
+     "throttle": true
+    }
+   ]
+  },
+  "AWS::EC2::Subnet": {
+   "pages": [
+    {
+     "records": [
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:subnet-0a1",
+       "availabilityZone": "us-east-1a",
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "cidrBlock": "10.0.1.0/24",
+        "subnetId": "subnet-0a1",
+        "vpcId": "vpc-0aaa"
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254426691",
+       "relationships": [],
+       "resourceId": "subnet-0a1",
+       "resourceName": null,
+       "resourceType": "AWS::EC2::Subnet",
+       "supplementaryConfiguration": {},
+       "tags": {},
+       "version": "1.3"
+      },
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:subnet-0a2",
+       "availabilityZone": "us-east-1b",
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "cidrBlock": "10.0.2.0/24",
+        "subnetId": "subnet-0a2",
+        "vpcId": "vpc-0aaa"
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254499239",
+       "relationships": [],
+       "resourceId": "subnet-0a2",
+       "resourceName": null,
+       "resourceType": "AWS::EC2::Subnet",
+       "supplementaryConfiguration": {},
+       "tags": {},
+       "version": "1.3"
+      }
+     ]
+    }
+   ]
+  },
+  "AWS::EC2::VPC": {
+   "pages": [
+    {
+     "records": [
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:vpc-0aaa",
+       "availabilityZone": null,
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "cidrBlock": "10.0.0.0/16",
+        "vpcId": "vpc-0aaa"
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254435596",
+       "relationships": [],
+       "resourceId": "vpc-0aaa",
+       "resourceName": null,
+       "resourceType": "AWS::EC2::VPC",
+       "supplementaryConfiguration": {},
+       "tags": {
+        "Name": "freight-vpc"
+       },
+       "version": "1.3"
+      }
+     ]
+    }
+   ]
+  },
+  "AWS::EKS::Cluster": {
+   "pages": [
+    {
+     "records": [
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:freight-eks",
+       "availabilityZone": null,
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "Name": "freight-eks",
+        "Status": "ACTIVE",
+        "Version": "1.31"
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254470268",
+       "relationships": [],
+       "resourceId": "freight-eks",
+       "resourceName": "freight-eks",
+       "resourceType": "AWS::EKS::Cluster",
+       "supplementaryConfiguration": {},
+       "tags": {},
+       "version": "1.3"
+      }
+     ]
+    }
+   ]
+  },
+  "AWS::ElastiCache::CacheCluster": {
+   "pages": [
+    {
+     "records": [
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:rate-cache-0001",
+       "availabilityZone": "us-east-1a",
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "cacheClusterStatus": "available",
+        "cacheNodeType": "cache.m6g.large",
+        "engine": "redis"
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254412437",
+       "relationships": [],
+       "resourceId": "rate-cache-0001",
+       "resourceName": "rate-cache",
+       "resourceType": "AWS::ElastiCache::CacheCluster",
+       "supplementaryConfiguration": {},
+       "tags": {},
+       "version": "1.3"
+      }
+     ]
+    }
+   ]
+  },
+  "AWS::IAM::Role": {
+   "pages": [
+    {
+     "error": "AccessDeniedException: not authorized to list AWS::IAM::Role (recorded)"
+    }
+   ]
+  },
+  "AWS::Lambda::Function": {
+   "pages": [
+    {
+     "records": [
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:label-printer",
+       "availabilityZone": null,
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "environment": {
+         "variables": {
+          "API_TOKEN": "synthetic-token-must-be-dropped"
+         }
+        },
+        "functionName": "label-printer",
+        "memorySize": 256,
+        "runtime": "python3.13",
+        "timeout": 30
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254454235",
+       "relationships": [],
+       "resourceId": "label-printer",
+       "resourceName": "label-printer",
+       "resourceType": "AWS::Lambda::Function",
+       "supplementaryConfiguration": {},
+       "tags": {},
+       "version": "1.3"
+      }
+     ]
+    }
+   ]
+  },
+  "AWS::RDS::DBInstance": {
+   "pages": [
+    {
+     "records": [
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:db-ORDERS0000000000000000001",
+       "availabilityZone": "us-east-1a",
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "dBInstanceClass": "db.m6g.large",
+        "dBInstanceIdentifier": "orders-db",
+        "dBInstanceStatus": "available",
+        "engine": "postgres",
+        "masterUsername": "synthetic_admin",
+        "multiAZ": false,
+        "readReplicaDBInstanceIdentifiers": [
+         "db-ORDERS0000000000000000002",
+         "db-ORDERS0000000000000000003"
+        ]
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254400941",
+       "relationships": [],
+       "resourceId": "db-ORDERS0000000000000000001",
+       "resourceName": "orders-db",
+       "resourceType": "AWS::RDS::DBInstance",
+       "supplementaryConfiguration": {},
+       "tags": {},
+       "version": "1.3"
+      },
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:db-ORDERS0000000000000000002",
+       "availabilityZone": "us-east-1a",
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "dBInstanceClass": "db.m6g.large",
+        "dBInstanceIdentifier": "orders-replica-a",
+        "dBInstanceStatus": "available",
+        "engine": "postgres",
+        "multiAZ": false,
+        "readReplicaSourceDBInstanceIdentifier": "orders-db"
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254427448",
+       "relationships": [],
+       "resourceId": "db-ORDERS0000000000000000002",
+       "resourceName": "orders-replica-a",
+       "resourceType": "AWS::RDS::DBInstance",
+       "supplementaryConfiguration": {},
+       "tags": {},
+       "version": "1.3"
+      },
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:db-ORDERS0000000000000000003",
+       "availabilityZone": "us-east-1b",
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "dBInstanceClass": "db.m6g.large",
+        "dBInstanceIdentifier": "orders-replica-b",
+        "dBInstanceStatus": "available",
+        "engine": "postgres",
+        "multiAZ": false,
+        "readReplicaSourceDBInstanceIdentifier": "orders-db"
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254484796",
+       "relationships": [],
+       "resourceId": "db-ORDERS0000000000000000003",
+       "resourceName": "orders-replica-b",
+       "resourceType": "AWS::RDS::DBInstance",
+       "supplementaryConfiguration": {},
+       "tags": {},
+       "version": "1.3"
+      }
+     ]
+    }
+   ]
+  },
+  "AWS::S3::Bucket": {
+   "pages": [
+    {
+     "records": [
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:freight-docs-demo",
+       "availabilityZone": null,
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "creationDate": "2025-06-01T00:00:00Z",
+        "name": "freight-docs-demo"
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254461212",
+       "relationships": [],
+       "resourceId": "freight-docs-demo",
+       "resourceName": "freight-docs-demo",
+       "resourceType": "AWS::S3::Bucket",
+       "supplementaryConfiguration": {
+        "BucketPolicy": {
+         "policyText": "{...}"
+        },
+        "BucketVersioningConfiguration": {
+         "status": "Enabled"
+        }
+       },
+       "tags": {},
+       "version": "1.3"
+      }
+     ]
+    }
+   ]
+  },
+  "AWS::SQS::Queue": {
+   "pages": [
+    {
+     "records": [
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:confirmations-queue-0001",
+       "availabilityZone": null,
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "VisibilityTimeout": 30
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254413003",
+       "relationships": [],
+       "resourceId": "confirmations-queue-0001",
+       "resourceName": "confirmations",
+       "resourceType": "AWS::SQS::Queue",
+       "supplementaryConfiguration": {},
+       "tags": {},
+       "version": "1.3"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "aws-config",
+ "scope": "111111111111/us-east-1",
+ "synthetic": true
+}

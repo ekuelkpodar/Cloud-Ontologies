@@ -1,0 +1,51 @@
+{
+ "captured_at": "2026-01-01T09:30:00Z",
+ "kinds": {
+  "AWS::EC2::Instance": {
+   "pages": [
+    {
+     "records": [
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:i-00000000000000001",
+       "availabilityZone": "us-east-1a",
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "blockDeviceMappings": [
+         {
+          "deviceName": "/dev/xvda"
+         }
+        ],
+        "instanceId": "i-00000000000000001",
+        "instanceType": "m6i.large",
+        "launchTime": "2026-01-01T06:00:00Z",
+        "state": {
+         "name": "running"
+        },
+        "subnetId": "subnet-0a1",
+        "userData": "IyEvYmluL2Jhc2gKZXhwb3J0IERCX1BBU1NXT1JEPWh1bnRlcjI="
+       },
+       "configurationItemCaptureTime": "2026-01-01T09:30:00Z",
+       "configurationItemStatus": "OK",
+       "configurationStateId": "1767254403808",
+       "relationships": [],
+       "resourceId": "i-00000000000000001",
+       "resourceName": null,
+       "resourceType": "AWS::EC2::Instance",
+       "supplementaryConfiguration": {},
+       "tags": {
+        "Name": "bastion",
+        "note": "password=hunter2 (synthetic secret for the redaction test)",
+        "owner": "dispatch"
+       },
+       "version": "1.3"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "aws-config-followup",
+ "scope": "111111111111/us-east-1",
+ "synthetic": true
+}

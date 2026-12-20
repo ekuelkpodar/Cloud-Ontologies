@@ -1,0 +1,310 @@
+[
+ {
+  "attributes": {
+   "display_name": "backup-orders-nightly",
+   "schedule": "nightly"
+  },
+  "canonical_class": "Backup",
+  "event_id": "ops-001",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "snapshotOf",
+    "target": {
+     "native_id": "db-ORDERS0000000000000000001",
+     "native_kind": "AWS::RDS::DBInstance",
+     "partition": "aws",
+     "provider": "aws",
+     "scope": "111111111111/us-east-1"
+    }
+   }
+  ],
+  "mapping_version": "ops-1.0.0",
+  "native_id": "backup-orders-nightly",
+  "native_kind": "catalog/Backup",
+  "observed_at": "2026-01-01T02:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.ops",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-freight"
+ },
+ {
+  "attributes": {
+   "duration_seconds": 1260,
+   "outcome": "succeeded",
+   "rto_target_seconds": 3600
+  },
+  "canonical_class": "RestoreTest",
+  "event_id": "ops-002",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "restoreTestOf",
+    "target": {
+     "native_id": "db-ORDERS0000000000000000001",
+     "native_kind": "AWS::RDS::DBInstance",
+     "partition": "aws",
+     "provider": "aws",
+     "scope": "111111111111/us-east-1"
+    }
+   }
+  ],
+  "mapping_version": "ops-1.0.0",
+  "native_id": "restore-test-orders-3",
+  "native_kind": "catalog/RestoreTest",
+  "observed_at": "2026-01-01T03:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.ops",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-freight"
+ },
+ {
+  "attributes": {
+   "display_name": "backup-rate-cache",
+   "schedule": "daily"
+  },
+  "canonical_class": "Backup",
+  "event_id": "ops-003",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "snapshotOf",
+    "target": {
+     "native_id": "rate-cache-0001",
+     "native_kind": "AWS::ElastiCache::CacheCluster",
+     "partition": "aws",
+     "provider": "aws",
+     "scope": "111111111111/us-east-1"
+    }
+   }
+  ],
+  "mapping_version": "ops-1.0.0",
+  "native_id": "backup-rate-cache",
+  "native_kind": "catalog/Backup",
+  "observed_at": "2026-01-01T02:10:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.ops",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-freight"
+ },
+ {
+  "attributes": {
+   "duration_seconds": 4000,
+   "outcome": "failed"
+  },
+  "canonical_class": "RestoreTest",
+  "event_id": "ops-004",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "restoreTestOf",
+    "target": {
+     "native_id": "db-ORDERS0000000000000000002",
+     "native_kind": "AWS::RDS::DBInstance",
+     "partition": "aws",
+     "provider": "aws",
+     "scope": "111111111111/us-east-1"
+    }
+   }
+  ],
+  "mapping_version": "ops-1.0.0",
+  "native_id": "restore-test-replica-a-1",
+  "native_kind": "catalog/RestoreTest",
+  "observed_at": "2026-01-01T03:30:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.ops",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-freight"
+ },
+ {
+  "attributes": {
+   "display_name": "Backups are restore-tested"
+  },
+  "canonical_class": "Control",
+  "event_id": "ops-005",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "ops-1.0.0",
+  "native_id": "ctl-backup-restore-tested",
+  "native_kind": "catalog/Control",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.ops",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-freight"
+ },
+ {
+  "attributes": {
+   "reference": "restore-test-orders-3",
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "canonical_class": "Evidence",
+  "event_id": "ops-006",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "ops-1.0.0",
+  "native_id": "ev-restore-test-orders-3",
+  "native_kind": "catalog/Evidence",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.ops",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-freight"
+ },
+ {
+  "attributes": {
+   "display_name": "Recovery capability is tested",
+   "framework": "synthetic-framework-1"
+  },
+  "canonical_class": "Requirement",
+  "event_id": "ops-007",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "ops-1.0.0",
+  "native_id": "req-recovery-tested",
+  "native_kind": "catalog/Requirement",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.ops",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-freight"
+ },
+ {
+  "attributes": {
+   "display_name": "Capacity is planned",
+   "framework": "synthetic-framework-1"
+  },
+  "canonical_class": "Requirement",
+  "event_id": "ops-008",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "ops-1.0.0",
+  "native_id": "req-capacity-planned",
+  "native_kind": "catalog/Requirement",
+  "observed_at": "2026-01-01T00:00:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.ops",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-freight"
+ },
+ {
+  "attributes": {
+   "assessed_scope": "orders-db",
+   "result": "pass",
+   "review_status": "awaiting-review"
+  },
+  "canonical_class": "Assessment",
+  "event_id": "ops-009",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "assesses",
+    "target": {
+     "native_id": "ctl-backup-restore-tested",
+     "native_kind": "catalog/Control",
+     "provider": "catalog"
+    }
+   },
+   {
+    "predicate": "supportedByEvidence",
+    "target": {
+     "native_id": "ev-restore-test-orders-3",
+     "native_kind": "catalog/Evidence",
+     "provider": "catalog"
+    }
+   },
+   {
+    "predicate": "mapsToRequirement",
+    "target": {
+     "native_id": "req-recovery-tested",
+     "native_kind": "catalog/Requirement",
+     "provider": "catalog"
+    }
+   }
+  ],
+  "mapping_version": "ops-1.0.0",
+  "native_id": "assess-backup-orders",
+  "native_kind": "catalog/Assessment",
+  "observed_at": "2026-01-01T03:10:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.ops",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-freight"
+ },
+ {
+  "attributes": {
+   "assessed_scope": "booking-api",
+   "result": "unknown",
+   "review_status": "awaiting-review"
+  },
+  "canonical_class": "Assessment",
+  "event_id": "ops-010",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [
+   {
+    "predicate": "assesses",
+    "target": {
+     "native_id": "ctl-backup-restore-tested",
+     "native_kind": "catalog/Control",
+     "provider": "catalog"
+    }
+   },
+   {
+    "predicate": "mapsToRequirement",
+    "target": {
+     "native_id": "req-capacity-planned",
+     "native_kind": "catalog/Requirement",
+     "provider": "catalog"
+    }
+   }
+  ],
+  "mapping_version": "ops-1.0.0",
+  "native_id": "assess-capacity",
+  "native_kind": "catalog/Assessment",
+  "observed_at": "2026-01-01T03:15:00Z",
+  "operation": "upsert",
+  "schema_version": "1.0.0",
+  "source": "fixture.ops",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-freight"
+ }
+]

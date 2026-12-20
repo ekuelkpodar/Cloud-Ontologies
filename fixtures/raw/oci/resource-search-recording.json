@@ -1,0 +1,245 @@
+{
+ "captured_at": "2026-01-01T08:03:00Z",
+ "kinds": {
+  "Bucket": {
+   "pages": [
+    {
+     "records": [
+      {
+       "additionalDetails": {
+        "namespace": "syntheticnamespace"
+       },
+       "availabilityDomain": null,
+       "compartmentId": "ocid1.compartment.oc1..synthetic0000000000000000000000000000000000000002",
+       "definedTags": {},
+       "displayName": "freight-docs-demo",
+       "freeformTags": {
+        "env": "demo"
+       },
+       "identifier": "ocid1.bucket.oc1.iad.synthetic0000000000000000000000000000000000000002",
+       "lifecycleState": "AVAILABLE",
+       "resourceType": "Bucket",
+       "timeCreated": "2025-06-01T00:00:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "ClustersCluster": {
+   "pages": [
+    {
+     "records": [
+      {
+       "additionalDetails": {
+        "kubernetesVersion": "v1.31.1"
+       },
+       "availabilityDomain": null,
+       "compartmentId": "ocid1.compartment.oc1..synthetic0000000000000000000000000000000000000002",
+       "definedTags": {},
+       "displayName": "oke-freight",
+       "freeformTags": {
+        "env": "demo"
+       },
+       "identifier": "ocid1.cluster.oc1.iad.synthetic0000000000000000000000000000000000000004",
+       "lifecycleState": "ACTIVE",
+       "resourceType": "ClustersCluster",
+       "timeCreated": "2025-06-01T00:00:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "Compartment": {
+   "pages": [
+    {
+     "records": [
+      {
+       "additionalDetails": {},
+       "availabilityDomain": null,
+       "compartmentId": "ocid1.tenancy.oc1..synthetic0000000000000000000000000000000000000001",
+       "definedTags": {},
+       "displayName": "freight",
+       "freeformTags": {
+        "env": "demo"
+       },
+       "identifier": "ocid1.compartment.oc1..synthetic0000000000000000000000000000000000000002",
+       "lifecycleState": "ACTIVE",
+       "resourceType": "Compartment",
+       "timeCreated": "2025-06-01T00:00:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "Database": {
+   "pages": [
+    {
+     "records": [
+      {
+       "additionalDetails": {
+        "dbSystemId": "ocid1.dbsystem.oc1.iad.synthetic0000000000000000000000000000000000000009"
+       },
+       "availabilityDomain": null,
+       "compartmentId": "ocid1.compartment.oc1..synthetic0000000000000000000000000000000000000002",
+       "definedTags": {},
+       "displayName": "tariffs",
+       "freeformTags": {
+        "env": "demo"
+       },
+       "identifier": "ocid1.database.oc1.iad.synthetic0000000000000000000000000000000000000010",
+       "lifecycleState": "AVAILABLE",
+       "resourceType": "Database",
+       "timeCreated": "2025-06-01T00:00:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "DbSystem": {
+   "pages": [
+    {
+     "records": [
+      {
+       "additionalDetails": {
+        "shape": "VM.Standard.E4.Flex"
+       },
+       "availabilityDomain": null,
+       "compartmentId": "ocid1.compartment.oc1..synthetic0000000000000000000000000000000000000002",
+       "definedTags": {},
+       "displayName": "dbsys-freight",
+       "freeformTags": {
+        "env": "demo"
+       },
+       "identifier": "ocid1.dbsystem.oc1.iad.synthetic0000000000000000000000000000000000000009",
+       "lifecycleState": "AVAILABLE",
+       "resourceType": "DbSystem",
+       "timeCreated": "2025-06-01T00:00:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "FunctionsApplication": {
+   "pages": [
+    {
+     "records": [
+      {
+       "additionalDetails": {},
+       "availabilityDomain": null,
+       "compartmentId": "ocid1.compartment.oc1..synthetic0000000000000000000000000000000000000002",
+       "definedTags": {},
+       "displayName": "fnapp-freight",
+       "freeformTags": {
+        "env": "demo"
+       },
+       "identifier": "ocid1.fnapp.oc1.iad.synthetic0000000000000000000000000000000000000007",
+       "lifecycleState": "ACTIVE",
+       "resourceType": "FunctionsApplication",
+       "timeCreated": "2025-06-01T00:00:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "FunctionsFunction": {
+   "pages": [
+    {
+     "records": [
+      {
+       "additionalDetails": {
+        "applicationId": "ocid1.fnapp.oc1.iad.synthetic0000000000000000000000000000000000000007",
+        "memoryInMBs": 256
+       },
+       "availabilityDomain": null,
+       "compartmentId": "ocid1.compartment.oc1..synthetic0000000000000000000000000000000000000002",
+       "definedTags": {},
+       "displayName": "customs-check",
+       "freeformTags": {
+        "env": "demo"
+       },
+       "identifier": "ocid1.fnfunc.oc1.iad.synthetic0000000000000000000000000000000000000008",
+       "lifecycleState": "ACTIVE",
+       "resourceType": "FunctionsFunction",
+       "timeCreated": "2025-06-01T00:00:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "Instance": {
+   "pages": [
+    {
+     "records": [
+      {
+       "additionalDetails": {
+        "shape": "VM.Standard.E5.Flex"
+       },
+       "availabilityDomain": "Uocm:US-ASHBURN-AD-1",
+       "compartmentId": "ocid1.compartment.oc1..synthetic0000000000000000000000000000000000000002",
+       "definedTags": {},
+       "displayName": "bastion",
+       "freeformTags": {
+        "env": "demo"
+       },
+       "identifier": "ocid1.instance.oc1.iad.synthetic0000000000000000000000000000000000000001",
+       "lifecycleState": "RUNNING",
+       "resourceType": "Instance",
+       "timeCreated": "2025-06-01T00:00:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "Tenancy": {
+   "pages": [
+    {
+     "records": [
+      {
+       "additionalDetails": {},
+       "availabilityDomain": null,
+       "compartmentId": "ocid1.tenancy.oc1..synthetic0000000000000000000000000000000000000001",
+       "definedTags": {},
+       "displayName": "demo-freight-tenancy",
+       "freeformTags": {
+        "env": "demo"
+       },
+       "identifier": "ocid1.tenancy.oc1..synthetic0000000000000000000000000000000000000001",
+       "lifecycleState": "ACTIVE",
+       "resourceType": "Tenancy",
+       "timeCreated": "2025-06-01T00:00:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "Vcn": {
+   "pages": [
+    {
+     "records": [
+      {
+       "additionalDetails": {
+        "cidrBlocks": [
+         "10.2.0.0/16"
+        ]
+       },
+       "availabilityDomain": null,
+       "compartmentId": "ocid1.compartment.oc1..synthetic0000000000000000000000000000000000000002",
+       "definedTags": {},
+       "displayName": "vcn-freight",
+       "freeformTags": {
+        "env": "demo"
+       },
+       "identifier": "ocid1.vcn.oc1.iad.synthetic0000000000000000000000000000000000000003",
+       "lifecycleState": "AVAILABLE",
+       "resourceType": "Vcn",
+       "timeCreated": "2025-06-01T00:00:00Z"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "oci-resource-search",
+ "scope": "tenancy/demo",
+ "synthetic": true
+}

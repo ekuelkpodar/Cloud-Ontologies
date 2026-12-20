@@ -70,7 +70,7 @@ src = ["packages", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
-ignore = ["E501", "B008", "UP017"]
+ignore = ["E501", "B008", "UP017", "E702"]
 
 [tool.mypy]
 python_version = "3.11"

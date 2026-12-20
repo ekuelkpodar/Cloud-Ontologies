@@ -1,0 +1,251 @@
+{
+ "captured_at": "2026-01-01T08:02:00Z",
+ "kinds": {
+  "cloudfunctions.googleapis.com/Function": {
+   "pages": [
+    {
+     "records": [
+      {
+       "ancestors": [
+        "projects/100000000001",
+        "organizations/900000000001"
+       ],
+       "assetType": "cloudfunctions.googleapis.com/Function",
+       "name": "//cloudfunctions.googleapis.com/projects/freight-demo/locations/us-central1/functions/geocode",
+       "resource": {
+        "data": {
+         "buildConfig": {
+          "runtime": "python313"
+         },
+         "environment": "GEN_2",
+         "name": "projects/freight-demo/locations/us-central1/functions/geocode",
+         "serviceConfig": {
+          "environmentVariables": {
+           "KEY": "synthetic"
+          }
+         },
+         "state": "ACTIVE"
+        },
+        "discoveryName": "Function",
+        "location": "us-central1",
+        "parent": "//cloudresourcemanager.googleapis.com/projects/100000000001",
+        "version": "v1"
+       },
+       "updateTime": "2026-01-01T08:02:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "cloudresourcemanager.googleapis.com/Project": {
+   "pages": [
+    {
+     "records": [
+      {
+       "ancestors": [
+        "projects/100000000001",
+        "organizations/900000000001"
+       ],
+       "assetType": "cloudresourcemanager.googleapis.com/Project",
+       "name": "//cloudresourcemanager.googleapis.com/projects/100000000001",
+       "resource": {
+        "data": {
+         "lifecycleState": "ACTIVE",
+         "projectId": "freight-demo"
+        },
+        "discoveryName": "Project",
+        "location": "global",
+        "parent": "//cloudresourcemanager.googleapis.com/projects/100000000001",
+        "version": "v1"
+       },
+       "updateTime": "2026-01-01T08:02:00Z"
+      },
+      {
+       "ancestors": [
+        "projects/100000000002",
+        "organizations/900000000001"
+       ],
+       "assetType": "cloudresourcemanager.googleapis.com/Project",
+       "name": "//cloudresourcemanager.googleapis.com/projects/100000000002",
+       "resource": {
+        "data": {
+         "lifecycleState": "ACTIVE",
+         "projectId": "freight-host"
+        },
+        "discoveryName": "Project",
+        "location": "global",
+        "parent": "//cloudresourcemanager.googleapis.com/projects/100000000002",
+        "version": "v1"
+       },
+       "updateTime": "2026-01-01T08:02:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "compute.googleapis.com/Instance": {
+   "pages": [
+    {
+     "records": [
+      {
+       "ancestors": [
+        "projects/100000000001",
+        "organizations/900000000001"
+       ],
+       "assetType": "compute.googleapis.com/Instance",
+       "name": "//compute.googleapis.com/projects/freight-demo/zones/us-central1-a/instances/bastion",
+       "resource": {
+        "data": {
+         "machineType": "https://www.googleapis.com/compute/v1/projects/freight-demo/zones/us-central1-a/machineTypes/e2-standard-2",
+         "metadata": {
+          "items": [
+           {
+            "key": "startup-script",
+            "value": "export TOKEN=synthetic"
+           }
+          ]
+         },
+         "name": "bastion",
+         "networkInterfaces": [
+          {
+           "network": "https://www.googleapis.com/compute/v1/projects/freight-host/global/networks/shared-vpc"
+          }
+         ],
+         "status": "RUNNING"
+        },
+        "discoveryName": "Instance",
+        "location": "us-central1-a",
+        "parent": "//cloudresourcemanager.googleapis.com/projects/100000000001",
+        "version": "v1"
+       },
+       "updateTime": "2026-01-01T08:02:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "compute.googleapis.com/Network": {
+   "pages": [
+    {
+     "records": [
+      {
+       "ancestors": [
+        "projects/100000000002",
+        "organizations/900000000001"
+       ],
+       "assetType": "compute.googleapis.com/Network",
+       "name": "//compute.googleapis.com/projects/freight-host/global/networks/shared-vpc",
+       "resource": {
+        "data": {
+         "autoCreateSubnetworks": false,
+         "name": "shared-vpc",
+         "routingConfig": {
+          "routingMode": "GLOBAL"
+         }
+        },
+        "discoveryName": "Network",
+        "location": "global",
+        "parent": "//cloudresourcemanager.googleapis.com/projects/100000000002",
+        "version": "v1"
+       },
+       "updateTime": "2026-01-01T08:02:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "container.googleapis.com/Cluster": {
+   "pages": [
+    {
+     "records": [
+      {
+       "ancestors": [
+        "projects/100000000001",
+        "organizations/900000000001"
+       ],
+       "assetType": "container.googleapis.com/Cluster",
+       "name": "//container.googleapis.com/projects/freight-demo/locations/us-central1/clusters/gke-freight",
+       "resource": {
+        "data": {
+         "currentMasterVersion": "1.31.3-gke.100",
+         "masterAuth": {
+          "clusterCaCertificate": "synthetic"
+         },
+         "name": "gke-freight",
+         "status": "RUNNING"
+        },
+        "discoveryName": "Cluster",
+        "location": "us-central1",
+        "parent": "//cloudresourcemanager.googleapis.com/projects/100000000001",
+        "version": "v1"
+       },
+       "updateTime": "2026-01-01T08:02:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "sqladmin.googleapis.com/Instance": {
+   "pages": [
+    {
+     "records": [
+      {
+       "ancestors": [
+        "projects/100000000001",
+        "organizations/900000000001"
+       ],
+       "assetType": "sqladmin.googleapis.com/Instance",
+       "name": "//cloudsql.googleapis.com/projects/freight-demo/instances/rates-sql",
+       "resource": {
+        "data": {
+         "databaseVersion": "POSTGRES_16",
+         "name": "rates-sql",
+         "settings": {
+          "tier": "db-custom-2-8192"
+         },
+         "state": "RUNNABLE"
+        },
+        "discoveryName": "Instance",
+        "location": "us-central1",
+        "parent": "//cloudresourcemanager.googleapis.com/projects/100000000001",
+        "version": "v1"
+       },
+       "updateTime": "2026-01-01T08:02:00Z"
+      }
+     ]
+    }
+   ]
+  },
+  "storage.googleapis.com/Bucket": {
+   "pages": [
+    {
+     "records": [
+      {
+       "ancestors": [
+        "projects/100000000001",
+        "organizations/900000000001"
+       ],
+       "assetType": "storage.googleapis.com/Bucket",
+       "name": "//storage.googleapis.com/freight-docs-demo",
+       "resource": {
+        "data": {
+         "locationType": "multi-region",
+         "name": "freight-docs-demo",
+         "storageClass": "STANDARD"
+        },
+        "discoveryName": "Bucket",
+        "location": "us",
+        "parent": "//cloudresourcemanager.googleapis.com/projects/100000000001",
+        "version": "v1"
+       },
+       "updateTime": "2026-01-01T08:02:00Z"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "gcp-asset-inventory",
+ "scope": "organization/900000000001",
+ "synthetic": true
+}

@@ -1,0 +1,317 @@
+"""Ingestion guarantees: tenant isolation, idempotency, scans, provider packs, traces, billing, projection."""
+
+import json
+
+import pytest
+from tests.conftest import A, B, Ids, T
+
+from aci.connectors import billing, kubernetes, otel, terraform
+from aci.connectors.collect import Collector, RecordedTransport
+from aci.connectors.mapping import load_packs
+from aci.connectors.registry import coverage
+from aci.graph.rdf import to_rdf
+from aci.graph.view import GraphView
+from aci.ingestion.pipeline import IngestContext
+from aci.store import metrics
+from ucio.paths import fixtures_dir
+from ucio.query import select
+from ucio.validation import validate_two_phase
+
+
+# ------------------------------------------------------------------ tenant isolation
+def test_same_names_and_native_ids_in_two_tenants_never_join(demo, ids):
+    rival = Ids(B, "222222222222/us-east-1")
+    assert ids.booking != rival.booking and ids.booking_deploy != rival.booking_deploy  # same name / same UID, other tenant
+    a, b = GraphView(demo.db, A, T("10:40")), GraphView(demo.db, B, T("10:40"))
+    assert not set(a.nodes) & set(b.nodes)
+    assert not {e["assertion_id"] for e in a.edges} & {e["assertion_id"] for e in b.edges}
+    assert [n.label for n in b.find(cls="Microservice", label="Booking API")] == ["Booking API"] and a.find(label="Booking API")[0].id == ids.booking
+    # no row anywhere relates an id of one tenant to the other tenant
+    for table, cols in (("assertions", ("subject_id", "object_id")), ("projection_edges", ("subject_id", "object_id"))):
+        for col in cols:
+            leaked = demo.db.scalar(f"SELECT COUNT(*) FROM {table} x WHERE x.tenant_id = ? AND x.{col} IN "
+                                    "(SELECT resource_id FROM resources WHERE tenant_id = ?)", (A, B))
+            assert leaked == 0
+    assert b.owner(rival.booking)["status"] == "unknown"  # tenant A's owner correction did not leak into tenant B
+
+
+def test_payload_tenant_must_match_authenticated_tenant(loader):
+    envelopes = json.loads((fixtures_dir() / "normalized/owner-0900.json").read_text())
+    report = loader.pipeline.ingest(IngestContext(B, "tester"), envelopes)  # payload says demo-freight
+    assert report.accepted == 0 and report.quarantine_reasons == {"tenant_mismatch": 1}
+    assert loader.db.scalar("SELECT COUNT(*) FROM assertions") == 0
+    diagnostics = loader.db.query("SELECT diagnostics FROM quarantine")[0]["diagnostics"]
+    assert "team-dispatch" not in diagnostics  # quarantine keeps a reason, not the payload
+
+
+def test_identity_decisions_cannot_cross_tenants(demo, ids):
+    rival = Ids(B, "222222222222/us-east-1")
+    with pytest.raises(ValueError):
+        demo.pipeline.record_identity_decision(IngestContext(A, "tester"), decision="merge", subject_id=ids.bastion,
+                                               other_id=rival.bastion, rationale="same name")
+
+
+# ------------------------------------------------------------------ idempotency and conflicts
+def test_same_event_id_with_different_content_is_flagged_not_applied(loader):
+    ctx = IngestContext(A, "tester")
+    loader.clock.set(T("09:00"))
+    event = json.loads((fixtures_dir() / "normalized/owner-0900.json").read_text())[0]
+    assert loader.pipeline.ingest(ctx, [event]).accepted == 1
+    assert loader.pipeline.ingest(ctx, [dict(event, received_at=T("09:05"))]).duplicates == 1  # a retry is the same event
+    tampered = json.loads(json.dumps(event))
+    tampered["attributes"]["object"]["native_id"] = "team-booking-core"
+    report = loader.pipeline.ingest(ctx, [tampered])
+    assert report.conflicts == 1 and report.accepted == 0
+    assert loader.db.scalar("SELECT COUNT(*) FROM event_conflicts") == 1
+    assert loader.db.scalar("SELECT COUNT(*) FROM assertions") == 1
+
+
+def test_contradictory_sources_are_kept_and_reported(demo, ids):
+    view = GraphView(demo.db, A, T("10:40"))
+    dep = next(d for d in view.dependencies(ids.booking, "accept-booking") if d["provider"] == ids.orders)
+    assert dep["contested"] and dep["claimed_strengths"] == {"fixture.catalog": "hard", "fixture.cmdb": "soft"}
+    assert len(view.conflicts()) == 1 and view.conflicts()[0]["resolution"] is None
+    assert GraphView(demo.db, A, T("09:05")).conflicts() == []  # not yet known at 09:05
+
+
+def test_bad_envelopes_are_quarantined(loader):
+    ctx = IngestContext(A, "tester", allowed_sources=("fixture.catalog",))
+    good = json.loads((fixtures_dir() / "normalized/owner-0900.json").read_text())[0]
+    cases = {
+        "schema_invalid": {**good, "unexpected": 1},
+        "source_not_authorized": {**good, "source": "fixture.other"},
+        "clock_skew_rejected": {**good, "observed_at": "2031-01-01T00:00:00Z"},
+        "unknown_canonical_class": {**good, "canonical_class": "Spaceship"},
+        "claim_invalid": {**good, "evidence_kind": "observed", "attributes": {**good["attributes"], "predicate": "dependsOn", "strength": "hard"}},
+        "forbidden_kind": {**good, "operation": "upsert", "native_kind": "v1/Secret", "attributes": {"data": "x"}},
+    }
+    for reason, envelope in cases.items():
+        report = loader.pipeline.ingest(ctx, [envelope])
+        assert report.quarantine_reasons == {reason: 1}, reason
+    assert loader.db.scalar("SELECT COUNT(*) FROM events") == 0
+
+
+# ------------------------------------------------------------------ collection contract
+def test_pagination_throttling_access_denied_and_unsupported(demo):
+    step = demo.result["steps"][0]
+    assert step["file"].endswith("aws/config-recording.json")
+    assert step["coverage"]["AWS::EC2::Instance"] == "complete" and step["backoffs"] == [0.5]
+    assert step["coverage"]["AWS::IAM::Role"] == "access_denied"
+    row = demo.db.one("SELECT * FROM source_coverage WHERE tenant_id = ? AND native_kind = 'AWS::IAM::Role'", (A,))
+    assert row["status"] == "access_denied" and row["last_complete_at"] is None and "AccessDenied" in row["detail"]
+
+
+def _collector(loader, name):
+    transport = RecordedTransport.from_file(fixtures_dir() / f"raw/aws/{name}.json")
+    return Collector(loader.pipeline, load_packs()["aws"], transport), transport
+
+
+def test_failed_or_partial_scan_never_deletes(loader, ids):
+    loader.run(packs=["inventory"], tenants=[A], until=T("08:02"))
+    ctx = IngestContext(A, "tester")
+    loader.clock.set(T("09:45"))
+    collector, _ = _collector(loader, "config-recording-failed")
+    result = collector.collect(ctx, scope="111111111111/us-east-1", kinds=["AWS::EC2::Instance", "AWS::EC2::Subnet", "AWS::Glue::Job"],
+                               scan_id="scan-failed", observed_at=T("09:45"))
+    assert result.coverage == {"AWS::EC2::Instance": "failed", "AWS::EC2::Subnet": "failed", "AWS::Glue::Job": "unsupported"}
+    assert result.tombstoned == 0
+    view = GraphView(loader.db, A, T("09:50"))
+    assert view.nodes[ids.bastion].present and view.nodes[ids.batch_old].present
+    row = loader.db.one("SELECT * FROM source_coverage WHERE tenant_id = ? AND native_kind = 'AWS::EC2::Instance'", (A,))
+    assert row["status"] == "failed" and row["last_complete_at"] == "2026-01-01T08:02:00.000000Z"  # last good scan is remembered
+
+
+def test_interrupted_scan_resumes_from_its_cursor_without_reconciling(loader, ids):
+    ctx = IngestContext(A, "tester")
+    loader.clock.set(T("08:02"))
+    collector, transport = _collector(loader, "config-recording")
+    first = collector.collect(ctx, scope="111111111111/us-east-1", kinds=["AWS::EC2::Instance"], scan_id="s1", observed_at=T("08:00"),
+                              stop_after_pages=1)
+    assert first.coverage == {"AWS::EC2::Instance": "partial"} and first.tombstoned == 0
+    assert loader.db.one("SELECT cursor FROM source_coverage WHERE native_kind = 'AWS::EC2::Instance'")["cursor"] == "page-2"
+    second = collector.collect(ctx, scope="111111111111/us-east-1", kinds=["AWS::EC2::Instance"], scan_id="s1", observed_at=T("08:00"), resume=True)
+    assert second.coverage == {"AWS::EC2::Instance": "complete"} and second.tombstoned == 0
+    assert ("AWS::EC2::Instance", "page-2") in transport.calls and transport.calls.count(("AWS::EC2::Instance", None)) == 1
+    view = GraphView(loader.db, A, T("08:05"))
+    assert view.nodes[ids.bastion].present and view.nodes[ids.batch_old].present  # page 1 was not re-read, and was not deleted
+
+
+def test_collector_refuses_a_transport_that_is_not_read_only(loader):
+    class Writable:
+        read_only = False
+    with pytest.raises(ValueError):
+        Collector(loader.pipeline, load_packs()["aws"], Writable())
+
+
+# ------------------------------------------------------------------ provider packs
+FAMILIES = {"VM", "Object storage", "Network", "Managed Kubernetes", "Function", "Relational service"}
+
+
+def test_four_clouds_cover_six_families_and_map_to_canonical_classes(demo):
+    rows = coverage()
+    for provider in ("aws", "azure", "gcp", "oci"):
+        assert FAMILIES <= {r["family"] for r in rows if r["provider"] == provider}, provider
+    assert all(r["status"] == "provisional" and r["fixture"] for r in rows)
+    view = GraphView(demo.db, A, T("10:40"))
+    by_provider = {}
+    for node in view.nodes.values():
+        by_provider.setdefault(node.provider, set()).add(node.cls)
+    for provider in ("aws", "azure", "gcp", "oci"):
+        assert {"VirtualMachine", "VirtualNetwork", "Cluster"} <= by_provider[provider], provider
+    assert {"Deployment", "ReplicaSet", "Pod", "Service", "EndpointSlice", "Autoscaler", "Namespace", "Cluster"} <= by_provider["kubernetes"]
+    assert view.unresolved == []
+
+
+def test_unmapped_kind_is_preserved_as_a_typed_unknown(demo):
+    view = GraphView(demo.db, A, T("10:40"))
+    unknown = [n for n in view.nodes.values() if n.cls == "UnmappedResource"]
+    assert [(n.native_kind, n.attrs) for n in unknown] == [("AWS::DynamoDB::Table", {})]
+    assert demo.db.one("SELECT native_kind, seen FROM unmapped_kinds WHERE tenant_id = ?", (A,)) == {"native_kind": "AWS::DynamoDB::Table", "seen": 1}
+
+
+def test_azure_ids_are_case_insensitive_and_shared_vpc_keeps_its_project(demo):
+    view = GraphView(demo.db, A, T("10:40"))
+    vm = next(n for n in view.nodes.values() if n.provider == "azure" and n.cls == "VirtualMachine")
+    assert view.out_edges(vm.id)  # .../virtualMachines/Bastion resolved its scope links despite mixed case
+    gcp_vm = next(n for n in view.nodes.values() if n.provider == "gcp" and n.cls == "VirtualMachine")
+    network = next(e["object_id"] for e in view.out_edges(gcp_vm.id) if view.nodes[e["object_id"]].cls == "VirtualNetwork")
+    scopes = {view.nodes[e["object_id"]].attrs.get("display_name") or view.nodes[e["object_id"]].id for e in view.out_edges(network, "inScope")}
+    vm_scopes = {view.nodes[e["object_id"]].attrs.get("display_name") or view.nodes[e["object_id"]].id for e in view.out_edges(gcp_vm.id, "inScope")}
+    assert scopes and vm_scopes and scopes != vm_scopes  # the network lives in the host project
+
+
+def test_kubernetes_identity_is_uid_and_secrets_are_refused(demo, ids):
+    view = GraphView(demo.db, A, T("10:40"))
+    deploy = view.nodes[ids.booking_deploy]
+    assert deploy.attrs["spec_replicas"] == 4 and deploy.attrs["ready_replicas"] == 4 and deploy.attrs["cpu_request_millicores"] == 500
+    assert "ops-note" not in json.dumps(deploy.attrs)  # free-text labels are not stored
+    replica_sets = [e["subject_id"] for e in view.in_edges(deploy.id, "partOf")]
+    assert len(replica_sets) == 1 and len(view.in_edges(replica_sets[0], "partOf")) == 4
+    step = next(s for s in demo.result["steps"] if s["kind"] == "kubernetes")
+    assert step["stats"]["refused_secrets"] == 1 and step["stats"]["skipped_kinds"] == {"v1/ConfigMap": 1}
+    # a re-created Deployment with the same name is a different resource
+    doc = json.loads((fixtures_dir() / "raw/kubernetes/freight-cluster.json").read_text())
+    clone = json.loads(json.dumps(next(o for o in doc["objects"] if o["kind"] == "Deployment" and o["metadata"]["name"] == "booking-api")))
+    clone["metadata"]["uid"] = "00000000-0000-4000-8000-00000000ffff"
+    envelopes, _ = kubernetes.map_objects([clone], tenant_id=A, cluster_uid=doc["cluster"]["uid"], cluster_name="x", observed_at=T("11:00"))
+    assert envelopes[1]["native_id"] != deploy.id and envelopes[1]["attributes"]["name"] == "booking-api"
+    assert kubernetes.map_objects([{"apiVersion": "v1", "kind": "Secret", "metadata": {"uid": "u", "name": "s"}, "data": {"k": "v"}}],
+                                  tenant_id=A, cluster_uid="c", cluster_name="x", observed_at=T("11:00"))[0][1:] == []
+
+
+def test_logical_service_links_to_its_deployment_by_declared_claim(demo, ids):
+    view = GraphView(demo.db, A, T("10:40"))
+    realized = view.out_edges(ids.booking, "realizedBy")
+    assert [e["object_id"] for e in realized] == [ids.booking_deploy] and realized[0]["evidence_kind"] == "declared"
+    managed = view.out_edges(ids.k8s("apps/v1/Deployment", "00000000-0000-4000-8000-000000000200"), "managedBy")
+    assert len(managed) == 1 and view.nodes[managed[0]["object_id"]].cls == "Autoscaler"   # gateway has an HPA
+    assert view.out_edges(ids.booking_deploy, "managedBy") == []                           # booking-api has none
+
+
+# ------------------------------------------------------------------ traces, desired state, billing, metrics
+def test_trace_calls_are_window_scoped_and_never_become_dependencies(demo, ids):
+    analytics = ids.cat("Microservice", "analytics")
+    during, after = GraphView(demo.db, A, T("10:10"), T("10:40")), GraphView(demo.db, A, T("10:20"), T("10:40"))
+    assert len(during.out_edges(ids.booking, "calls")) == 4 and after.out_edges(ids.booking, "calls") == []
+    assert GraphView(demo.db, A, T("10:10"), T("10:12")).out_edges(ids.booking, "calls") == []  # not yet ingested at 10:12
+    candidates = during.out_edges(ids.booking, "candidateDependsOn")
+    assert [c["object_id"] for c in candidates] == [analytics]
+    c = candidates[0]
+    assert c["evidence_kind"] == "inferred" and c["value"]["review_status"] == "awaiting-review" and c["value"]["premises"]
+    assert analytics not in {d["provider"] for d in during.dependencies(ids.booking)}
+    assert during.evaluate(ids.booking, "accept-booking", {analytics})["state"] == "Operational"
+    stats = next(s for s in demo.result["steps"] if s["kind"] == "otel")["stats"]
+    assert stats["unresolved_peers"] == {"address-only peer": 5}  # never resolved by address
+
+
+def test_spans_outside_resolution_are_counted_not_guessed():
+    doc = json.loads((fixtures_dir() / "raw/otel/spans.json").read_text())
+    doc["resolution"].pop("analytics")
+    envelopes, stats = otel.map_spans(doc, tenant_id=A)
+    assert len(envelopes) == 6 and stats["unresolved_peers"]["unknown service identifier"] == 6
+
+
+def test_terraform_desired_state_is_separate_and_sensitive_values_are_dropped(demo, ids):
+    view = GraphView(demo.db, A, T("10:40"))
+    desired = [view.nodes[e["object_id"]] for e in view.out_edges(ids.k8s("apps/v1/Deployment", "00000000-0000-4000-8000-000000000400"), "governedBy")]
+    assert desired[0].cls == "DesiredConfiguration" and desired[0].attrs["desired_replicas"] == 3
+    worker = view.nodes[ids.k8s("apps/v1/Deployment", "00000000-0000-4000-8000-000000000400")]
+    assert worker.attrs["spec_replicas"] == 2  # observed state is not overwritten by desired state
+    plan = json.loads((fixtures_dir() / "raw/terraform/plan-redacted.json").read_text())
+    assert "must-never-be-stored" not in json.dumps(terraform.map_plan(plan, tenant_id=A)[0])
+    with pytest.raises(terraform.UnreviewedPlan):
+        terraform.map_plan({**plan, "reviewed_by": None}, tenant_id=A)
+
+
+def test_billing_requires_currency_and_never_guesses_allocation(demo, ids):
+    step = next(s for s in demo.result["steps"] if s["kind"] == "billing")
+    assert step["rejected"] == [{"charge": "charge-010", "reason": "missing or invalid BillingCurrency"}]
+    assert step["report"]["quarantine_reasons"] == {"charge_invalid": 1}
+    view = GraphView(demo.db, A, T("10:40"))
+    charges = view.find(cls="Charge")
+    assert len(charges) == 9
+    attributed = [c for c in charges if view.out_edges(c.id, "attributedTo")]
+    assert len(attributed) == 7 and {c.attrs["allocation"] for c in charges if c not in attributed} == {"unallocated"}
+    assert [c.attrs["billed_cost"] for c in charges if view.out_edges(c.id, "attributedTo") and view.out_edges(c.id, "attributedTo")[0]["object_id"] == ids.orders] == ["0.9200"]
+    assert {c.attrs["billing_currency"] for c in charges} == {"USD", "EUR"}
+    _, rejected, _ = billing.map_charges("BilledCost,BillingCurrency,ChargePeriodStart,ChargePeriodEnd,x_ChargeId\nabc,USD,2026-01-01T09:00:00Z,2026-01-01T10:00:00Z,c1\n", tenant_id=A)
+    assert rejected[0]["reason"] == "BilledCost is not a decimal"
+
+
+def test_metrics_stay_outside_the_graph_and_report_staleness(demo, ids):
+    fresh = {f["name"]: f for f in metrics.freshness(demo.db, A, T("10:40"))}
+    assert fresh["cache.hit_ratio"]["stale"] and fresh["cache.hit_ratio"]["age_seconds"] > 4000
+    assert not fresh["http.server.request.rate"]["stale"] and fresh["http.server.request.rate"]["unit"] == "1/s"
+    assert demo.db.scalar("SELECT COUNT(*) FROM assertions WHERE predicate LIKE '%rate%'") == 0
+    assert metrics.list_series(demo.db, B) == []
+    with pytest.raises(ValueError):
+        metrics.put_series(demo.db, tenant_id="x", resource_id="r", name="n", unit="", source="s", origin="synthetic", points=[], received_at=T("10:40"))
+
+
+# ------------------------------------------------------------------ dependency evaluation
+def test_dependency_semantics_hard_soft_fallback_and_groups(demo, ids):
+    view = GraphView(demo.db, A, T("10:40"))
+    state = lambda unavailable: {c["label"]: c["state"] for c in view.impact(unavailable)}  # noqa: E731
+    assert state(set()) == {"Accept freight bookings": "Operational", "Confirm freight bookings": "Operational"}
+    assert state({ids.orders}) == {"Accept freight bookings": "Unavailable", "Confirm freight bookings": "Unavailable"}
+    assert state({ids.cache}) == {"Accept freight bookings": "Degraded", "Confirm freight bookings": "Operational"}
+    assert state({ids.queue}) == {"Accept freight bookings": "Operational", "Confirm freight bookings": "Unavailable"}  # condition-scoped
+    soft = view.evaluate(ids.booking, "accept-booking", {ids.cache})
+    assert "falls back to orders-db" in soft["reasons"][0] and "NOT verified" in soft["reasons"][0] and soft["evidence"]
+    assert view.evaluate(ids.booking, "accept-booking", {ids.cache, ids.orders})["state"] == "Unavailable"
+    reader = ids.cat("Microservice", "rate-reader")
+    assert view.evaluate(reader, "read-rates", {ids.replica_a})["state"] == "Operational"      # ANY of two
+    assert view.evaluate(reader, "read-rates", {ids.replica_a, ids.replica_b})["state"] == "Unavailable"
+    assert view.evaluate(ids.cat("Microservice", "nonexistent"), "x")["state"] == "ImpactUnknown"
+
+
+# ------------------------------------------------------------------ projections
+def test_projection_lags_catches_up_and_rebuilds_identically(loader):
+    loader.run(packs=["inventory"], tenants=[A])
+    assert loader.projector.verify()["consistent"]
+    loader.clock.set(T("08:10"))
+    loader.pipeline.ingest(IngestContext(A, "tester"), json.loads((fixtures_dir() / "normalized/catalog.json").read_text()))
+    lag = loader.projector.lag()
+    assert lag["pending"] > 0 and not loader.projector.verify()["consistent"]  # the read model is behind, and says so
+    assert loader.projector.run() == lag["pending"] and loader.projector.verify()["consistent"]
+    digest = loader.projector.digest()
+    loader.db.execute("DELETE FROM projection_edges WHERE predicate = 'dependsOn'")  # simulate a damaged projection
+    assert not loader.projector.verify()["consistent"]
+    assert loader.projector.rebuild()["digest"] == digest and loader.projector.verify()["consistent"]
+
+
+def test_rdf_slice_of_each_tenant_conforms_and_answers_sparql(demo, ids):
+    for tenant in (A, B):
+        graph = to_rdf(GraphView(demo.db, tenant, T("10:40")))
+        report, _ = validate_two_phase(graph)
+        assert report.conforms, report.violations[:3]
+    graph = to_rdf(GraphView(demo.db, A, T("10:40")))
+    rows = select(graph, """PREFIX u: <https://example.org/ucio/core/>
+        SELECT ?provider ?strength ?source WHERE { ?a a u:DependencyAssertion ; u:consumer ?c ; u:provider ?provider ;
+            u:strength ?strength ; u:evidenceKind u:Declared ; u:condition "accept-booking" ; u:source ?source .
+            ?provider a u:DatabaseInstance . ?c u:resourceId ?id } ORDER BY ?source""", {"id": ids.booking})
+    assert [(r["provider"].rsplit("/", 1)[-1], r["strength"].rsplit("/", 1)[-1]) for r in rows] == [(ids.orders, "Hard"), (ids.orders, "Soft")]
+    during = to_rdf(GraphView(demo.db, A, T("10:10"), T("10:40")))  # the candidate is valid only for its trace window
+    assert validate_two_phase(during)[0].conforms
+    inferred = select(during, "PREFIX u: <https://example.org/ucio/core/> SELECT ?a WHERE { ?a u:evidenceKind u:Inferred ; u:ruleVersion ?v ; u:premise ?p }")
+    assert len(inferred) == 1

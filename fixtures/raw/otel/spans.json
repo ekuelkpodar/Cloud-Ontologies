@@ -1,0 +1,4202 @@
+{
+ "resolution": {
+  "analytics": {
+   "native_id": "analytics",
+   "native_kind": "catalog/Microservice",
+   "provider": "catalog"
+  },
+  "booking-api": {
+   "native_id": "booking-api",
+   "native_kind": "catalog/Microservice",
+   "provider": "catalog"
+  },
+  "confirmation-worker": {
+   "native_id": "confirmation-worker",
+   "native_kind": "catalog/Microservice",
+   "provider": "catalog"
+  },
+  "confirmations": {
+   "native_id": "confirmations-queue-0001",
+   "native_kind": "AWS::SQS::Queue",
+   "partition": "aws",
+   "provider": "aws",
+   "scope": "111111111111/us-east-1"
+  },
+  "gateway": {
+   "native_id": "gateway",
+   "native_kind": "catalog/Microservice",
+   "provider": "catalog"
+  },
+  "orders-db": {
+   "native_id": "db-ORDERS0000000000000000001",
+   "native_kind": "AWS::RDS::DBInstance",
+   "partition": "aws",
+   "provider": "aws",
+   "scope": "111111111111/us-east-1"
+  },
+  "rate-cache": {
+   "native_id": "rate-cache-0001",
+   "native_kind": "AWS::ElastiCache::CacheCluster",
+   "partition": "aws",
+   "provider": "aws",
+   "scope": "111111111111/us-east-1"
+  }
+ },
+ "retention_seconds": 86400,
+ "sample_rate": 0.1,
+ "semconv": "1.29.0 (provisional)",
+ "spans": [
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 3.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "88122e14",
+   "start_time": "2026-01-01T10:00:00Z",
+   "status": "OK",
+   "trace_id": "0fc055310b43b6dd"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 7.9,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "895fd7b3",
+   "start_time": "2026-01-01T10:00:00Z",
+   "status": "OK",
+   "trace_id": "26b94c7f9118bb16"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 55.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "ee241c43",
+   "start_time": "2026-01-01T10:00:00Z",
+   "status": "OK",
+   "trace_id": "643ab9e212b92a01"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 15.4,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "d1b0b70b",
+   "start_time": "2026-01-01T10:00:04Z",
+   "status": "OK",
+   "trace_id": "e200d218798a0d59"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 41.3,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "68b3e3aa",
+   "start_time": "2026-01-01T10:00:11Z",
+   "status": "OK",
+   "trace_id": "53c69b0ad19f0be9"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 15.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "a1320b9d",
+   "start_time": "2026-01-01T10:00:23Z",
+   "status": "OK",
+   "trace_id": "4de2f8ad4cb59aa7"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 30.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "f3308ce5",
+   "start_time": "2026-01-01T10:00:25Z",
+   "status": "OK",
+   "trace_id": "00eb4e1128b88073"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 37.6,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "353c631c",
+   "start_time": "2026-01-01T10:00:26Z",
+   "status": "OK",
+   "trace_id": "dfd43f371200339d"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 15.6,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "b980ea1e",
+   "start_time": "2026-01-01T10:00:27Z",
+   "status": "OK",
+   "trace_id": "f4a887536fed41d7"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 54.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "d903ff4d",
+   "start_time": "2026-01-01T10:00:34Z",
+   "status": "OK",
+   "trace_id": "f30224c508d0323c"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 57.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "4dc4ac8c",
+   "start_time": "2026-01-01T10:00:38Z",
+   "status": "OK",
+   "trace_id": "b70ba858a53fddc9"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 6.1,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "6b0d549b",
+   "start_time": "2026-01-01T10:00:38Z",
+   "status": "OK",
+   "trace_id": "6f03675a1600a35a"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 17.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "2e7a26e9",
+   "start_time": "2026-01-01T10:00:40Z",
+   "status": "OK",
+   "trace_id": "c76c603fe7e8f9f6"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 57.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "5c57532b",
+   "start_time": "2026-01-01T10:00:42Z",
+   "status": "OK",
+   "trace_id": "a31a49dd22126540"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 28.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "81f98b52",
+   "start_time": "2026-01-01T10:00:43Z",
+   "status": "OK",
+   "trace_id": "1905d591c5b2e75a"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 20.2,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "7b949e54",
+   "start_time": "2026-01-01T10:00:44Z",
+   "status": "OK",
+   "trace_id": "e9ad2bc7f9bd6bbb"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 46.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "972939b0",
+   "start_time": "2026-01-01T10:00:47Z",
+   "status": "OK",
+   "trace_id": "db43738610d5fe14"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 50.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "0d36ce2c",
+   "start_time": "2026-01-01T10:00:49Z",
+   "status": "OK",
+   "trace_id": "1a09a84047d7df79"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 58.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "5c1a7c01",
+   "start_time": "2026-01-01T10:00:49Z",
+   "status": "OK",
+   "trace_id": "dbb8d36ba2e5c7d7"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 54.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "5e36d760",
+   "start_time": "2026-01-01T10:00:49Z",
+   "status": "OK",
+   "trace_id": "c285a8c6b73c30c8"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 23.9,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "e5160931",
+   "start_time": "2026-01-01T10:00:55Z",
+   "status": "OK",
+   "trace_id": "81012ad6c086ee53"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 32.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "84b28054",
+   "start_time": "2026-01-01T10:01:03Z",
+   "status": "OK",
+   "trace_id": "aead44b0537390e5"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 58.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "9ccea098",
+   "start_time": "2026-01-01T10:01:04Z",
+   "status": "OK",
+   "trace_id": "535b6a437178ba0a"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 24.9,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "cbbc6c94",
+   "start_time": "2026-01-01T10:01:04Z",
+   "status": "OK",
+   "trace_id": "19f48c75687dd512"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 16.3,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "fe111ebc",
+   "start_time": "2026-01-01T10:01:06Z",
+   "status": "OK",
+   "trace_id": "406c61326564d134"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 16.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "e13e213e",
+   "start_time": "2026-01-01T10:01:12Z",
+   "status": "OK",
+   "trace_id": "bdaaea00a01d616f"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 38.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "044f1574",
+   "start_time": "2026-01-01T10:01:14Z",
+   "status": "OK",
+   "trace_id": "f037afc644d82a53"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 37.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "2d3fe297",
+   "start_time": "2026-01-01T10:01:23Z",
+   "status": "OK",
+   "trace_id": "3ae4615571395e71"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 30.7,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "86734721",
+   "start_time": "2026-01-01T10:01:23Z",
+   "status": "OK",
+   "trace_id": "4cdd2055930d6eaf"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 47.1,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "50505652",
+   "start_time": "2026-01-01T10:01:24Z",
+   "status": "OK",
+   "trace_id": "bbc55c33ec1072ee"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 5.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "38efbaeb",
+   "start_time": "2026-01-01T10:01:25Z",
+   "status": "OK",
+   "trace_id": "db31ccd29bb183e1"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 52.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "618177ff",
+   "start_time": "2026-01-01T10:01:26Z",
+   "status": "OK",
+   "trace_id": "d75d6769aa4c5c60"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 21.9,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "bfeaa155",
+   "start_time": "2026-01-01T10:01:27Z",
+   "status": "OK",
+   "trace_id": "1a28f7b324e4e25a"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 38.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "a1ac6036",
+   "start_time": "2026-01-01T10:01:29Z",
+   "status": "OK",
+   "trace_id": "c05d7b62d337264b"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 41.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "ccb1c51d",
+   "start_time": "2026-01-01T10:01:31Z",
+   "status": "OK",
+   "trace_id": "0eba0ea84770a087"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 11.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "7cbd1f5a",
+   "start_time": "2026-01-01T10:01:36Z",
+   "status": "OK",
+   "trace_id": "e28af60465f42986"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 21.6,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "325b55dd",
+   "start_time": "2026-01-01T10:01:44Z",
+   "status": "OK",
+   "trace_id": "785729763a12917c"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 12.9,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "a38fd547",
+   "start_time": "2026-01-01T10:01:45Z",
+   "status": "OK",
+   "trace_id": "923a736994e3bf91"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 5.6,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "66836886",
+   "start_time": "2026-01-01T10:01:46Z",
+   "status": "OK",
+   "trace_id": "a260cd0b7b45145c"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 27.0,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "5bcb9370",
+   "start_time": "2026-01-01T10:01:49Z",
+   "status": "OK",
+   "trace_id": "20e27c17112ed1df"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 4.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "430b91ed",
+   "start_time": "2026-01-01T10:01:52Z",
+   "status": "OK",
+   "trace_id": "2954ba5cf81e54dd"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 33.9,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "74aaf340",
+   "start_time": "2026-01-01T10:02:00Z",
+   "status": "OK",
+   "trace_id": "997a20be63cc537b"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 43.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "321c1744",
+   "start_time": "2026-01-01T10:02:02Z",
+   "status": "OK",
+   "trace_id": "ed2879c1f09c0afb"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 55.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "bfe95413",
+   "start_time": "2026-01-01T10:02:06Z",
+   "status": "OK",
+   "trace_id": "e42a872f55e4615b"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 54.5,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "973f7986",
+   "start_time": "2026-01-01T10:02:10Z",
+   "status": "OK",
+   "trace_id": "26b1cffc070d7109"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 2.5,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "2ed51b12",
+   "start_time": "2026-01-01T10:02:15Z",
+   "status": "OK",
+   "trace_id": "7f1d490eed97ec76"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 31.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "a1b501d6",
+   "start_time": "2026-01-01T10:02:15Z",
+   "status": "OK",
+   "trace_id": "d1f9bdfe9a762d54"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 39.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "c1e299a3",
+   "start_time": "2026-01-01T10:02:15Z",
+   "status": "OK",
+   "trace_id": "cabe5e52190d78d3"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 59.8,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "10fe52d4",
+   "start_time": "2026-01-01T10:02:19Z",
+   "status": "OK",
+   "trace_id": "db68f275069e87dc"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 27.6,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "6471fde4",
+   "start_time": "2026-01-01T10:02:20Z",
+   "status": "OK",
+   "trace_id": "1f229dd06aa8b9e0"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 4.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "a245d658",
+   "start_time": "2026-01-01T10:02:21Z",
+   "status": "OK",
+   "trace_id": "a4bf58e7b14fe2d6"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 5.5,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "b5b94af3",
+   "start_time": "2026-01-01T10:02:25Z",
+   "status": "OK",
+   "trace_id": "0d456be06a56aac3"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 14.4,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "0dea6e4e",
+   "start_time": "2026-01-01T10:02:29Z",
+   "status": "OK",
+   "trace_id": "64b9cb1cec032e6b"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 58.9,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "988af3fb",
+   "start_time": "2026-01-01T10:02:29Z",
+   "status": "OK",
+   "trace_id": "d39630d69c9011ef"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 45.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "a6caf4a3",
+   "start_time": "2026-01-01T10:02:30Z",
+   "status": "OK",
+   "trace_id": "41023aed54ef125a"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 27.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "4406c053",
+   "start_time": "2026-01-01T10:02:32Z",
+   "status": "OK",
+   "trace_id": "f895fc553fd3be98"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 35.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "83c8cb28",
+   "start_time": "2026-01-01T10:02:32Z",
+   "status": "OK",
+   "trace_id": "eb4ed2e3895e8b6b"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 37.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "7936d536",
+   "start_time": "2026-01-01T10:02:33Z",
+   "status": "OK",
+   "trace_id": "243d35702c1eea1f"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 41.6,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "f8cd9ec3",
+   "start_time": "2026-01-01T10:02:38Z",
+   "status": "OK",
+   "trace_id": "85b9c09a26edf1bd"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 17.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "00ed6b02",
+   "start_time": "2026-01-01T10:02:41Z",
+   "status": "OK",
+   "trace_id": "72218fdc44df96ff"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 56.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "36f784cc",
+   "start_time": "2026-01-01T10:02:42Z",
+   "status": "OK",
+   "trace_id": "d0b3a17548a28354"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 48.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "efc46c08",
+   "start_time": "2026-01-01T10:02:42Z",
+   "status": "OK",
+   "trace_id": "039cd862227ee409"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 8.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "c7642bde",
+   "start_time": "2026-01-01T10:02:43Z",
+   "status": "OK",
+   "trace_id": "e967ebdb0ef1f012"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 14.9,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "db495244",
+   "start_time": "2026-01-01T10:02:44Z",
+   "status": "OK",
+   "trace_id": "c92bdd5aa3ec4d32"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 42.6,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "244fbafc",
+   "start_time": "2026-01-01T10:02:45Z",
+   "status": "OK",
+   "trace_id": "fa376a6e5848fc64"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 56.1,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "26e87555",
+   "start_time": "2026-01-01T10:02:48Z",
+   "status": "OK",
+   "trace_id": "5790f82ec1d3fcff"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 39.8,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "2f7dba08",
+   "start_time": "2026-01-01T10:02:49Z",
+   "status": "OK",
+   "trace_id": "30d0a2b8544940e1"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 46.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "a2f3bd5d",
+   "start_time": "2026-01-01T10:02:49Z",
+   "status": "OK",
+   "trace_id": "f04f62941c23edee"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 8.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "06e315e3",
+   "start_time": "2026-01-01T10:02:55Z",
+   "status": "OK",
+   "trace_id": "086d06d825042c3d"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 28.7,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "6ab6114f",
+   "start_time": "2026-01-01T10:02:57Z",
+   "status": "OK",
+   "trace_id": "2207c6c03bf449fd"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 17.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "1af3bda5",
+   "start_time": "2026-01-01T10:02:59Z",
+   "status": "OK",
+   "trace_id": "ff21dd5a39d7c140"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 56.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "3ee4da5a",
+   "start_time": "2026-01-01T10:03:14Z",
+   "status": "OK",
+   "trace_id": "7989e9d083a4e629"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 37.1,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "e6077d79",
+   "start_time": "2026-01-01T10:03:19Z",
+   "status": "OK",
+   "trace_id": "10170d2bbf4e302c"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 31.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "73ccef03",
+   "start_time": "2026-01-01T10:03:24Z",
+   "status": "OK",
+   "trace_id": "46f5a1b4b156d1ad"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 52.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "bfe98f8c",
+   "start_time": "2026-01-01T10:03:26Z",
+   "status": "OK",
+   "trace_id": "0524137fe322e96d"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 56.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "0caa7612",
+   "start_time": "2026-01-01T10:03:28Z",
+   "status": "OK",
+   "trace_id": "14a0b00bb835e8a5"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 49.7,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "c4cba038",
+   "start_time": "2026-01-01T10:03:32Z",
+   "status": "OK",
+   "trace_id": "5b4c0d7361502dee"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 21.7,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "1c2442f9",
+   "start_time": "2026-01-01T10:03:33Z",
+   "status": "OK",
+   "trace_id": "298cb3a570ccec31"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 59.3,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "7f9c1321",
+   "start_time": "2026-01-01T10:03:33Z",
+   "status": "OK",
+   "trace_id": "6bca9b3f18af266c"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 2.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "81e6d6c8",
+   "start_time": "2026-01-01T10:03:42Z",
+   "status": "OK",
+   "trace_id": "e14aa46015de2868"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 37.4,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "59d4697f",
+   "start_time": "2026-01-01T10:03:46Z",
+   "status": "OK",
+   "trace_id": "d541da5610c5ab83"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 9.7,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "dbc496cb",
+   "start_time": "2026-01-01T10:03:46Z",
+   "status": "OK",
+   "trace_id": "8e81973e0becd7b0"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 40.6,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "e90fb651",
+   "start_time": "2026-01-01T10:03:48Z",
+   "status": "OK",
+   "trace_id": "6ac26ae07c2c6a87"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 59.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "6e7836a4",
+   "start_time": "2026-01-01T10:03:49Z",
+   "status": "OK",
+   "trace_id": "b4d19ec12955d6f0"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 46.9,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "d8d4250d",
+   "start_time": "2026-01-01T10:04:00Z",
+   "status": "OK",
+   "trace_id": "89df5e79bf7b6c6c"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 56.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "33e92723",
+   "start_time": "2026-01-01T10:04:01Z",
+   "status": "OK",
+   "trace_id": "be6ed515d77b26d3"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 54.6,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "e258d268",
+   "start_time": "2026-01-01T10:04:01Z",
+   "status": "OK",
+   "trace_id": "4806d26f27401fa0"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 40.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "8eaca288",
+   "start_time": "2026-01-01T10:04:04Z",
+   "status": "OK",
+   "trace_id": "7bb1d1244d039b72"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 40.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "3672d6ae",
+   "start_time": "2026-01-01T10:04:06Z",
+   "status": "OK",
+   "trace_id": "12b80aed6da79a87"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 28.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "00d93534",
+   "start_time": "2026-01-01T10:04:10Z",
+   "status": "OK",
+   "trace_id": "4387ee7b7d42646f"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 54.0,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "d0ce6bc4",
+   "start_time": "2026-01-01T10:04:12Z",
+   "status": "OK",
+   "trace_id": "b991e961f87f4a4d"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 27.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "a5529b05",
+   "start_time": "2026-01-01T10:04:14Z",
+   "status": "OK",
+   "trace_id": "66567bc4627292f8"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 44.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "04b8157d",
+   "start_time": "2026-01-01T10:04:16Z",
+   "status": "OK",
+   "trace_id": "03edb92009758340"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 23.1,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "9a2ef80f",
+   "start_time": "2026-01-01T10:04:18Z",
+   "status": "OK",
+   "trace_id": "58ee8571f4998d7c"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 29.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "f7b103df",
+   "start_time": "2026-01-01T10:04:19Z",
+   "status": "OK",
+   "trace_id": "23231e1ee2015522"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 27.5,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "32fe1f36",
+   "start_time": "2026-01-01T10:04:20Z",
+   "status": "OK",
+   "trace_id": "42a55162bcf1fcb5"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 29.8,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "eb7f1414",
+   "start_time": "2026-01-01T10:04:20Z",
+   "status": "OK",
+   "trace_id": "f6de2fbe80915aaf"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 39.8,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "bb7352c1",
+   "start_time": "2026-01-01T10:04:21Z",
+   "status": "OK",
+   "trace_id": "9973cf5c09c9d592"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 39.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "f9ee8bc8",
+   "start_time": "2026-01-01T10:04:21Z",
+   "status": "OK",
+   "trace_id": "bd1e6912bd313bee"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 57.5,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "9aea6429",
+   "start_time": "2026-01-01T10:04:25Z",
+   "status": "OK",
+   "trace_id": "b1491e243192b704"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 56.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "e48b9662",
+   "start_time": "2026-01-01T10:04:25Z",
+   "status": "OK",
+   "trace_id": "8f3c4be3ec3b9605"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 11.7,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "e883a1d4",
+   "start_time": "2026-01-01T10:04:27Z",
+   "status": "OK",
+   "trace_id": "5de0099784b5a818"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 38.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "4417c530",
+   "start_time": "2026-01-01T10:04:29Z",
+   "status": "OK",
+   "trace_id": "0d72cb97b630f005"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 25.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "24d4589c",
+   "start_time": "2026-01-01T10:04:30Z",
+   "status": "OK",
+   "trace_id": "16fa1421d129d067"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 32.6,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "0b0f873b",
+   "start_time": "2026-01-01T10:04:34Z",
+   "status": "OK",
+   "trace_id": "2114e0689f27f52c"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 56.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "eaa3556c",
+   "start_time": "2026-01-01T10:04:35Z",
+   "status": "OK",
+   "trace_id": "35b7e44863087e52"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 58.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "43a538c4",
+   "start_time": "2026-01-01T10:04:36Z",
+   "status": "OK",
+   "trace_id": "cfc3160166e6626d"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 50.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "a502e8a8",
+   "start_time": "2026-01-01T10:04:45Z",
+   "status": "OK",
+   "trace_id": "50fcc626f57d1709"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 33.0,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "6b4013ef",
+   "start_time": "2026-01-01T10:04:48Z",
+   "status": "OK",
+   "trace_id": "254b0c4e010c4759"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 19.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "b153d69c",
+   "start_time": "2026-01-01T10:04:48Z",
+   "status": "OK",
+   "trace_id": "3e01aaa699498ac4"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 10.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "a4aa07b4",
+   "start_time": "2026-01-01T10:04:50Z",
+   "status": "OK",
+   "trace_id": "9e6397d4b96245d3"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 24.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "10a25b19",
+   "start_time": "2026-01-01T10:04:56Z",
+   "status": "OK",
+   "trace_id": "5f49f0fc40d28406"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 31.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "d1e4d0a3",
+   "start_time": "2026-01-01T10:04:56Z",
+   "status": "OK",
+   "trace_id": "13932904757f1cba"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 36.0,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "c38084a0",
+   "start_time": "2026-01-01T10:04:59Z",
+   "status": "OK",
+   "trace_id": "3d93fd4c804c25d6"
+  },
+  {
+   "attributes": {
+    "server.address": "10.0.3.77",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 4.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192?",
+   "span_id": "207b3de0",
+   "start_time": "2026-01-01T10:05:00Z",
+   "status": "OK",
+   "trace_id": "75fe1142f1a4bf3b"
+  },
+  {
+   "attributes": {
+    "server.address": "10.0.3.77",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 4.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192?",
+   "span_id": "59365783",
+   "start_time": "2026-01-01T10:05:00Z",
+   "status": "OK",
+   "trace_id": "08aca106a573e8ca"
+  },
+  {
+   "attributes": {
+    "server.address": "10.0.3.77",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 4.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192?",
+   "span_id": "85903d97",
+   "start_time": "2026-01-01T10:05:00Z",
+   "status": "OK",
+   "trace_id": "53a000dc94e27f77"
+  },
+  {
+   "attributes": {
+    "server.address": "10.0.3.77",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 4.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192?",
+   "span_id": "9af8255e",
+   "start_time": "2026-01-01T10:05:00Z",
+   "status": "OK",
+   "trace_id": "c0c3ea0cb071b0da"
+  },
+  {
+   "attributes": {
+    "server.address": "10.0.3.77",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 4.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192?",
+   "span_id": "c125516b",
+   "start_time": "2026-01-01T10:05:00Z",
+   "status": "OK",
+   "trace_id": "98162c6788134e5e"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 30.8,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "9fa40dd6",
+   "start_time": "2026-01-01T10:05:02Z",
+   "status": "OK",
+   "trace_id": "f3b17af01be7f3cf"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 20.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "40ef5ec2",
+   "start_time": "2026-01-01T10:05:03Z",
+   "status": "OK",
+   "trace_id": "841f92cad1e0014e"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 13.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "953857d7",
+   "start_time": "2026-01-01T10:05:07Z",
+   "status": "OK",
+   "trace_id": "f18bde0e86417b60"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 23.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "34456d5b",
+   "start_time": "2026-01-01T10:05:08Z",
+   "status": "OK",
+   "trace_id": "223be9e796ceb525"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 21.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "6a8ad9cb",
+   "start_time": "2026-01-01T10:05:09Z",
+   "status": "OK",
+   "trace_id": "24056360ba28a679"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 10.8,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "c5d6d5e9",
+   "start_time": "2026-01-01T10:05:10Z",
+   "status": "OK",
+   "trace_id": "b12e1de2d2a0169d"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 33.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "5b6e48b0",
+   "start_time": "2026-01-01T10:05:11Z",
+   "status": "OK",
+   "trace_id": "85e9251c1b3a953c"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 35.8,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "4ee6f4ff",
+   "start_time": "2026-01-01T10:05:13Z",
+   "status": "OK",
+   "trace_id": "6b89d463a626b097"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 48.1,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "080e31b0",
+   "start_time": "2026-01-01T10:05:19Z",
+   "status": "OK",
+   "trace_id": "3412882213f38870"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 46.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "87f53ddd",
+   "start_time": "2026-01-01T10:05:19Z",
+   "status": "OK",
+   "trace_id": "4e14d571a0f096da"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 22.7,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "e239d3d7",
+   "start_time": "2026-01-01T10:05:19Z",
+   "status": "OK",
+   "trace_id": "9107756fbece7145"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 36.5,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "59a54a7b",
+   "start_time": "2026-01-01T10:05:21Z",
+   "status": "OK",
+   "trace_id": "b1fee08f57124242"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 51.8,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "b0c4312d",
+   "start_time": "2026-01-01T10:05:26Z",
+   "status": "OK",
+   "trace_id": "20203626f3fe39c0"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 54.5,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "4665ea19",
+   "start_time": "2026-01-01T10:05:31Z",
+   "status": "OK",
+   "trace_id": "9d106a37e58376fb"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 39.8,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "6513270e",
+   "start_time": "2026-01-01T10:05:31Z",
+   "status": "OK",
+   "trace_id": "269e0d37f2a74de4"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 21.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "63825046",
+   "start_time": "2026-01-01T10:05:34Z",
+   "status": "OK",
+   "trace_id": "e1527ae43122c815"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 2.2,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "1be4a5db",
+   "start_time": "2026-01-01T10:05:39Z",
+   "status": "OK",
+   "trace_id": "2b54af7771436e1d"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 4.5,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "9df24d5e",
+   "start_time": "2026-01-01T10:05:43Z",
+   "status": "OK",
+   "trace_id": "f429c622f52b2549"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 22.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "055ae98e",
+   "start_time": "2026-01-01T10:05:44Z",
+   "status": "OK",
+   "trace_id": "42db5b4b6c7be37e"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 42.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "70c1dca1",
+   "start_time": "2026-01-01T10:05:46Z",
+   "status": "OK",
+   "trace_id": "756b72898dd63cb9"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 43.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "e1c60aa3",
+   "start_time": "2026-01-01T10:05:50Z",
+   "status": "OK",
+   "trace_id": "d510bb0432d90dcd"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 22.6,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "7631a992",
+   "start_time": "2026-01-01T10:05:55Z",
+   "status": "OK",
+   "trace_id": "f0ce583505c6af07"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 42.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "7dd1e6c7",
+   "start_time": "2026-01-01T10:05:56Z",
+   "status": "OK",
+   "trace_id": "187f132d7da69370"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 21.7,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "5e63af16",
+   "start_time": "2026-01-01T10:05:58Z",
+   "status": "OK",
+   "trace_id": "09969e7c37b79c48"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 9.6,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "8c5c715f",
+   "start_time": "2026-01-01T10:05:58Z",
+   "status": "ERROR",
+   "trace_id": "8c74fc1e27e9e06f"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 9.2,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "e29aacea",
+   "start_time": "2026-01-01T10:05:59Z",
+   "status": "OK",
+   "trace_id": "f49c9eba6b911f97"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 3.6,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "fd56a926",
+   "start_time": "2026-01-01T10:06:04Z",
+   "status": "OK",
+   "trace_id": "076b3e36bb2313f5"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 24.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "55d85e8d",
+   "start_time": "2026-01-01T10:06:05Z",
+   "status": "OK",
+   "trace_id": "00460d692ed65411"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 12.4,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "cb5c7427",
+   "start_time": "2026-01-01T10:06:10Z",
+   "status": "OK",
+   "trace_id": "3f98e2774cbd87ad"
+  },
+  {
+   "attributes": {
+    "peer.service": "analytics",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 2.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192analytics",
+   "span_id": "32b558fd",
+   "start_time": "2026-01-01T10:06:11Z",
+   "status": "OK",
+   "trace_id": "6577bb54aebcb0aa"
+  },
+  {
+   "attributes": {
+    "peer.service": "analytics",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 42.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192analytics",
+   "span_id": "08ba9bd9",
+   "start_time": "2026-01-01T10:06:19Z",
+   "status": "OK",
+   "trace_id": "7e318ad63a0ea6e1"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 10.5,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "2bf39775",
+   "start_time": "2026-01-01T10:06:19Z",
+   "status": "OK",
+   "trace_id": "81247dd4bcbc58a3"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 15.5,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "4b2e7245",
+   "start_time": "2026-01-01T10:06:22Z",
+   "status": "OK",
+   "trace_id": "e07b59d80a5527a2"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 48.6,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "10053d2c",
+   "start_time": "2026-01-01T10:06:24Z",
+   "status": "OK",
+   "trace_id": "76cc057308ec379a"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 10.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "93cde609",
+   "start_time": "2026-01-01T10:06:24Z",
+   "status": "OK",
+   "trace_id": "5e73252bfd914b0e"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 17.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "c8ed3213",
+   "start_time": "2026-01-01T10:06:25Z",
+   "status": "OK",
+   "trace_id": "cac8a61c2b32ada9"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 6.8,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "26a2c0bd",
+   "start_time": "2026-01-01T10:06:29Z",
+   "status": "OK",
+   "trace_id": "3b1287fff52ddf5d"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 41.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "4ecadea2",
+   "start_time": "2026-01-01T10:06:42Z",
+   "status": "OK",
+   "trace_id": "81b62bb5f86664ae"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 30.8,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "df1582b0",
+   "start_time": "2026-01-01T10:06:47Z",
+   "status": "OK",
+   "trace_id": "eab477d26415479c"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 24.2,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "280f005d",
+   "start_time": "2026-01-01T10:06:49Z",
+   "status": "OK",
+   "trace_id": "84949aabf044c032"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 53.6,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "e44fbd3e",
+   "start_time": "2026-01-01T10:06:50Z",
+   "status": "OK",
+   "trace_id": "65047845edb27a0f"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 9.9,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "e2257159",
+   "start_time": "2026-01-01T10:06:51Z",
+   "status": "OK",
+   "trace_id": "4720771f8ca81811"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 18.1,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "efb82825",
+   "start_time": "2026-01-01T10:06:53Z",
+   "status": "OK",
+   "trace_id": "a2f65e3629465388"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 5.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "fb5c9d56",
+   "start_time": "2026-01-01T10:06:54Z",
+   "status": "OK",
+   "trace_id": "58f92deafd4bd030"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 19.8,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "aaf5a86e",
+   "start_time": "2026-01-01T10:06:59Z",
+   "status": "OK",
+   "trace_id": "48866d48fcfd36d1"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 4.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "e542453d",
+   "start_time": "2026-01-01T10:07:07Z",
+   "status": "OK",
+   "trace_id": "5d359777833edd4b"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 54.8,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "0f977044",
+   "start_time": "2026-01-01T10:07:09Z",
+   "status": "OK",
+   "trace_id": "218e0b7bd58dcdb4"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 7.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "518ae452",
+   "start_time": "2026-01-01T10:07:11Z",
+   "status": "OK",
+   "trace_id": "5b4b1b75321c5296"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 49.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "ad0c9bb6",
+   "start_time": "2026-01-01T10:07:12Z",
+   "status": "OK",
+   "trace_id": "e9526a69d97e967b"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 25.6,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "172a390a",
+   "start_time": "2026-01-01T10:07:13Z",
+   "status": "OK",
+   "trace_id": "d203acfe1d10e931"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 9.2,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "90c192cf",
+   "start_time": "2026-01-01T10:07:14Z",
+   "status": "OK",
+   "trace_id": "d3ac94af0f21ddb6"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 6.2,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "fce205cd",
+   "start_time": "2026-01-01T10:07:16Z",
+   "status": "OK",
+   "trace_id": "1aefca62e22b64a6"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 16.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "31419775",
+   "start_time": "2026-01-01T10:07:17Z",
+   "status": "OK",
+   "trace_id": "8c3ba85923bc9152"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 29.5,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "b48bb075",
+   "start_time": "2026-01-01T10:07:22Z",
+   "status": "OK",
+   "trace_id": "0c9c20ef167774ef"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 6.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "771ba4ba",
+   "start_time": "2026-01-01T10:07:27Z",
+   "status": "OK",
+   "trace_id": "e989da51bec49ab4"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 4.4,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "a8376dcd",
+   "start_time": "2026-01-01T10:07:32Z",
+   "status": "OK",
+   "trace_id": "8299ed6e811c8fa7"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 44.8,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "5d3f69ce",
+   "start_time": "2026-01-01T10:07:37Z",
+   "status": "OK",
+   "trace_id": "52c4641b316a2a12"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 6.2,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "faecbd38",
+   "start_time": "2026-01-01T10:07:39Z",
+   "status": "OK",
+   "trace_id": "9be4bcfc49b64a08"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 10.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "a361bca2",
+   "start_time": "2026-01-01T10:07:41Z",
+   "status": "OK",
+   "trace_id": "104c968a1886a7ba"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 3.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "a0b55864",
+   "start_time": "2026-01-01T10:07:42Z",
+   "status": "OK",
+   "trace_id": "0cfff0548efba442"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 34.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "fe8ad4a1",
+   "start_time": "2026-01-01T10:07:44Z",
+   "status": "OK",
+   "trace_id": "56d2a68c02f4b342"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 56.8,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "17f5e837",
+   "start_time": "2026-01-01T10:07:47Z",
+   "status": "OK",
+   "trace_id": "d70820fe119a72d1"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 54.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "d0a6ec17",
+   "start_time": "2026-01-01T10:07:49Z",
+   "status": "OK",
+   "trace_id": "9556585ea997f351"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 2.9,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "21460c5a",
+   "start_time": "2026-01-01T10:07:51Z",
+   "status": "OK",
+   "trace_id": "299c858dc5e6e62f"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 6.9,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "f26149ed",
+   "start_time": "2026-01-01T10:07:54Z",
+   "status": "OK",
+   "trace_id": "be4c5ce666c1494e"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 44.1,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "aa181345",
+   "start_time": "2026-01-01T10:07:58Z",
+   "status": "OK",
+   "trace_id": "4fd3e758082a2f4d"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 34.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "89b28a18",
+   "start_time": "2026-01-01T10:08:00Z",
+   "status": "OK",
+   "trace_id": "0c5166f0b4649035"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 29.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "13a5397f",
+   "start_time": "2026-01-01T10:08:25Z",
+   "status": "OK",
+   "trace_id": "61ef7bd1d874bc79"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 18.7,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "c4aaeac1",
+   "start_time": "2026-01-01T10:08:25Z",
+   "status": "OK",
+   "trace_id": "37dc76fb0f17a300"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 50.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "f50b7e1d",
+   "start_time": "2026-01-01T10:08:26Z",
+   "status": "OK",
+   "trace_id": "58e1290d97b1ac9d"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 22.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "f7ba38b6",
+   "start_time": "2026-01-01T10:08:30Z",
+   "status": "OK",
+   "trace_id": "9304106e470b4fad"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 22.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "4540f426",
+   "start_time": "2026-01-01T10:08:32Z",
+   "status": "ERROR",
+   "trace_id": "2d8ad8c0ac127e93"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 31.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "3f88af59",
+   "start_time": "2026-01-01T10:08:34Z",
+   "status": "ERROR",
+   "trace_id": "33736dcca7f0c99e"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 40.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "1789819f",
+   "start_time": "2026-01-01T10:08:35Z",
+   "status": "OK",
+   "trace_id": "8902dafce5d9fe81"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 45.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "8614f504",
+   "start_time": "2026-01-01T10:08:37Z",
+   "status": "OK",
+   "trace_id": "e8ee65a123a9a9da"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 32.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "b2fff17b",
+   "start_time": "2026-01-01T10:08:39Z",
+   "status": "OK",
+   "trace_id": "3f665edef10637ce"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 38.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "4cde3e5a",
+   "start_time": "2026-01-01T10:08:40Z",
+   "status": "OK",
+   "trace_id": "10530be24f33b0ee"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 37.0,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "72f92026",
+   "start_time": "2026-01-01T10:08:44Z",
+   "status": "OK",
+   "trace_id": "2d819d38ddba8547"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 11.3,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "c0bd1d84",
+   "start_time": "2026-01-01T10:08:44Z",
+   "status": "OK",
+   "trace_id": "64457ea432830689"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 29.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "774510ca",
+   "start_time": "2026-01-01T10:08:48Z",
+   "status": "OK",
+   "trace_id": "76f4251e491961a1"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 57.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "83239ef5",
+   "start_time": "2026-01-01T10:08:49Z",
+   "status": "OK",
+   "trace_id": "4ba2e1619fb9af50"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 8.3,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "112d4095",
+   "start_time": "2026-01-01T10:08:53Z",
+   "status": "OK",
+   "trace_id": "eced8ded2bfa1f10"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 54.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "e1edcf3e",
+   "start_time": "2026-01-01T10:08:53Z",
+   "status": "OK",
+   "trace_id": "b050864e947dbe2d"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 45.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "c31e4b97",
+   "start_time": "2026-01-01T10:08:56Z",
+   "status": "OK",
+   "trace_id": "49d04ce533b893a5"
+  },
+  {
+   "attributes": {
+    "peer.service": "analytics",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 3.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192analytics",
+   "span_id": "3f3f37ea",
+   "start_time": "2026-01-01T10:08:58Z",
+   "status": "OK",
+   "trace_id": "8c0856a43c19c315"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 52.1,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "a49636a2",
+   "start_time": "2026-01-01T10:09:00Z",
+   "status": "OK",
+   "trace_id": "fa7f0eab4c4f9b06"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 33.5,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "b0a844e5",
+   "start_time": "2026-01-01T10:09:00Z",
+   "status": "OK",
+   "trace_id": "2587be6b5c9bcf35"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 46.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "b2d643a2",
+   "start_time": "2026-01-01T10:09:00Z",
+   "status": "OK",
+   "trace_id": "6ffb726aa2e3f93a"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 40.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "27be9ab1",
+   "start_time": "2026-01-01T10:09:01Z",
+   "status": "OK",
+   "trace_id": "c0236e49da6e6d8e"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 51.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "dce47b21",
+   "start_time": "2026-01-01T10:09:01Z",
+   "status": "OK",
+   "trace_id": "ca51e152a12f3a94"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 29.0,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "506bf2ef",
+   "start_time": "2026-01-01T10:09:04Z",
+   "status": "OK",
+   "trace_id": "c6f877186d76b07e"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 21.1,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "80b0c08b",
+   "start_time": "2026-01-01T10:09:05Z",
+   "status": "OK",
+   "trace_id": "c77024208aa4248c"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 44.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "64edfce5",
+   "start_time": "2026-01-01T10:09:08Z",
+   "status": "OK",
+   "trace_id": "db4a18fca1390385"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 5.4,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "9531985d",
+   "start_time": "2026-01-01T10:09:08Z",
+   "status": "OK",
+   "trace_id": "5d9dc9f81818e811"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 32.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "d6f75151",
+   "start_time": "2026-01-01T10:09:09Z",
+   "status": "ERROR",
+   "trace_id": "78de33617830b083"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 34.5,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "4ef8aa38",
+   "start_time": "2026-01-01T10:09:13Z",
+   "status": "OK",
+   "trace_id": "922766581e27a1c0"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 59.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "611a245e",
+   "start_time": "2026-01-01T10:09:18Z",
+   "status": "OK",
+   "trace_id": "2bcd85d2804dffe8"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 58.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "08d18011",
+   "start_time": "2026-01-01T10:09:20Z",
+   "status": "OK",
+   "trace_id": "3e940bb452d31e1b"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 7.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "fa6672cd",
+   "start_time": "2026-01-01T10:09:22Z",
+   "status": "OK",
+   "trace_id": "4fc9e91833020ccd"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 59.2,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "6a50df4d",
+   "start_time": "2026-01-01T10:09:23Z",
+   "status": "OK",
+   "trace_id": "b4d66a3a47469a4d"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 26.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "78e10e70",
+   "start_time": "2026-01-01T10:09:23Z",
+   "status": "OK",
+   "trace_id": "2bb71c682097798c"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 21.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "e8009d90",
+   "start_time": "2026-01-01T10:09:23Z",
+   "status": "OK",
+   "trace_id": "73f6e53d3853933d"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 47.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "0059865a",
+   "start_time": "2026-01-01T10:09:24Z",
+   "status": "OK",
+   "trace_id": "0a1fb43bc6e0673a"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 23.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "3d376642",
+   "start_time": "2026-01-01T10:09:29Z",
+   "status": "OK",
+   "trace_id": "51bcd77a1751f579"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 4.2,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "ac18cd4e",
+   "start_time": "2026-01-01T10:09:35Z",
+   "status": "OK",
+   "trace_id": "c1e8fb16d7ad18a7"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 5.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "7b7fec4b",
+   "start_time": "2026-01-01T10:09:41Z",
+   "status": "OK",
+   "trace_id": "03312ead222930ae"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 32.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "bf5b411b",
+   "start_time": "2026-01-01T10:09:55Z",
+   "status": "OK",
+   "trace_id": "24491df6171e1a8c"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 26.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "ece80799",
+   "start_time": "2026-01-01T10:10:03Z",
+   "status": "OK",
+   "trace_id": "5c57722e138efef9"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 56.9,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "a24c8407",
+   "start_time": "2026-01-01T10:10:09Z",
+   "status": "OK",
+   "trace_id": "ce3fa028ea9d18b2"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 43.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "537d9128",
+   "start_time": "2026-01-01T10:10:10Z",
+   "status": "OK",
+   "trace_id": "c3a9e88963b759f5"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 13.3,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "954c2fc1",
+   "start_time": "2026-01-01T10:10:14Z",
+   "status": "OK",
+   "trace_id": "d3f2e52df9143ef5"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 30.6,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "bbc81f54",
+   "start_time": "2026-01-01T10:10:16Z",
+   "status": "OK",
+   "trace_id": "84804942efe98772"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 18.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "d9f3dd45",
+   "start_time": "2026-01-01T10:10:16Z",
+   "status": "OK",
+   "trace_id": "79e08f8680f4edd8"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 54.7,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "7abec539",
+   "start_time": "2026-01-01T10:10:24Z",
+   "status": "OK",
+   "trace_id": "007d1034d726c86b"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 5.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "05b4c425",
+   "start_time": "2026-01-01T10:10:27Z",
+   "status": "OK",
+   "trace_id": "0bab5f9fa7321d31"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 52.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "a4fd57c5",
+   "start_time": "2026-01-01T10:10:29Z",
+   "status": "OK",
+   "trace_id": "23797d45c0aed9c5"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 23.6,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "51af1074",
+   "start_time": "2026-01-01T10:10:30Z",
+   "status": "OK",
+   "trace_id": "3cc631418189ac45"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 15.6,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "771c23e1",
+   "start_time": "2026-01-01T10:10:33Z",
+   "status": "OK",
+   "trace_id": "7d4ffa0ffc7383bf"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 35.5,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "0fd630f1",
+   "start_time": "2026-01-01T10:10:42Z",
+   "status": "OK",
+   "trace_id": "f29d0da9953f48f1"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 38.3,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "cfd3bb74",
+   "start_time": "2026-01-01T10:10:46Z",
+   "status": "OK",
+   "trace_id": "3f7dc86b692a4f0e"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 56.9,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "cd02c5e1",
+   "start_time": "2026-01-01T10:10:51Z",
+   "status": "OK",
+   "trace_id": "16353d03551fd8f9"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 43.3,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "e77b0475",
+   "start_time": "2026-01-01T10:10:51Z",
+   "status": "OK",
+   "trace_id": "1617643b634d1952"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 11.5,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "a72ed508",
+   "start_time": "2026-01-01T10:10:54Z",
+   "status": "OK",
+   "trace_id": "1755c6de88b409c8"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 7.2,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "658f62d1",
+   "start_time": "2026-01-01T10:10:56Z",
+   "status": "OK",
+   "trace_id": "e8e84b0dce74b3c4"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 31.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "35372235",
+   "start_time": "2026-01-01T10:10:58Z",
+   "status": "OK",
+   "trace_id": "133e6153296259c8"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 26.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "a43dede7",
+   "start_time": "2026-01-01T10:10:58Z",
+   "status": "OK",
+   "trace_id": "a5c8e5c581c75bab"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 9.0,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "a91c2439",
+   "start_time": "2026-01-01T10:10:58Z",
+   "status": "OK",
+   "trace_id": "d5ab8b4d15b40aeb"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 19.6,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "34c411c3",
+   "start_time": "2026-01-01T10:11:01Z",
+   "status": "OK",
+   "trace_id": "5f381d790671ce23"
+  },
+  {
+   "attributes": {
+    "peer.service": "analytics",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 15.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192analytics",
+   "span_id": "41db898e",
+   "start_time": "2026-01-01T10:11:02Z",
+   "status": "OK",
+   "trace_id": "14c2732a6b86290b"
+  },
+  {
+   "attributes": {
+    "peer.service": "analytics",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 13.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192analytics",
+   "span_id": "0593dba2",
+   "start_time": "2026-01-01T10:11:05Z",
+   "status": "OK",
+   "trace_id": "0e28b64f4eb19fca"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 33.6,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "8d76d7a1",
+   "start_time": "2026-01-01T10:11:05Z",
+   "status": "OK",
+   "trace_id": "7b50079e08ab4ae4"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 28.9,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "a74068b2",
+   "start_time": "2026-01-01T10:11:05Z",
+   "status": "OK",
+   "trace_id": "19bd2640cef61d03"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 28.5,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "0dd27a65",
+   "start_time": "2026-01-01T10:11:10Z",
+   "status": "OK",
+   "trace_id": "bd628881ad1b72db"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 26.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "246b9480",
+   "start_time": "2026-01-01T10:11:12Z",
+   "status": "OK",
+   "trace_id": "327f82f8f0e02c42"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 50.2,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "7c26847f",
+   "start_time": "2026-01-01T10:11:14Z",
+   "status": "OK",
+   "trace_id": "0316909e3bbbe9ea"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 27.4,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "80ea8397",
+   "start_time": "2026-01-01T10:11:14Z",
+   "status": "OK",
+   "trace_id": "7260ca265e113423"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 39.0,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "1b1466f6",
+   "start_time": "2026-01-01T10:11:20Z",
+   "status": "OK",
+   "trace_id": "019f7781f2198825"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 42.7,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "bb2d420f",
+   "start_time": "2026-01-01T10:11:20Z",
+   "status": "OK",
+   "trace_id": "0f88080b10a3d6b2"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 35.2,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "8ede0d7a",
+   "start_time": "2026-01-01T10:11:24Z",
+   "status": "OK",
+   "trace_id": "c3baea9e13deef86"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 41.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "37bac233",
+   "start_time": "2026-01-01T10:11:28Z",
+   "status": "OK",
+   "trace_id": "b1330c3f197a14e2"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 43.6,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "48db40af",
+   "start_time": "2026-01-01T10:11:37Z",
+   "status": "OK",
+   "trace_id": "72158370d269a9a5"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 58.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "85f35c2e",
+   "start_time": "2026-01-01T10:11:42Z",
+   "status": "OK",
+   "trace_id": "ead28c16c9d7dc2a"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 19.2,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "468fb596",
+   "start_time": "2026-01-01T10:11:46Z",
+   "status": "OK",
+   "trace_id": "ec9a360c5105122a"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 38.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "1ac44e92",
+   "start_time": "2026-01-01T10:11:53Z",
+   "status": "OK",
+   "trace_id": "c974732b8fae625e"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 54.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "7f7595b5",
+   "start_time": "2026-01-01T10:12:00Z",
+   "status": "OK",
+   "trace_id": "3b3bf4bf5d7cfed1"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 29.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "cde347ab",
+   "start_time": "2026-01-01T10:12:06Z",
+   "status": "OK",
+   "trace_id": "e54c5de6c3813ce6"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 16.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "1b6bf273",
+   "start_time": "2026-01-01T10:12:08Z",
+   "status": "OK",
+   "trace_id": "62438362f1bf55ed"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 53.6,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "7a605a91",
+   "start_time": "2026-01-01T10:12:08Z",
+   "status": "OK",
+   "trace_id": "330698a1c0093492"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 39.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "b17dd255",
+   "start_time": "2026-01-01T10:12:08Z",
+   "status": "OK",
+   "trace_id": "f4c18226aed23b0f"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 37.9,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "0f4205b4",
+   "start_time": "2026-01-01T10:12:09Z",
+   "status": "OK",
+   "trace_id": "907a70c31012f037"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 8.6,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "bb93c8eb",
+   "start_time": "2026-01-01T10:12:09Z",
+   "status": "OK",
+   "trace_id": "506f68ace2328994"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 26.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "a098d691",
+   "start_time": "2026-01-01T10:12:12Z",
+   "status": "OK",
+   "trace_id": "8352bc85e456559c"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 46.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "d8b4c831",
+   "start_time": "2026-01-01T10:12:19Z",
+   "status": "OK",
+   "trace_id": "a5b89b2fb374fab6"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 58.5,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "f47aebdd",
+   "start_time": "2026-01-01T10:12:20Z",
+   "status": "OK",
+   "trace_id": "597a1ecffcf00fec"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 33.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "b7245d1c",
+   "start_time": "2026-01-01T10:12:21Z",
+   "status": "OK",
+   "trace_id": "7a594f67c870fef2"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 45.5,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "86ce03f9",
+   "start_time": "2026-01-01T10:12:23Z",
+   "status": "OK",
+   "trace_id": "1a4f44f9a6511445"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 2.3,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "f1261642",
+   "start_time": "2026-01-01T10:12:25Z",
+   "status": "OK",
+   "trace_id": "3423880b67ac56f8"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 44.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "3b1185d9",
+   "start_time": "2026-01-01T10:12:26Z",
+   "status": "OK",
+   "trace_id": "348922d7c1a624dc"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 6.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "cf28f65e",
+   "start_time": "2026-01-01T10:12:34Z",
+   "status": "OK",
+   "trace_id": "408fc146794ec926"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 17.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "607a4732",
+   "start_time": "2026-01-01T10:12:43Z",
+   "status": "OK",
+   "trace_id": "35c2e229862fe231"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 18.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "263cc4dc",
+   "start_time": "2026-01-01T10:12:45Z",
+   "status": "OK",
+   "trace_id": "38bd3c6908a6ab0f"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 52.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "e9d625c9",
+   "start_time": "2026-01-01T10:12:59Z",
+   "status": "OK",
+   "trace_id": "66692158a1826327"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 29.0,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "3b164943",
+   "start_time": "2026-01-01T10:13:04Z",
+   "status": "OK",
+   "trace_id": "31a59c4ad1ebd086"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 39.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "a1feb624",
+   "start_time": "2026-01-01T10:13:05Z",
+   "status": "OK",
+   "trace_id": "9df2025f0bf7a4bd"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 26.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "f4c73f2b",
+   "start_time": "2026-01-01T10:13:11Z",
+   "status": "OK",
+   "trace_id": "c8ff1c385f93d180"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 55.0,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "40449aa0",
+   "start_time": "2026-01-01T10:13:14Z",
+   "status": "OK",
+   "trace_id": "ca30421862f2a21b"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 5.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "8f6f915f",
+   "start_time": "2026-01-01T10:13:15Z",
+   "status": "OK",
+   "trace_id": "e21b37ca1b29fc99"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 39.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "b753a1ee",
+   "start_time": "2026-01-01T10:13:15Z",
+   "status": "OK",
+   "trace_id": "f08360852789d059"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 18.2,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "4b354e93",
+   "start_time": "2026-01-01T10:13:18Z",
+   "status": "OK",
+   "trace_id": "4b3e90b7d7435571"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 12.4,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "d627d2b8",
+   "start_time": "2026-01-01T10:13:18Z",
+   "status": "OK",
+   "trace_id": "75526e31d1a80888"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 32.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "6fbb28f3",
+   "start_time": "2026-01-01T10:13:27Z",
+   "status": "OK",
+   "trace_id": "07ffe38e69b52fc2"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 8.1,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "e05b3e13",
+   "start_time": "2026-01-01T10:13:27Z",
+   "status": "OK",
+   "trace_id": "f8c110fb3a828159"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 35.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "9f6428ef",
+   "start_time": "2026-01-01T10:13:28Z",
+   "status": "OK",
+   "trace_id": "643d79f136436924"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 33.2,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "02ad9d2b",
+   "start_time": "2026-01-01T10:13:29Z",
+   "status": "OK",
+   "trace_id": "004b7fd099df209b"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 13.4,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "ce017551",
+   "start_time": "2026-01-01T10:13:44Z",
+   "status": "OK",
+   "trace_id": "f78530bfcaca003c"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 41.8,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "2a44bf93",
+   "start_time": "2026-01-01T10:13:50Z",
+   "status": "OK",
+   "trace_id": "cb8389fbea81ad63"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 51.5,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "c2216b02",
+   "start_time": "2026-01-01T10:13:50Z",
+   "status": "OK",
+   "trace_id": "fc241d0bc9d488b1"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 41.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "d38f8c45",
+   "start_time": "2026-01-01T10:13:52Z",
+   "status": "OK",
+   "trace_id": "041dcd94cdff5a1c"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 58.9,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "21b1aed2",
+   "start_time": "2026-01-01T10:13:54Z",
+   "status": "OK",
+   "trace_id": "3196cd441c0df645"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 15.2,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "cda6c6fd",
+   "start_time": "2026-01-01T10:13:57Z",
+   "status": "OK",
+   "trace_id": "bd68516766934036"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 30.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "a81100a1",
+   "start_time": "2026-01-01T10:13:58Z",
+   "status": "OK",
+   "trace_id": "6ea330a1a66d58b5"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 5.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "aa069dd3",
+   "start_time": "2026-01-01T10:13:59Z",
+   "status": "OK",
+   "trace_id": "e42af0ad88ad4972"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 36.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "59af6769",
+   "start_time": "2026-01-01T10:14:00Z",
+   "status": "OK",
+   "trace_id": "e486737d8ff4ef93"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 43.5,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "79a5fd62",
+   "start_time": "2026-01-01T10:14:05Z",
+   "status": "OK",
+   "trace_id": "1b757b203bdea8c3"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 18.7,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "d1df24d0",
+   "start_time": "2026-01-01T10:14:07Z",
+   "status": "OK",
+   "trace_id": "93151cf917448971"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 3.3,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "842e7fc2",
+   "start_time": "2026-01-01T10:14:08Z",
+   "status": "OK",
+   "trace_id": "29540a6eb12aa1f6"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 45.5,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "53158ce4",
+   "start_time": "2026-01-01T10:14:20Z",
+   "status": "OK",
+   "trace_id": "00721f8454d1ac6b"
+  },
+  {
+   "attributes": {
+    "peer.service": "analytics",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 30.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192analytics",
+   "span_id": "34893498",
+   "start_time": "2026-01-01T10:14:25Z",
+   "status": "OK",
+   "trace_id": "114340ff813fb5cd"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 12.6,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "791397a3",
+   "start_time": "2026-01-01T10:14:26Z",
+   "status": "OK",
+   "trace_id": "d445a53e3234752b"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 3.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "f7d17ebd",
+   "start_time": "2026-01-01T10:14:29Z",
+   "status": "OK",
+   "trace_id": "df75c883d07884b7"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 29.0,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "fa529ba3",
+   "start_time": "2026-01-01T10:14:29Z",
+   "status": "OK",
+   "trace_id": "fe3bfada7cf20724"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 58.9,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "b15e27e6",
+   "start_time": "2026-01-01T10:14:32Z",
+   "status": "OK",
+   "trace_id": "ebf3153ca1754ba6"
+  },
+  {
+   "attributes": {
+    "peer.service": "rate-cache",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 16.4,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192rate-cache",
+   "span_id": "72ee6a2e",
+   "start_time": "2026-01-01T10:14:35Z",
+   "status": "OK",
+   "trace_id": "f8e4cb5c77d8c569"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 47.5,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192confirmations",
+   "span_id": "5ca2c132",
+   "start_time": "2026-01-01T10:14:41Z",
+   "status": "OK",
+   "trace_id": "75f5c1a051cdf2f9"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "confirmation-worker"
+   },
+   "duration_ms": 23.1,
+   "kind": "CLIENT",
+   "name": "confirmation-worker\u2192orders-db",
+   "span_id": "cd5e4aa0",
+   "start_time": "2026-01-01T10:14:44Z",
+   "status": "OK",
+   "trace_id": "ff2282e6c4440054"
+  },
+  {
+   "attributes": {
+    "peer.service": "confirmations",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 54.0,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192confirmations",
+   "span_id": "a9e82581",
+   "start_time": "2026-01-01T10:14:51Z",
+   "status": "OK",
+   "trace_id": "edaf80f395fb98f9"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 14.2,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "dfb85c0d",
+   "start_time": "2026-01-01T10:14:52Z",
+   "status": "OK",
+   "trace_id": "d37ee91531dec4f4"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 37.3,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "2ee0289d",
+   "start_time": "2026-01-01T10:14:53Z",
+   "status": "OK",
+   "trace_id": "c6c91b9270ac06ac"
+  },
+  {
+   "attributes": {
+    "peer.service": "booking-api",
+    "service.name": "gateway"
+   },
+   "duration_ms": 24.8,
+   "kind": "CLIENT",
+   "name": "gateway\u2192booking-api",
+   "span_id": "8f2c6ec8",
+   "start_time": "2026-01-01T10:14:55Z",
+   "status": "OK",
+   "trace_id": "cc4169a3ae3a2b7f"
+  },
+  {
+   "attributes": {
+    "peer.service": "orders-db",
+    "service.name": "booking-api"
+   },
+   "duration_ms": 10.8,
+   "kind": "CLIENT",
+   "name": "booking-api\u2192orders-db",
+   "span_id": "8825ae56",
+   "start_time": "2026-01-01T10:14:59Z",
+   "status": "OK",
+   "trace_id": "2179b37d806c10b5"
+  }
+ ],
+ "synthetic": true,
+ "window": {
+  "end": "2026-01-01T10:15:00Z",
+  "start": "2026-01-01T10:00:00Z"
+ }
+}

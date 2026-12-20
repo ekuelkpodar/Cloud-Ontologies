@@ -1,0 +1,34 @@
+[
+ {
+  "attributes": {
+   "condition": "accept-booking",
+   "confidence": 0.4,
+   "evidence_ref": "cmdb-import-5",
+   "object": {
+    "native_id": "db-ORDERS0000000000000000001",
+    "native_kind": "AWS::RDS::DBInstance",
+    "partition": "aws",
+    "provider": "aws",
+    "scope": "111111111111/us-east-1"
+   },
+   "predicate": "dependsOn",
+   "strength": "soft"
+  },
+  "canonical_class": "Microservice",
+  "event_id": "cmdb-booking-orders",
+  "evidence_kind": "declared",
+  "identity": {
+   "provider": "catalog"
+  },
+  "links": [],
+  "mapping_version": "cmdb-1.0.0",
+  "native_id": "booking-api",
+  "native_kind": "catalog/Microservice",
+  "observed_at": "2026-01-01T09:10:00Z",
+  "operation": "claim",
+  "schema_version": "1.0.0",
+  "source": "fixture.cmdb",
+  "source_scope": "service-catalog",
+  "tenant_id": "demo-freight"
+ }
+]
