@@ -60,4 +60,4 @@ volumes:
 secrets:
   # Only needed behind a TLS-inspecting proxy: ACI_BUILD_CA_BUNDLE=/path/to/ca.crt docker compose ... build
   ca_bundle:
-    file: ${ACI_BUILD_CA_BUNDLE:-/dev/null}
+    file: ${ACI_BUILD_CA_BUNDLE:-./no-ca-bundle}   # the default is an empty file: no extra CA
