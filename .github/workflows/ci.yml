@@ -47,3 +47,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: scripts/compose-smoke.sh
       - run: scripts/compose-smoke.sh postgres
+      - run: scripts/compose-smoke.sh tests

@@ -3,9 +3,20 @@
 # Synthetic fixtures only; nothing outside this machine is contacted except the image and package registries.
 #   scripts/compose-smoke.sh            # SQLite store
 #   scripts/compose-smoke.sh postgres   # API on the compose PostgreSQL service
+#   scripts/compose-smoke.sh tests      # fast test lane inside the image, without network
 set -euo pipefail
 cd "$(dirname "$0")/.."
 compose=(docker compose -f deploy/compose.yaml)
+if [ "${1:-}" = "tests" ]; then
+  # The fast test lane inside the shipped image: no network, read-only root, unprivileged user. Tests and the files
+  # they inspect are mounted read-only; the image itself is not changed. OPA tests skip (no OPA binary in the image).
+  "${compose[@]}" build api
+  docker run --rm --network none --read-only --tmpfs /tmp -e HOME=/tmp \
+    -v "$PWD/tests:/app/tests:ro" -v "$PWD/docs:/app/docs:ro" -v "$PWD/scripts:/app/scripts:ro" -v "$PWD/deploy:/app/deploy:ro" \
+    -w /app ucio-local-api python -m pytest tests -m "not slow and not postgres" -p no:cacheprovider -p no:warnings -rs
+  echo "compose smoke passed (tests inside the image)"
+  exit 0
+fi
 if [ "${1:-}" = "postgres" ]; then
   compose+=(--profile postgres)
   export ACI_DATABASE_URL="postgresql://postgres@postgres/ucio"

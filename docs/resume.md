@@ -23,10 +23,9 @@
    come from someone other than the fixture author. Until then the recall and precision targets are unmeasured.
 2. OCI: a real response is the only way left to confirm `additionalDetails` keys and type-name casing
    (`oci search resource structured-search --query-text "query instance resources return allAdditionalFields"`, run by
-   an authorized reader on a tenancy they own; this repository must not do it). Azure: `properties.state` on
-   subscription rows in Resource Graph.
+   an authorized reader on a tenancy they own; this repository must not do it).
 3. Owner decision: should the API be allowed to call a policy engine that is not on loopback (the compose OPA service)?
    Today `OpaPolicy` refuses any non-loopback URL (ADR 0005), so compose runs OPA unused.
-4. Run the test suite inside the container image (the smoke check only calls four endpoints).
+4. Optional: put an OPA binary in the image so the three OPA tests also run there; run the slow lane in the image.
 
 Outstanding failures: none.

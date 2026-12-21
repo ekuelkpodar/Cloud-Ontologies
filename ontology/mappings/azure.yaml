@@ -4,7 +4,7 @@ provider: azure
 source: fixture.azure.resourcegraph
 api: {name: "Azure Resource Graph", version: "Resources / ResourceContainers tables (id, name, type, location, subscriptionId, resourceGroup, kind, properties)"}
 status: provisional
-# doc check 2026-12-20 (docs/sources.md): per-kind `status` records what was read in the live supported-tables page (blob containers and site functions are absent from that page, so they come from the ARM list APIs: azure-arm.yaml); id, name, type, kind, location, resourceGroup, subscriptionId, properties and tags were read as top-level keys of the documented example row; tenantId and paths under `properties` remain unverified
+# doc check 2026-12-20 (docs/sources.md): per-kind `status` records what was read in the live supported-tables page (blob containers and site functions are absent from that page, so they come from the ARM list APIs: azure-arm.yaml); id, name, type, kind, location, resourceGroup, subscriptionId, properties and tags were read as top-level keys of the documented example row; paths under `properties` were then read per type in the REST reference and, for subscription state, in a Resource Graph sample (2026-12-21)
 sources: ["https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview"]
 record: {kind_path: type, kind_transform: lower}   # Azure type strings and resource IDs are case-insensitive
 defaults:
