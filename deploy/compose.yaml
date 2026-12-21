@@ -1,7 +1,8 @@
-# VERIFIED LOCALLY 2026-12-21 (Docker 29.9, Compose 5.7): the image builds, `up` starts api and opa, the API answers on
-# 127.0.0.1:8000 as an unprivileged user with a read-only root filesystem, and it can reach opa on the internal network.
-# NOT verified: the `postgres` profile. NOT wired: the API in this profile decides with its built-in local policy
-# engine; the OPA client accepts loopback URLs only, so the opa service here is reachable but unused by the API.
+# VERIFIED LOCALLY 2026-12-21 (Docker 29.9, Compose 5.7) with scripts/compose-smoke.sh, which CI also runs: the image
+# builds, the API answers on 127.0.0.1:8000 as an unprivileged user, refuses unauthenticated reads, reaches opa on the
+# internal network, and with the `postgres` profile stores its data in the PostgreSQL service.
+# NOT verified: anything beyond that smoke check. NOT wired: the API decides with its built-in local policy engine;
+# the OPA client accepts loopback URLs only, so the opa service here is reachable but unused by the API.
 # Isolated local profile: synthetic fixtures only, no cloud credentials, no kubeconfig, nothing mounted from the host
 # except the read-only policy bundle. Only the API is published, on loopback. The `internal` network has no route
 # out; the api service is also on `edge` (needed to publish its port), so its own egress is not blocked by compose.
@@ -18,6 +19,11 @@ services:
       secrets: [ca_bundle]      # optional; see ACI_BUILD_CA_BUNDLE below
     environment:
       ACI_AUTH: demo
+      # empty = SQLite on the api-data volume. For PostgreSQL:
+      #   ACI_DATABASE_URL=postgresql://postgres@postgres/ucio docker compose -f deploy/compose.yaml --profile postgres up
+      ACI_DATABASE_URL: ${ACI_DATABASE_URL:-}
+    depends_on:
+      postgres: { condition: service_healthy, required: false }
     ports: ["127.0.0.1:8000:8000"]
     networks: [internal, edge]
     read_only: true
@@ -33,7 +39,12 @@ services:
     read_only: true
     cap_drop: [ALL]
   postgres:
-    profiles: ["postgres"]          # only for the PostgreSQL test lane
+    profiles: ["postgres"]          # optional store for the API; see ACI_DATABASE_URL above
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ucio"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
     image: postgres:16
     environment:
       POSTGRES_HOST_AUTH_METHOD: trust   # internal network only, synthetic data only

@@ -40,3 +40,10 @@ jobs:
       - run: make setup
       - run: make setup-web
       - run: cd apps/web && npx playwright install --with-deps chromium && npm run e2e
+  compose:                      # builds the image and runs the local profile on the runner's loopback; synthetic data only
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/compose-smoke.sh
+      - run: scripts/compose-smoke.sh postgres

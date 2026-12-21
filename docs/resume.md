@@ -2,9 +2,10 @@
 
 - Branch: `claude/awesome-planck-usnett` (never `main`, no PR unless asked).
 - Milestones M0–M8 are implemented; honest status per item is in `docs/implementation-status.md`, gaps in `docs/limitations.md`.
-- Last passing commands (2026-12-20): `.venv/bin/python -m pytest tests` → 354 passed, 45 skipped (PostgreSQL lane);
+- Last passing commands (2026-12-21): `.venv/bin/python -m pytest tests` → 355 passed, 45 skipped (PostgreSQL lane);
   `pytest -m postgres` with `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start)` → 45 passed; `make ci` (now includes mypy);
-  `make demo` (14 checks); `cd apps/web && npm run e2e` → 6 passed. Details: `docs/test-results.md`.
+  `make demo` (14 checks); `scripts/compose-smoke.sh [postgres]` (needs a Docker daemon: start `dockerd` by hand here,
+  and set `ACI_BUILD_CA_BUNDLE=/root/.ccr/ca-bundle.crt` behind this workspace's proxy); `cd apps/web && npm run e2e` → 6 passed. Details: `docs/test-results.md`.
 - Fresh checkout: `make setup && make test && make demo`; optional `make opa`, `make setup-web`.
 - After editing: ontology → `.venv/bin/ucio codegen`; fixtures → `scripts/build_fixtures.py`; anything the generated docs show
   (mappings, questions, integrations) → `make docs`. `make ci` fails on drift.
@@ -20,13 +21,12 @@
 
 1. An independent labelled corpus. The scorer is ready (`aci score-labels`, `docs/labelled-corpus.md`); the labels must
    come from someone other than the fixture author. Until then the recall and precision targets are unmeasured.
-2. OCI: keys inside `additionalDetails` and the casing of returned type names need real output from an authorized
-   reader (`oci search resource structured-search` with a `return allAdditionalFields` clause), or the per-resource
-   API pages. Azure: the Resource Graph shape of subscriptions (`properties.state`).
-3. Kubernetes: read the ObjectMeta, Pod, HPA, Service and EndpointSlice reference tables (pages are ~400k characters;
-   fetch by offset past the navigation) and confirm the fields `connectors/kubernetes.py` reads.
-4. Compose: run the `postgres` profile; decide whether the API should call the OPA container (the client is
-   loopback-only by design, ADR 0005) and put the compose run into CI.
-5. Google Cloud project state: accept both `lifecycleState` (v1) and `state` (v3).
+2. OCI: a real response is the only way left to confirm `additionalDetails` keys and type-name casing
+   (`oci search resource structured-search --query-text "query instance resources return allAdditionalFields"`, run by
+   an authorized reader on a tenancy they own; this repository must not do it). Azure: `properties.state` on
+   subscription rows in Resource Graph.
+3. Owner decision: should the API be allowed to call a policy engine that is not on loopback (the compose OPA service)?
+   Today `OpaPolicy` refuses any non-loopback URL (ADR 0005), so compose runs OPA unused.
+4. Run the test suite inside the container image (the smoke check only calls four endpoints).
 
 Outstanding failures: none.

@@ -44,10 +44,10 @@ def matrix() -> list[dict]:
                      "scenario and governance tables are exercised on SQLite only)"},
         {"integration": "Neo4j projection", "capability": "rebuildable graph projection via outbox", "status": "planned", "live_contact": False,
          "evidence": "none", "blocker": "no Neo4j available offline; the in-process read model is the only projection"},
-        {"integration": "Compose profile", "capability": "API and OPA containers; API published on loopback only", "status": "tested locally",
+        {"integration": "Compose profile", "capability": "API, OPA and optional PostgreSQL containers; API published on loopback only", "status": "tested locally",
          "live_contact": False,
-         "evidence": "deploy/compose.yaml built and started by hand on 2026-12-21 (health, authenticated reads, CQ1, OPA reachable); "
-                     "not part of the automated suite; the postgres profile was not run and the API does not call the OPA container"},
+         "evidence": "scripts/compose-smoke.sh, SQLite and PostgreSQL modes (health, refused anonymous read, inventory, CQ1, OPA reachable); "
+                     "run locally and as the CI `compose` job; the API does not call the OPA container"},
         {"integration": "Kubernetes lab (kind)", "capability": "namespaced lab manifests and a default-deny network policy", "status": "implemented but unverified",
          "live_contact": False, "evidence": "deploy/lab/ (never applied)", "blocker": "lab modes are refused by the service; no cluster is authorized"},
         {"integration": "Live provider collection (AWS Config, Kubernetes, Azure, GCP, OCI)", "capability": "read-only collectors behind explicit opt-in profiles",

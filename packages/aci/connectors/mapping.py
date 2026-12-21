@@ -196,6 +196,10 @@ class MappingPack:
         attributes: dict[str, Any] = {}
         for name, a in spec.get("attributes", {}).items():
             ok, value = dig(record, a["path"])
+            for other in a.get("or", []):       # the same fact under the name another documented API version uses
+                if ok and value is not None:
+                    break
+                ok, value = dig(record, other)
             if not ok or value is None:
                 # null semantics: 'absent' = field does not apply, omit; 'unknown' = should exist, record explicitly
                 if a.get("null", a.get(None, "absent")) == "unknown":  # YAML reads an unquoted `null` key as None

@@ -174,7 +174,7 @@ def map_objects(objects: list[dict], *, tenant_id: str, cluster_uid: str, cluste
 def coverage() -> list[dict]:
     return [{"pack": "kubernetes", "version": PACK_VERSION, "provider": "kubernetes", "native_kind": f"{api}/{kind}",
              "family": FAMILY, "canonical_class": canonical, "api": {"name": "Kubernetes API", "version": api},
-             "status": "provisional", "fixture": "fixtures/raw/kubernetes/freight-cluster.json",
+             "status": "type-verified", "fixture": "fixtures/raw/kubernetes/freight-cluster.json",
              "unsupported_fields": ["everything outside the attribute allowlist", "Secret (refused)", "ConfigMap data"],
              "provenance": ["https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/"]}
             for (api, kind), canonical in ALLOWED_KINDS.items()]

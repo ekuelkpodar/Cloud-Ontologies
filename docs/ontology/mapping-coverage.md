@@ -11,7 +11,7 @@ Status per native kind: `type-verified` — the type string was read in the prov
 | aws | 9 | 9 | type-verified (9) |
 | azure | 10 | 10 | provisional (1), type-verified (9) |
 | gcp | 7 | 7 | type-verified (7) |
-| kubernetes | 8 | 8 | provisional (8) |
+| kubernetes | 8 | 8 | type-verified (8) |
 | oci | 10 | 10 | provisional (10) |
 
 Total: 44 native kinds across 5 packs.
@@ -56,11 +56,11 @@ Total: 44 native kinds across 5 packs.
 | oci oci-1.0.0 | `Database` | provisional | Relational service | `DatabaseInstance` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Database` | — |
 | oci oci-1.0.0 | `Compartment` | provisional | Scope | `Compartment` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Compartment` | — |
 | oci oci-1.0.0 | `Tenancy` | provisional | Scope | `Tenancy` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Tenancy` | — |
-| kubernetes kubernetes-1.0.0 | `v1/Namespace` | provisional | Kubernetes workload | `Namespace` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `apps/v1/Deployment` | provisional | Kubernetes workload | `Deployment` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `apps/v1/ReplicaSet` | provisional | Kubernetes workload | `ReplicaSet` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `v1/Pod` | provisional | Kubernetes workload | `Pod` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `v1/Service` | provisional | Kubernetes workload | `Service` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `discovery.k8s.io/v1/EndpointSlice` | provisional | Kubernetes workload | `EndpointSlice` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `autoscaling/v2/HorizontalPodAutoscaler` | provisional | Kubernetes workload | `Autoscaler` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
-| kubernetes kubernetes-1.0.0 | `v1/Node` | provisional | Kubernetes workload | `VirtualHost` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `v1/Namespace` | type-verified | Kubernetes workload | `Namespace` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `apps/v1/Deployment` | type-verified | Kubernetes workload | `Deployment` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `apps/v1/ReplicaSet` | type-verified | Kubernetes workload | `ReplicaSet` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `v1/Pod` | type-verified | Kubernetes workload | `Pod` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `v1/Service` | type-verified | Kubernetes workload | `Service` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `discovery.k8s.io/v1/EndpointSlice` | type-verified | Kubernetes workload | `EndpointSlice` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `autoscaling/v2/HorizontalPodAutoscaler` | type-verified | Kubernetes workload | `Autoscaler` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |
+| kubernetes kubernetes-1.0.0 | `v1/Node` | type-verified | Kubernetes workload | `VirtualHost` | Kubernetes API | `fixtures/raw/kubernetes/freight-cluster.json` | everything outside the attribute allowlist, Secret (refused), ConfigMap data |

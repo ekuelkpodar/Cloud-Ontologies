@@ -95,5 +95,5 @@ kinds:
     fixture: "fixtures/raw/gcp/asset-inventory-recording.json#cloudresourcemanager.googleapis.com/Project"
     identity: {native_id: name}
     attributes:
-      state: {path: resource.data.lifecycleState, null: unknown}
+      state: {path: resource.data.lifecycleState, or: [resource.data.state], null: unknown}   # v1 names it lifecycleState, v3 state
       display_name: {path: resource.data.projectId}

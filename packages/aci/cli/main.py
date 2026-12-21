@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -231,7 +232,11 @@ def cmd_serve(args) -> int:
         raise SystemExit("refusing to bind a non-loopback address without --allow-non-loopback (demo identities are not authentication)")
     root = data_dir(args.data_dir)
     static = Path(args.static) if args.static else Path(__file__).resolve().parents[3] / "apps" / "web" / "dist"
-    app = create_app(f"sqlite:///{root / 'ucio.sqlite'}", clock=FixedClock("2026-01-01T10:40:00Z"), load_demo=True,
+    db_url = args.database_url or os.environ.get("ACI_DATABASE_URL") or f"sqlite:///{root / 'ucio.sqlite'}"
+    if not db_url.startswith(("sqlite:", "postgresql:", "postgres:")):
+        raise SystemExit("the database URL must be a sqlite: or postgresql: URL")
+    print(f"store: {db_url.split(':', 1)[0]}")   # the scheme only: a URL may carry a password
+    app = create_app(db_url, clock=FixedClock("2026-01-01T10:40:00Z"), load_demo=True,
                      static_dir=static if static.is_dir() else None)
     print(f"serving on http://{args.host}:{args.port}  (API docs: /v1/docs; web client: {'yes' if static.is_dir() else 'not built — run make setup-web'})")
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
@@ -288,6 +293,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--static")
     p.add_argument("--allow-non-loopback", action="store_true")
+    p.add_argument("--database-url", help="sqlite: or postgresql: URL; default ACI_DATABASE_URL, else SQLite under --data-dir")
     p.set_defaults(fn=cmd_serve)
     for register in COMMANDS:
         register(sub, common)

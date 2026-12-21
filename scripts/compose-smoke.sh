@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Build and start deploy/compose.yaml, check the API on loopback, then remove everything it created.
+# Synthetic fixtures only; nothing outside this machine is contacted except the image and package registries.
+#   scripts/compose-smoke.sh            # SQLite store
+#   scripts/compose-smoke.sh postgres   # API on the compose PostgreSQL service
+set -euo pipefail
+cd "$(dirname "$0")/.."
+compose=(docker compose -f deploy/compose.yaml)
+if [ "${1:-}" = "postgres" ]; then
+  compose+=(--profile postgres)
+  export ACI_DATABASE_URL="postgresql://postgres@postgres/ucio"
+fi
+export NO_PROXY="127.0.0.1,localhost" no_proxy="127.0.0.1,localhost"
+cleanup() { "${compose[@]}" down -v >/dev/null 2>&1 || true; }
+trap cleanup EXIT
+"${compose[@]}" up -d --build
+code=000
+for _ in $(seq 1 30); do
+  code=$(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/v1/health || true)
+  [ "$code" = 200 ] && break
+  sleep 3
+done
+[ "$code" = 200 ] || { echo "API did not become healthy (last status $code)"; "${compose[@]}" logs api | tail -20; exit 1; }
+auth='Authorization: Bearer demo-freight-analyst'
+[ "$(curl -s -m 10 -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/v1/resources)" = 401 ] || { echo "unauthenticated read was not refused"; exit 1; }
+curl -fsS -m 30 -H "$auth" 'http://127.0.0.1:8000/v1/resources?limit=1' | grep -q '"total":113' || { echo "unexpected inventory"; exit 1; }
+curl -fsS -m 60 -H "$auth" 'http://127.0.0.1:8000/v1/questions/1' | grep -q '"count":4' || { echo "unexpected CQ1 answer"; exit 1; }
+"${compose[@]}" exec -T api python -c "import os, urllib.request; assert os.getuid() != 0; assert urllib.request.urlopen('http://opa:8181/health', timeout=5).status == 200"
+if [ "${1:-}" = "postgres" ]; then
+  rows=$("${compose[@]}" exec -T postgres psql -U postgres -d ucio -tAc 'select count(*) from events')
+  [ "$rows" -gt 0 ] || { echo "the API did not write to PostgreSQL"; exit 1; }
+  echo "postgres: $rows events"
+fi
+echo "compose smoke passed (${1:-sqlite})"

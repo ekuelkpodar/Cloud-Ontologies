@@ -155,7 +155,8 @@ def test_four_clouds_cover_six_families_and_map_to_canonical_classes(demo):
     by = {r["native_kind"]: r["status"] for r in rows}
     assert by["compute.googleapis.com/Instance"] == "type-verified" and by["AWS::ElastiCache::CacheCluster"] == "type-verified"
     assert "not-in-docs" not in by.values() and by["microsoft.web/sites/functions"] == "provisional"
-    assert all(s == "provisional" for k, s in by.items() if any(r["native_kind"] == k and r["provider"] in ("oci", "kubernetes") for r in rows))
+    assert all(s == "provisional" for k, s in by.items() if any(r["native_kind"] == k and r["provider"] == "oci" for r in rows))
+    assert all(r["status"] == "type-verified" for r in rows if r["provider"] == "kubernetes")   # apiVersion strings and fields read in the API reference
     view = GraphView(demo.db, A, T("10:40"))
     by_provider = {}
     for node in view.nodes.values():
@@ -225,6 +226,16 @@ def test_kinds_the_inventory_sources_do_not_list_come_from_their_own_apis(demo, 
         assert [s["source"] for s in node.sources] == ["fixture.azure.arm"] and "microsoft.resources/subscriptions" in targets   # subscription from the resource ID
         assert "azure/Region" not in targets            # these list operations return no location; none is invented
         assert any(k in targets for k in ("microsoft.storage/storageaccounts", "microsoft.web/sites")) and parent != ""
+
+
+def test_google_project_state_is_read_under_either_documented_name():
+    """Resource Manager v1 calls it lifecycleState, v3 calls it state; the asset feed does not say which it follows."""
+    gcp = load_packs()["gcp"]
+    base = {"assetType": "cloudresourcemanager.googleapis.com/Project", "name": "//cloudresourcemanager.googleapis.com/projects/1"}
+    kw = {"tenant_id": A, "source_scope": "s", "default_observed_at": T("08:00")}
+    state = lambda data: gcp.map({**base, "resource": {"data": data}}, **kw)[-1]["attributes"]["state"]  # noqa: E731
+    assert state({"lifecycleState": "ACTIVE"}) == "ACTIVE" and state({"state": "DELETE_REQUESTED"}) == "DELETE_REQUESTED"
+    assert state({"lifecycleState": "ACTIVE", "state": "OTHER"}) == "ACTIVE" and state({}) is None
 
 
 def test_oci_kinds_match_in_any_casing_and_keep_one_identity():
