@@ -251,7 +251,7 @@ HTTP 200
  "question": "Which cache can fail without stopping booking? Return the fallback and its capacity condition.",
  "answer": [
   {
-   "cache": "rate-cache",
+   "cache": "rate-cache-0001",
    "id": "r_b6lmshgsgkn5anhzaxvg6dtvuptmv6py",
    "strength": "soft",
    "booking_state_if_unavailable": "Degraded",
@@ -286,12 +286,12 @@ HTTP 201
 
 ```json
 {
- "snapshot_id": "s_tnmjnpntxb3kzoz6yxmhg3wq",
+ "snapshot_id": "s_wphpswe3xgcwr5a4ro72d2vo",
  "name": "example",
  "as_of": "2026-01-01T10:40:00.000000Z",
  "known_at": "2026-01-01T10:40:00.000000Z",
- "head_seq": 319,
- "digest": "sha256:93a0737e74184c8dd9013b50ce1fd29ae6ce097155c0e23afb1aa66e5f8e22fc",
+ "head_seq": 317,
+ "digest": "sha256:8ed0d4860c65aa0a5cb52ad5c7ee19646ea59a69113398a5a0da3fee26917ef1",
  "created_at": "2026-01-01T10:40:00.000000Z"
 }
 ```
@@ -299,22 +299,22 @@ HTTP 201
 ## Fork a scenario (never writes observed state)
 
 ```
-curl -s -H 'Authorization: Bearer demo-freight-analyst' -X POST -H 'Content-Type: application/json' -d '{"name": "eight pods", "snapshot_id": "s_tnmjnpntxb3kzoz6yxmhg3wq", "overrides": {"api.ready_pods": 8}}' 'http://127.0.0.1:8000/v1/scenarios'
+curl -s -H 'Authorization: Bearer demo-freight-analyst' -X POST -H 'Content-Type: application/json' -d '{"name": "eight pods", "snapshot_id": "s_wphpswe3xgcwr5a4ro72d2vo", "overrides": {"api.ready_pods": 8}}' 'http://127.0.0.1:8000/v1/scenarios'
 ```
 
 HTTP 201
 
 ```json
 {
- "scenario_id": "sc_4b4omqjblxeo23kdphomcavl",
+ "scenario_id": "sc_yxcyveadmd4ywrdqrdbbtfqv",
  "name": "eight pods",
  "snapshot": {
-  "snapshot_id": "s_tnmjnpntxb3kzoz6yxmhg3wq",
+  "snapshot_id": "s_wphpswe3xgcwr5a4ro72d2vo",
   "name": "example",
   "as_of": "2026-01-01T10:40:00.000000Z",
   "known_at": "2026-01-01T10:40:00.000000Z",
-  "head_seq": 319,
-  "digest": "sha256:93a0737e74184c8dd9013b50ce1fd29ae6ce097155c0e23afb1aa66e5f8e22fc",
+  "head_seq": 317,
+  "digest": "sha256:8ed0d4860c65aa0a5cb52ad5c7ee19646ea59a69113398a5a0da3fee26917ef1",
   "created_at": "2026-01-01T10:40:00.000000Z"
  },
  "parent_id": null,
@@ -324,7 +324,7 @@ HTTP 201
  "effective_overrides": {
   "api.ready_pods": {
    "value": 8,
-   "set_in": "sc_4b4omqjblxeo23kdphomcavl"
+   "set_in": "sc_yxcyveadmd4ywrdqrdbbtfqv"
   }
  },
  "interventions": [],
@@ -455,7 +455,7 @@ HTTP 201
 ## Why were 10 replicas rejected?
 
 ```
-curl -s -H 'Authorization: Bearer demo-freight-analyst' 'http://127.0.0.1:8000/v1/explanations/replica-rejection?scenario_id=sc_4b4omqjblxeo23kdphomcavl&replicas=10'
+curl -s -H 'Authorization: Bearer demo-freight-analyst' 'http://127.0.0.1:8000/v1/explanations/replica-rejection?scenario_id=sc_yxcyveadmd4ywrdqrdbbtfqv&replicas=10'
 ```
 
 HTTP 200
@@ -629,7 +629,7 @@ GET /v1/resources/<id of another tenant>   → HTTP 404
  "status": 404,
  "detail": "resource not found",
  "instance": "/v1/resources/r_3w5fh2yxgtqva53q6nnl5sjnhqg6n4f4",
- "request_id": "cd91bea69dd94f57a8076bd9e6a3bcd3"
+ "request_id": "cb59ef69ab09403d8076780e5a011c8a"
 }
 ```
 
@@ -641,7 +641,7 @@ GET /v1/resources   (no token)   → HTTP 401
  "status": 401,
  "detail": "missing bearer credential",
  "instance": "/v1/resources",
- "request_id": "8d42715c40f447b6b819160c52520cd2"
+ "request_id": "95b179e1c1444e529526df43c77f81ec"
 }
 ```
 

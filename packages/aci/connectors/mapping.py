@@ -58,6 +58,7 @@ def _template(template: str, record: dict) -> str | None:
 TRANSFORMS = {
     "lower": lambda v, arg: v.lower() if isinstance(v, str) else v,
     "last_segment": lambda v, arg: v.rstrip("/").rsplit("/", 1)[-1] if isinstance(v, str) else v,
+    "first_segments": lambda v, arg: "/".join(v.split("/")[:int(arg) + 1]) if isinstance(v, str) and v.startswith("/") else v,
     "strip_segments": lambda v, arg: "/".join(v.rstrip("/").split("/")[:-int(arg)]) if isinstance(v, str) else v,
     "gcp_asset_name": lambda v, arg: ("//compute.googleapis.com/" + v.split("/compute/v1/", 1)[1]) if isinstance(v, str) and "/compute/v1/" in v else v,
     "prefix": lambda v, arg: f"{arg}{v}" if v is not None else v,
@@ -84,7 +85,9 @@ class MappingPack:
         self.version: str = doc["version"]
         self.provider: str = doc["provider"]
         self.source: str = doc.get("source", f"fixture.{self.provider}")
-        self.kind_path: str = doc["record"]["kind_path"]
+        # a source API that lists one kind carries no type field: the pack names the kind itself (`kind_const`)
+        self.kind_const: str | None = doc["record"].get("kind_const")
+        self.kind_path: str = doc["record"].get("kind_path", "")
         self.kind_transform = doc["record"].get("kind_transform")
         self.kinds: dict[str, dict] = {k["native_kind"]: k for k in doc["kinds"]}
 
@@ -136,6 +139,8 @@ class MappingPack:
         return out
 
     def native_kind(self, record: dict) -> str | None:
+        if self.kind_const:
+            return self.kind_const
         found, value = dig(record, self.kind_path)
         if not found or not isinstance(value, str):
             return None
@@ -149,6 +154,13 @@ class MappingPack:
     def map(self, record: dict, *, tenant_id: str, source_scope: str, default_observed_at: str) -> list[dict]:
         """Map one provider-shaped record to normalized envelopes (subject first, then derived scopes)."""
         record = self.normalize(record)
+        scope_fields = self.doc["record"].get("from_scope")
+        if scope_fields:
+            # the record does not say where it was listed: the scan's own scope ("account/region") supplies those fields
+            parts = source_scope.split("/")
+            if len(parts) != len(scope_fields) or not all(parts):
+                raise ValueError("scan scope does not have the parts this pack needs")
+            record = {**record, **{name: part for name, part in zip(scope_fields, parts, strict=True) if name not in record}}
         kind = self.native_kind(record)
         if kind is None:
             raise ValueError("record has no native kind")

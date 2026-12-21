@@ -19,7 +19,7 @@ def test_walkthrough_select_booking_inspect_claim_change_time_export(api, ids):
     detail = get(api, f"/v1/resources/{booking['id']}").json()
     assert detail["provenance"]["native_id"].startswith("withheld")
     deps = {(d["provider_label"], d["strength"], d["condition"]) for d in detail["dependencies"]}
-    assert deps == {("orders-db", "hard", "accept-booking"), ("rate-cache", "soft", "accept-booking"), ("confirmations", "hard", "confirm-booking")}
+    assert deps == {("orders-db", "hard", "accept-booking"), ("rate-cache-0001", "soft", "accept-booking"), ("confirmations", "hard", "confirm-booking")}
     # change time: what did we believe at 10:20 about 10:15?
     then = get(api, f"/v1/resources/{booking['id']}", valid_at=T("10:15"), known_at=T("10:20")).json()
     assert then["owner"]["label"] == "team-dispatch-platform"

@@ -50,11 +50,27 @@
     "tenant": "demo-freight"
    },
    {
+    "at": "2026-01-01T08:02:00Z",
+    "file": "raw/aws/elasticache-recording.json",
+    "kind": "recording",
+    "pack": "aws-elasticache",
+    "scan_id": "scan-aws-elasticache-1",
+    "tenant": "demo-freight"
+   },
+   {
     "at": "2026-01-01T08:03:00Z",
     "file": "raw/azure/resource-graph-recording.json",
     "kind": "recording",
     "pack": "azure",
     "scan_id": "scan-azure-1",
+    "tenant": "demo-freight"
+   },
+   {
+    "at": "2026-01-01T08:03:00Z",
+    "file": "raw/azure/arm-recording.json",
+    "kind": "recording",
+    "pack": "azure-arm",
+    "scan_id": "scan-azure-arm-1",
     "tenant": "demo-freight"
    },
    {
@@ -85,6 +101,14 @@
     "kind": "recording",
     "pack": "aws",
     "scan_id": "scan-aws-rival-1",
+    "tenant": "demo-rival"
+   },
+   {
+    "at": "2026-01-01T08:07:00Z",
+    "file": "raw/aws/elasticache-recording-rival.json",
+    "kind": "recording",
+    "pack": "aws-elasticache",
+    "scan_id": "scan-aws-elasticache-rival-1",
     "tenant": "demo-rival"
    },
    {

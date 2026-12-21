@@ -199,30 +199,6 @@
     }
    ]
   },
-  "microsoft.storage/storageaccounts/blobservices/containers": {
-   "pages": [
-    {
-     "records": [
-      {
-       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.Storage/storageAccounts/stfreightdocs/blobServices/default/containers/manifests",
-       "kind": null,
-       "location": "eastus",
-       "name": "manifests",
-       "properties": {
-        "publicAccess": "None"
-       },
-       "resourceGroup": "rg-freight",
-       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
-       "tags": {
-        "env": "demo"
-       },
-       "tenantId": "00000000-0000-0000-0000-00000000aad1",
-       "type": "Microsoft.Storage/storageAccounts/blobServices/containers"
-      }
-     ]
-    }
-   ]
-  },
   "microsoft.web/sites": {
    "pages": [
     {
@@ -242,34 +218,6 @@
        },
        "tenantId": "00000000-0000-0000-0000-00000000aad1",
        "type": "Microsoft.Web/sites"
-      }
-     ]
-    }
-   ]
-  },
-  "microsoft.web/sites/functions": {
-   "pages": [
-    {
-     "records": [
-      {
-       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.Web/sites/fa-freight/functions/notify",
-       "kind": null,
-       "location": "eastus",
-       "name": "notify",
-       "properties": {
-        "config": {
-         "bindings": []
-        },
-        "isDisabled": false,
-        "language": "python"
-       },
-       "resourceGroup": "rg-freight",
-       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
-       "tags": {
-        "env": "demo"
-       },
-       "tenantId": "00000000-0000-0000-0000-00000000aad1",
-       "type": "Microsoft.Web/sites/functions"
       }
      ]
     }

@@ -153,7 +153,8 @@ def test_four_clouds_cover_six_families_and_map_to_canonical_classes(demo):
         assert FAMILIES <= {r["family"] for r in rows if r["provider"] == provider}, provider
     assert all(r["status"] in ("provisional", "type-verified", "not-in-docs") and r["fixture"] for r in rows)
     by = {r["native_kind"]: r["status"] for r in rows}
-    assert by["compute.googleapis.com/Instance"] == "type-verified" and by["AWS::ElastiCache::CacheCluster"] == "not-in-docs"
+    assert by["compute.googleapis.com/Instance"] == "type-verified" and by["AWS::ElastiCache::CacheCluster"] == "type-verified"
+    assert "not-in-docs" not in by.values() and by["microsoft.web/sites/functions"] == "provisional"
     assert all(s == "provisional" for k, s in by.items() if any(r["native_kind"] == k and r["provider"] in ("oci", "kubernetes") for r in rows))
     view = GraphView(demo.db, A, T("10:40"))
     by_provider = {}
@@ -202,6 +203,28 @@ def test_a_field_that_should_exist_but_is_missing_is_stored_as_unknown(loader, i
     assert report.accepted and not report.quarantined
     node = GraphView(loader.db, A, T("09:05")).nodes[ids.bastion]
     assert "state" in node.attrs and node.attrs["state"] is None and node.present
+
+
+def test_kinds_the_inventory_sources_do_not_list_come_from_their_own_apis(demo, ids):
+    """AWS Config has no ElastiCache type; Resource Graph lists neither blob containers nor site functions."""
+    packs = load_packs()
+    assert "AWS::ElastiCache::CacheCluster" not in packs["aws"].kinds and "microsoft.web/sites/functions" not in packs["azure"].kinds
+    view = GraphView(demo.db, A, T("10:40"))
+    cache = view.nodes[ids.cache]                      # same identity as before: account and region come from the scan scope
+    assert cache.present and cache.attrs["engine"] == "redis" and cache.attrs["status"] == "available" and [s["source"] for s in cache.sources] == ["fixture.aws.elasticache"]
+    assert {view.nodes[e["object_id"]].cls for e in view.out_edges(cache.id)} >= {"Account", "Region"}
+    record = {"CacheClusterId": "c1", "Engine": "redis"}
+    kw = {"tenant_id": A, "default_observed_at": T("08:00")}
+    subject = packs["aws-elasticache"].map(record, source_scope="111111111111/us-east-1", **kw)[-1]
+    assert subject["identity"]["scope"] == "111111111111/us-east-1" and subject["attributes"]["status"] is None
+    with pytest.raises(ValueError):
+        packs["aws-elasticache"].map(record, source_scope="111111111111", **kw)   # a scope without a region cannot place the cluster
+    for cls, parent in (("Bucket", "StorageAccount"), ("Function", None)):
+        node = next(n for n in view.nodes.values() if n.provider == "azure" and n.cls == cls)
+        targets = {view.nodes[e["object_id"]].native_kind for e in view.out_edges(node.id)}
+        assert [s["source"] for s in node.sources] == ["fixture.azure.arm"] and "microsoft.resources/subscriptions" in targets   # subscription from the resource ID
+        assert "azure/Region" not in targets            # these list operations return no location; none is invented
+        assert any(k in targets for k in ("microsoft.storage/storageaccounts", "microsoft.web/sites")) and parent != ""
 
 
 def test_oci_kinds_match_in_any_casing_and_keep_one_identity():

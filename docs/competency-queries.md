@@ -184,7 +184,7 @@ Answers below were computed by this script at fixture time 2026-01-01T10:40:00Z 
 {
  "answer": [
   {
-   "cache": "rate-cache",
+   "cache": "rate-cache-0001",
    "id": "r_b6lmshgsgkn5anhzaxvg6dtvuptmv6py",
    "strength": "soft",
    "booking_state_if_unavailable": "Degraded",
@@ -361,7 +361,7 @@ Answers below were computed by this script at fixture time 2026-01-01T10:40:00Z 
   "stale_after_seconds": 300,
   "lacking": [
    {
-    "resource": "rate-cache",
+    "resource": "rate-cache-0001",
     "id": "r_b6lmshgsgkn5anhzaxvg6dtvuptmv6py",
     "problem": "stale series cache.hit_ratio",
     "last_point_at": "2026-01-01T09:19:00.000000Z",
@@ -471,7 +471,7 @@ Answers below were computed by this script at fixture time 2026-01-01T10:40:00Z 
     "billed_cost": "0.3100",
     "currency": "USD",
     "service_name": "AmazonElastiCache",
-    "resource": "rate-cache",
+    "resource": "rate-cache-0001",
     "declared_consumers": [
      "Booking API"
     ]

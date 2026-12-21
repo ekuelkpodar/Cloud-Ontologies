@@ -1,0 +1,27 @@
+{
+ "captured_at": "2026-01-01T08:00:00Z",
+ "kinds": {
+  "AWS::ElastiCache::CacheCluster": {
+   "pages": [
+    {
+     "records": [
+      {
+       "CacheClusterCreateTime": "2026-01-01T06:00:00Z",
+       "CacheClusterId": "rate-cache-0001",
+       "CacheClusterStatus": "available",
+       "CacheNodeType": "cache.m6g.large",
+       "CacheSubnetGroupName": "synthetic-subnets",
+       "Engine": "redis",
+       "EngineVersion": "7.1",
+       "NumCacheNodes": 1,
+       "PreferredAvailabilityZone": "us-east-1a"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "aws-elasticache",
+ "scope": "222222222222/us-east-1",
+ "synthetic": true
+}

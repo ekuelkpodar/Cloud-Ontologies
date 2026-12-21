@@ -1,0 +1,29 @@
+pack: aws-elasticache
+version: aws-elasticache-1.0.0
+provider: aws
+source: fixture.aws.elasticache
+api: {name: "ElastiCache DescribeCacheClusters", version: "CacheCluster (CacheClusterId, CacheClusterStatus, Engine, CacheNodeType, PreferredAvailabilityZone)"}
+status: provisional
+# doc check 2026-12-21 (docs/sources.md): AWS Config records no ElastiCache type, so cache clusters are read from the ElastiCache API. The CacheCluster member names used below and the status values were read in the API reference. The record carries no type, account or region: the kind is the CloudFormation type name (read on its reference page) and the account and region come from the scan's scope. The ARN format is not documented on the pages read and is not used.
+sources: ["https://docs.aws.amazon.com/AmazonElastiCache/latest/APIReference/API_CacheCluster.html"]
+record:
+  kind_const: "AWS::ElastiCache::CacheCluster"
+  from_scope: [awsAccountId, awsRegion]
+defaults:
+  identity: {native_id: CacheClusterId, partition: "=aws", scope: "{awsAccountId}/{awsRegion}"}
+  links:
+    - {predicate: inScope, kind: "AWS::Account", id_path: awsAccountId, scope: "=@absent", ensure: Account}
+    - {predicate: locatedIn, kind: "aws/Region", id_path: awsRegion, scope: "=@absent", ensure: Region}
+kinds:
+  - native_kind: "AWS::ElastiCache::CacheCluster"
+    status: type-verified
+    family: Cache (workload)
+    canonical_class: CacheService
+    fixture: "fixtures/raw/aws/elasticache-recording.json#AWS::ElastiCache::CacheCluster"
+    attributes:
+      engine: {path: Engine}
+      node_type: {path: CacheNodeType}
+      status: {path: CacheClusterStatus, null: unknown}
+      zone: {path: PreferredAvailabilityZone}
+      display_name: {path: CacheClusterId}     # the identifier is the only name this API returns; label only
+    unsupported: [EngineVersion, NumCacheNodes, CacheSubnetGroupName, ReplicationGroupId, CacheClusterCreateTime, ARN]

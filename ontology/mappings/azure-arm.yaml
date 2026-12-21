@@ -1,0 +1,39 @@
+pack: azure-arm
+version: azure-arm-1.0.0
+provider: azure
+source: fixture.azure.arm
+api: {name: "Azure Resource Manager list operations", version: "Blob Containers - List; Web Apps - List Functions (id, name, type, properties)"}
+status: provisional
+# doc check 2026-12-21 (docs/sources.md): Resource Graph does not list these two types, so they are read from the resource providers' own list operations. Items carry id, name, type and properties but no location or subscriptionId: the subscription is taken from the resource ID. The blob-container type string and properties were read in a documented sample; the functions page documents the properties and the request path but shows no sample item, so that type string stays provisional.
+sources: ["https://learn.microsoft.com/en-us/rest/api/storagerp/blob-containers/list", "https://learn.microsoft.com/en-us/rest/api/appservice/web-apps/list-functions"]
+record: {kind_path: type, kind_transform: lower}   # Azure type strings and resource IDs are case-insensitive
+defaults:
+  identity: {native_id: id}                         # the ARM resource ID embeds subscription and resource group
+  links:
+    - {predicate: inScope, kind: "microsoft.resources/subscriptions", id_path: id, transform: "first_segments:2"}
+kinds:
+  - native_kind: "microsoft.storage/storageaccounts/blobservices/containers"
+    status: type-verified
+    family: Object storage
+    canonical_class: Bucket
+    offering: azure-blob-storage
+    fixture: "fixtures/raw/azure/arm-recording.json#microsoft.storage/storageaccounts/blobservices/containers"
+    attributes:
+      public_access: {path: properties.publicAccess, null: unknown}
+      display_name: {path: name}
+    links:
+      - {predicate: partOf, kind: "microsoft.storage/storageaccounts", id_path: id, transform: "strip_segments:4"}
+    unsupported: [properties.leaseState, properties.leaseStatus, properties.lastModifiedTime, properties.hasImmutabilityPolicy, properties.hasLegalHold, etag]
+  - native_kind: "microsoft.web/sites/functions"
+    status: provisional
+    family: Function
+    canonical_class: Function
+    offering: azure-functions
+    fixture: "fixtures/raw/azure/arm-recording.json#microsoft.web/sites/functions"
+    attributes:
+      language: {path: properties.language}
+      is_disabled: {path: properties.isDisabled}
+      display_name: {path: name}
+    links:
+      - {predicate: partOf, kind: "microsoft.web/sites", id_path: id, transform: "strip_segments:2"}
+    unsupported: [properties.config, properties.script_href, properties.function_app_id, properties.invoke_url_template, properties.href, properties.test_data]

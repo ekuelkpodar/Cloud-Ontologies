@@ -318,7 +318,7 @@ def cmd_demo(args) -> int:
         t.say(f"  {e['evidence_kind']:<8}: {then.label(booking)} —{e['predicate']}→ {then.label(e['object_id'])} (at 10:10; telemetry, expires)")
     impact = {c["label"]: c["state"] for c in view.impact({questions.Ref(provider='aws', native_kind='AWS::ElastiCache::CacheCluster', native_id='rate-cache-0001', partition='aws', scope='111111111111/us-east-1').resource_id(tenant)})}
     t.say(f"  what-if cache unavailable: {impact}")
-    t.check({(d["provider_label"], d["strength"]) for d in deps} == {("orders-db", "hard"), ("rate-cache", "soft"), ("confirmations", "hard")},
+    t.check({(d["provider_label"], d["strength"]) for d in deps} == {("orders-db", "hard"), ("rate-cache-0001", "soft"), ("confirmations", "hard")},
             "orders-db is a hard requirement, rate-cache is soft with a database fallback, confirmations is required for confirmation only")
     t.check(any(e["predicate"] == "calls" and e["evidence_kind"] == "observed" for e in calls)
             and not any("analytics" in (d["provider_label"] or "").lower() for d in deps),
@@ -479,7 +479,43 @@ def cmd_integrations(args) -> int:
     return 0
 
 
+def cmd_score_labels(args) -> int:
+    """Score the graph against a label file. The result is an acceptance result only if the labels are independent."""
+    import json as _json
+    from pathlib import Path
+
+    from ..quality import corpus
+    db, loader = cli.open_store(args)
+    cli.ensure_loaded(db, loader)
+    path = Path(args.labels)
+    if not path.is_file() or path.stat().st_size > 50_000_000:
+        print("label file not found or larger than 50 MB")
+        return 2
+    try:
+        out = corpus.score(db, _json.loads(path.read_text()))
+    except (corpus.LabelError, ValueError) as exc:
+        print(f"label file refused: {exc}")
+        return 2
+    if args.json:
+        cli.emit(out, args)
+    else:
+        inv, dep = out["inventory"], out["hard_dependencies"]
+        pct = lambda v: "n/a (nothing labelled)" if v is None else f"{v:.1%}"  # noqa: E731
+        print(out["claim_note"])
+        print(f"labelled by: {out['provenance']['labelled_by'] or 'not stated'}; method: {out['provenance']['method'] or 'not stated'}")
+        print(f"inventory: {inv['found']} of {inv['labelled']} labelled resources found, recall {pct(inv['recall'])}; "
+              f"{inv['spurious_count']} unlabelled resources in scope (reported separately)")
+        print(f"hard dependencies: precision {pct(dep['precision'])}, recall {pct(dep['recall'])} "
+              f"({dep['true_positives']} of {dep['labelled']} labelled found; {len(dep['unresolved'])} unresolved)")
+        print(_table([[name, f"{t['target']:.0%}", pct(t["measured"]), {True: "met", False: "NOT met", None: "n/a"}[t["met"]]]
+                      for name, t in out["targets"].items()], ["target", "required", "measured", "result"]))
+    return 0 if out["claimable"] else 3
+
+
 def register(sub, common) -> None:
+    p = sub.add_parser("score-labels", parents=[common], help="score inventory and hard dependencies against a labelled corpus")
+    p.add_argument("labels", help="JSON label file (schema aci-labels-1); see docs/labelled-corpus.md")
+    p.set_defaults(fn=cmd_score_labels)
     p = sub.add_parser("integrations", parents=[common], help="capability matrix of the optional integrations")
     p.add_argument("--markdown", action="store_true")
     p.set_defaults(fn=cmd_integrations)

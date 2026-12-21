@@ -90,15 +90,21 @@ def aws_recording(account=ACCOUNT, rival=False):
                      {"dBInstanceIdentifier": "orders-replica-b", "engine": "postgres", "dBInstanceClass": "db.m6g.large", "dBInstanceStatus": "available",
                       "multiAZ": False, "readReplicaSourceDBInstanceIdentifier": "orders-db"}, "us-east-1b", account=account)]}]},
         "AWS::SQS::Queue": {"pages": [{"records": [aws_item("AWS::SQS::Queue", "confirmations-queue-0001", "confirmations", {"VisibilityTimeout": 30}, account=account)]}]},
-        "AWS::ElastiCache::CacheCluster": {"pages": [{"records": [aws_item(
-            "AWS::ElastiCache::CacheCluster", "rate-cache-0001", "rate-cache",
-            {"engine": "redis", "cacheNodeType": "cache.m6g.large", "cacheClusterStatus": "available"}, "us-east-1a", account=account)]}]},
         # A kind with no mapping: preserved as a typed unknown.
         "AWS::DynamoDB::Table": {"pages": [{"records": [aws_item("AWS::DynamoDB::Table", "rate-audit", "rate-audit", {"tableStatus": "ACTIVE"}, account=account)]}]},
         # A kind the (synthetic) read-only role may not list.
         "AWS::IAM::Role": {"pages": [{"error": "AccessDeniedException: not authorized to list AWS::IAM::Role (recorded)"}]},
     }
     return {"recording": "aws-config", "synthetic": True, "scope": f"{account}/{REGION}", "captured_at": ts("08:00"), "kinds": kinds}
+
+
+def elasticache_recording(account=ACCOUNT):
+    """ElastiCache DescribeCacheClusters: AWS Config records no ElastiCache type. Items carry no type, account or region."""
+    cluster = {"CacheClusterId": "rate-cache-0001", "CacheClusterStatus": "available", "Engine": "redis", "EngineVersion": "7.1",
+               "CacheNodeType": "cache.m6g.large", "NumCacheNodes": 1, "PreferredAvailabilityZone": "us-east-1a",
+               "CacheSubnetGroupName": "synthetic-subnets", "CacheClusterCreateTime": ts("06:00")}
+    return {"recording": "aws-elasticache", "synthetic": True, "scope": f"{account}/{REGION}", "captured_at": ts("08:00"),
+            "kinds": {"AWS::ElastiCache::CacheCluster": {"pages": [{"records": [cluster]}]}}}
 
 
 def aws_followup():
@@ -133,15 +139,11 @@ def azure_recording():
              "osProfile": {"adminUsername": "synthetic", "adminPassword": "must-be-dropped"}}, zones=["1"])],
         "microsoft.storage/storageaccounts": [az("Microsoft.Storage/storageAccounts", "Microsoft.Storage/storageAccounts/stfreightdocs", "stfreightdocs",
             {"primaryEndpoints": {"blob": "https://stfreightdocs.blob.core.windows.net/"}}, kind="StorageV2", sku={"name": "Standard_LRS"})],
-        "microsoft.storage/storageaccounts/blobservices/containers": [az("Microsoft.Storage/storageAccounts/blobServices/containers",
-            "Microsoft.Storage/storageAccounts/stfreightdocs/blobServices/default/containers/manifests", "manifests", {"publicAccess": "None"})],
         "microsoft.network/virtualnetworks": [az("Microsoft.Network/virtualNetworks", "Microsoft.Network/virtualNetworks/vnet-freight", "vnet-freight",
             {"addressSpace": {"addressPrefixes": ["10.1.0.0/16"]}, "subnets": [{"name": "a"}, {"name": "b"}]})],
         "microsoft.containerservice/managedclusters": [az("Microsoft.ContainerService/managedClusters", "Microsoft.ContainerService/managedClusters/aks-freight", "aks-freight",
             {"kubernetesVersion": "1.31.2", "provisioningState": "Succeeded"})],
         "microsoft.web/sites": [az("Microsoft.Web/sites", "Microsoft.Web/sites/fa-freight", "fa-freight", {"state": "Running"}, kind="functionapp,linux")],
-        "microsoft.web/sites/functions": [az("Microsoft.Web/sites/functions", "Microsoft.Web/sites/fa-freight/functions/notify", "notify",
-            {"language": "python", "isDisabled": False, "config": {"bindings": []}})],
         "microsoft.sql/servers": [az("Microsoft.Sql/servers", "Microsoft.Sql/servers/sql-freight", "sql-freight",
             {"version": "12.0", "state": "Ready", "administratorLogin": "synthetic_admin"})],
         "microsoft.sql/servers/databases": [az("Microsoft.Sql/servers/databases", "Microsoft.Sql/servers/sql-freight/databases/rates", "rates",
@@ -151,6 +153,22 @@ def azure_recording():
     }
     kinds = {k: {"pages": [{"records": v}]} for k, v in rows.items()}
     return {"recording": "azure-resource-graph", "synthetic": True, "scope": f"subscription/{SUB}", "captured_at": ts("08:01"), "kinds": kinds}
+
+
+def azure_arm_recording():
+    """Resource-provider list operations for the two types Resource Graph does not list. Items have no location or subscriptionId."""
+    rows = {
+        "microsoft.storage/storageaccounts/blobservices/containers": [{
+            "id": f"{RG}/providers/Microsoft.Storage/storageAccounts/stfreightdocs/blobServices/default/containers/manifests", "name": "manifests",
+            "type": "Microsoft.Storage/storageAccounts/blobServices/containers", "etag": "\"0x0000000000000A1\"",
+            "properties": {"publicAccess": "None", "leaseState": "Available", "leaseStatus": "Unlocked", "hasImmutabilityPolicy": False,
+                           "hasLegalHold": False, "lastModifiedTime": ts("06:00")}}],
+        "microsoft.web/sites/functions": [{
+            "id": f"{RG}/providers/Microsoft.Web/sites/fa-freight/functions/notify", "name": "fa-freight/notify", "type": "Microsoft.Web/sites/functions",
+            "properties": {"language": "python", "isDisabled": False, "config": {"bindings": []}}}],
+    }
+    return {"recording": "azure-arm-list", "synthetic": True, "scope": f"subscription/{SUB}", "captured_at": ts("08:01"),
+            "kinds": {k: {"pages": [{"records": v}]} for k, v in rows.items()}}
 
 
 # --------------------------------------------------------------------------- Google Cloud Asset Inventory
@@ -519,11 +537,14 @@ MANIFEST = {
     "packs": {
         "inventory": [
             {"at": ts("08:02"), "tenant": "demo-freight", "kind": "recording", "pack": "aws", "file": "raw/aws/config-recording.json", "scan_id": "scan-aws-1"},
+            {"at": ts("08:02"), "tenant": "demo-freight", "kind": "recording", "pack": "aws-elasticache", "file": "raw/aws/elasticache-recording.json", "scan_id": "scan-aws-elasticache-1"},
             {"at": ts("08:03"), "tenant": "demo-freight", "kind": "recording", "pack": "azure", "file": "raw/azure/resource-graph-recording.json", "scan_id": "scan-azure-1"},
+            {"at": ts("08:03"), "tenant": "demo-freight", "kind": "recording", "pack": "azure-arm", "file": "raw/azure/arm-recording.json", "scan_id": "scan-azure-arm-1"},
             {"at": ts("08:04"), "tenant": "demo-freight", "kind": "recording", "pack": "gcp", "file": "raw/gcp/asset-inventory-recording.json", "scan_id": "scan-gcp-1"},
             {"at": ts("08:05"), "tenant": "demo-freight", "kind": "recording", "pack": "oci", "file": "raw/oci/resource-search-recording.json", "scan_id": "scan-oci-1"},
             {"at": ts("08:06"), "tenant": "demo-freight", "kind": "kubernetes", "file": "raw/kubernetes/freight-cluster.json"},
             {"at": ts("08:07"), "tenant": "demo-rival", "kind": "recording", "pack": "aws", "file": "raw/aws/config-recording-rival.json", "scan_id": "scan-aws-rival-1"},
+            {"at": ts("08:07"), "tenant": "demo-rival", "kind": "recording", "pack": "aws-elasticache", "file": "raw/aws/elasticache-recording-rival.json", "scan_id": "scan-aws-elasticache-rival-1"},
             {"at": ts("08:08"), "tenant": "demo-rival", "kind": "kubernetes", "file": "raw/kubernetes/rival-cluster.json"},
         ],
         "catalog": [
@@ -555,6 +576,9 @@ def main():
     write("raw/aws/config-recording-followup.json", aws_followup())
     write("raw/aws/config-recording-failed.json", aws_failed_scan())
     write("raw/azure/resource-graph-recording.json", azure_recording())
+    write("raw/azure/arm-recording.json", azure_arm_recording())
+    write("raw/aws/elasticache-recording.json", elasticache_recording())
+    write("raw/aws/elasticache-recording-rival.json", elasticache_recording(account="222222222222"))
     write("raw/gcp/asset-inventory-recording.json", gcp_recording())
     write("raw/oci/resource-search-recording.json", oci_recording())
     write("raw/kubernetes/freight-cluster.json", k8s_cluster())

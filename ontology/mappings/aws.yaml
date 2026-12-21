@@ -4,7 +4,7 @@ provider: aws
 source: fixture.aws.config
 api: {name: "AWS Config configuration item", version: "configuration item schema (resourceType, resourceId, awsAccountId, awsRegion, configuration, relationships)"}
 status: provisional   # native type strings follow the provider documentation as recalled; re-verify online before any live use (docs/sources.md)
-# doc check 2026-12-20 (docs/sources.md): type strings read in the live supported-types page (AWS Config records no ElastiCache type at all). Record keys were read in two documented forms: the API reference (accountId, configuration as a JSON string) and the notification examples (awsAccountId, configuration as an object; relationship entries with resourceId, resourceType, name). Paths inside `configuration` are not verified
+# doc check 2026-12-20 (docs/sources.md): type strings read in the live supported-types page (AWS Config records no ElastiCache type at all, so cache clusters come from the ElastiCache API: aws-elasticache.yaml). Record keys were read in two documented forms: the API reference (accountId, configuration as a JSON string) and the notification examples (awsAccountId, configuration as an object; relationship entries with resourceId, resourceType, name). Paths inside `configuration` are not verified
 sources: ["https://docs.aws.amazon.com/config/latest/developerguide/config-item-table.html"]
 record:
   kind_path: resourceType
@@ -117,13 +117,3 @@ kinds:
     attributes:
       display_name: {path: resourceName}
       visibility_timeout: {path: configuration.VisibilityTimeout, unit: s}
-  - native_kind: "AWS::ElastiCache::CacheCluster"
-    status: not-in-docs
-    family: Cache (workload)
-    canonical_class: CacheService
-    fixture: "fixtures/raw/aws/config-recording.json#AWS::ElastiCache::CacheCluster"
-    attributes:
-      engine: {path: configuration.engine}
-      node_type: {path: configuration.cacheNodeType}
-      status: {path: configuration.cacheClusterStatus, null: unknown}
-      display_name: {path: resourceName}

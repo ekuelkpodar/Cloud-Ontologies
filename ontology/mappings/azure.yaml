@@ -4,7 +4,7 @@ provider: azure
 source: fixture.azure.resourcegraph
 api: {name: "Azure Resource Graph", version: "Resources / ResourceContainers tables (id, name, type, location, subscriptionId, resourceGroup, kind, properties)"}
 status: provisional
-# doc check 2026-12-20 (docs/sources.md): per-kind `status` records what was read in the live supported-tables page (the two `not-in-docs` kinds were searched for across the whole page, second pass, and are absent); id, name, type, kind, location, resourceGroup, subscriptionId, properties and tags were read as top-level keys of the documented example row; tenantId and paths under `properties` remain unverified
+# doc check 2026-12-20 (docs/sources.md): per-kind `status` records what was read in the live supported-tables page (blob containers and site functions are absent from that page, so they come from the ARM list APIs: azure-arm.yaml); id, name, type, kind, location, resourceGroup, subscriptionId, properties and tags were read as top-level keys of the documented example row; tenantId and paths under `properties` remain unverified
 sources: ["https://learn.microsoft.com/en-us/azure/governance/resource-graph/overview"]
 record: {kind_path: type, kind_transform: lower}   # Azure type strings and resource IDs are case-insensitive
 defaults:
@@ -37,17 +37,6 @@ kinds:
       account_kind: {path: kind}
       display_name: {path: name}
     unsupported: [properties.primaryEndpoints, properties.networkAcls, properties.encryption]
-  - native_kind: "microsoft.storage/storageaccounts/blobservices/containers"
-    status: not-in-docs
-    family: Object storage
-    canonical_class: Bucket
-    offering: azure-blob-storage
-    fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.storage/storageaccounts/blobservices/containers"
-    attributes:
-      public_access: {path: properties.publicAccess, null: unknown}
-      display_name: {path: name}
-    links:
-      - {predicate: partOf, kind: "microsoft.storage/storageaccounts", id_path: id, transform: "strip_segments:4"}
   - native_kind: "microsoft.network/virtualnetworks"
     status: type-verified
     family: Network
@@ -79,19 +68,6 @@ kinds:
       state: {path: properties.state, null: unknown}
       display_name: {path: name}
     unsupported: [properties.siteConfig, properties.hostNames]
-  - native_kind: "microsoft.web/sites/functions"
-    status: not-in-docs
-    family: Function
-    canonical_class: Function
-    offering: azure-functions
-    fixture: "fixtures/raw/azure/resource-graph-recording.json#microsoft.web/sites/functions"
-    attributes:
-      language: {path: properties.language}
-      is_disabled: {path: properties.isDisabled}
-      display_name: {path: name}
-    links:
-      - {predicate: partOf, kind: "microsoft.web/sites", id_path: id, transform: "strip_segments:2"}
-    unsupported: [properties.config, properties.script_href]
   - native_kind: "microsoft.sql/servers"
     status: type-verified
     family: Relational service (parent scope)

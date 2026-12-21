@@ -222,35 +222,6 @@
     }
    ]
   },
-  "AWS::ElastiCache::CacheCluster": {
-   "pages": [
-    {
-     "records": [
-      {
-       "arn": "arn:aws:synthetic:us-east-1:111111111111:rate-cache-0001",
-       "availabilityZone": "us-east-1a",
-       "awsAccountId": "111111111111",
-       "awsRegion": "us-east-1",
-       "configuration": {
-        "cacheClusterStatus": "available",
-        "cacheNodeType": "cache.m6g.large",
-        "engine": "redis"
-       },
-       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
-       "configurationItemStatus": "OK",
-       "configurationStateId": "1767254412437",
-       "relationships": [],
-       "resourceId": "rate-cache-0001",
-       "resourceName": "rate-cache",
-       "resourceType": "AWS::ElastiCache::CacheCluster",
-       "supplementaryConfiguration": {},
-       "tags": {},
-       "version": "1.3"
-      }
-     ]
-    }
-   ]
-  },
   "AWS::IAM::Role": {
    "pages": [
     {

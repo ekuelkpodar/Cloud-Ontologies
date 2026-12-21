@@ -1,0 +1,50 @@
+{
+ "captured_at": "2026-01-01T08:01:00Z",
+ "kinds": {
+  "microsoft.storage/storageaccounts/blobservices/containers": {
+   "pages": [
+    {
+     "records": [
+      {
+       "etag": "\"0x0000000000000A1\"",
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.Storage/storageAccounts/stfreightdocs/blobServices/default/containers/manifests",
+       "name": "manifests",
+       "properties": {
+        "hasImmutabilityPolicy": false,
+        "hasLegalHold": false,
+        "lastModifiedTime": "2026-01-01T06:00:00Z",
+        "leaseState": "Available",
+        "leaseStatus": "Unlocked",
+        "publicAccess": "None"
+       },
+       "type": "Microsoft.Storage/storageAccounts/blobServices/containers"
+      }
+     ]
+    }
+   ]
+  },
+  "microsoft.web/sites/functions": {
+   "pages": [
+    {
+     "records": [
+      {
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.Web/sites/fa-freight/functions/notify",
+       "name": "fa-freight/notify",
+       "properties": {
+        "config": {
+         "bindings": []
+        },
+        "isDisabled": false,
+        "language": "python"
+       },
+       "type": "Microsoft.Web/sites/functions"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "azure-arm-list",
+ "scope": "subscription/00000000-0000-0000-0000-0000000000a1",
+ "synthetic": true
+}
