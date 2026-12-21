@@ -26,6 +26,5 @@
    an authorized reader on a tenancy they own; this repository must not do it).
 3. Owner decision: should the API be allowed to call a policy engine that is not on loopback (the compose OPA service)?
    Today `OpaPolicy` refuses any non-loopback URL (ADR 0005), so compose runs OPA unused.
-4. Optional: put an OPA binary in the image so the three OPA tests also run there; run the slow lane in the image.
 
 Outstanding failures: none.

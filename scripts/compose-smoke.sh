@@ -3,17 +3,25 @@
 # Synthetic fixtures only; nothing outside this machine is contacted except the image and package registries.
 #   scripts/compose-smoke.sh            # SQLite store
 #   scripts/compose-smoke.sh postgres   # API on the compose PostgreSQL service
-#   scripts/compose-smoke.sh tests      # fast test lane inside the image, without network
+#   scripts/compose-smoke.sh tests      # the suite (all but the PostgreSQL lane) inside the image, without network
 set -euo pipefail
 cd "$(dirname "$0")/.."
 compose=(docker compose -f deploy/compose.yaml)
 if [ "${1:-}" = "tests" ]; then
-  # The fast test lane inside the shipped image: no network, read-only root, unprivileged user. Tests and the files
-  # they inspect are mounted read-only; the image itself is not changed. OPA tests skip (no OPA binary in the image).
+  # The whole suite except the PostgreSQL lane, inside the shipped image: no network, read-only root, unprivileged
+  # user. Tests and the files they inspect are mounted read-only; the image itself is not changed. The OPA binary for
+  # the OPA tests is copied out of the pinned OPA image that compose already uses and mounted where the tests look.
   "${compose[@]}" build api
+  "${compose[@]}" pull -q opa
+  tools=$(mktemp -d)
+  holder=$(docker create openpolicyagent/opa:1.4.2-static)
+  trap 'docker rm -f "$holder" >/dev/null 2>&1 || true; rm -rf "$tools"' EXIT
+  docker cp "$holder:/opa" "$tools/opa"
+  chmod 755 "$tools" "$tools/opa"
   docker run --rm --network none --read-only --tmpfs /tmp -e HOME=/tmp \
     -v "$PWD/tests:/app/tests:ro" -v "$PWD/docs:/app/docs:ro" -v "$PWD/scripts:/app/scripts:ro" -v "$PWD/deploy:/app/deploy:ro" \
-    -w /app ucio-local-api python -m pytest tests -m "not slow and not postgres" -p no:cacheprovider -p no:warnings -rs
+    -v "$tools:/app/.tools:ro" \
+    -w /app ucio-local-api python -m pytest tests -m "not postgres" -p no:cacheprovider -p no:warnings -rs
   echo "compose smoke passed (tests inside the image)"
   exit 0
 fi

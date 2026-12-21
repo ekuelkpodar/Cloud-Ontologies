@@ -111,7 +111,7 @@ download of the OPA binary into the git-ignored `.tools/`.
 | Labelled-corpus scorer | `packages/aci/quality/corpus.py`, `aci score-labels`, `docs/labelled-corpus.md` | `tests/integration/test_corpus_score.py` | tested locally; **no independent corpus exists, targets not measured** |
 | Cache clusters, blob containers, site functions from their own APIs | `ontology/mappings/aws-elasticache.yaml`, `azure-arm.yaml` | `tests/integration/test_ingestion.py` | fixture-tested |
 | Nested attribute paths against vendor references | `docs/sources.md` | — | AWS, Azure, Google Cloud, Kubernetes confirmed (1 fix); OCI `additionalDetails` keys unconfirmed |
-| Compose profile, SQLite and PostgreSQL | `deploy/compose.yaml`, `deploy/Dockerfile`, `aci serve --database-url` | `scripts/compose-smoke.sh` in three modes: SQLite, PostgreSQL, fast tests inside the image without network (CI job `compose`) | tested locally |
+| Compose profile, SQLite and PostgreSQL | `deploy/compose.yaml`, `deploy/Dockerfile`, `aci serve --database-url` | `scripts/compose-smoke.sh` in three modes: SQLite, PostgreSQL, and the suite minus the PostgreSQL lane inside the image without network, 355 passed (CI job `compose`) | tested locally |
 | Kubernetes mapper fields against the API reference | `docs/sources.md` | — | all fields read verbatim |
 | Lookup by alias | `packages/aci/graph/aliases.py`, `POST /v1/aliases/lookup` | `tests/integration/test_alias_lookup.py`, `tests/e2e/test_api_graph.py` | tested locally |
 | Alias decisions: recorded, never applied | `docs/adr/0008-aliases-are-recorded-not-applied.md` | — | decided |
