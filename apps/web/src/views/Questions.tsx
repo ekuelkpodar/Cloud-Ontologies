@@ -13,14 +13,14 @@ import { toProblem, useAsync } from "../lib/useAsync";
 import { useSession } from "../session";
 
 type Params = Record<string, string | number | null | undefined>;
-interface RunState { status: "idle" | "running" | "done" | "failed"; data?: QuestionAnswer<unknown>; problem?: ProblemBody; elapsed: number; took?: number; job?: { id: string; status: string } }
+interface RunState { status: "idle" | "running" | "done" | "failed"; data?: QuestionAnswer<unknown>; problem?: ProblemBody; elapsed: number; took?: number; job?: { id: string; status: string; progress?: { done: number; total: number; unit: string } | null } }
 /** A 202 from the server: the question is running as a background job; the same request is repeated to poll. */
-interface Pending { status: string; experiment_id: string; poll: string }
+interface Pending { status: string; experiment_id: string; poll: string; progress?: { done: number; total: number; unit: string } | null }
 const isPending = (v: unknown): v is Pending => typeof v === "object" && v !== null && typeof (v as Pending).poll === "string" && typeof (v as Pending).experiment_id === "string";
 const POLL_WAIT_SECONDS = 5;
 const POLL_LIMIT_SECONDS = 600;
 
-/** One run per click. CQ15 runs as a server-side job and is polled; the job reports a state, not a percentage, so the elapsed wall-clock time is shown with it. */
+/** One run per click. CQ15 runs as a server-side job and is polled; the job reports its state and how many candidates are finished; the elapsed wall-clock time is shown with it. */
 function useQuestionRun(resetKey: string) {
   const [state, setState] = useState<RunState>({ status: "idle", elapsed: 0 });
   const seq = useRef(0);
@@ -49,7 +49,7 @@ function useQuestionRun(resetKey: string) {
         if (!isPending(data)) return data as QuestionAnswer<unknown>;
         if (seq.current !== mine) throw new Error("superseded");
         if ((Date.now() - started) / 1000 > POLL_LIMIT_SECONDS) throw new Error(`The job ${data.experiment_id} was still ${data.status} after ${POLL_LIMIT_SECONDS} s; this page stopped waiting. It keeps running on the server.`);
-        setState((s) => (s.status === "running" ? { ...s, job: { id: data.experiment_id, status: data.status } } : s));
+        setState((s) => (s.status === "running" ? { ...s, job: { id: data.experiment_id, status: data.status, progress: data.progress } } : s));
       }
     };
     ask().then(
@@ -178,7 +178,7 @@ function QuestionRunner({ n, question }: { n: number; question: string }) {
           ))}
         </Async>
       ) : null}
-      {n === 15 ? <p className="muted">This question compares plans by simulation and takes roughly 30 s. It runs as a background job on the server; the job reports its state (queued, running), not a percentage.</p> : null}
+      {n === 15 ? <p className="muted">This question compares plans by simulation and takes roughly 30 s. It runs as a background job on the server; while it runs the job reports how many candidate plans it has finished.</p> : null}
       {n === 16 || n === 17 ? (
         <Async state={proposals} label="decisions">
           {(l) => (l.items.length === 0 ? (
@@ -205,7 +205,7 @@ function QuestionRunner({ n, question }: { n: number; question: string }) {
       <div role="status" aria-live="polite">
         {state.status === "idle" ? <Empty>Not run yet in this view.</Empty> : null}
         {state.status === "running" && !state.job ? <p className="job">Waiting for the server… {state.elapsed} s elapsed{n === 15 ? "" : " (no progress is reported for this request)"}.</p> : null}
-        {state.status === "running" && state.job ? <p className="job" data-testid="question-job">Background job <code>{state.job.id}</code> is {state.job.status}. {state.elapsed} s elapsed.</p> : null}
+        {state.status === "running" && state.job ? <p className="job" data-testid="question-job">Background job <code>{state.job.id}</code> is {state.job.status}{state.job.progress ? <>: <span data-testid="question-job-progress">{state.job.progress.done} of {state.job.progress.total} {state.job.progress.unit} finished</span></> : null}. {state.elapsed} s elapsed.</p> : null}
       </div>
       {state.status === "failed" && state.problem ? <ProblemBanner problem={state.problem} context={`CQ${n} was not answered`} /> : null}
       {state.status === "done" && state.data ? <Answer n={n} result={state.data} took={state.took} /> : null}

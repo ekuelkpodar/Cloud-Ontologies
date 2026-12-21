@@ -206,6 +206,12 @@ class Runner:
             self._set(tenant, experiment_id, status="canceled", finished_at=self.clock.now())
             return
         self._set(tenant, experiment_id, status="running", started_at=self.clock.now())
+
+        def progress_in(unit: str):
+            def report(done: int, total: int) -> None:
+                self._set(tenant, experiment_id, progress=json.dumps({"done": done, "total": total, "unit": unit}))
+            return report
+
         try:
             history = demand_history(self.db, tenant, sc["snapshot"], float(sc["config"]["control"]["interval_s"]))
             config = cfg.apply_overrides(sc["config"], request.get("overrides") or {})
@@ -215,10 +221,13 @@ class Runner:
                                   history=history["values"], options=request.get("options"), should_stop=should_stop)
                 result["summary"] = summarize(result)
             elif kind == "benchmark":
-                result = benchmark(config, history=history["values"], seeds=request["seeds"], interventions=interventions, should_stop=should_stop)
+                result = benchmark(config, history=history["values"], seeds=request["seeds"], interventions=interventions, should_stop=should_stop,
+                                   progress=progress_in("simulation runs"))
             else:
                 result = plans.compare(config, history=history["values"], seeds=request["seeds"], interventions=interventions,
-                                       weights=request.get("weights"), candidates=request.get("candidates"), should_stop=should_stop)
+                                       weights=request.get("weights"), candidates=request.get("candidates"), should_stop=should_stop,
+                                       progress=progress_in("candidates"))
+                progress_in("candidates")(len(result["candidates"]), len(result["candidates"]))
             manifest = {"experiment_id": experiment_id, "kind": kind, "tenant_id": tenant, "scenario_id": sc["scenario_id"],
                         "snapshot": sc["snapshot"], "config_digest": cfg.digest(config), "config": config, "interventions": interventions,
                         "request": request, "model_version": cfg.MODEL_VERSION, "forecast_revision": FORECAST_REVISION,
@@ -272,7 +281,7 @@ def get(db: Database, tenant: str, experiment_id: str, *, include_series: bool =
     return {"experiment_id": row["experiment_id"], "scenario_id": row["scenario_id"], "kind": row["kind"], "status": row["status"],
             "request": json.loads(row["request"]), "result": result, "manifest": json.loads(row["manifest"]) if row["manifest"] else None,
             "error": row["error"], "created_by": row["created_by"], "created_at": row["created_at"], "started_at": row["started_at"],
-            "finished_at": row["finished_at"],
+            "finished_at": row["finished_at"], "progress": json.loads(row["progress"]) if row["progress"] else None,
             "limitations": (result or {}).get("limitations") or (result or {}).get("notes") or []}
 
 

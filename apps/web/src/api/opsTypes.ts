@@ -49,10 +49,13 @@ export interface ForecastEvaluation {
 }
 
 export type JobStatus = "queued" | "running" | "succeeded" | "failed" | "canceled" | "timed_out";
+/** Reported by benchmark (simulation runs) and plan-comparison (candidates) jobs; null for a single run or before the first step. */
+export interface JobProgress { done: number; total: number; unit: string }
 export interface Job<R = unknown> {
   experiment_id: string; scenario_id: string; kind: "run" | "benchmark" | "plan-comparison"; status: JobStatus; request: Json;
   result: R | null; manifest: { result_digest?: string; config_digest?: string } | null; error: unknown;
   created_by: string; created_at: string; started_at: string | null; finished_at: string | null; limitations: string[];
+  progress?: JobProgress | null;
 }
 export interface JobRow { experiment_id: string; scenario_id: string; kind: Job["kind"]; status: JobStatus; created_by: string; created_at: string; finished_at: string | null }
 

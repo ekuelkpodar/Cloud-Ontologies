@@ -62,7 +62,7 @@ def explain_budget(config: dict, replicas: int, workers_known: bool = True) -> d
 
 
 def compare(config: dict, *, history=None, seeds: list[int] | None = None, interventions=(), weights: dict | None = None,
-            candidates: list[dict] | None = None, should_stop=None) -> dict:
+            candidates: list[dict] | None = None, should_stop=None, progress=None) -> dict:
     seeds = seeds or [1, 2]
     weights = {**PLAN_WEIGHTS, **(weights or {})}
     if set(weights) != set(PLAN_WEIGHTS) or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not (0 <= v <= 1000) for v in weights.values()):
@@ -74,7 +74,9 @@ def compare(config: dict, *, history=None, seeds: list[int] | None = None, inter
         raise cfg.ConfigError(f"between 1 and {MAX_CANDIDATES} candidates are required")
     duration = float(config["workload"]["duration_s"])
     rows = []
-    for cand in candidates:
+    for index, cand in enumerate(candidates):
+        if progress:
+            progress(index, len(candidates))   # candidates settled so far; a candidate stops at its first violation, so runs cannot be counted ahead
         if not isinstance(cand, dict) or set(cand) - {"kind", "replicas", "overrides", "label"} or cand.get("kind") not in ("replicas", "cache", "pool"):
             raise cfg.ConfigError(f"malformed candidate: {cand!r}")
         replicas = cand.get("replicas", current)

@@ -46,6 +46,11 @@ export function JobBanner<R>({ state, what }: { state: JobState<R>; what: string
             </span>
             {!isTerminal(job.status) ? (
               <>
+                {job.progress ? (
+                  <span data-testid="job-progress">
+                    <progress value={job.progress.done} max={job.progress.total} aria-label={`${what} progress`} /> {job.progress.done} of {job.progress.total} {job.progress.unit} finished
+                  </span>
+                ) : null}
                 <span className="muted">checked {state.watchedSeconds} s after this page started watching; polling every second</span>
                 <button type="button" className="btn small" onClick={state.cancel}>Cancel job</button>
               </>

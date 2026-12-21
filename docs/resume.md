@@ -2,7 +2,7 @@
 
 - Branch: `claude/awesome-planck-usnett` (never `main`, no PR unless asked).
 - Milestones M0–M8 are implemented; honest status per item is in `docs/implementation-status.md`, gaps in `docs/limitations.md`.
-- Last passing commands (2026-12-20): `.venv/bin/python -m pytest tests` → 345 passed, 45 skipped (PostgreSQL lane);
+- Last passing commands (2026-12-20): `.venv/bin/python -m pytest tests` → 346 passed, 45 skipped (PostgreSQL lane);
   `pytest -m postgres` with `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start)` → 45 passed; `make ci` (now includes mypy);
   `make demo` (14 checks); `cd apps/web && npm run e2e` → 6 passed. Details: `docs/test-results.md`.
 - Fresh checkout: `make setup && make test && make demo`; optional `make opa`, `make setup-web`.
@@ -27,7 +27,6 @@
    casing (needs real `oci search resource-type list` output from an authorized reader).
    Old AWS examples show upper-case type names (`AWS::EC2::VOLUME`); decide whether the AWS pack should fold case.
 4. Build `deploy/compose.yaml` somewhere with a container runtime.
-5. Job progress: `Runner` stores only a state; record done/total (the benchmark already reports it) and show it.
-6. Lookup by alias (ADR 0008) if wanted.
+5. Lookup by alias (ADR 0008) if wanted.
 
 Outstanding failures: none.

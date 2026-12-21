@@ -303,7 +303,7 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
                 if job["status"] in ("queued", "running"):
                     response.status_code = 202
                     return {"question_id": "CQ15", "status": job["status"], "experiment_id": job["experiment_id"],
-                            "poll": "repeat this request"}
+                            "progress": job["progress"], "poll": "repeat this request"}
                 if job["status"] != "succeeded":
                     raise Problem(409, "Comparison did not finish", f"the plan comparison job ended as '{job['status']}'")
                 params["comparison"] = job["result"]

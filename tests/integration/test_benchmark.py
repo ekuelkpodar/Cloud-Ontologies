@@ -185,6 +185,24 @@ def test_experiment_jobs_store_a_replayable_manifest(world):
     with pytest.raises(service.NotFound):
         runner.submit(B, "rival", scenario_id=sc["scenario_id"], kind="run", request={})
     assert experiments.list_experiments(db, B) == []
+    assert job["progress"] is None   # a single run reports no progress
+
+
+def test_benchmark_job_reports_progress_in_simulation_runs(world):
+    db, loader, sc, _ = world
+    runner = experiments.Runner(db, loader.clock, synchronous=True)
+    seen, original = [], runner._set
+
+    def spy(tenant, experiment_id, **fields):
+        if "progress" in fields:
+            seen.append(json.loads(fields["progress"]))
+        original(tenant, experiment_id, **fields)
+
+    runner._set = spy
+    job = runner.submit(A, "analyst", scenario_id=sc["scenario_id"], kind="benchmark", request={"seeds": [3]})
+    assert job["status"] == "succeeded"
+    assert [p["done"] for p in seen] == [1, 2, 3, 4, 5] and {p["total"] for p in seen} == {5}   # five arms, one seed
+    assert job["progress"] == {"done": 5, "total": 5, "unit": "simulation runs"}
 
 
 def test_canceled_and_timed_out_jobs_reach_a_terminal_state(world):

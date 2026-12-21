@@ -262,6 +262,7 @@ def test_cq15_as_a_background_job(app, sc):
     assert first.status_code in (200, 202)
     if first.status_code == 202:
         assert first.json()["status"] in ("queued", "running") and first.json()["experiment_id"].startswith("x_")
+        assert "progress" in first.json()   # null until the first candidate is reached
     deadline = time.time() + 180
     out = first
     while out.status_code == 202 and time.time() < deadline:
@@ -273,6 +274,8 @@ def test_cq15_as_a_background_job(app, sc):
     jobs = [j for j in app.get("/v1/experiments", headers=ANALYST).json()["items"] if j["kind"] == "plan-comparison"]
     again = app.get(url, params=params, headers=ANALYST)
     assert again.status_code == 200 and again.json()["answer"] == body["answer"]
+    done = app.get(f"/v1/experiments/{jobs[0]['experiment_id']}", params={"series": "false"}, headers=ANALYST).json()["progress"]
+    assert done["unit"] == "candidates" and done["done"] == done["total"] >= 1
     assert len([j for j in app.get("/v1/experiments", headers=ANALYST).json()["items"] if j["kind"] == "plan-comparison"]) == len(jobs)
     assert app.get(url, params={**params, "scenario_id": "sc_nope"}, headers=ANALYST).status_code == 404
     assert app.get(url, params=params, headers=RIVAL).status_code == 404

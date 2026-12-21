@@ -170,7 +170,9 @@ async function walkthrough(viewport, shots) {
       await page.getByLabel("Scenario", { exact: true }).selectOption({ index: 1 });
       await page.getByRole("button", { name: "Run this question" }).click();
       await page.getByTestId("question-job").waitFor({ timeout: 30000 });
-      assert.match(await page.getByTestId("question-job").innerText(), /Background job\s+x_[a-z0-9]+\s+is (queued|running)\. \d+ s elapsed\./);
+      assert.match(await page.getByTestId("question-job").innerText(), /Background job\s+x_[a-z0-9]+\s+is (queued|running)(:\s*\d+ of \d+ candidates finished)?\s*\.\s*\d+ s elapsed\./);
+      await page.getByTestId("question-job-progress").waitFor({ timeout: 60000 });
+      assert.match(await page.getByTestId("question-job-progress").innerText(), /^\d+ of \d+ candidates finished$/);
       await answer.waitFor({ timeout: 150000 });
       assert.match(await answer.innerText(), /synthetic simulation output \(not a measurement\)/);
       await noHorizontalOverflow(page, "questions CQ15");

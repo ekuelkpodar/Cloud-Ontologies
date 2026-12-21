@@ -28,7 +28,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
 | M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; `deploy/` never run (`8762580`) |
-| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 345 passed (SQLite) + 45 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
+| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 346 passed (SQLite) + 45 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
 
 ## Requirement ledger
 
@@ -107,4 +107,5 @@ download of the OPA binary into the git-ignored `.tools/`.
 | AWS pack accepts API form and delivered form | `packages/aci/connectors/mapping.py` (`record.accept`) | `tests/integration/test_ingestion.py` | tested locally |
 | `null: unknown` honoured (was silently ignored) | `packages/aci/connectors/mapping.py` | `tests/integration/test_ingestion.py` | tested locally |
 | Web: CQ15 polled as a job | `apps/web/src/views/Questions.tsx` | `apps/web/e2e/more.test.cjs` | tested locally |
+| Job progress (done/total) for benchmark and plan-comparison jobs | `packages/aci/twin/experiments.py`, migration `0004_job_progress.sql`, `apps/web/src/components/Ops.tsx` | `tests/integration/test_benchmark.py`, `tests/e2e/test_api_ops.py`, `apps/web/e2e/more.test.cjs` | tested locally |
 | Alias decisions: recorded, never applied | `docs/adr/0008-aliases-are-recorded-not-applied.md` | — | decided; lookup by alias planned |
