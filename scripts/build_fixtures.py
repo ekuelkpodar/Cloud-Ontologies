@@ -73,7 +73,7 @@ def aws_recording(account=ACCOUNT, rival=False):
             "AWS::S3::Bucket", "freight-docs-demo" if not rival else "rival-docs-demo", "freight-docs-demo" if not rival else "rival-docs-demo",
             {"name": "freight-docs-demo", "creationDate": "2025-06-01T00:00:00Z"}, None,
             supp={"BucketVersioningConfiguration": {"status": "Enabled"}, "BucketPolicy": {"policyText": "{...}"}}, account=account)]}]},
-        "AWS::EKS::Cluster": {"pages": [{"records": [aws_item("AWS::EKS::Cluster", "freight-eks", "freight-eks", {"Name": "freight-eks", "Version": "1.31", "Status": "ACTIVE"}, account=account)]}]},
+        "AWS::EKS::Cluster": {"pages": [{"records": [aws_item("AWS::EKS::Cluster", "freight-eks", "freight-eks", {"Name": "freight-eks", "Version": "1.31", "ClusterStatus": "ACTIVE"}, account=account)]}]},
         "AWS::Lambda::Function": {"pages": [{"records": [aws_item(
             "AWS::Lambda::Function", "label-printer", "label-printer",
             {"functionName": "label-printer", "runtime": "python3.13", "memorySize": 256, "timeout": 30,

@@ -17,7 +17,7 @@ Read this before relying on anything in the repository.
 | Target | Outcome |
 |---|---|
 | Golden fixtures match identifiers, temporal answers and policy outcomes exactly | met on the synthetic fixtures (tests) |
-| ≥ 99 % inventory recall on an independent labelled corpus | **not evaluated** — no independent corpus exists |
+| ≥ 99 % inventory recall on an independent labelled corpus | **not evaluated** — no independent corpus exists. The scorer exists (`aci score-labels`, `docs/labelled-corpus.md`) and marks any result from non-independent labels as not claimable |
 | Hard-dependency precision ≥ 95 % / recall ≥ 90 % on a held-out set | **not evaluated** — only the generated fixture graph exists, which cannot be its own truth set |
 | Forecast WAPE ≤ 15 % | 4–6 % on the untouched test window, but the synthetic history repeats the same hourly surge, which flatters every seasonal method. Not evidence about real demand. |
 | Simulated P95 relative error ≤ 20 % against held-out data | **not evaluated** — there is no real system to compare with |
@@ -27,7 +27,7 @@ Read this before relying on anything in the repository.
 
 ## Known gaps
 
-- Identity merges are applied in the point-in-time view and in resource detail (reversible, history untouched); alias decisions are recorded only, by decision (ADR 0008); no lookup by alias exists. The RDF slice follows the merged view; the stored projection is a raw mirror of the history and deliberately does not.
+- Identity merges are applied in the point-in-time view and in resource detail (reversible, history untouched); alias decisions never change a view (ADR 0008); `POST /v1/aliases/lookup` returns the candidates a name referred to at a time, never a single resolved identity. The RDF slice follows the merged view; the stored projection is a raw mirror of the history and deliberately does not.
 - Remote projections (Neo4j, external RDF store) and the outbox consumer for them are not implemented; the in-process
   read model is the only projection.
 - PostgreSQL: the store, scenario, governance and identity-merge suites and the HTTP operations walkthrough (background experiment jobs included) pass on a local throwaway server (45 tests); the CLI is exercised on SQLite only.
@@ -40,8 +40,8 @@ Read this before relying on anything in the repository.
 - Simulated targets appear only after the first execution, so fault injection has no target before then.
 - The AEGIS adapter was never exchanged with a running AEGIS; the Network Dynamics Engine is not a dependency (no licence): the opt-in
   `scripts/unde-crosscheck.sh` passed against version 0.1.0, while the default suite uses the labelled local reference; the defense export contract is an unconfirmed proposal.
-- `deploy/` (Dockerfile, Compose, kind manifests) was never built, run or applied. The CI workflow has passed on GitHub-hosted runners.
-- Provider type strings were compared with live documentation on 2026-12-20: 23 of 36 cloud kinds are `type-verified`, 3 are `not-in-docs` (one AWS, two Azure, each confirmed absent from the whole published list) and all 10 OCI kinds remain `provisional` because the casing of returned type names is undocumented (the pack matches them in any casing). Top-level record fields were read for AWS, Azure and OCI and core fields for Kubernetes; paths inside `configuration`, `properties` and `additionalDetails` were not verified for any provider. AWS documents two record shapes (delivered items with `awsAccountId` and an object `configuration`; the API with `accountId` and a JSON string); both were read in the documentation and the pack accepts both (`docs/sources.md`).
+- `deploy/compose.yaml` was built and started by hand on 2026-12-21: the API and OPA containers run and the API answers on loopback. It is not in the automated suite, the `postgres` profile was not run, and the API in that profile uses its built-in policy engine (the OPA client accepts loopback URLs only, so the OPA container is reachable but unused). Building behind a TLS-inspecting proxy needs `ACI_BUILD_CA_BUNDLE`. The kind manifests were never applied. The CI workflow has passed on GitHub-hosted runners.
+- Provider documentation check (2026-12-20/21, `docs/sources.md`): 25 of 36 cloud kinds are `type-verified`; Azure site functions and all 10 OCI kinds are `provisional`. Cache clusters, blob containers and site functions are read from their own APIs because the inventory sources do not list them. Nested paths were confirmed for AWS (one error found and fixed: EKS `ClusterStatus`), Azure (except subscription state) and Google Cloud. Not confirmed: every key inside OCI `additionalDetails` (returned only for queries with a `return` clause), the casing of OCI type names, and most Kubernetes fields beyond `OwnerReference`. Synthetic fixtures follow the packs, so a wrong path would not fail a test; only a real payload would show it.
 - Extension-depth ontology modules (10 of 30) have one meaningful class, relation, example and question each, no more.
 - Web client: browser tests cover all 18 questions except CQ14, 15 and 17 at phone width; a successful `resume`, a failed
   verification with compensation and the merged-record notice have no browser coverage (the public API cannot provoke

@@ -234,7 +234,8 @@ def test_oci_kinds_match_in_any_casing_and_keep_one_identity():
     assert oci.native_kind({"resourceType": "instance"}) == oci.native_kind({"resourceType": "INSTANCE"}) == "Instance"
     assert oci.native_kind({"resourceType": "functionsfunction"}) == "FunctionsFunction"
     assert oci.native_kind({"resourceType": "somethingelse"}) == "somethingelse"  # unknown kinds stay as received
-    assert packs["aws"].native_kind({"resourceType": "aws::ec2::instance"}) == "aws::ec2::instance"  # other packs stay exact
+    assert packs["aws"].native_kind({"resourceType": "AWS::EC2::INSTANCE"}) == "AWS::EC2::Instance"  # AWS examples use both casings
+    assert packs["gcp"].native_kind({"assetType": "COMPUTE.googleapis.com/instance"}) == "COMPUTE.googleapis.com/instance"  # exact elsewhere
 
 
 def test_azure_ids_are_case_insensitive_and_shared_vpc_keeps_its_project(demo):

@@ -203,8 +203,8 @@
        "awsAccountId": "222222222222",
        "awsRegion": "us-east-1",
        "configuration": {
+        "ClusterStatus": "ACTIVE",
         "Name": "freight-eks",
-        "Status": "ACTIVE",
         "Version": "1.31"
        },
        "configurationItemCaptureTime": "2026-01-01T08:00:00Z",

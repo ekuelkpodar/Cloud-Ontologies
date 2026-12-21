@@ -8,6 +8,7 @@ status: provisional   # native type strings follow the provider documentation as
 sources: ["https://docs.aws.amazon.com/config/latest/developerguide/config-item-table.html"]
 record:
   kind_path: resourceType
+  kind_match: case-insensitive   # AWS's own notification examples write AWS::EC2::VOLUME; one canonical spelling is stored
   # delivered items (notifications, files) carry awsAccountId and an object `configuration`; the API's ConfigurationItem
   # carries accountId and `configuration` as a JSON string. Both are accepted and give the same identity.
   accept: {aliases: {awsAccountId: accountId}, json_fields: [configuration]}
@@ -76,7 +77,7 @@ kinds:
     fixture: "fixtures/raw/aws/config-recording.json#AWS::EKS::Cluster"
     attributes:
       kubernetes_version: {path: configuration.Version}
-      status: {path: configuration.Status, null: unknown}
+      status: {path: configuration.ClusterStatus, null: unknown}
       display_name: {path: resourceName}
     unsupported: [configuration.ResourcesVpcConfig, configuration.Logging, "workloads inside the cluster (ingested by the kubernetes pack)"]
   - native_kind: "AWS::Lambda::Function"

@@ -135,5 +135,8 @@ def test_deploy_manifests_parse_and_stay_closed(repo_root):
     role = next(d for d in docs if d["kind"] == "Role")
     assert all(r["resourceNames"] == ["booking-api"] for r in role["rules"])
     assert all("delete" not in r["verbs"] and "*" not in r["verbs"] for r in role["rules"])
-    for f in list((repo_root / "deploy/lab").glob("*.yaml")) + [repo_root / "deploy/compose.yaml", repo_root / "deploy/Dockerfile"]:
-        assert "UNVERIFIED" in f.read_text().upper()
+    for f in (repo_root / "deploy/lab").glob("*.yaml"):
+        assert "UNVERIFIED" in f.read_text().upper()                 # never applied to any cluster
+    for f in (repo_root / "deploy/compose.yaml", repo_root / "deploy/Dockerfile"):
+        text = f.read_text()
+        assert "VERIFIED LOCALLY" in text and "NOT verified" in text   # run by hand once; the header says what was not covered

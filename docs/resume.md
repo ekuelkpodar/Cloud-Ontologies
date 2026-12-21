@@ -2,7 +2,7 @@
 
 - Branch: `claude/awesome-planck-usnett` (never `main`, no PR unless asked).
 - Milestones M0–M8 are implemented; honest status per item is in `docs/implementation-status.md`, gaps in `docs/limitations.md`.
-- Last passing commands (2026-12-20): `.venv/bin/python -m pytest tests` → 346 passed, 45 skipped (PostgreSQL lane);
+- Last passing commands (2026-12-20): `.venv/bin/python -m pytest tests` → 354 passed, 45 skipped (PostgreSQL lane);
   `pytest -m postgres` with `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start)` → 45 passed; `make ci` (now includes mypy);
   `make demo` (14 checks); `cd apps/web && npm run e2e` → 6 passed. Details: `docs/test-results.md`.
 - Fresh checkout: `make setup && make test && make demo`; optional `make opa`, `make setup-web`.
@@ -18,15 +18,15 @@
 
 ## Next useful work, in order
 
-1. An independent labelled corpus for inventory and dependency precision/recall. Labels must come from someone other
-   than the fixture author; nothing in the repository can serve as its own truth set.
-2. Owner decision: the three `not-in-docs` kinds (`AWS::ElastiCache::CacheCluster`, Azure blob containers, Azure site
-   functions) are confirmed absent from the documented sources. Replace them with kinds those sources emit, or map
-   them from a different API (ElastiCache `DescribeCacheClusters`, ARM list calls).
-3. Attribute paths inside `configuration`, `properties`, `additionalDetails`; Kubernetes ObjectMeta page; OCI returned
-   casing (needs real `oci search resource-type list` output from an authorized reader).
-   Old AWS examples show upper-case type names (`AWS::EC2::VOLUME`); decide whether the AWS pack should fold case.
-4. Build `deploy/compose.yaml` somewhere with a container runtime.
-5. Lookup by alias (ADR 0008) if wanted.
+1. An independent labelled corpus. The scorer is ready (`aci score-labels`, `docs/labelled-corpus.md`); the labels must
+   come from someone other than the fixture author. Until then the recall and precision targets are unmeasured.
+2. OCI: keys inside `additionalDetails` and the casing of returned type names need real output from an authorized
+   reader (`oci search resource structured-search` with a `return allAdditionalFields` clause), or the per-resource
+   API pages. Azure: the Resource Graph shape of subscriptions (`properties.state`).
+3. Kubernetes: read the ObjectMeta, Pod, HPA, Service and EndpointSlice reference tables (pages are ~400k characters;
+   fetch by offset past the navigation) and confirm the fields `connectors/kubernetes.py` reads.
+4. Compose: run the `postgres` profile; decide whether the API should call the OPA container (the client is
+   loopback-only by design, ADR 0005) and put the compose run into CI.
+5. Google Cloud project state: accept both `lifecycleState` (v1) and `state` (v3).
 
 Outstanding failures: none.

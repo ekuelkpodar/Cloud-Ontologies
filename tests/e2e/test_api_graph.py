@@ -138,3 +138,12 @@ def test_cq18_second_tenant_cannot_see_or_infer_first_tenant_resources(api, ids,
     assert get(api, f"/v1/resources/{theirs.booking}", rival).json()["resource"]["label"] == "Booking API"
     # a tenant named in the request is ignored: there is no tenant parameter
     assert get(api, "/v1/resources", rival, tenant="demo-freight", limit=200).json()["total"] == listing["total"]
+
+
+def test_alias_lookup_route_takes_the_alias_in_the_body_and_needs_a_token(api):
+    body = {"alias_kind": "hostname", "alias": "nothing-recorded"}
+    assert api.post("/v1/aliases/lookup", json=body).status_code == 401
+    out = api.post("/v1/aliases/lookup", json=body, headers=auth())
+    assert out.status_code == 200 and out.json()["candidates"] == [] and out.json()["ambiguous"] is False
+    assert api.post("/v1/aliases/lookup", json={**body, "alias": ""}, headers=auth()).status_code == 422
+    assert api.post("/v1/aliases/lookup", json={**body, "tenant_id": "demo-rival"}, headers=auth()).status_code == 422

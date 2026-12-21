@@ -11,7 +11,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 |---|---|
 | Repository at start | `README.md` only (one line); no tests, manifests or CI → baseline: 0 tests, 0 failures |
 | Toolchain | Python 3.13.18, uv, Node 22.23.5 / npm 10.9.9, Chromium + Playwright preinstalled, PostgreSQL 16 binaries, Java |
-| Docker | client installed, **no daemon** → Compose profile cannot be executed here |
+| Docker | client and daemon installed; the daemon is not running by default and can be started by hand (used once, 2026-12-21, to verify the Compose profile) |
 | Network | package registries and public GitHub reads allowed; demo runtime is offline |
 | Credentials | none used, none required |
 | Sibling repos | inspected read-only at pinned commits, see `docs/integrations/inspection-2026-12-20.md` |
@@ -28,7 +28,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
 | M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; `deploy/` never run (`8762580`) |
-| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 346 passed (SQLite) + 45 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
+| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 354 passed (SQLite) + 45 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
 
 ## Requirement ledger
 
@@ -108,4 +108,9 @@ download of the OPA binary into the git-ignored `.tools/`.
 | `null: unknown` honoured (was silently ignored) | `packages/aci/connectors/mapping.py` | `tests/integration/test_ingestion.py` | tested locally |
 | Web: CQ15 polled as a job | `apps/web/src/views/Questions.tsx` | `apps/web/e2e/more.test.cjs` | tested locally |
 | Job progress (done/total) for benchmark and plan-comparison jobs | `packages/aci/twin/experiments.py`, migration `0004_job_progress.sql`, `apps/web/src/components/Ops.tsx` | `tests/integration/test_benchmark.py`, `tests/e2e/test_api_ops.py`, `apps/web/e2e/more.test.cjs` | tested locally |
-| Alias decisions: recorded, never applied | `docs/adr/0008-aliases-are-recorded-not-applied.md` | — | decided; lookup by alias planned |
+| Labelled-corpus scorer | `packages/aci/quality/corpus.py`, `aci score-labels`, `docs/labelled-corpus.md` | `tests/integration/test_corpus_score.py` | tested locally; **no independent corpus exists, targets not measured** |
+| Cache clusters, blob containers, site functions from their own APIs | `ontology/mappings/aws-elasticache.yaml`, `azure-arm.yaml` | `tests/integration/test_ingestion.py` | fixture-tested |
+| Nested attribute paths against vendor references | `docs/sources.md` | — | AWS, Azure, Google Cloud confirmed (1 fix); OCI and most Kubernetes fields unconfirmed |
+| Compose profile | `deploy/compose.yaml`, `deploy/Dockerfile` | run by hand 2026-12-21 | tested locally (manual); postgres profile not run |
+| Lookup by alias | `packages/aci/graph/aliases.py`, `POST /v1/aliases/lookup` | `tests/integration/test_alias_lookup.py`, `tests/e2e/test_api_graph.py` | tested locally |
+| Alias decisions: recorded, never applied | `docs/adr/0008-aliases-are-recorded-not-applied.md` | — | decided |

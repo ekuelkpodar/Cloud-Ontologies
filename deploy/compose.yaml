@@ -1,6 +1,10 @@
-# IMPLEMENTED BUT UNVERIFIED — this file has never been run (no Docker daemon in the authoring workspace).
+# VERIFIED LOCALLY 2026-12-21 (Docker 29.9, Compose 5.7): the image builds, `up` starts api and opa, the API answers on
+# 127.0.0.1:8000 as an unprivileged user with a read-only root filesystem, and it can reach opa on the internal network.
+# NOT verified: the `postgres` profile. NOT wired: the API in this profile decides with its built-in local policy
+# engine; the OPA client accepts loopback URLs only, so the opa service here is reachable but unused by the API.
 # Isolated local profile: synthetic fixtures only, no cloud credentials, no kubeconfig, nothing mounted from the host
-# except the read-only policy bundle. The internal network has no route out; only the API is published, on loopback.
+# except the read-only policy bundle. Only the API is published, on loopback. The `internal` network has no route
+# out; the api service is also on `edge` (needed to publish its port), so its own egress is not blocked by compose.
 #
 #   docker compose -f deploy/compose.yaml up --build
 #
@@ -8,7 +12,10 @@
 name: ucio-local
 services:
   api:
-    build: { context: .., dockerfile: deploy/Dockerfile }
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      secrets: [ca_bundle]      # optional; see ACI_BUILD_CA_BUNDLE below
     environment:
       ACI_AUTH: demo
     ports: ["127.0.0.1:8000:8000"]
@@ -39,3 +46,7 @@ networks:
 volumes:
   api-data: {}
   pg-data: {}
+secrets:
+  # Only needed behind a TLS-inspecting proxy: ACI_BUILD_CA_BUNDLE=/path/to/ca.crt docker compose ... build
+  ca_bundle:
+    file: ${ACI_BUILD_CA_BUNDLE:-/dev/null}

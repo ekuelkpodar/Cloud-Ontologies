@@ -5,7 +5,7 @@ run as written; nothing below is inferred.
 
 | Command | Result |
 |---|---|
-| `.venv/bin/python -m pytest tests` (`make test-all`) | **346 passed, 45 skipped** in 152 s. The 45 skips are the PostgreSQL lane (`ACI_TEST_POSTGRES_URL` not set). The three OPA tests ran against a real OPA 1.4.2 binary on loopback. |
+| `.venv/bin/python -m pytest tests` (`make test-all`) | **354 passed, 45 skipped** in 147 s. The 45 skips are the PostgreSQL lane (`ACI_TEST_POSTGRES_URL` not set). The three OPA tests ran against a real OPA 1.4.2 binary on loopback. |
 | `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start) .venv/bin/python -m pytest tests -m postgres` | **45 passed** (local throwaway PostgreSQL 16): store contract, governance, scenario and identity-merge suites, and the HTTP operations walkthrough |
 | `.venv/bin/python -m mypy` | `Success: no issues found in 68 source files` (now part of `make ci`) |
 | `make ci` (ruff, mypy, codegen check, ontology validation, fast lane, generated-docs check) | passed |

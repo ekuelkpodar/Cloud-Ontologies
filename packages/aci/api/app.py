@@ -36,6 +36,13 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class AliasLookup(Strict):
+    alias_kind: str = Field(min_length=1, max_length=80)
+    alias: str = Field(min_length=1, max_length=512)
+    valid_at: str | None = Field(default=None, max_length=40)
+    known_at: str | None = Field(default=None, max_length=40)
+
+
 class ValidationRequest(Strict):
     format: Literal["turtle", "json-ld"] = "turtle"
     content: str = Field(max_length=MAX_VALIDATION_BYTES)
@@ -214,6 +221,17 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
     @v1.get("/resources/{resource_id}", tags=["graph"])
     def resource(resource_id: str, who: Who, valid_at: str | None = None, known_at: str | None = None):
         return service.resource_detail(state.db, who.tenant_id, resource_id, *times(valid_at, known_at))
+
+    @v1.post("/aliases/lookup", tags=["graph"])
+    def alias_lookup(body: AliasLookup, who: Who):
+        """Which resources of the caller's tenant did this name refer to at that time? Returns candidates, never a single
+        resolved identity. The alias goes in the body, not the URL, and is compared by hash."""
+        from ..graph import aliases
+        try:
+            return aliases.lookup(state.db, who.tenant_id, alias_kind=body.alias_kind, alias=body.alias,
+                                  valid_at=body.valid_at or state.clock.now(), known_at=body.known_at)
+        except ValueError as exc:
+            raise Problem(422, "Invalid request", str(exc)[:200]) from exc
 
     @v1.get("/graph/neighborhood", tags=["graph"])
     def neighborhood(who: Who, center: str = Query(max_length=60), depth: int = Query(1, ge=0, le=4), valid_at: str | None = None,
