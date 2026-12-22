@@ -75,6 +75,22 @@ class _DemandModel:
         self.history = list(history or [])
         self.model = SeasonalNaive(int(round(period_s / self.step)))
         self.residual_high = 0.0
+        self.made: dict[int, float] = {}      # first prediction made for each future interval of the run
+        self.latest: list[float] = []
+
+    def residuals(self) -> dict:
+        """Prediction error of this run: demand later observed minus the first prediction made for that interval (at
+        least one interval ahead). Only intervals whose demand was observed before the run ended are counted."""
+        errors = [self.latest[t] - p for t, p in sorted(self.made.items()) if t < len(self.latest)]
+        if not errors:
+            return {"samples": 0, "unit": "requests/s", "note": "no prediction was followed by an observation in this run"}
+        absolute = sorted(abs(e) for e in errors)
+        return {"samples": len(errors), "unit": "requests/s", "bias": round(sum(errors) / len(errors), 4),
+                "mean_absolute_error": round(sum(absolute) / len(absolute), 4),
+                "p95_absolute_error": round(absolute[min(len(absolute) - 1, math.ceil(0.95 * len(absolute)) - 1)], 4),
+                "max_absolute_error": round(absolute[-1], 4),
+                "definition": "observed demand minus the first prediction made for that control interval, one interval or more ahead; "
+                              "positive bias means demand was under-predicted"}
 
     def series(self, obs: dict) -> list[float]:
         return self.history + [o["arrival_rps"] for o in obs["history"]]
@@ -92,7 +108,11 @@ class _DemandModel:
         # a level shift the seasonal pattern does not know about is carried forward: never forecast below what was just observed
         prior = self.model.predict(values, visible - 1, visible) if visible >= 1 else recent
         shift = max(0.0, recent - prior) if prior is not None else 0.0
-        return max(0.0, seasonal + shift)
+        value = max(0.0, seasonal + shift)
+        self.latest = values
+        if target > visible and target not in self.made:
+            self.made[target] = value
+        return value
 
 
 class ForecastController:
@@ -115,7 +135,8 @@ class ForecastController:
 
     def describe(self) -> dict:
         return {"name": self.name, "kind": "forecast", "forecast_model": "seasonal-naive + observed level shift",
-                "target_utilization": self.target, "lead_time_s": self.lead_s, "history_points": len(self.demand.history)}
+                "target_utilization": self.target, "lead_time_s": self.lead_s, "history_points": len(self.demand.history),
+                "prediction_residuals": self.demand.residuals()}
 
 
 class RecedingHorizonController:
@@ -204,6 +225,7 @@ class RecedingHorizonController:
                 "uncertainty_scenarios": {"nominal": 1.0, "high_demand": self.high},
                 "hard_gates": ["replica bounds", "step limit", "connection budget", "objective cleared by end of horizon"],
                 "infeasible_intervals": self.infeasible_intervals, "history_points": len(self.demand.history),
+                "prediction_residuals": self.demand.residuals(),
                 "note": "The utilisation ceiling stands in for the P95 objective inside the planner; outcomes are measured by the discrete-event run."}
 
 

@@ -650,6 +650,15 @@
      "p50_ms": 79.52621309289043,
      "p95_ms": 136.01289534233274,
      "p99_ms": 167.21838932232913,
+     "prediction_residuals": {
+      "bias": -1.2985,
+      "definition": "observed demand minus the first prediction made for that control interval, one interval or more ahead; positive bias means demand was under-predicted",
+      "max_absolute_error": 14.1267,
+      "mean_absolute_error": 3.2333,
+      "p95_absolute_error": 9.69,
+      "samples": 99,
+      "unit": "requests/s"
+     },
      "scale_events": 25,
      "seed": 1,
      "time_outside_slo_s": 0.0,
@@ -666,6 +675,15 @@
      "p50_ms": 79.34310729478966,
      "p95_ms": 135.45742409701234,
      "p99_ms": 165.61992026936423,
+     "prediction_residuals": {
+      "bias": -1.1958,
+      "definition": "observed demand minus the first prediction made for that control interval, one interval or more ahead; positive bias means demand was under-predicted",
+      "max_absolute_error": 13.6833,
+      "mean_absolute_error": 3.103,
+      "p95_absolute_error": 8.1333,
+      "samples": 99,
+      "unit": "requests/s"
+     },
      "scale_events": 25,
      "seed": 2,
      "time_outside_slo_s": 0.0,
@@ -682,6 +700,15 @@
      "p50_ms": 79.25716610310474,
      "p95_ms": 136.0466397466098,
      "p99_ms": 167.42062798408597,
+     "prediction_residuals": {
+      "bias": -1.3016,
+      "definition": "observed demand minus the first prediction made for that control interval, one interval or more ahead; positive bias means demand was under-predicted",
+      "max_absolute_error": 15.65,
+      "mean_absolute_error": 2.9786,
+      "p95_absolute_error": 8.48,
+      "samples": 99,
+      "unit": "requests/s"
+     },
      "scale_events": 23,
      "seed": 3,
      "time_outside_slo_s": 0.0,
@@ -698,6 +725,15 @@
      "p50_ms": 79.0281089562086,
      "p95_ms": 135.86403193494334,
      "p99_ms": 166.72380572674683,
+     "prediction_residuals": {
+      "bias": -1.1807,
+      "definition": "observed demand minus the first prediction made for that control interval, one interval or more ahead; positive bias means demand was under-predicted",
+      "max_absolute_error": 10.0833,
+      "mean_absolute_error": 2.6557,
+      "p95_absolute_error": 6.39,
+      "samples": 99,
+      "unit": "requests/s"
+     },
      "scale_events": 19,
      "seed": 4,
      "time_outside_slo_s": 15.0,
@@ -714,6 +750,15 @@
      "p50_ms": 79.11257121395465,
      "p95_ms": 135.3641653753357,
      "p99_ms": 165.54245577640359,
+     "prediction_residuals": {
+      "bias": -1.5944,
+      "definition": "observed demand minus the first prediction made for that control interval, one interval or more ahead; positive bias means demand was under-predicted",
+      "max_absolute_error": 11.8233,
+      "mean_absolute_error": 3.2678,
+      "p95_absolute_error": 7.82,
+      "samples": 99,
+      "unit": "requests/s"
+     },
      "scale_events": 25,
      "seed": 5,
      "time_outside_slo_s": 0.0,
@@ -732,6 +777,15 @@
      "p50_ms": 78.64868605054198,
      "p95_ms": 133.7731194779508,
      "p99_ms": 163.55064972799482,
+     "prediction_residuals": {
+      "bias": -1.1722,
+      "definition": "observed demand minus the first prediction made for that control interval, one interval or more ahead; positive bias means demand was under-predicted",
+      "max_absolute_error": 11.7933,
+      "mean_absolute_error": 3.1224,
+      "p95_absolute_error": 9.5567,
+      "samples": 99,
+      "unit": "requests/s"
+     },
      "scale_events": 7,
      "seed": 1,
      "time_outside_slo_s": 0.0,
@@ -748,6 +802,15 @@
      "p50_ms": 78.54447917765128,
      "p95_ms": 133.21618039293526,
      "p99_ms": 161.40336536511768,
+     "prediction_residuals": {
+      "bias": -1.2183,
+      "definition": "observed demand minus the first prediction made for that control interval, one interval or more ahead; positive bias means demand was under-predicted",
+      "max_absolute_error": 14.8167,
+      "mean_absolute_error": 3.2108,
+      "p95_absolute_error": 8.9467,
+      "samples": 99,
+      "unit": "requests/s"
+     },
      "scale_events": 9,
      "seed": 2,
      "time_outside_slo_s": 0.0,
@@ -764,6 +827,15 @@
      "p50_ms": 78.50053573883997,
      "p95_ms": 134.0530139425482,
      "p99_ms": 163.76618141407562,
+     "prediction_residuals": {
+      "bias": -1.3687,
+      "definition": "observed demand minus the first prediction made for that control interval, one interval or more ahead; positive bias means demand was under-predicted",
+      "max_absolute_error": 15.1833,
+      "mean_absolute_error": 3.1123,
+      "p95_absolute_error": 9.5833,
+      "samples": 99,
+      "unit": "requests/s"
+     },
      "scale_events": 7,
      "seed": 3,
      "time_outside_slo_s": 0.0,
@@ -780,6 +852,15 @@
      "p50_ms": 78.23640178776259,
      "p95_ms": 133.4636441645216,
      "p99_ms": 162.01886454069836,
+     "prediction_residuals": {
+      "bias": -1.1448,
+      "definition": "observed demand minus the first prediction made for that control interval, one interval or more ahead; positive bias means demand was under-predicted",
+      "max_absolute_error": 10.0833,
+      "mean_absolute_error": 2.6238,
+      "p95_absolute_error": 6.9367,
+      "samples": 99,
+      "unit": "requests/s"
+     },
      "scale_events": 7,
      "seed": 4,
      "time_outside_slo_s": 0.0,
@@ -796,6 +877,15 @@
      "p50_ms": 78.32112866026364,
      "p95_ms": 133.2236389348509,
      "p99_ms": 161.56303664996585,
+     "prediction_residuals": {
+      "bias": -1.1079,
+      "definition": "observed demand minus the first prediction made for that control interval, one interval or more ahead; positive bias means demand was under-predicted",
+      "max_absolute_error": 11.8233,
+      "mean_absolute_error": 2.9428,
+      "p95_absolute_error": 7.78,
+      "samples": 99,
+      "unit": "requests/s"
+     },
      "scale_events": 7,
      "seed": 5,
      "time_outside_slo_s": 0.0,
@@ -1549,37 +1639,37 @@
    "system": "Linux"
   },
   "note": "wall-clock on the machine that ran the benchmark; indicative only",
-  "process_peak_rss_mb": 65.4,
+  "process_peak_rss_mb": 65.5,
   "repeats": 20,
   "sizes": [
    {
     "assertions": 477,
-    "build_view_cold_s": 0.0116,
-    "build_view_s": 0.0116,
+    "build_view_cold_s": 0.018,
+    "build_view_s": 0.018,
     "build_view_warm": {
-     "max_s": 0.00346,
-     "p50_s": 0.00253,
-     "p95_s": 0.00326,
+     "max_s": 0.00523,
+     "p50_s": 0.0038,
+     "p95_s": 0.005,
      "samples": 20
     },
     "events": 317,
     "historical_valid_at": "2026-01-01T08:01:00.000000Z",
     "historical_view": {
-     "max_s": 0.00177,
-     "p50_s": 0.00151,
-     "p95_s": 0.00172,
+     "max_s": 0.00214,
+     "p50_s": 0.0017,
+     "p95_s": 0.00214,
      "samples": 20
     },
     "historical_view_nodes": 64,
-    "ingest_and_project_s": 0.193,
+    "ingest_and_project_s": 0.311,
     "neighborhood_depth2": {
-     "max_s": 0.00015,
-     "p50_s": 4e-05,
-     "p95_s": 0.00013,
+     "max_s": 0.00017,
+     "p50_s": 6e-05,
+     "p95_s": 0.00012,
      "samples": 20
     },
-    "neighborhood_depth2_s": 4e-05,
-    "projection_rebuild_s": 0.006,
+    "neighborhood_depth2_s": 6e-05,
+    "projection_rebuild_s": 0.007,
     "projection_rows": 467,
     "size": "demo fixtures",
     "tenant": "demo-freight",
@@ -1589,32 +1679,32 @@
    },
    {
     "assertions": 1269,
-    "build_view_cold_s": 0.0386,
-    "build_view_s": 0.0386,
+    "build_view_cold_s": 0.0685,
+    "build_view_s": 0.0685,
     "build_view_warm": {
-     "max_s": 0.01619,
-     "p50_s": 0.00954,
-     "p95_s": 0.01548,
+     "max_s": 0.01744,
+     "p50_s": 0.01677,
+     "p95_s": 0.01743,
      "samples": 20
     },
     "events": 629,
     "historical_valid_at": "2026-01-01T08:05:00.000000Z",
     "historical_view": {
-     "max_s": 0.01637,
-     "p50_s": 0.01137,
-     "p95_s": 0.01596,
+     "max_s": 0.017,
+     "p50_s": 0.01146,
+     "p95_s": 0.01673,
      "samples": 20
     },
     "historical_view_nodes": 300,
-    "ingest_and_project_s": 0.525,
+    "ingest_and_project_s": 0.692,
     "neighborhood_depth2": {
-     "max_s": 0.00014,
+     "max_s": 0.00017,
      "p50_s": 7e-05,
      "p95_s": 0.00014,
      "samples": 20
     },
     "neighborhood_depth2_s": 7e-05,
-    "projection_rebuild_s": 0.02,
+    "projection_rebuild_s": 0.021,
     "projection_rows": 1259,
     "size": "demo fixtures + 12 synthetic cluster copies",
     "tenant": "perf-lab",
@@ -2347,7 +2437,7 @@
    "uncertainty": 1.0
   }
  },
- "result_digest": "sha256:0ce6cc7fd8a1e89815da34235a0f236fa7f0d11dae1df2cee4a4ef73d1cbd531",
+ "result_digest": "sha256:d7ab2398fda2d35a5082c384ca0e7ad31978f21ba2f00432a69133d580c93ded",
  "scenario": {
   "config": {
    "api": {

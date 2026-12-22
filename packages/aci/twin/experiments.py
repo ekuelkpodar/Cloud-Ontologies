@@ -105,7 +105,10 @@ def benchmark(config: dict, *, history: list[float] | None, seeds: list[int], in
                               should_stop=should_stop)
             descriptions[name] = result["controller"] | {"initial_replicas": arm_config["api"]["ready_pods"]}
             descriptions[name].pop("decision_trace", None)
-            runs[name].append({"seed": seed, **summarize(result), "conservation_holds": result["conservation"]["holds"]})
+            descriptions[name].pop("prediction_residuals", None)      # per run: kept with each seed's row below
+            runs[name].append({"seed": seed, **summarize(result), "conservation_holds": result["conservation"]["holds"],
+                               **({"prediction_residuals": result["controller"]["prediction_residuals"]}
+                                  if "prediction_residuals" in result["controller"] else {})})
             done += 1
             if progress:
                 progress(done, total)

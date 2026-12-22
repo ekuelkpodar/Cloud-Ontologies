@@ -1,4 +1,5 @@
 """Adapter contracts for the optional sibling systems. No sibling service is contacted by any test here."""
+import json
 import math
 
 import pytest
@@ -27,6 +28,42 @@ def test_export_keeps_direction_explicit_and_hides_identifiers(view, ids):
     numeric = {k: v for k, v in ex.items() if k != "index_to_id"}
     assert "r_" not in str({k: numeric[k] for k in ("src", "dst", "impact_src", "impact_dst")})
     assert unde.export_snapshot(view)["digest"] == ex["digest"]
+
+
+def test_export_carries_units_dependency_semantics_and_a_workload_trace(view, ids, demo):
+    ex = unde.export_snapshot(view)
+    assert len(ex["edge_strengths"]) == len(ex["edge_conditional"]) == len(ex["src"])
+    booking, orders = ex["index_to_id"].index(ids.booking), ex["index_to_id"].index(ids.orders)
+    edge = list(zip(ex["src"], ex["dst"], strict=True)).index((booking, orders))
+    # two sources disagree about this dependency (the demo's recorded conflict): both values are exported, none is picked
+    assert ex["edge_strengths"][edge] == ["hard", "soft"] and len(ex["edge_assertions"][edge]) == 2
+    assert demo.db.scalar("SELECT COUNT(*) FROM conflicts WHERE tenant_id = ? AND reason LIKE 'dependency strength%'", (A,)) >= 1
+    assert {s for strengths in ex["edge_strengths"] for s in strengths} <= {"hard", "soft", "unspecified"}
+    assert ex["units"]["trace_offset"].startswith("s") and "unweighted" in ex["units"]["edges"]
+
+    trace = ex["workload_trace"]
+    assert trace and all(isinstance(t["node"], int) and 0 <= t["node"] < ex["n_nodes"] and t["unit"] for t in trace)
+    rows = demo.db.query("SELECT p.series_id, COUNT(*) AS n FROM metric_points p WHERE p.tenant_id = ? AND p.ts <= ? AND p.received_at <= ? "
+                         "GROUP BY p.series_id", (A, view.valid_at, view.known_at))
+    counts = sorted(r["n"] for r in rows)
+    # every known point is exported, none is invented; a long series keeps its most recent points and says so
+    assert sorted(len(t["points"]) for t in trace) == sorted(min(n, unde.MAX_TRACE_POINTS) for n in counts)
+    assert [t["truncated_to_last"] for t in trace if len(t["points"]) == unde.MAX_TRACE_POINTS] == [unde.MAX_TRACE_POINTS] * sum(
+        1 for n in counts if n > unde.MAX_TRACE_POINTS)
+    stored = sum(len(t["points"]) for t in trace)
+    for t in trace:
+        offsets = [p[0] for p in t["points"]]
+        assert offsets[0] == 0 and offsets == sorted(offsets)
+    numeric = json.dumps({k: v for k, v in ex.items() if k != "index_to_id"})
+    import re
+    assert not re.search(r"\br_[a-z0-9]{20,}", numeric) and A not in numeric       # no resource id and no tenant leaves
+    assert all(i not in numeric for i in ex["index_to_id"])
+
+    # knowledge time is respected: at an earlier knowledge time, later points are not in the trace
+    early = unde.export_snapshot(GraphView(demo.db, A, T("09:30"), T("09:30")))
+    assert sum(len(t["points"]) for t in early["workload_trace"]) < stored
+    other = unde.export_snapshot(GraphView(demo.db, "demo-rival", T("10:40")))
+    assert other["digest"] != ex["digest"] and A not in json.dumps(other["workload_trace"])
 
 
 def test_lossy_flattening_of_fallback_groups_is_refused(view):

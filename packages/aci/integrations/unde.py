@@ -64,10 +64,44 @@ def export_snapshot(view, predicate: str = "dependsOn") -> dict:
         "edge_assertions": [[c["assertion_id"] for c in pairs[k]] for k in keys],
         "merged_parallel_claims": sum(len(v) - 1 for v in pairs.values()),
         "alternative_groups": alternatives,
+        # dependency semantics per edge, aligned with src/dst: every strength the parallel statements give (more than one
+        # value means the sources disagree; the engine must not pick one silently) and whether any is conditional
+        "edge_strengths": [sorted({str(c["value"].get("strength") or "unspecified") for c in pairs[k]}) for k in keys],
+        "edge_conditional": [any(bool(c["value"].get("condition")) for c in pairs[k]) for k in keys],
         "valid_at": view.valid_at, "known_at": view.known_at,
+        "units": {"time": "UTC, ISO 8601", "trace_offset": "s since the trace's start", "edges": "unweighted (presence of a statement)",
+                  "values": "each trace states its own unit; none is converted"},
+        "workload_trace": workload_trace(view, index),
     }
     body["digest"] = "sha256:" + hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
     return {**body, "index_to_id": ids}
+
+
+MAX_TRACE_POINTS = 500
+
+
+def workload_trace(view, index: dict[str, int]) -> list[dict]:
+    """Measured series of the nodes in the export, as known at the view's knowledge time and up to its valid time.
+    A node is named by its index only. Values keep the unit the source reported; nothing is resampled or filled."""
+    from ucio.temporal import parse_ts
+    out = []
+    series = view.db.query("SELECT series_id, resource_id, name, unit, origin FROM metric_series WHERE tenant_id = ? ORDER BY name, series_id",
+                           (view.tenant_id,))
+    for s in series:
+        node = index.get(view.canonical(s["resource_id"]))
+        if node is None:
+            continue
+        rows = view.db.query("SELECT ts, value FROM metric_points WHERE tenant_id = ? AND series_id = ? AND ts <= ? AND received_at <= ? ORDER BY ts",
+                             (view.tenant_id, s["series_id"], view.valid_at, view.known_at))
+        if not rows:
+            continue
+        truncated = len(rows) > MAX_TRACE_POINTS
+        rows = rows[-MAX_TRACE_POINTS:]
+        start = parse_ts(rows[0]["ts"])
+        out.append({"node": node, "name": s["name"], "unit": s["unit"], "origin": s["origin"], "start": rows[0]["ts"],
+                    "truncated_to_last": MAX_TRACE_POINTS if truncated else None,
+                    "points": [[round((parse_ts(r["ts"]) - start).total_seconds(), 3), r["value"]] for r in rows]})
+    return sorted(out, key=lambda t: (t["node"], t["name"]))
 
 
 def static_graph_arguments(export: dict, *, impact: bool = False) -> dict:

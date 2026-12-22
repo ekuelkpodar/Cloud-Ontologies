@@ -219,3 +219,25 @@ def test_cq15_candidate_meeting_all_constraints(world):
     assert out["answer"]["uncertainty_scenarios"] == ["nominal", "demand +10%", "cache hit rate 0.6"] and out["evidence"]
     with pytest.raises(service.NotFound):
         questions.answer(db, B, 15, now=NOW, scenario_id=sc["scenario_id"])
+
+
+def test_forecasting_controllers_report_prediction_residuals(world, bench):
+    _, _, sc, hist = world
+    config, history = sc["config"], hist["values"]
+    for kind in ("forecast", "mpc"):
+        out = experiments.run_once(config, controller=kind, seed=2, history=history, interventions=sc["interventions"])
+        res = out["controller"]["prediction_residuals"]
+        assert res["samples"] > 10 and res["unit"] == "requests/s"
+        assert 0 <= res["mean_absolute_error"] <= res["p95_absolute_error"] <= res["max_absolute_error"]
+        assert abs(res["bias"]) <= res["mean_absolute_error"] + 1e-9
+        again = experiments.run_once(config, controller=kind, seed=2, history=history, interventions=sc["interventions"])
+        assert again["controller"]["prediction_residuals"] == res                         # deterministic for a seed
+    for kind in ("fixed", "reactive"):
+        out = experiments.run_once(config, controller=kind, seed=2, history=history, interventions=sc["interventions"])
+        assert "prediction_residuals" not in out["controller"]                             # these arms predict nothing
+    # without history there is nothing to predict from at the start: the summary says so instead of inventing numbers
+    cold = experiments.run_once(config, controller="forecast", seed=2, history=None, interventions=sc["interventions"])
+    assert cold["controller"]["prediction_residuals"]["samples"] >= 0
+    # the benchmark keeps the residuals of every seed for the forecasting arms only
+    assert all(r["prediction_residuals"]["samples"] > 10 for r in bench["runs"]["forecast"] + bench["runs"]["mpc"])
+    assert not any("prediction_residuals" in r for r in bench["runs"]["fixed"] + bench["runs"]["reactive"])

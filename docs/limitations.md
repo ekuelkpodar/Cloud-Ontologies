@@ -69,8 +69,8 @@ Still open, with the brief's line number. Each was reported by the audit; those 
 | L284 | Simulator: failover and quorum dependencies | not simulated; k-of-n groups are evaluated structurally only |
 | L54 | Versioned sector package linking organization, business service, sector, requirement and evidence | absent; only a freight example dataset exists (the matrix row "Sector extension" overstates it) |
 | L55 | De-identified experiment bundles for USDE / Complexity Atlas, with review before accepting discovered equations | absent |
-| L53 | Defensive exchange of control assessments, remediation proposals and evidence references | the export carries resource records only |
-| L51 | Network-dynamics export with units and workload trace | graph, ordering, direction and times only |
+| L53 | Defensive exchange of control assessments, remediation proposals and evidence references | **blocked by the counterpart**: the sibling repository defines one contract for this system (`cloud-ontology-resources`, resource records) and none for assessments or proposals (checked at its commit `21fe5d5`). A contract invented here alone would have no reader to verify it against |
+| L51 | Network-dynamics export with units and workload trace | **done 2026-12-22**: units, per-edge strengths (disagreements kept), conditional flag and a workload trace by node index, limited to the knowledge time; the engine's own cross-check still passes. The engine has no model that consumes the trace |
 | L242 | Reconcile Terraform drift against observed state | **done 2026-12-22**: `GET /v1/drift` and the Quality page compare replica count and instance class (the only desired fields the plan mapper keeps) and separate drift from a planned change; nothing is repaired |
 | L406 | Dependency map: shortest supporting path | **done 2026-12-22**: `GET /v1/graph/path` and a path finder on the map; shortest by number of statements, not by strength |
 | L408 | Twin studio: edit workload and redundancy; show unsaved changes | replicas, cache and pool limits only |
@@ -78,7 +78,7 @@ Still open, with the brief's line number. Each was reported by the audit; those 
 | L65 | JSON Schema contract files and a statement of which representation owns each field | **done 2026-12-22**: `packages/contracts/schemas/`, `openapi.json`, `docs/contracts.md`; web client types remain hand-written and responses have no declared schema |
 | L396 | Event contract: payload reference and documented delivery guarantees | **done 2026-12-22**: `docs/contracts.md`; no subscription interface for outside consumers exists |
 | L212 | Separate mapping packs for identity, monitoring, keys, DNS, analytics and AI services | absent |
-| L304 | Controller comparison reports prediction residuals | residuals exist in forecast evaluation only |
+| L304 | Controller comparison reports prediction residuals | **done 2026-12-22**: bias, mean, P95 and worst absolute error per seed for the forecast and receding-horizon arms (`experiments/benchmarks/report.md`) |
 | L446 | Property tests for policy bounds and for no cross-tenant results | **done 2026-12-22**: `tests/integration/test_policy_properties.py` (generated inputs); the Rego copy is compared by examples only |
 | L238 | Retain the original precision of source timestamps | every timestamp is stored at microsecond precision |
 | L411 | Quality page: model validation status | on the simulation page only |

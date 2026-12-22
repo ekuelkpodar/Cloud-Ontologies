@@ -280,6 +280,18 @@ def experiment_report(bench: dict, comparison: dict, evaluation: dict, perf: dic
     for name, d in bench["controllers"].items():
         extra = " — **a Python approximation of HPA behaviour, not Kubernetes HPA**" if d.get("is_real_hpa") is False else ""
         lines.append(f"- `{name}`: {d.get('kind')}{extra}; initial replicas {d['initial_replicas']}.")
+    predicted = []
+    for name, seed_rows in bench["runs"].items():
+        res = [r["prediction_residuals"] for r in seed_rows if r.get("prediction_residuals", {}).get("samples")]
+        if res:
+            predicted.append([name, len(res), sum(r["samples"] for r in res), round(sum(r["bias"] for r in res) / len(res), 3),
+                              round(sum(r["mean_absolute_error"] for r in res) / len(res), 3), round(max(r["p95_absolute_error"] for r in res), 3),
+                              round(max(r["max_absolute_error"] for r in res), 3)])
+    if predicted:
+        lines += ["", "## Prediction residuals of the forecasting controllers", "", "```",
+                  _table(predicted, ["controller", "seeds", "predictions", "mean bias rps", "mean abs error rps", "worst P95 abs error rps", "worst abs error rps"]),
+                  "```", "", "Residual = demand later observed in the run minus the first prediction made for that control interval "
+                  "(one interval or more ahead). Positive bias means demand was under-predicted. The reactive and fixed arms predict nothing.", ""]
     lines += ["", "## Plan comparison", "", "```", plan_table(comparison), "```", "",
               f"Decision: **{comparison['decision']}**" + (f" — {comparison['recommendation']['candidate']}; only the first step "
                                                            f"{comparison['recommendation']['first_step']['from']}→{comparison['recommendation']['first_step']['to']} may be proposed."
