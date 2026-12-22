@@ -2,10 +2,10 @@
 
 - Branch: `claude/awesome-planck-usnett` (never `main`, no PR unless asked).
 - Milestones M0–M8 are implemented; honest status per item is in `docs/implementation-status.md`, gaps in `docs/limitations.md`.
-- Last passing commands (2026-12-22): `.venv/bin/python -m pytest tests` → 416 passed, 49 skipped (PostgreSQL lane);
+- Last passing commands (2026-12-22): `.venv/bin/python -m pytest tests` → 420 passed, 49 skipped (PostgreSQL lane);
   `pytest -m postgres` with `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start)` → 49 passed; `make ci` (now includes mypy);
   `make demo` (14 checks); `scripts/compose-smoke.sh [postgres|tests|neo4j]` (needs a Docker daemon: start `dockerd` by hand here,
-  and set `ACI_BUILD_CA_BUNDLE=/root/.ccr/ca-bundle.crt` behind this workspace's proxy); `cd apps/web && npm run e2e` → 9 passed. Details: `docs/test-results.md`.
+  and set `ACI_BUILD_CA_BUNDLE=/root/.ccr/ca-bundle.crt` behind this workspace's proxy); `cd apps/web && npm run e2e` → 14 passed. Details: `docs/test-results.md`.
 - Fresh checkout: `make setup && make test && make demo`; optional `make opa`, `make setup-web`.
 - After editing: ontology → `.venv/bin/ucio codegen`; fixtures → `scripts/build_fixtures.py`; anything the generated docs show
   (mappings, questions, integrations) → `make docs`. `make ci` fails on drift.

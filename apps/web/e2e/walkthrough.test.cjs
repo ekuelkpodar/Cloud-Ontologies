@@ -91,6 +91,17 @@ async function walkthrough(viewport, shots) {
     assert.match(await rows.filter({ hasText: "confirmations" }).innerText(), /hard[\s\S]*confirm-booking/, "confirmations is hard for confirm-booking");
     await page.locator(".graph-canvas canvas").first().waitFor();
     await page.getByLabel("Graph legend").getByText("observed = dashed line").first().waitFor();
+    // nodes are coloured by resource family, and the map can follow one direction only
+    const legend = page.getByLabel("Graph legend");
+    await legend.getByText("colour = resource family", { exact: false }).waitFor();
+    await legend.getByText("Applications", { exact: true }).waitFor();
+    await legend.getByText("Databases", { exact: true }).waitFor();
+    const countOf = async () => Number((await page.getByTestId("map-summary").innerText()).match(/^(\d+) resources/)[1]);
+    const bothWays = await countOf();
+    await page.getByLabel("Direction").selectOption("out");
+    await page.waitForFunction((n) => { const m = document.querySelector("[data-testid=map-summary]")?.textContent.match(/^(\d+) resources/); return m && Number(m[1]) < n; }, bothWays);
+    await page.getByLabel("Direction").selectOption("both");
+    await page.waitForFunction((n) => document.querySelector("[data-testid=map-summary]")?.textContent.startsWith(n + " resources"), bothWays);
 
     // observed and inferred edges exist only while the valid time is inside the trace window
     const summary = page.getByTestId("map-summary");

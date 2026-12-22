@@ -222,7 +222,7 @@ u:dependsOn a owl:ObjectProperty ; rdfs:label "depends on" ;
     u:expectedSource u:Entity ; u:expectedTarget u:Entity ; u:projectionName "DEPENDS_ON" ;
     u:evidenceRule "Declared by an accountable owner or verified by a controlled test. A connection, IAM grant, owner reference, common region or temporal correlation must not imply it." ;
     u:temporalScope "The validity interval of the underlying u:DependencyAssertion." ;
-    u:inferenceBehavior "NOT transitive. Direct edges are generated per temporal slice from DependencyAssertions and always carry the assertion ID. Service-call cycles are retained and evaluated with strongly connected components." ;
+    u:inferenceBehavior "NOT transitive. Direct edges are generated per temporal slice from DependencyAssertions and always carry the assertion ID. Cycles are retained and evaluated together: an entity in a cycle takes the worst state reachable from any member of that cycle, so a healthy cycle is operational." ;
     skos:example "ex:booking u:dependsOn ex:orders ." .
 u:candidateDependsOn a owl:ObjectProperty ; rdfs:label "candidate depends on" ;
     skos:definition "An inferred, unreviewed possible dependency (strength unknown) derived from observed calls." ;

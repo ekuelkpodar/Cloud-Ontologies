@@ -268,12 +268,14 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
 
     @v1.get("/graph/neighborhood", tags=["graph"])
     def neighborhood(who: Who, center: str = Query(max_length=60), depth: int = Query(1, ge=0, le=4), valid_at: str | None = None,
-                     known_at: str | None = None, limit: int = Query(150, ge=1, le=400)):
+                     known_at: str | None = None, limit: int = Query(150, ge=1, le=400),
+                     direction: str = Query("both", pattern="^(out|in|both)$", description="follow relationships out of each entity, into it, or both"),
+                     predicate: list[str] | None = Query(None, max_length=10, description="only follow these relationships; repeat the parameter")):
         view = GraphView(state.db, who.tenant_id, *times(valid_at, known_at))
         if state.db.one("SELECT 1 AS x FROM resources WHERE tenant_id = ? AND resource_id = ?", (who.tenant_id, center)) is None:
             raise service.NotFound("resource not found")
         requested, center = center, view.canonical(center)   # an id absorbed by a merge leads to the surviving record
-        return view.neighborhood(center, depth, limit) | {"center": center, "depth": depth, "owner": view.owner(center),
+        return view.neighborhood(center, depth, limit, direction, frozenset(predicate) if predicate else None) | {"center": center, "depth": depth, "owner": view.owner(center),
                                                           **({"requested": requested} if requested != center else {})}
 
     @v1.get("/graph/impact", tags=["graph"])

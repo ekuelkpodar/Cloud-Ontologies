@@ -762,7 +762,7 @@
     "evidence_rule": "Declared by an accountable owner or verified by a controlled test. A connection, IAM grant, owner reference, common region or temporal correlation must not imply it.",
     "expected_source": "Entity",
     "expected_target": "Entity",
-    "inference_behavior": "NOT transitive. Direct edges are generated per temporal slice from DependencyAssertions and always carry the assertion ID. Service-call cycles are retained and evaluated with strongly connected components.",
+    "inference_behavior": "NOT transitive. Direct edges are generated per temporal slice from DependencyAssertions and always carry the assertion ID. Cycles are retained and evaluated together: an entity in a cycle takes the worst state reachable from any member of that cycle, so a healthy cycle is operational.",
     "projection_name": "DEPENDS_ON",
     "temporal_scope": "The validity interval of the underlying u:DependencyAssertion."
    },
@@ -4879,7 +4879,7 @@
     "evidence_rule": "Declared by an accountable owner or verified by a controlled test. A connection, IAM grant, owner reference, common region or temporal correlation must not imply it.",
     "expected_source": "Entity",
     "expected_target": "Entity",
-    "inference_behavior": "NOT transitive. Direct edges are generated per temporal slice from DependencyAssertions and always carry the assertion ID. Service-call cycles are retained and evaluated with strongly connected components.",
+    "inference_behavior": "NOT transitive. Direct edges are generated per temporal slice from DependencyAssertions and always carry the assertion ID. Cycles are retained and evaluated together: an entity in a cycle takes the worst state reachable from any member of that cycle, so a healthy cycle is operational.",
     "projection_name": "DEPENDS_ON",
     "temporal_scope": "The validity interval of the underlying u:DependencyAssertion."
    },

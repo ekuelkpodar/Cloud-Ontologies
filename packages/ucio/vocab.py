@@ -152,6 +152,16 @@ def relation_registry(root: Path | None = None) -> list[Term]:
     return [t for t in terms(root) if t.kind == "relation"]
 
 
+def family_of(cls: str) -> str:
+    """Name of the domain module that defines a class ("Compute", "Databases", ...), or "Unclassified"."""
+    return _families().get(cls, "Unclassified")
+
+
+@lru_cache(maxsize=1)
+def _families() -> dict[str, str]:
+    return {name: m["title"].split("—", 1)[-1].strip() for m in modules() for name in m["classes"]}
+
+
 def modules(root: Path | None = None) -> list[dict]:
     """Vocabulary index over the 30 domains with honest depth and competency question."""
     g = load_vocabulary(root)

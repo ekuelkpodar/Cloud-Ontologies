@@ -27,8 +27,8 @@ export const listResources = (f: ResourceFilter, times: Times, limit: number, of
 export const getResource = (id: string, times: Times) =>
   request<T.ResourceDetail>(`/v1/resources/${encodeURIComponent(id)}`, { params: t(times) });
 
-export const getNeighborhood = (center: string, depth: number, times: Times) =>
-  request<T.Neighborhood>("/v1/graph/neighborhood", { params: { center, depth, ...t(times) } });
+export const getNeighborhood = (center: string, depth: number, times: Times, direction = "both") =>
+  request<T.Neighborhood>("/v1/graph/neighborhood", { params: { center, depth, direction, ...t(times) } });
 export const getImpact = (unavailable: string[], times: Times) =>
   request<T.Impact>("/v1/graph/impact", { params: { unavailable, ...t(times) } });
 

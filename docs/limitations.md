@@ -91,6 +91,18 @@ drawer with Enter, focus kept inside it in both directions, stacked drawers, foc
 focus indicator and an accessible name on every control of every page reachable from the navigation (as first rendered;
 controls that appear only after an action are covered on the explorer page alone).
 
+## Second re-audit (2026-12-22)
+
+A second read of the brief against the code found these; each was checked in the code before it was changed.
+
+| Brief | Finding | Status |
+|---|---|---|
+| L160 | Dependency evaluation ignored recorded readiness: a pod recorded as not ready counted as available | **fixed**: `ready: false` is unavailable, a pod with no recorded readiness is unknown, a workload with 0 ready replicas is unavailable; partly ready workloads are reported, not judged. Provider status strings ("available", "RUNNING") are still not interpreted |
+| L160, L267 | A healthy dependency cycle evaluated as unknown, and the registry claimed strongly connected components that no code computed | **fixed**: a cycle's members are evaluated together (worst state reachable from any member); the registry sentence now says that. Cycle and missing-target cases are tested (`tests/integration/test_dependency_evaluation.py`) |
+| L381 | Neighbourhood traversal had no direction and cut silently at the limit | **fixed**: `direction=out|in|both`, repeatable `predicate`, and a `truncated` flag shown on the map |
+| L406 | The map coloured nodes by source provider, not by resource family | **fixed**: nodes carry `family` (their domain module); seven families get a colour each, further ones share grey and are named in the legend |
+| L15 | Browser-test counts differed between documents; one sentence said nothing under `deploy/` was run | **fixed** |
+
 ## Simulation model 1.1.0 (2026-12-22)
 
 Until `twin-1.0.0` the simulator drew arrivals and service times from one random stream. Once two controllers made

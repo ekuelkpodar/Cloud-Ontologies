@@ -5,13 +5,13 @@ import { edgeQualifier } from "./ResourcePanel";
 
 // Okabe–Ito colour-blind-safe set. Colour is a secondary cue: every node also prints its
 // class, and the table alternative lists provider and class as text.
-const PROVIDER_COLOURS = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442", "#999999"];
-const KNOWN_PROVIDERS = ["catalog", "kubernetes", "aws", "azure", "gcp", "oci", "terraform", "billing"];
+const FAMILY_COLOURS = ["#0072B2", "#E69F00", "#009E73", "#CC79A7", "#56B4E9", "#D55E00", "#F0E442"];
+const OTHER_COLOUR = "#999999";
 
-export function providerColour(provider: string, all: string[]): string {
-  const known = KNOWN_PROVIDERS.indexOf(provider);
-  const index = known >= 0 ? known : KNOWN_PROVIDERS.length + Math.max(0, all.filter((p) => !KNOWN_PROVIDERS.includes(p)).indexOf(provider));
-  return PROVIDER_COLOURS[index % PROVIDER_COLOURS.length];
+/** Colour of a resource family in this view: the first seven families (alphabetically) get a colour of their own, any further ones share grey. */
+export function familyColour(family: string, all: string[]): string {
+  const index = all.indexOf(family);
+  return index >= 0 && index < FAMILY_COLOURS.length ? FAMILY_COLOURS[index] : OTHER_COLOUR;
 }
 
 export const LINE_STYLE: Record<string, "solid" | "dashed" | "dotted"> = { declared: "solid", observed: "dashed", inferred: "dotted" };
@@ -43,12 +43,12 @@ export function GraphCanvas({ nodes, edges, center, onNodeTap, onEdgeTap }: {
 
   useEffect(() => {
     if (!host.current) return;
-    const providers = Array.from(new Set(nodes.map((n) => n.provider))).sort();
+    const families = Array.from(new Set(nodes.map((n) => n.family))).sort();
     const dist = distances(center, edges);
     const maxDist = Math.max(1, ...dist.values());
     const elements: ElementDefinition[] = [
       ...nodes.map((n) => ({
-        data: { id: n.id, label: `${n.label.length > 26 ? n.label.slice(0, 12) + "…" : n.label}\n${n.class}`, colour: providerColour(n.provider, providers), level: maxDist - (dist.get(n.id) ?? maxDist) + 1 },
+        data: { id: n.id, label: `${n.label.length > 26 ? n.label.slice(0, 12) + "…" : n.label}\n${n.class}`, colour: familyColour(n.family, families), level: maxDist - (dist.get(n.id) ?? maxDist) + 1 },
         classes: [n.id === center ? "center" : "", n.present ? "" : "absent"].join(" "),
       })),
       ...edges.map((e, i) => {
@@ -93,7 +93,7 @@ export function GraphCanvas({ nodes, edges, center, onNodeTap, onEdgeTap }: {
   );
 }
 
-export function GraphLegend({ providers }: { providers: string[] }) {
+export function GraphLegend({ families }: { families: string[] }) {
   return (
     <div className="legend" aria-label="Graph legend">
       <div>
@@ -111,14 +111,20 @@ export function GraphLegend({ providers }: { providers: string[] }) {
         </ul>
       </div>
       <div>
-        <strong>Nodes</strong> (colour = source provider; class is printed under each node)
+        <strong>Nodes</strong> (colour = resource family; class is printed under each node, source provider is in the table)
         <ul>
-          {providers.map((p) => (
-            <li key={p}>
-              <span className="swatch" style={{ background: providerColour(p, providers) }} aria-hidden="true" />
-              {p}
+          {families.slice(0, FAMILY_COLOURS.length).map((f) => (
+            <li key={f}>
+              <span className="swatch" style={{ background: familyColour(f, families) }} aria-hidden="true" />
+              {f}
             </li>
           ))}
+          {families.length > FAMILY_COLOURS.length ? (
+            <li>
+              <span className="swatch" style={{ background: OTHER_COLOUR }} aria-hidden="true" />
+              other families: {families.slice(FAMILY_COLOURS.length).join(", ")}
+            </li>
+          ) : null}
           <li>
             <span className="swatch swatch-absent" aria-hidden="true" />
             dashed outline = no recorded state at this time

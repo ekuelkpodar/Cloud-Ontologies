@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any, overload
 
 from ucio.temporal import norm_ts
+from ucio.vocab import family_of
 
 from ..store.db import Database
 from ..store.history import History
@@ -39,7 +40,7 @@ class Node:
         return str(self.attrs.get("display_name") or self.attrs.get("name") or self.attrs.get("address") or self.id)
 
     def as_dict(self) -> dict:
-        return {"id": self.id, "class": self.cls, "provider": self.provider, "native_kind": self.native_kind,
+        return {"id": self.id, "class": self.cls, "family": family_of(self.cls), "provider": self.provider, "native_kind": self.native_kind,
                 "origin": self.origin, "present": self.present, "label": self.label, "attributes": self.attrs,
                 "sources": self.sources, **({"merged_ids": sorted(self.merged_ids)} if self.merged_ids else {})}
 
@@ -180,18 +181,29 @@ class GraphView:
                 "recorded_to": e["recorded_to"], "evidence_kind": e["evidence_kind"], "origin": e["origin"], "source": e["source"],
                 "confidence": e["confidence"], "details": e["value"]}
 
-    def neighborhood(self, center: str, depth: int = 1, limit: int = 400) -> dict:
-        seen, frontier = {center}, {center}
+    def neighborhood(self, center: str, depth: int = 1, limit: int = 400, direction: str = "both",
+                     predicates: frozenset[str] | set[str] | None = None) -> dict:
+        """Entities within `depth` steps of `center`. `direction` follows edges out of each entity ("out"), into it ("in") or
+        both; `predicates` restricts which relationships are followed. `truncated` says the limit cut the result short."""
+        seen, frontier, truncated = {center}, {center}, False
         for _ in range(max(0, depth)):
             nxt = set()
-            for n in frontier:
-                for e in self._out.get(n, []) + self._in.get(n, []):
+            for n in sorted(frontier):
+                edges = (self._out.get(n, []) if direction in ("out", "both") else []) + (self._in.get(n, []) if direction in ("in", "both") else [])
+                for e in edges:
+                    if predicates is not None and e["predicate"] not in predicates:
+                        continue
                     for end in (e["subject_id"], e["object_id"]):
-                        if end not in seen and end in self.nodes and len(seen) < limit:
-                            seen.add(end)
-                            nxt.add(end)
+                        if end in seen or end not in self.nodes:
+                            continue
+                        if len(seen) >= limit:
+                            truncated = True
+                            continue
+                        seen.add(end)
+                        nxt.add(end)
             frontier = nxt
-        return self.as_dict(seen)
+        return self.as_dict(seen) | {"direction": direction, "truncated": truncated,
+                                     "predicates": sorted(predicates) if predicates is not None else None}
 
     def shortest_path(self, source: str, target: str, max_hops: int = 12) -> list[dict] | None:
         """Fewest statements linking two resources at this view's times, following relationships in either direction.
@@ -270,9 +282,30 @@ class GraphView:
             worsen("ImpactUnknown", f"{self.label(node_id)} has no recorded state at this time")
             return result
         if node_id in _stack:
-            worsen("ImpactUnknown", f"dependency cycle through {self.label(node_id)}")
+            # A cycle is kept, not cut: this member is already being evaluated further up, where everything it depends on
+            # outside the loop is counted. Here it adds nothing, so the entity asked about gets the worst state reachable
+            # from any member of its cycle (the least fixed point), and a healthy cycle stays operational.
+            result["reasons"].append(f"dependency cycle through {self.label(node_id)}: its members are evaluated together")
+            result["cycle"] = True
             return result
         stack = _stack + (node_id,)
+        # recorded readiness: only the two forms the Kubernetes connector records are read. Provider status strings
+        # ("available", "RUNNING", ...) differ per service and are not interpreted here.
+        attrs = node.attrs
+        if "ready" in attrs or node.cls == "Pod":
+            if attrs.get("ready") is False:
+                worsen("Unavailable", f"{self.label(node_id)} is recorded as not ready")
+                return result
+            if attrs.get("ready") is not True:
+                worsen("ImpactUnknown", f"{self.label(node_id)} has no recorded readiness")
+                return result
+        if isinstance(attrs.get("ready_replicas"), int) and isinstance(attrs.get("spec_replicas"), int) and attrs["spec_replicas"] > 0:
+            if attrs["ready_replicas"] == 0:
+                worsen("Unavailable", f"{self.label(node_id)} has 0 of {attrs['spec_replicas']} replicas ready")
+                return result
+            if attrs["ready_replicas"] < attrs["spec_replicas"]:
+                result["reasons"].append(f"{self.label(node_id)} has {attrs['ready_replicas']} of {attrs['spec_replicas']} replicas ready "
+                                         "(whether that capacity is enough is not evaluated by the graph; it needs the twin)")
         if node.cls in ("DependencyGroup", "RedundancyGroup"):
             members = sorted({e["object_id"] for e in self.out_edges(node_id, "member")})
             states = {m: self.evaluate(m, function, unavailable, stack) for m in members}
@@ -297,6 +330,7 @@ class GraphView:
                 result["contested"].append({"provider": dep["provider"], "claimed_strengths": dep["claimed_strengths"]})
             note = f" (contested: {dep['claimed_strengths']}; most severe claim used)" if dep["contested"] else ""
             if sub["state"] == "Operational":
+                result["reasons"] += [r for r in sub["reasons"] if r.startswith("dependency cycle through") and r not in result["reasons"]]
                 continue
             why = "; ".join(sub["reasons"][:2])
             if strength == "hard":

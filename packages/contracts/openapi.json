@@ -2221,6 +2221,41 @@
       }
      },
      {
+      "description": "follow relationships out of each entity, into it, or both",
+      "in": "query",
+      "name": "direction",
+      "required": false,
+      "schema": {
+       "default": "both",
+       "description": "follow relationships out of each entity, into it, or both",
+       "pattern": "^(out|in|both)$",
+       "title": "Direction",
+       "type": "string"
+      }
+     },
+     {
+      "description": "only follow these relationships; repeat the parameter",
+      "in": "query",
+      "name": "predicate",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "maxItems": 10,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "only follow these relationships; repeat the parameter",
+       "title": "Predicate"
+      }
+     },
+     {
       "in": "header",
       "name": "authorization",
       "required": false,

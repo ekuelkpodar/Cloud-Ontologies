@@ -42,7 +42,7 @@ export interface ValidationReport {
 
 export interface SourceRef { source: string; assertion_id: string; evidence_kind: EvidenceKind; valid_from: string; recorded_from: string }
 export interface Resource {
-  id: string; class: string; provider: string; native_kind: string; origin: string; present: boolean; label: string;
+  id: string; class: string; family: string; provider: string; native_kind: string; origin: string; present: boolean; label: string;
   attributes: Json; sources: SourceRef[];
 }
 export interface ResourceRow extends Resource { owner: { status: string; id: string | null; label: string | null }; scopes: { id: string; label: string }[] }
@@ -75,7 +75,7 @@ export interface ResourceDetail {
 
 export interface Neighborhood {
   tenant: string; valid_at: string; known_at: string; nodes: Resource[]; edges: Edge[];
-  unresolved: { assertion_id: string; predicate: string; missing: string }[]; center: string; requested?: string; depth: number; owner: Owner;
+  unresolved: { assertion_id: string; predicate: string; missing: string }[]; center: string; requested?: string; depth: number; owner: Owner; truncated: boolean; direction: string;
 }
 
 export interface Supporter {

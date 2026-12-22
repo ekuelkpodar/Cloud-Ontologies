@@ -42,6 +42,24 @@ def test_neighborhood_is_bounded_and_labels_evidence_kinds(api, ids):
     assert get(api, "/v1/resources", limit=5000).status_code == 422
 
 
+def test_neighborhood_follows_one_direction_or_one_relationship_and_says_when_it_was_cut_short(api, ids):
+    def hood(**params):
+        return get(api, "/v1/graph/neighborhood", center=ids.orders, valid_at=T("10:10"), **params).json()
+
+    both, out, into = hood(depth=1), hood(depth=1, direction="out"), hood(depth=1, direction="in")
+    ids_of = lambda h: {n["id"] for n in h["nodes"]}  # noqa: E731
+    assert both["truncated"] is False and both["direction"] == "both"
+    assert ids.booking in ids_of(into) and ids.booking not in ids_of(out)          # the booking service depends on the database, not the reverse
+    assert ids_of(out) | ids_of(into) == ids_of(both) and ids_of(out) != ids_of(into)
+    only = hood(depth=2, direction="in", predicate="dependsOn")
+    assert only["predicates"] == ["dependsOn"] and ids.booking in ids_of(only)
+    for node in ids_of(only) - {ids.orders}:                                        # every other entity got there through a dependsOn edge
+        assert any(e["predicate"] == "dependsOn" and e["subject"] == node for e in only["edges"])
+    cut = hood(depth=3, limit=3)
+    assert cut["truncated"] is True and len(cut["nodes"]) == 3
+    assert get(api, "/v1/graph/neighborhood", center=ids.orders, direction="sideways").status_code == 422
+
+
 def test_diff_and_snapshots(api):
     a = api.post("/v1/snapshots", json={"name": "before", "as_of": T("10:15"), "known_at": T("10:20")}, headers=auth()).json()
     b = api.post("/v1/snapshots", json={"name": "after"}, headers=auth()).json()

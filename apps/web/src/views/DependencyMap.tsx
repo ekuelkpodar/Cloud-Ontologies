@@ -128,11 +128,12 @@ function MapBody({ id }: { id: string }) {
   const { times, scopeKey } = useSession();
   const { openResource, openClaim } = useInspector();
   const [depth, setDepth] = useState(1);
-  const hood = useAsync(() => getNeighborhood(id, depth, times), [id, depth, scopeKey]);
+  const [direction, setDirection] = useState("both");
+  const hood = useAsync(() => getNeighborhood(id, depth, times, direction), [id, depth, scopeKey, direction]);
   const detail = useAsync(() => getResource(id, times), [id, scopeKey]);
   const centreId = hood.data?.center ?? id;   // an id absorbed by a merge is answered with the surviving record
   const centre = hood.data?.nodes.find((n) => n.id === centreId);
-  const providers = useMemo(() => Array.from(new Set((hood.data?.nodes ?? []).map((n) => n.provider))).sort(), [hood.data]);
+  const families = useMemo(() => Array.from(new Set((hood.data?.nodes ?? []).map((n) => n.family))).sort(), [hood.data]);
   const onNode = (nodeId: string) => (nodeId === centreId ? openResource(nodeId) : navigate(`/map/${encodeURIComponent(nodeId)}`));
 
   return (
@@ -144,6 +145,14 @@ function MapBody({ id }: { id: string }) {
             <option value={1}>1 (direct)</option>
             <option value={2}>2</option>
             <option value={3}>3</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="direction">Direction</label>
+          <select id="direction" value={direction} onChange={(e) => setDirection(e.target.value)}>
+            <option value="both">Both directions</option>
+            <option value="out">What the centre relies on (outgoing)</option>
+            <option value="in">What relies on the centre (incoming)</option>
           </select>
         </div>
         <div className="filter-actions">
@@ -164,10 +173,11 @@ function MapBody({ id }: { id: string }) {
                 {g.nodes.length} resources, {g.edges.length} relationships ({["declared", "observed", "inferred"].map((k) => `${kinds[k] ?? 0} ${k}`).join(", ")}) · valid {fmtTime(g.valid_at)} · known {fmtTime(g.known_at)} · owner: {g.owner.label ?? g.owner.status}
               </p>
               {!(kinds.observed || kinds.inferred) ? <Note>No observed or inferred relationship is valid at this valid/knowledge time. Trace-derived edges only exist for the window in which calls were observed; move the valid time to see them.</Note> : null}
+              {g.truncated ? <Note kind="warn">This neighbourhood was cut at {g.nodes.length} resources; more exist within this depth. Reduce the depth or follow one direction.</Note> : null}
               {g.unresolved.length ? <Note kind="warn">{g.unresolved.length} relationship(s) point to a resource this tenant has no record of; they are not drawn and never joined to another tenant.</Note> : null}
               <div className="map-layout">
                 <GraphCanvas nodes={g.nodes} edges={g.edges} center={centreId} onNodeTap={onNode} onEdgeTap={openClaim} />
-                <GraphLegend providers={providers} />
+                <GraphLegend families={families} />
               </div>
               <p className="muted">Click a node to recentre (click the centre for its details); click an edge to inspect the claim. The tables below hold the same content and work with the keyboard.</p>
 

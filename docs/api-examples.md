@@ -45,37 +45,24 @@ HTTP 200
   {
    "id": "r_3w5fh2yxgtqva53q6nnl5sjnhqg6n4f4",
    "class": "VirtualMachine",
+   "family": "Compute",
    "provider": "aws",
    "native_kind": "AWS::EC2::Instance",
    "origin": "synthetic",
    "present": true,
    "label": "bastion",
-   "attributes": {
-    "display_name": "bastion",
-    "instance_type": "m6i.large",
-    "launch_time": "2026-01-01T06:00:00Z",
-    "offering": "aws-ec2",
-    "state": "running",
-    "zone": "us-east-1a"
-   },
-   "…": "3 more keys"
+   "…": "4 more keys"
   },
   {
    "id": "r_svmexfkn3fcbhitdx7qkiapn6c3qzacs",
    "class": "VirtualMachine",
+   "family": "Compute",
    "provider": "azure",
    "native_kind": "microsoft.compute/virtualmachines",
    "origin": "synthetic",
    "present": true,
    "label": "bastion",
-   "attributes": {
-    "display_name": "bastion",
-    "instance_type": "Standard_D2s_v5",
-    "offering": "azure-virtual-machines",
-    "state": "PowerState/running",
-    "zone": "1"
-   },
-   "…": "3 more keys"
+   "…": "4 more keys"
   }
  ],
  "limit": 2,
@@ -99,20 +86,13 @@ HTTP 200
  "resource": {
   "id": "r_3w5fh2yxgtqva53q6nnl5sjnhqg6n4f4",
   "class": "VirtualMachine",
+  "family": "Compute",
   "provider": "aws",
   "native_kind": "AWS::EC2::Instance",
   "origin": "synthetic",
   "present": true,
   "label": "bastion",
-  "attributes": {
-   "display_name": "bastion",
-   "instance_type": "m6i.large",
-   "launch_time": "2026-01-01T06:00:00Z",
-   "offering": "aws-ec2",
-   "state": "running",
-   "zone": "us-east-1a"
-  },
-  "…": "1 more keys"
+  "…": "2 more keys"
  },
  "provenance": {
   "provider": "aws",
@@ -635,7 +615,7 @@ GET /v1/resources/<id of another tenant>   → HTTP 404
  "status": 404,
  "detail": "resource not found",
  "instance": "/v1/resources/r_3w5fh2yxgtqva53q6nnl5sjnhqg6n4f4",
- "request_id": "d7f346455f8f467ab74a55574cefce1a"
+ "request_id": "4d5731960a16426393f6ac9424d50f49"
 }
 ```
 
@@ -647,7 +627,7 @@ GET /v1/resources   (no token)   → HTTP 401
  "status": 401,
  "detail": "missing bearer credential",
  "instance": "/v1/resources",
- "request_id": "b941811e5a124522ae5ca172db7736ed"
+ "request_id": "f17d7039b8dc44beb4ebfada6270769a"
 }
 ```
 
