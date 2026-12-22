@@ -1,0 +1,15 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix us: <https://example.org/ucio/sector/> .
+@prefix ex: <https://example.org/ucio/demo/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+# Synthetic example. The requirement is invented for the example and cites a made-up source identifier; it is not a
+# statement of any real regulation.
+
+ex:org-demo-freight a u:Organization ; rdfs:label "Demo Freight (synthetic)" ; us:operatesIn us:freight-logistics .
+ex:svc-booking a u:BusinessService ; rdfs:label "Freight booking" ; us:servesSector us:freight-logistics ; u:ownedBy ex:org-demo-freight .
+ex:req-synthetic-restore a u:Requirement ; rdfs:label "Booking records can be restored (synthetic requirement)" ;
+    us:appliesToSector us:freight-logistics ; dcterms:source "SYNTHETIC-SECTOR-RULE-1" .
+ex:evidence-restore-1 a u:Evidence ; rdfs:label "restore test record (reference only)" .
+ex:assess-restore-1 a u:Assessment ; u:assesses ex:svc-booking ; u:mapsToRequirement ex:req-synthetic-restore ;
+    u:supportedByEvidence ex:evidence-restore-1 ; u:reviewStatus "awaiting-review" .

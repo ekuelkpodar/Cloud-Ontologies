@@ -1,0 +1,28 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix us: <https://example.org/ucio/sector/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# Sector extension. It adds the notion of a sector and three links to it, and nothing else: organizations, business
+# services, requirements, assessments and evidence are the core terms, and how a resource is discovered or mapped
+# stays in the provider packs. A sector application depends on this file and on the core; it never needs a provider
+# namespace. The sector individuals below are labels, not a published classification.
+
+<https://example.org/ucio/sector> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/sector> ; owl:versionInfo "0.1.0" ;
+    owl:imports <https://example.org/ucio/core> ;
+    dcterms:title "UCIO sector extension" .
+
+us:Sector a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Sector" ;
+    skos:definition "A field of economic activity in which organizations operate and for which requirements are written." .
+
+us:operatesIn a owl:ObjectProperty ; rdfs:label "operates in" ; rdfs:domain u:Organization ; rdfs:range us:Sector ;
+    skos:definition "Organization to a sector it is active in." .
+us:servesSector a owl:ObjectProperty ; rdfs:label "serves sector" ; rdfs:domain u:BusinessService ; rdfs:range us:Sector ;
+    skos:definition "Business service to the sector whose customers it serves." .
+us:appliesToSector a owl:ObjectProperty ; rdfs:label "applies to sector" ; rdfs:domain u:Requirement ; rdfs:range us:Sector ;
+    skos:definition "Requirement to a sector it was written for. Whether it binds a given organization is a separate, reviewed u:Applicability." .
+
+us:freight-logistics a us:Sector ; rdfs:label "Freight and logistics" .

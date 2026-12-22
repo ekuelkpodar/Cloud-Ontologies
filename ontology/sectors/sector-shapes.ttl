@@ -1,0 +1,37 @@
+@prefix u: <https://example.org/ucio/core/> .
+@prefix us: <https://example.org/ucio/sector/> .
+@prefix uss: <https://example.org/ucio/sector/shape/> .
+@prefix ush: <https://example.org/ucio/shape/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://example.org/ucio/sector/shape> a owl:Ontology ;
+    owl:versionIRI <https://example.org/ucio/release/0.1.0/sector-shape> ; owl:versionInfo "0.1.0" ;
+    dcterms:title "UCIO sector extension shapes" .
+
+uss:SectorShape a sh:NodeShape ; sh:targetClass us:Sector ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ;
+        sh:message "A sector needs a label." ; ush:repair "Give the sector an rdfs:label." ] .
+
+uss:SectorServiceShape a sh:NodeShape ; sh:targetSubjectsOf us:servesSector ;
+    sh:property [ sh:path us:servesSector ; sh:class us:Sector ;
+        sh:message "us:servesSector must point to a us:Sector." ; ush:repair "Type the target as us:Sector." ] ;
+    sh:property [ sh:path u:ownedBy ; sh:minCount 1 ;
+        sh:message "A business service offered to a sector must name the organization or team that owns it." ;
+        ush:repair "Add u:ownedBy to the accountable organization or team." ] .
+
+uss:SectorRequirementShape a sh:NodeShape ; sh:targetSubjectsOf us:appliesToSector ;
+    sh:property [ sh:path us:appliesToSector ; sh:class us:Sector ;
+        sh:message "us:appliesToSector must point to a us:Sector." ; ush:repair "Type the target as us:Sector." ] ;
+    sh:property [ sh:path dcterms:source ; sh:minCount 1 ;
+        sh:message "A sector requirement must cite where it comes from." ;
+        ush:repair "Add dcterms:source with the identifier of the published text; do not paraphrase it into a requirement of your own." ] .
+
+uss:SectorAssessmentShape a sh:NodeShape ; sh:targetSubjectsOf u:mapsToRequirement ;
+    sh:property [ sh:path u:supportedByEvidence ; sh:minCount 1 ;
+        sh:message "An assessment offered for a requirement must reference its evidence." ;
+        ush:repair "Add u:supportedByEvidence to an evidence record (identifier and hash, not the artefact)." ] ;
+    sh:property [ sh:path u:reviewStatus ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "awaiting-review" "accepted" "rejected" ) ;
+        sh:message "An assessment needs exactly one review status." ; ush:repair "Set u:reviewStatus; new mappings start as awaiting-review." ] .

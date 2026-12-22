@@ -46,9 +46,10 @@ def matrix() -> list[dict]:
          "status": "implemented but unverified", "live_contact": False,
          "evidence": "tests/contract/test_discovery.py; neither tool is present, so the bundle format has no counterpart to be checked against"},
         {"integration": "Sector extension",
-         "capability": "none yet: a freight example dataset uses the core vocabulary, but there is no versioned sector package "
-                       "linking organization, business service, sector, requirement and evidence",
-         "status": "planned", "live_contact": False, "evidence": "ontology/examples/freight-booking.ttl (example data only)"},
+         "capability": "versioned package (ucio-sector-0.1.0): a Sector class and three links, shapes, the event contracts by digest, and "
+                       "one synthetic freight example. No real sector's requirements are encoded",
+         "status": "fixture-tested", "live_contact": False,
+         "evidence": "tests/semantic/test_sector.py; packages/contracts/sector-package.json"},
         {"integration": "PostgreSQL store", "capability": "event/assertion store with the same migrations as SQLite",
          "status": "tested locally", "live_contact": False,
          "evidence": "ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start) pytest -m postgres (local throwaway server: store, governance, scenario and "

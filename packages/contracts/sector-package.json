@@ -1,0 +1,64 @@
+{
+ "event_contracts": [
+  {
+   "path": "packages/contracts/schemas/ingestion-envelope.schema.json",
+   "sha256": "sha256:d363c6946df86dfb2406fe413e25d75e385b35b13230d7331c67541a3dd32124"
+  },
+  {
+   "path": "packages/contracts/schemas/outbox-event.schema.json",
+   "sha256": "sha256:a75363a4ce3fc669933ee1311d975b5c9430cf90f7aa69e5cd9825e2f683fb3d"
+  }
+ ],
+ "files": [
+  {
+   "path": "ontology/sectors/sector.ttl",
+   "sha256": "sha256:0d6e1b6f9d2db3cada6ee1969d972a6801829d761172abb02febcd2cb72e48c6"
+  },
+  {
+   "path": "ontology/sectors/sector-shapes.ttl",
+   "sha256": "sha256:6dd35d049538f1a5a67ff53c3dfa0e2278e34ea03f27a67b4bcac696c31dcbd5"
+  },
+  {
+   "path": "ontology/sectors/examples/freight.ttl",
+   "sha256": "sha256:98b167e8565c65abbbdb7e8636feec438d74dcecbbaba836bf18a23f0d31fef2"
+  }
+ ],
+ "identifiers": {
+  "core_terms_used": [
+   "https://example.org/ucio/core/BusinessService",
+   "https://example.org/ucio/core/Entity",
+   "https://example.org/ucio/core/Organization",
+   "https://example.org/ucio/core/Requirement"
+  ],
+  "defined_here": [
+   "https://example.org/ucio/sector/Sector",
+   "https://example.org/ucio/sector/appliesToSector",
+   "https://example.org/ucio/sector/operatesIn",
+   "https://example.org/ucio/sector/servesSector"
+  ],
+  "sectors": [
+   "https://example.org/ucio/sector/freight-logistics"
+  ]
+ },
+ "mappings": {
+  "assessment \u2192 evidence": "u:supportedByEvidence",
+  "assessment \u2192 requirement": "u:mapsToRequirement",
+  "assessment \u2192 subject": "u:assesses",
+  "business service \u2192 owner": "u:ownedBy",
+  "business service \u2192 sector": "us:servesSector",
+  "organization \u2192 sector": "us:operatesIn",
+  "requirement \u2192 organization (reviewed)": "u:Applicability",
+  "requirement \u2192 sector": "us:appliesToSector"
+ },
+ "note": "One synthetic example. No sector's real requirements are encoded.",
+ "package": "ucio-sector",
+ "provider_logic": {
+  "note": "None: resources reach a sector application already mapped to core classes by the provider packs.",
+  "provider_namespaces_referenced": []
+ },
+ "requires": {
+  "ucio-core": "0.1.0"
+ },
+ "status": "fixture-tested",
+ "version": "ucio-sector-0.1.0"
+}

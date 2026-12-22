@@ -75,7 +75,11 @@ def outputs(root: Path) -> dict[Path, str]:
         return json.dumps(doc, indent=1, sort_keys=True) + "\n"
 
     base = root / "packages" / "contracts"
-    return {base / "schemas" / "ingestion-envelope.schema.json": dump(envelope_schema()),
-            base / "schemas" / "outbox-event.schema.json": dump(OUTBOX_EVENT),
-            base / "schemas" / "system-record.schema.json": dump(SYSTEM_RECORDS),
-            base / "openapi.json": dump(openapi_document())}
+    from .integrations import sector
+    out = {base / "schemas" / "ingestion-envelope.schema.json": dump(envelope_schema()),
+           base / "schemas" / "outbox-event.schema.json": dump(OUTBOX_EVENT),
+           base / "schemas" / "system-record.schema.json": dump(SYSTEM_RECORDS),
+           base / "openapi.json": dump(openapi_document())}
+    generated = {str(path.relative_to(root)): text for path, text in out.items()}
+    out[base / "sector-package.json"] = dump(sector.package(root, generated))
+    return out
