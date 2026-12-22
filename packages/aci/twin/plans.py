@@ -130,7 +130,8 @@ def compare(config: dict, *, history=None, seeds: list[int] | None = None, inter
         nominal = row["scenarios"][0]["runs"]
         row["evaluated"] = True
         row["metrics"] = {"capacity_seconds": statistics.fmean(r["capacity_seconds"] for r in nominal),
-                          "modeled_cost": statistics.fmean(r["modeled_cost"] for r in nominal),
+                          "modeled_cost": (statistics.fmean(r["modeled_cost"] for r in nominal)
+                                           if all(r["modeled_cost"] is not None for r in nominal) else None),   # unknown price: not zero
                           "nominal_p95_ms": statistics.fmean(r["p95_ms"] for r in nominal),
                           "worst_p95_ms": max(r["p95_ms"] for r in runs),
                           "worst_failed_request_fraction": max(r["failed_request_fraction"] for r in runs),

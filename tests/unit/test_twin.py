@@ -231,3 +231,20 @@ def test_write_quorum_degrades_first_and_fails_only_below_the_quorum():
         C.apply_overrides(C.reference_config(), {"database.members": 2, "database.quorum": 3})
     with pytest.raises(C.ConfigError):
         simulate(_short(), seed=1, interventions=[{"kind": "_failover_complete", "at_s": 1, "event": 0}])    # the internal step cannot be injected
+
+
+def test_a_missing_price_or_currency_makes_the_cost_unknown_not_zero():
+    from aci.twin import experiments
+
+    priced = simulate(_short(), seed=1)["metrics"]["modeled_cost"]
+    assert priced["status"] == "modelled" and priced["amount"] > 0 and priced["currency"] == "USD"
+    for label, change in (("no table", lambda c: c.pop("price_table")), ("no rate", lambda c: c["price_table"].pop("api_pod_hour")),
+                          ("no currency", lambda c: c["price_table"].pop("currency")), ("rate is text", lambda c: c["price_table"].update(api_pod_hour="cheap"))):
+        config = copy.deepcopy(_short())
+        change(config)
+        result = simulate(config, seed=1)
+        cost = result["metrics"]["modeled_cost"]
+        assert cost["amount"] is None and cost["status"] == "unknown" and "capacity-seconds are still reported" in cost["reason"], label
+        assert result["metrics"]["capacity_seconds"] > 0, label
+        assert experiments.summarize(result)["modeled_cost"] is None, label
+    assert experiments.paired([None, None, None], [1.0, 2.0, 3.0])["mean"] is None          # no difference is invented from unknown costs

@@ -42,7 +42,7 @@ def _table(rows: list[list], header: list[str]) -> str:
 def benchmark_table(result: dict) -> str:
     rows = []
     for e in result["summary"]:
-        rows.append([e["controller"], f"{e['capacity_seconds']['mean']:.0f}", f"{e['modeled_cost']['mean']:.4f}", f"{e['p50_ms']['mean']:.0f}",
+        rows.append([e["controller"], f"{e['capacity_seconds']['mean']:.0f}", ("unknown" if e['modeled_cost']['mean'] is None else f"{e['modeled_cost']['mean']:.4f}"), f"{e['p50_ms']['mean']:.0f}",
                      f"{e['p95_ms']['mean']:.0f}", f"{e['p99_ms']['mean']:.0f}", f"{e['failed_request_fraction']['mean']:.2%}",
                      f"{e['time_outside_slo_s']['mean']:.0f}", f"{e['max_confirmation_queue_age_s']['mean']:.1f}",
                      "-" if e["time_to_recover_s"]["mean"] is None else f"{e['time_to_recover_s']['mean']:.0f}",
@@ -267,7 +267,9 @@ def experiment_report(bench: dict, comparison: dict, evaluation: dict, perf: dic
              "- Same initial replicas (4, except the fixed-peak baseline), observation delay (15 s), readiness delay (30 s), bounds [3, 8], "
              "step limit 1 and connection budget for every arm.", "", "## Results (mean over seeds)", "", "```", benchmark_table(bench), "```", "",
              "\\* cost = modelled pod-seconds × the hypothetical rate in the versioned price table "
-             f"(`{bench['price_table']['version']}`, {bench['price_table']['api_pod_hour']} {bench['price_table']['currency']} per pod-hour). API pods only.", "",
+             + (f"(`{bench['price_table'].get('version')}`, {bench['price_table'].get('api_pod_hour', 'no rate')} "
+                f"{bench['price_table'].get('currency', '(no currency)')} per pod-hour). API pods only." if bench.get("price_table")
+                else "(no price table: cost is unknown, capacity-seconds are reported)."), "",
              f"**Finding:** {bench['finding']}.", "", "## Paired differences against the strongest no-scaling baseline (fixed-peak)", ""]
     rows = []
     for name, metrics in bench["paired_differences"]["vs_fixed-peak"].items():

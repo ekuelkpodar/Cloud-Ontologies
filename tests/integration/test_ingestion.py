@@ -509,3 +509,31 @@ def test_an_inferred_candidate_does_not_outlive_a_retracted_premise(loader, ids)
     from aci.graph.inference import run_call_candidates
     again = run_call_candidates(db, A, T("10:50"))                                    # and the rule does not bring it back
     assert again["candidates_created"] == 0 and GraphView(db, A, T("10:10"), T("10:50")).out_edges(ids.booking, "candidateDependsOn") == []
+
+
+def test_a_name_taken_by_a_new_resource_after_deletion_is_reported_and_never_joined(loader):
+    from aci.api import service
+    loader.run()
+    assert service.name_reuse(loader.db, A) == []                       # nothing in the recorded dataset reuses a name
+    ctx = IngestContext(A, "tester")
+
+    def pod(uid, at, operation="upsert"):
+        return {"schema_version": "1.0.0", "event_id": f"reuse:{uid}:{operation}", "tenant_id": A, "source": "fixture.kubernetes",
+                "source_scope": "cluster-reuse", "observed_at": at, "operation": operation, "native_kind": "v1/Pod", "native_id": uid,
+                "identity": {"provider": "kubernetes", "scope": "cluster-reuse"}, "canonical_class": "Pod", "evidence_kind": "observed",
+                "attributes": {} if operation == "delete" else {"name": "worker-0", "namespace": "batch", "ready": True}, "links": [],
+                "mapping_version": "test"}
+
+    loader.clock.set(T("11:30"))
+    report = loader.pipeline.ingest(ctx, [pod("uid-old", T("11:00")), pod("uid-old", T("11:10"), "delete"), pod("uid-new", T("11:20"))])
+    assert report.accepted == 3, report
+    found = service.name_reuse(loader.db, A)
+    assert len(found) == 1 and found[0]["name"] == "worker-0" and found[0]["namespace"] == "batch"
+    assert found[0]["earlier"] != found[0]["later"] and found[0]["earlier_ended_at"].startswith("2026-01-01T11:10:00") and found[0]["later_began_at"].startswith("2026-01-01T11:20:00")
+    view = GraphView(loader.db, A, T("11:25"), T("11:30"))
+    assert found[0]["later"] in view.nodes and view.nodes[found[0]["later"]].present
+    assert found[0]["earlier"] not in view.nodes or not view.nodes[found[0]["earlier"]].present      # the old one is gone, not merged
+    assert service.name_reuse(loader.db, B) == []                       # and nothing of it shows in the other tenant
+    # two resources that hold the same name at the same time are not a reuse
+    loader.pipeline.ingest(ctx, [dict(pod("uid-twin", T("11:21")), identity={"provider": "kubernetes", "scope": "cluster-reuse"})])
+    assert len(service.name_reuse(loader.db, A)) == 1

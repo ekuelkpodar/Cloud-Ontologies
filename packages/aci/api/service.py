@@ -385,6 +385,34 @@ def diff(db: Database, tenant: str, a: tuple[str, str], b: tuple[str, str]) -> d
                             "snapshot's knowledge time about a fact effective at or before its valid time."]}
 
 
+def name_reuse(db: Database, tenant: str) -> list[dict]:
+    """Names that one resource held and, after that resource ended, a different resource of the same kind and scope took.
+    The two are different resources (their identities differ); this only reports that the name cannot tell them apart.
+    Read from what is believed now, over all valid time."""
+    rows = db.query("SELECT a.subject_id, a.value, a.valid_from, a.valid_to, r.native_kind, r.scope, r.canonical_class FROM assertions a "
+                    "JOIN resources r ON r.tenant_id = a.tenant_id AND r.resource_id = a.subject_id "
+                    "WHERE a.tenant_id = ? AND a.kind = 'state' AND a.recorded_to IS NULL ORDER BY a.valid_from, a.row_id", (tenant,))
+    lives: dict[tuple, dict[str, dict]] = {}
+    for row in rows:
+        value = json.loads(row["value"])
+        name = value.get("display_name") or value.get("name")
+        if not isinstance(name, str) or not name:
+            continue
+        key = (row["native_kind"], row["scope"], str(value.get("namespace") or ""), name)
+        life = lives.setdefault(key, {}).setdefault(row["subject_id"], {"first": row["valid_from"], "last": row["valid_to"], "class": row["canonical_class"]})
+        life["first"] = min(life["first"], row["valid_from"])
+        life["last"] = None if life["last"] is None or row["valid_to"] is None else max(life["last"], row["valid_to"])
+    out = []
+    for (native_kind, _scope, namespace, name), holders in sorted(lives.items()):
+        ordered = sorted(holders.items(), key=lambda kv: kv[1]["first"])
+        for (earlier_id, earlier), (later_id, later) in zip(ordered, ordered[1:], strict=False):
+            if earlier["last"] is not None and earlier["last"] <= later["first"]:
+                out.append({"name": name, "native_kind": native_kind, "class": later["class"], "namespace": namespace or None,
+                            "earlier": earlier_id, "earlier_ended_at": earlier["last"], "later": later_id, "later_began_at": later["first"],
+                            "note": "Two different resources have had this name; a name is never used to join them."})
+    return out
+
+
 LIST_MAX = 200
 
 
@@ -421,6 +449,7 @@ def quality(db: Database, tenant: str, now: str, clock) -> dict:
         "quarantine": quarantine, "conflicts": conflicts,
         "event_id_conflicts": db.scalar("SELECT COUNT(*) FROM event_conflicts WHERE tenant_id = ?", (tenant,)),
         "unresolved_references": view.unresolved,
+        "name_reuse": name_reuse(db, tenant),
         "metric_freshness": [{"series_id": f["series_id"], "resource_id": f["resource_id"], "resource_label": view.label(f["resource_id"]),
                               "name": f["name"], "unit": f["unit"], "last_point_at": f["last_point_at"], "age_seconds": f["age_seconds"],
                               "stale": f["stale"]} for f in metrics.freshness(db, tenant, now)],

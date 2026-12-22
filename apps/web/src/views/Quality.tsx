@@ -102,6 +102,7 @@ export function QualityView() {
               <Note kind="warn">
                 Live connectors: <strong>{q.live_connectors.status}</strong>. {q.live_connectors.note}
               </Note>
+              {q.name_reuse.length > 0 ? <Note kind="warn"><span data-testid="name-reuse">Reused names: {q.name_reuse.length} name(s) were taken by a different resource after the first one ended ({q.name_reuse.slice(0, 4).map((r) => `${r.name} (${r.native_kind})`).join("; ")}{q.name_reuse.length > 4 ? "; …" : ""}). They are kept as separate resources.</span></Note> : null}
               {q.stale_sources.length > 0 ? <Note kind="warn"><span data-testid="stale-sources">Stale sources: {q.stale_sources.length} source scan(s) last completed more than {Math.round(q.source_stale_after_seconds / 60)} minutes ago or never ({q.stale_sources.slice(0, 6).join("; ")}{q.stale_sources.length > 6 ? "; …" : ""}). What they report may no longer be true.</span></Note> : null}
               {incomplete.length > 0 ? <Note kind="warn">Partial picture: {incomplete.length} of {q.sources.length} source scans did not complete ({incomplete.map((s) => `${s.native_kind}: ${s.status}`).join("; ")}). Absence of a resource of those kinds is not evidence that none exists.</Note> : null}
 

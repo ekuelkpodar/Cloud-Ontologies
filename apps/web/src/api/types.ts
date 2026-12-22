@@ -133,6 +133,7 @@ export interface ModelValidation {
 }
 export interface Quality {
   as_of: string; sources: SourceScan[]; source_summary: Record<string, number>; source_stale_after_seconds: number; stale_sources: string[];
+  name_reuse: { name: string; native_kind: string; class: string; namespace: string | null; earlier: string; earlier_ended_at: string; later: string; later_began_at: string; note: string }[];
   unmapped_kinds: { source: string; native_kind: string; seen: number; last_seen_at: string }[];
   quarantine: { source: string; stage: string; reason: string; count: number; last_at: string }[];
   conflicts: (Conflict & { subject: string; subject_label: string })[];

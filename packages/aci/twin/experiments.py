@@ -169,7 +169,7 @@ def benchmark(config: dict, *, history: list[float] | None, seeds: list[int], in
             "finding": (f"'{cheapest['controller']}' is the cheapest arm that met both objectives in every seed"
                         if cheapest else "no arm met both objectives in every seed"),
             "cheapest_feasible": cheapest["controller"] if cheapest else None,
-            "price_table": config["price_table"],
+            "price_table": config.get("price_table"),
             "notes": ["Synthetic workload and parameters: differences are properties of this model, not measured savings.",
                       "Modelled cost is a hypothetical rate × modelled pod-seconds; it is not a billed amount and counts API pods only.",
                       "'reactive' is a Python approximation of HPA behaviour, not Kubernetes HPA.",

@@ -39,6 +39,23 @@ def percentile(sorted_values: list[float], p: float) -> float | None:
     return sorted_values[k]
 
 
+def modeled_cost(capacity_seconds: float, prices: dict | None) -> dict:
+    """Hypothetical rate × modelled pod-seconds. Without a usable rate and currency the cost is unknown: it is not
+    assumed to be zero and no currency is converted."""
+    kind = "hypothetical rate × modelled pod-seconds; not a billed cost"
+    prices = prices or {}
+    rate, currency = prices.get("api_pod_hour"), prices.get("currency")
+    rate_ok = isinstance(rate, (int, float)) and not isinstance(rate, bool) and rate >= 0
+    currency_ok = isinstance(currency, str) and bool(currency)
+    if not (rate_ok and currency_ok) or rate is None:
+        missing = [name for name, ok in (("api_pod_hour", rate_ok), ("currency", currency_ok)) if not ok]
+        return {"amount": None, "currency": currency if currency_ok else None, "status": "unknown",
+                "price_table_version": prices.get("version"), "kind": kind,
+                "reason": f"the price table has no usable {' or '.join(missing)}; capacity-seconds are still reported"}
+    return {"amount": round(capacity_seconds / 3600.0 * float(rate), 6), "currency": currency, "status": "modelled",
+            "price_table_version": prices.get("version"), "kind": kind}
+
+
 def simulate(config: dict, *, seed: int = 0, controller=None, interventions: list[dict] | tuple = (), bucket_s: float = 15.0,
              max_events: int = 30_000_000, enforce_budget: bool = True, should_stop=None) -> dict:
     api, cache, db, wk, wl = config["api"], config["cache"], config["database"], config["workers"], config["workload"]
@@ -424,9 +441,7 @@ def simulate(config: dict, *, seed: int = 0, controller=None, interventions: lis
             "confirmation_sojourn_p95_s": percentile(sorted(conf_sojourn), 95),
             "time_to_recover_s": None if recovered_at is None else max(0.0, recovered_at - burst_end),
             "capacity_seconds": capacity_seconds, "scale_events": c["scale_events"],
-            "modeled_cost": {"amount": round(capacity_seconds / 3600.0 * config["price_table"]["api_pod_hour"], 6),
-                             "currency": config["price_table"]["currency"], "price_table_version": config["price_table"]["version"],
-                             "kind": "hypothetical rate × modelled pod-seconds; not a billed cost"},
+            "modeled_cost": modeled_cost(capacity_seconds, config.get("price_table")),
             # Objective: P95 over the measured window within the limit, no failed request, and at most the configured share of
             # 15-second buckets above the limit (a single noisy bucket is not a breach; a sustained excursion is).
             "accept_time_outside_s": len(accept_bad) * bucket_s, "allowed_time_outside_s": allowed_outside,
