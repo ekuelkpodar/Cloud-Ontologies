@@ -22,13 +22,13 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 |---|---|---|---|
 | M0 | Baseline, skeleton, harness | tested locally | `make test` |
 | M1 | Ontology, shapes, mappings, fixture graph, vocabulary docs | tested locally | `make validate`, `tests/semantic` |
-| M2 | Event history, bitemporal, provider packs, projection | fixture-tested | `pytest tests -m postgres` → 48 passed on local PostgreSQL 16; SQLite in the main suite |
+| M2 | Event history, bitemporal, provider packs, projection | fixture-tested | `pytest tests -m postgres` → 49 passed on local PostgreSQL 16; SQLite in the main suite |
 | M3 | API, CLI, interactive graph | tested locally | `tests/e2e`, `apps/web` `npm run e2e` → 9 passed |
 | M4 | Twin and simulation | tested locally (synthetic) | `tests/unit/test_twin.py`, `tests/integration/test_scenarios.py`: 2,400 backlog, 9-pool bound, soft fallback, conservation, isolation (`a96dcc7`) |
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
 | M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; compose profile run by `scripts/compose-smoke.sh`; kind manifests never applied |
-| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 374 passed (SQLite) + 48 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
+| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 387 passed (SQLite) + 49 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
 
 ## Requirement ledger
 
@@ -129,3 +129,4 @@ download of the OPA binary into the git-ignored `.tools/`, reads of public vendo
 | Backup, tenant offboarding, job recovery | `aci backup`, `aci offboard` (dry run unless `--confirm <tenant>`), jobs orphaned by a restart marked failed | `tests/integration/test_offboard.py`, `test_scenarios.py` | tested locally on SQLite; PostgreSQL dump/restore implemented but unverified |
 | Operational runbooks | backup-restore, tenant-offboarding, retention, failed-ingestion, telemetry-delay, model-drift, policy-outage, incident-response | read against the code; commands in the first two are tested | documentation; retention and drift monitoring are not implemented |
 | Run manifest download | Simulation lab button | `apps/web/e2e/ops.test.cjs` | tested locally |
+| Property tests, question-content tests, scan-aware source completeness, benchmark percentiles | generated policy inputs never allow an out-of-bounds change; no rival request returns a first-tenant id; CQ7–13 content; unfinished scans block a decision; P50/P95, cold/warm, historical reads, memory, hardware in the benchmark report | `tests/integration/test_policy_properties.py`, `test_question_answers.py`, `test_governance.py::test_unfinished_scan_of_an_evidence_source`, `experiments/benchmarks/report.md` | tested locally |

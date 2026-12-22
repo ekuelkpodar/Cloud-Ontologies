@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import math
 import time
+import tracemalloc
+from functools import partial
 from pathlib import Path
 
 from ..agent import capabilities
@@ -172,21 +175,86 @@ def performance(scale: int = 12) -> dict:
         ingest_s = time.perf_counter() - t0
         tenant = "perf-lab" if copies else "demo-freight"
         now = loader.clock.now()
+        # a past valid time that has data: the median start of validity of this tenant's statements, read with today's knowledge
+        starts = [r["valid_from"] for r in db.query("SELECT valid_from FROM assertions WHERE tenant_id = ? ORDER BY valid_from", (tenant,))]
+        earlier = starts[len(starts) // 2]
+        tracemalloc.start()
         t0 = time.perf_counter()
         view = GraphView(db, tenant, now)
-        view_s = time.perf_counter() - t0
-        center = sorted(view.nodes)[0]
-        t0 = time.perf_counter()
-        view.neighborhood(center, depth=2)
-        hood_s = time.perf_counter() - t0
+        view_s = time.perf_counter() - t0                      # cold: first read of this tenant in this process
+        view_peak = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
+        current = _timed(partial(GraphView, db, tenant, now), REPEATS)
+        historical = _timed(partial(GraphView, db, tenant, earlier, now), REPEATS)
+        centers = sorted(view.nodes)
+        step = max(1, len(centers) // REPEATS)
+        hoods = _timed_each([partial(view.neighborhood, c, depth=2) for c in centers[::step][:REPEATS]])
         t0 = time.perf_counter()
         rebuilt = Projector(db, loader.clock).rebuild()
         rebuild_s = time.perf_counter() - t0
         out.append({"size": label, "tenant": tenant, "events": db.scalar("SELECT COUNT(*) FROM events"),
                     "assertions": db.scalar("SELECT COUNT(*) FROM assertions"), "view_nodes": len(view.nodes), "view_edges": len(view.edges),
-                    "ingest_and_project_s": round(ingest_s, 3), "build_view_s": round(view_s, 4), "neighborhood_depth2_s": round(hood_s, 4),
+                    "ingest_and_project_s": round(ingest_s, 3), "build_view_s": round(view_s, 4),
+                    "build_view_cold_s": round(view_s, 4), "build_view_warm": current, "historical_view": historical,
+                    "historical_valid_at": earlier, "historical_view_nodes": len(GraphView(db, tenant, earlier, now).nodes),
+                    "neighborhood_depth2": hoods, "neighborhood_depth2_s": hoods["p50_s"],
+                    "view_python_peak_mb": round(view_peak / 1e6, 2),
                     "projection_rebuild_s": round(rebuild_s, 3), "projection_rows": rebuilt["rows"]})
-    return {"store": "SQLite in memory", "note": "wall-clock on the machine that ran the benchmark; indicative only", "sizes": out}
+    import resource
+    return {"store": "SQLite in memory", "note": "wall-clock on the machine that ran the benchmark; indicative only",
+            "repeats": REPEATS,
+            "definitions": {"cold": "first build of the view after ingestion, one sample",
+                            "warm": f"the same build repeated {REPEATS} times in the same process (P50 and P95 by nearest rank)",
+                            "historical": "the view at a past valid time (the median start of validity of the tenant's statements) with today's knowledge",
+                            "view_python_peak_mb": "peak Python allocation while building one view (tracemalloc)",
+                            "process_peak_rss_mb": "peak resident memory of the whole benchmark process, all sizes together"},
+            "hardware": _hardware(), "process_peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
+            "sizes": out}
+
+
+REPEATS = 20
+
+
+def _quantiles(samples: list[float]) -> dict:
+    ordered = sorted(samples)
+
+    def rank(q: float) -> float:
+        return ordered[min(len(ordered) - 1, max(0, math.ceil(len(ordered) * q) - 1))]
+
+    return {"samples": len(ordered), "p50_s": round(rank(0.50), 5), "p95_s": round(rank(0.95), 5), "max_s": round(ordered[-1], 5)}
+
+
+def _timed(fn, repeats: int) -> dict:
+    return _timed_each([fn] * repeats)
+
+
+def _timed_each(fns: list) -> dict:
+    samples = []
+    for fn in fns:
+        t0 = time.perf_counter()
+        fn()
+        samples.append(time.perf_counter() - t0)
+    return _quantiles(samples)
+
+
+def _hardware() -> dict:
+    """What the numbers were measured on. No host name, user name or address is recorded."""
+    import os
+    import platform
+    model, mem_gb = None, None
+    try:
+        for line in open("/proc/cpuinfo", encoding="utf-8"):
+            if line.startswith("model name"):
+                model = line.split(":", 1)[1].strip()
+                break
+        for line in open("/proc/meminfo", encoding="utf-8"):
+            if line.startswith("MemTotal"):
+                mem_gb = round(int(line.split()[1]) / 1e6, 1)
+                break
+    except OSError:
+        pass
+    return {"cpu_model": model, "logical_cpus": os.cpu_count(), "memory_gb": mem_gb, "machine": platform.machine(),
+            "system": platform.system(), "python": platform.python_version()}
 
 
 def experiment_report(bench: dict, comparison: dict, evaluation: dict, perf: dict | None, sc: dict) -> str:
@@ -232,6 +300,19 @@ def experiment_report(bench: dict, comparison: dict, evaluation: dict, perf: dic
                            s["neighborhood_depth2_s"], s["projection_rebuild_s"]] for s in perf["sizes"]],
                          ["size", "events", "assertions", "nodes", "edges", "ingest+project s", "build view s", "neighborhood s", "rebuild s"]),
                   "```", "", f"{perf['store']}; {perf['note']}.", ""]
+        if "hardware" in perf:
+            hw, d = perf["hardware"], perf["definitions"]
+            lines += ["### Cold and warm reads, historical reads, memory", "", "```",
+                      _table([[x["size"], x["build_view_cold_s"], x["build_view_warm"]["p50_s"], x["build_view_warm"]["p95_s"],
+                               x["historical_view"]["p50_s"], x["historical_view"]["p95_s"], x["neighborhood_depth2"]["p50_s"],
+                               x["neighborhood_depth2"]["p95_s"], x["view_python_peak_mb"]] for x in perf["sizes"]],
+                             ["size", "view cold s", "warm P50 s", "warm P95 s", "historical P50 s", "historical P95 s", "neighborhood P50 s",
+                              "neighborhood P95 s", "view peak MB"]),
+                      "```", ""] + [f"- **{k}**: {v}." for k, v in d.items()] + [
+                      f"- Measured on: {hw['cpu_model'] or 'unknown CPU'}, {hw['logical_cpus']} logical CPUs, {hw['memory_gb']} GB memory, "
+                      f"{hw['system']} {hw['machine']}, Python {hw['python']}. Process peak resident memory: {perf['process_peak_rss_mb']} MB.",
+                      "- Not measured: PostgreSQL, concurrent readers, the HTTP layer, and any size beyond these two. "
+                      f"{perf['repeats']} samples give a rough P95, not a stable one.", ""]
     lines += ["## Limitations", ""] + [f"- {n}" for n in bench["notes"]] + [
         "- Service times, worker rate, cache behaviour and the price table are assumptions in `fixtures/twin/reference-workload.yaml`.",
         "- A few seeds of a short run: the intervals describe simulation noise only, not real-world uncertainty.",

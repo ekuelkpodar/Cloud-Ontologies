@@ -273,6 +273,19 @@ def _evidence(db: Database, tenant: str, plan: dict, now: str) -> dict:
     out["projection_pending"] = db.scalar(
         "SELECT COUNT(*) FROM outbox WHERE seq > COALESCE((SELECT last_outbox_seq FROM projection_checkpoints WHERE projection = 'graph'), 0)")
     out["graph_evidence"] = sorted({a for f in sc["graph_inputs"].values() for a in f["evidence"]})
+    # A source the evidence comes from must have finished its last scan of every kind: an interrupted, throttled,
+    # refused or failed scan means that source's picture may be missing records. Sources that push records and are
+    # never scanned (the service catalog) have no coverage rows and are not judged here.
+    if out["graph_evidence"]:
+        marks = ",".join("?" * len(out["graph_evidence"]))
+        sources = [r["source"] for r in db.query(
+            f"SELECT DISTINCT source FROM assertions WHERE tenant_id = ? AND assertion_id IN ({marks})", (tenant, *out["graph_evidence"]))]
+        unfinished = [] if not sources else db.query(
+            "SELECT source, native_kind, status FROM source_coverage WHERE tenant_id = ? AND status <> 'complete' AND source IN "
+            f"({','.join('?' * len(sources))}) ORDER BY source, native_kind", (tenant, *sources))
+        if unfinished:
+            out["sources_complete"] = False
+            out["notes"].append("unfinished scans: " + "; ".join(f"{u['source']} {u['native_kind']} ({u['status']})" for u in unfinished[:5]))
     fresh = [f for f in metric_store.freshness(db, tenant, now) if f["name"] == experiments.DEMAND_SERIES]
     out["metric_age_seconds"] = min((f["age_seconds"] for f in fresh if f["age_seconds"] is not None), default=None)
     out["max_api_pods"] = sc["connection_budget"]["max_api_pods"]

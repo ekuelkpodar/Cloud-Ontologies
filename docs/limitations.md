@@ -64,7 +64,7 @@ Still open, with the brief's line number. Each was reported by the audit; those 
 | L409 | Simulation lab: download the run manifest; compare the four controllers in charts with shared axes and uncertainty bands | manifest download **done 2026-12-22**; comparison is still a table, charts exist for a single run only |
 | L450 | Operational documents: backup and restore, tenant offboarding, retention, policy outage, failed ingestion, telemetry delays, model drift, incident response | **written 2026-12-22** (`docs/runbooks/`); backup and offboarding are new tested commands; retention and drift monitoring are documented as not implemented |
 | L186 | Record resolution decisions for conflicting statements | **done 2026-12-22**: `POST /v1/conflicts/{id}/decisions` (prefer, both-valid, reopen), append-only; API only, no page in the web client |
-| L440 | Benchmark report: historical reads, hardware, cold versus warm, memory, P50 and P95 | one timing per operation at two sizes; none of the rest |
+| L440 | Benchmark report: historical reads, hardware, cold versus warm, memory, P50 and P95 | **done 2026-12-22** for SQLite in memory at two sizes (`experiments/benchmarks/report.md`); PostgreSQL, concurrency and the HTTP layer are not measured |
 | L356 | Audit records for refused attempts and for mode / kill-switch changes | **done 2026-12-22**: `GET /v1/governance/audit`; rows are not signed and reads are not logged |
 | L284 | Simulator: failover and quorum dependencies | not simulated; k-of-n groups are evaluated structurally only |
 | L54 | Versioned sector package linking organization, business service, sector, requirement and evidence | absent; only a freight example dataset exists (the matrix row "Sector extension" overstates it) |
@@ -79,10 +79,11 @@ Still open, with the brief's line number. Each was reported by the audit; those 
 | L396 | Event contract: payload reference and documented delivery guarantees | absent |
 | L212 | Separate mapping packs for identity, monitoring, keys, DNS, analytics and AI services | absent |
 | L304 | Controller comparison reports prediction residuals | residuals exist in forecast evaluation only |
-| L446 | Property tests for policy bounds and for no cross-tenant results | example-based tests only |
+| L446 | Property tests for policy bounds and for no cross-tenant results | **done 2026-12-22**: `tests/integration/test_policy_properties.py` (generated inputs); the Rego copy is compared by examples only |
 | L238 | Retain the original precision of source timestamps | every timestamp is stored at microsecond precision |
 | L411 | Quality page: model validation status | on the simulation page only |
 
-Weaker points the audit noted, not yet examined: "source completeness" in governance means only that no graph input is
-missing (scan status is not consulted); several questions (CQ7–9, 11–13) have no Python test of their answer content;
-responses carry no declared schema in the OpenAPI document; keyboard navigation is tested for Escape only.
+Weaker points the audit noted: "source completeness" in governance now also requires that every source behind the
+evidence finished its last scan (fixed 2026-12-22); questions 7–13 now have tests of their answer content
+(`tests/integration/test_question_answers.py`). Still open: responses carry no declared schema in the OpenAPI
+document; keyboard navigation is tested for Escape only.

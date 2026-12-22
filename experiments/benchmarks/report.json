@@ -1533,33 +1533,94 @@
   }
  },
  "performance": {
+  "definitions": {
+   "cold": "first build of the view after ingestion, one sample",
+   "historical": "the view at a past valid time (the median start of validity of the tenant's statements) with today's knowledge",
+   "process_peak_rss_mb": "peak resident memory of the whole benchmark process, all sizes together",
+   "view_python_peak_mb": "peak Python allocation while building one view (tracemalloc)",
+   "warm": "the same build repeated 20 times in the same process (P50 and P95 by nearest rank)"
+  },
+  "hardware": {
+   "cpu_model": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+   "logical_cpus": 4,
+   "machine": "x86_64",
+   "memory_gb": 16.5,
+   "python": "3.13.18",
+   "system": "Linux"
+  },
   "note": "wall-clock on the machine that ran the benchmark; indicative only",
+  "process_peak_rss_mb": 65.4,
+  "repeats": 20,
   "sizes": [
    {
-    "assertions": 475,
-    "build_view_s": 0.0025,
-    "events": 319,
-    "ingest_and_project_s": 0.177,
-    "neighborhood_depth2_s": 0.0001,
-    "projection_rebuild_s": 0.005,
-    "projection_rows": 465,
+    "assertions": 477,
+    "build_view_cold_s": 0.0116,
+    "build_view_s": 0.0116,
+    "build_view_warm": {
+     "max_s": 0.00346,
+     "p50_s": 0.00253,
+     "p95_s": 0.00326,
+     "samples": 20
+    },
+    "events": 317,
+    "historical_valid_at": "2026-01-01T08:01:00.000000Z",
+    "historical_view": {
+     "max_s": 0.00177,
+     "p50_s": 0.00151,
+     "p95_s": 0.00172,
+     "samples": 20
+    },
+    "historical_view_nodes": 64,
+    "ingest_and_project_s": 0.193,
+    "neighborhood_depth2": {
+     "max_s": 0.00015,
+     "p50_s": 4e-05,
+     "p95_s": 0.00013,
+     "samples": 20
+    },
+    "neighborhood_depth2_s": 4e-05,
+    "projection_rebuild_s": 0.006,
+    "projection_rows": 467,
     "size": "demo fixtures",
     "tenant": "demo-freight",
-    "view_edges": 166,
-    "view_nodes": 113
+    "view_edges": 164,
+    "view_nodes": 113,
+    "view_python_peak_mb": 0.61
    },
    {
-    "assertions": 1267,
-    "build_view_s": 0.009,
-    "events": 631,
-    "ingest_and_project_s": 0.396,
-    "neighborhood_depth2_s": 0.0001,
-    "projection_rebuild_s": 0.014,
-    "projection_rows": 1257,
+    "assertions": 1269,
+    "build_view_cold_s": 0.0386,
+    "build_view_s": 0.0386,
+    "build_view_warm": {
+     "max_s": 0.01619,
+     "p50_s": 0.00954,
+     "p95_s": 0.01548,
+     "samples": 20
+    },
+    "events": 629,
+    "historical_valid_at": "2026-01-01T08:05:00.000000Z",
+    "historical_view": {
+     "max_s": 0.01637,
+     "p50_s": 0.01137,
+     "p95_s": 0.01596,
+     "samples": 20
+    },
+    "historical_view_nodes": 300,
+    "ingest_and_project_s": 0.525,
+    "neighborhood_depth2": {
+     "max_s": 0.00014,
+     "p50_s": 7e-05,
+     "p95_s": 0.00014,
+     "samples": 20
+    },
+    "neighborhood_depth2_s": 7e-05,
+    "projection_rebuild_s": 0.02,
+    "projection_rows": 1259,
     "size": "demo fixtures + 12 synthetic cluster copies",
     "tenant": "perf-lab",
     "view_edges": 492,
-    "view_nodes": 300
+    "view_nodes": 300,
+    "view_python_peak_mb": 1.91
    }
   ],
   "store": "SQLite in memory"
@@ -1939,7 +2000,7 @@
    {
     "candidate": "set replicas to 9",
     "evaluated": false,
-    "executable_as_proposal": true,
+    "executable_as_proposal": false,
     "is_no_op": false,
     "kind": "replicas",
     "overrides": {},
@@ -1967,7 +2028,7 @@
    {
     "candidate": "set replicas to 10",
     "evaluated": false,
-    "executable_as_proposal": true,
+    "executable_as_proposal": false,
     "is_no_op": false,
     "kind": "replicas",
     "overrides": {},
@@ -2286,7 +2347,7 @@
    "uncertainty": 1.0
   }
  },
- "result_digest": "sha256:3e7292992e17aa38a158364e6a2bd348ebd487ea551b2268479ef3cce55b86a1",
+ "result_digest": "sha256:0ce6cc7fd8a1e89815da34235a0f236fa7f0d11dae1df2cee4a4ef73d1cbd531",
  "scenario": {
   "config": {
    "api": {
@@ -2377,15 +2438,15 @@
   },
   "config_digest": "sha256:abce265eb4bc37282685808aa3e5e3fc98324ed3564aa00145eea571623ab8b7",
   "model_version": "twin-1.0.0",
-  "scenario_id": "sc_a5oxredefyyccjbcqtscybcr",
+  "scenario_id": "sc_7svnt6dduk34os772rq5y3gg",
   "snapshot": {
    "as_of": "2026-01-01T10:40:00.000000Z",
    "created_at": "2026-01-01T10:40:00.000000Z",
-   "digest": "sha256:93a0737e74184c8dd9013b50ce1fd29ae6ce097155c0e23afb1aa66e5f8e22fc",
-   "head_seq": 319,
+   "digest": "sha256:8ed0d4860c65aa0a5cb52ad5c7ee19646ea59a69113398a5a0da3fee26917ef1",
+   "head_seq": 317,
    "known_at": "2026-01-01T10:40:00.000000Z",
    "name": null,
-   "snapshot_id": "s_tnmjnpntxb3kzoz6yxmhg3wq"
+   "snapshot_id": "s_wphpswe3xgcwr5a4ro72d2vo"
   }
  }
 }

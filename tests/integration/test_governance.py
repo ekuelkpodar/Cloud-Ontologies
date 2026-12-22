@@ -186,6 +186,19 @@ def test_stale_projection(w):
     assert w.propose()["state"] == "pending_approval"
 
 
+def test_unfinished_scan_of_an_evidence_source(w):
+    """A source the decision rests on whose last scan did not complete blocks it; an unrelated source does not."""
+    w.db.execute("UPDATE source_coverage SET status = 'partial' WHERE tenant_id = 'demo-freight' AND source = 'fixture.azure.arm'")
+    assert w.propose()["state"] == "pending_approval"                  # no evidence for this change comes from that source
+    one = w.db.one("SELECT native_kind FROM source_coverage WHERE tenant_id = 'demo-freight' AND source = 'fixture.kubernetes' ORDER BY native_kind")
+    for status in ("partial", "throttled", "access_denied", "error"):
+        w.db.execute("UPDATE source_coverage SET status = ? WHERE tenant_id = 'demo-freight' AND source = 'fixture.kubernetes' AND native_kind = ?",
+                     (status, one["native_kind"]))
+        blocked(w, w.propose(), "source_incomplete")
+    w.db.execute("UPDATE source_coverage SET status = 'complete' WHERE tenant_id = 'demo-freight' AND source = 'fixture.kubernetes'")
+    assert w.propose()["state"] == "pending_approval"
+
+
 def test_policy_outage_fails_closed():
     class Down:
         engine = "opa"
