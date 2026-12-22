@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Literal
+import re
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from ucio.identity import ABSENT, UNKNOWN, IdentityKey
 from ucio.temporal import norm_ts
@@ -46,6 +47,29 @@ class Identity(BaseModel):
     incarnation: str = "@absent"
 
 
+_STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?P<seconds>:\d{2})?(?:[.,](?P<fraction>\d+))?\s*(?P<zone>Z|z|[+-]\d{2}:?\d{2})?$")
+
+
+def source_time(raw: Any) -> dict | None:
+    """How the source wrote an instant, before it is normalised to UTC at microsecond precision for storage.
+    Storage pads every timestamp to six fractional digits; this records how many of them the source actually gave."""
+    if not isinstance(raw, str):
+        return None
+    match = _STAMP.match(raw.strip())
+    if not match:
+        return None                      # not a form this function can describe; validation decides whether it is accepted
+    digits = len(match["fraction"] or "")
+    if not match["seconds"]:
+        precision = "minute"
+    elif digits == 0:
+        precision = "second"
+    else:
+        precision = {3: "millisecond", 6: "microsecond", 9: "nanosecond"}.get(digits, f"{digits} fractional digits")
+    zone = match["zone"] or ""
+    return {"text": raw.strip()[:64], "precision": precision, "fraction_digits": digits,
+            "utc_offset": "+00:00" if zone in ("Z", "z") else zone, "truncated_in_storage": digits > 6}
+
+
 class Envelope(BaseModel):
     model_config = ConfigDict(extra="forbid")
     schema_version: Literal["1.0.0"]
@@ -68,6 +92,25 @@ class Envelope(BaseModel):
     valid_to: str | None = None
     correlation_id: str | None = None
     causation_id: str | None = None  # workflow lineage, not scientific causality
+    # Derived by the server from `observed_at` as it was sent; a value supplied by the caller is replaced.
+    observed_at_source: dict | None = Field(default=None, description="How the source wrote observed_at (text, precision, offset). Server-derived.")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _keep_source_precision(cls, data):
+        if isinstance(data, dict):
+            data = dict(data)
+            raw, kept = data.get("observed_at"), data.get("observed_at_source")
+            # a stored envelope read back carries the normalised instant and the original text: keep the original
+            # when it names the same instant, otherwise describe what was sent now
+            if isinstance(kept, dict) and isinstance(kept.get("text"), str) and isinstance(raw, str):
+                try:
+                    if norm_ts(kept["text"]) == norm_ts(raw):
+                        raw = kept["text"]
+                except ValueError:
+                    pass
+            data["observed_at_source"] = source_time(raw)
+        return data
 
     @field_validator("observed_at", "received_at", "valid_to")
     @classmethod
@@ -96,7 +139,8 @@ class Envelope(BaseModel):
 
     def content_hash(self) -> str:
         """Hash of the semantic content. `received_at` is excluded: a retry is the same event."""
-        doc = self.model_dump(mode="json", exclude={"received_at"})
+        # how the instant was written is excluded too: "…Z" and "…+00:00" are the same event
+        doc = self.model_dump(mode="json", exclude={"received_at", "observed_at_source"})
         return hashlib.sha256(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 

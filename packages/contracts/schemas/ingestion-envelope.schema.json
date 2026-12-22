@@ -208,6 +208,20 @@
    "title": "Observed At",
    "type": "string"
   },
+  "observed_at_source": {
+   "anyOf": [
+    {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "description": "How the source wrote observed_at (text, precision, offset). Server-derived.",
+   "title": "Observed At Source"
+  },
   "operation": {
    "enum": [
     "upsert",

@@ -416,3 +416,28 @@ def test_rdf_slice_of_each_tenant_conforms_and_answers_sparql(demo, ids):
     assert validate_two_phase(during)[0].conforms
     inferred = select(during, "PREFIX u: <https://example.org/ucio/core/> SELECT ?a WHERE { ?a u:evidenceKind u:Inferred ; u:ruleVersion ?v ; u:premise ?p }")
     assert len(inferred) == 1
+
+
+def test_the_precision_the_source_wrote_is_kept_beside_the_normalised_instant(loader):
+    from aci.ingestion.envelope import Envelope, source_time
+
+    ctx = IngestContext(A, "tester")
+    loader.clock.set(T("09:00"))
+    event = json.loads((fixtures_dir() / "normalized/owner-0900.json").read_text())[0]
+    sent = dict(event, observed_at="2026-01-01T10:30:00.250+02:00")           # milliseconds, local offset
+    assert loader.pipeline.ingest(ctx, [sent]).accepted == 1
+    row = loader.db.one("SELECT observed_at, envelope FROM events WHERE event_id = ?", (event["event_id"],))
+    stored = json.loads(row["envelope"])
+    assert row["observed_at"] == stored["observed_at"] == "2026-01-01T08:30:00.250000Z"     # storage form: UTC, six digits
+    assert stored["observed_at_source"] == {"text": "2026-01-01T10:30:00.250+02:00", "precision": "millisecond", "fraction_digits": 3,
+                                            "utc_offset": "+02:00", "truncated_in_storage": False}
+    # the same instant written another way is the same event, not a conflict
+    again = loader.pipeline.ingest(ctx, [dict(event, observed_at="2026-01-01T08:30:00.25Z")])
+    assert again.duplicates == 1 and again.conflicts == 0
+    # reading the stored envelope back keeps the original text; a caller cannot attach a description of another instant
+    assert Envelope(**stored).observed_at_source["text"] == "2026-01-01T10:30:00.250+02:00"
+    forged = Envelope(**dict(stored, observed_at_source={"text": "1999-01-01T00:00:00Z", "precision": "second"}))
+    assert forged.observed_at_source["text"] == stored["observed_at"] and forged.observed_at_source["precision"] == "microsecond"
+    # finer than storage can hold is said to be truncated; coarser is not padded into false precision
+    assert source_time("2026-01-01T08:30:00.123456789Z")["truncated_in_storage"] is True
+    assert source_time("2026-01-01T08:30Z")["precision"] == "minute" and source_time("2026-01-01T08:30:00Z")["precision"] == "second"

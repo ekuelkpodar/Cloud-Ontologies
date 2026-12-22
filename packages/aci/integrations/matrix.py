@@ -41,8 +41,10 @@ def matrix() -> list[dict]:
                      "both demo tenants' exports whole and refused a wrong tenant and extra fields (2026-12-22, opt-in, throwaway "
                      "environment); tests/contract/test_integrations.py runs without the sibling",
          "blocker": "the contract is still a proposal in the sibling repository; its HTTP endpoint was not run and nothing was exchanged"},
-        {"integration": "Sector extension", "capability": "freight example module layered on the core vocabulary", "status": "tested locally",
-         "live_contact": False, "evidence": "tests/semantic"},
+        {"integration": "Sector extension",
+         "capability": "none yet: a freight example dataset uses the core vocabulary, but there is no versioned sector package "
+                       "linking organization, business service, sector, requirement and evidence",
+         "status": "planned", "live_contact": False, "evidence": "ontology/examples/freight-booking.ttl (example data only)"},
         {"integration": "PostgreSQL store", "capability": "event/assertion store with the same migrations as SQLite",
          "status": "tested locally", "live_contact": False,
          "evidence": "ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start) pytest -m postgres (local throwaway server: store, governance, scenario and "

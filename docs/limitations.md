@@ -67,7 +67,7 @@ Still open, with the brief's line number. Each was reported by the audit; those 
 | L440 | Benchmark report: historical reads, hardware, cold versus warm, memory, P50 and P95 | **done 2026-12-22** for SQLite in memory at two sizes (`experiments/benchmarks/report.md`); PostgreSQL, concurrency and the HTTP layer are not measured |
 | L356 | Audit records for refused attempts and for mode / kill-switch changes | **done 2026-12-22**: `GET /v1/governance/audit`; rows are not signed and reads are not logged |
 | L284 | Simulator: failover and quorum dependencies | not simulated; k-of-n groups are evaluated structurally only |
-| L54 | Versioned sector package linking organization, business service, sector, requirement and evidence | absent; only a freight example dataset exists (the matrix row "Sector extension" overstates it) |
+| L54 | Versioned sector package linking organization, business service, sector, requirement and evidence | absent; only a freight example dataset exists. The integration matrix row now says `planned` (it said `tested locally` until 2026-12-22, which overstated it) |
 | L55 | De-identified experiment bundles for USDE / Complexity Atlas, with review before accepting discovered equations | absent |
 | L53 | Defensive exchange of control assessments, remediation proposals and evidence references | **blocked by the counterpart**: the sibling repository defines one contract for this system (`cloud-ontology-resources`, resource records) and none for assessments or proposals (checked at its commit `21fe5d5`). A contract invented here alone would have no reader to verify it against |
 | L51 | Network-dynamics export with units and workload trace | **done 2026-12-22**: units, per-edge strengths (disagreements kept), conditional flag and a workload trace by node index, limited to the knowledge time; the engine's own cross-check still passes. The engine has no model that consumes the trace |
@@ -80,7 +80,7 @@ Still open, with the brief's line number. Each was reported by the audit; those 
 | L212 | Separate mapping packs for identity, monitoring, keys, DNS, analytics and AI services | absent |
 | L304 | Controller comparison reports prediction residuals | **done 2026-12-22**: bias, mean, P95 and worst absolute error per seed for the forecast and receding-horizon arms (`experiments/benchmarks/report.md`) |
 | L446 | Property tests for policy bounds and for no cross-tenant results | **done 2026-12-22**: `tests/integration/test_policy_properties.py` (generated inputs); the Rego copy is compared by examples only |
-| L238 | Retain the original precision of source timestamps | every timestamp is stored at microsecond precision |
+| L238 | Retain the original precision of source timestamps | **done 2026-12-22**: storage is still UTC at microsecond precision (sortable), and each stored event now also records how the source wrote the instant (text, precision, offset, whether storage truncated it). Kept for `observed_at` only; `valid_to` and metric points are not covered |
 | L411 | Model validation status on the Quality page | **done 2026-12-22**: the quality report states the twin's calibration status (uncalibrated, synthetic, never compared with a real system) and the forecasters' scores on an untouched test window against the last-value baseline. Scores are on synthetic history only |
 
 Weaker points the audit noted: "source completeness" in governance now also requires that every source behind the
