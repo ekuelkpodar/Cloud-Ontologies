@@ -43,6 +43,9 @@ export const getQuestion = <A,>(n: number, params?: Record<string, string | numb
   request<T.QuestionAnswer<A>>(`/v1/questions/${n}`, { params });
 export const listQuestions = () => request<{ items: { id: number; question: string }[] }>("/v1/questions");
 export const listIntegrations = () => request<T.Integrations>("/v1/integrations");
+export const listCapabilities = () => request<T.Capabilities>("/v1/capabilities");
+export const callCapability = (name: string, args: Record<string, unknown>) =>
+  request<Record<string, unknown>>(`/v1/capabilities/${encodeURIComponent(name)}`, { method: "POST", body: { arguments: args } });
 
 // ---------------------------------------------------------------- phase 2: twin, simulation, governance
 

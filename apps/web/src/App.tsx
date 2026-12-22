@@ -8,6 +8,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { DependencyMapView } from "./views/DependencyMap";
 import { ExplorerView } from "./views/Explorer";
 import { HistoryView } from "./views/History";
+import { CapabilitiesView } from "./views/Capabilities";
 import { IntegrationsView } from "./views/Integrations";
 import { OntologyView } from "./views/Ontology";
 import { QuestionsView } from "./views/Questions";
@@ -39,6 +40,7 @@ const ROUTES: Route[] = [
   { pattern: "/questions/:n?", nav: "Questions", base: "/questions", render: (p) => <QuestionsView n={p.n} /> },
   { pattern: "/quality", nav: "Coverage & quality", base: "/quality", render: () => <QualityView /> },
   { pattern: "/integrations", nav: "Integrations", base: "/integrations", render: () => <IntegrationsView /> },
+  { pattern: "/capabilities", nav: "Capabilities", base: "/capabilities", render: () => <CapabilitiesView /> },
 ];
 
 function TopBar({ current }: { current: Route | undefined }) {

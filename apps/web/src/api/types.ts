@@ -138,3 +138,11 @@ export interface FreshnessAnswer {
 
 export interface IntegrationRow { integration: string; capability: string; status: string; live_contact?: boolean; evidence?: string; blocker?: string }
 export interface Integrations { statuses: string[]; rows: IntegrationRow[] }
+
+export interface Capability {
+  name: string; role: string; description: string;
+  arguments: { properties?: Record<string, unknown>; required?: string[] };
+}
+export interface Capabilities {
+  capabilities: Capability[]; not_available: string[]; model_required: boolean; budget: { calls_per_session: number }; note: string;
+}
