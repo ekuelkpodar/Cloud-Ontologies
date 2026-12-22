@@ -180,6 +180,11 @@ async function walkthrough(viewport, shots) {
     await driftPanel.getByText("0 drift · 1 planned change · 2 in sync", { exact: false }).waitFor();
     await driftPanel.getByText("spec_replicas: desired 3, observed 2", { exact: false }).first().waitFor();
     await driftPanel.getByText("planned-change", { exact: true }).first().waitFor();
+    // model validation status: the twin says it is uncalibrated, and forecast scores are shown against the naive baseline
+    const models = page.getByTestId("model-validation");
+    await models.getByText("uncalibrated-synthetic").first().waitFor();
+    await models.getByText("seasonal-naive").first().waitFor();
+    await models.getByText("nothing has been compared with a real system", { exact: false }).waitFor();
     await noHorizontalOverflow(page, "quality");
 
     assert.deepEqual(problems, [], "no console errors, page errors, failed requests or HTTP error responses");

@@ -28,7 +28,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
 | M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; compose profile run by `scripts/compose-smoke.sh`; kind manifests never applied |
-| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 396 passed (SQLite) + 49 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
+| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 402 passed (SQLite) + 49 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
 
 ## Requirement ledger
 
@@ -135,3 +135,6 @@ download of the OPA binary into the git-ignored `.tools/`, reads of public vendo
 | Conflict decisions in the web client | form on the Quality page (operators) | `apps/web/e2e/conflicts.test.cjs` | tested locally |
 | Machine-readable contracts | JSON Schemas for ingested records, system records and the change feed; OpenAPI document; ownership and delivery guarantees in `docs/contracts.md` | `tests/contract/test_schemas.py` (every stored event and feed row validates) | tested locally |
 | Prediction residuals; network-dynamics export with units and workload trace | residual summary per seed for forecasting controllers; export carries units, edge strengths and a de-identified trace | `tests/integration/test_benchmark.py`, `tests/contract/test_integrations.py`, `scripts/unde-crosscheck.sh` (opt-in, passed 2026-12-22 on a copy of the sibling checkout) | tested locally |
+| Ontology browser: constraints, query examples, version changes | `/v1/ontology/terms` and `/modules` extended; browser page shows them | `tests/semantic/test_vocabulary.py`, `tests/e2e/test_api_graph.py`, `apps/web/e2e/ontology.test.cjs` | tested locally |
+| Model validation status | `model_validation` in `GET /v1/quality`; panel on the Quality page | `tests/e2e/test_api_graph.py`, `apps/web/e2e/walkthrough.test.cjs` | tested locally (synthetic history) |
+| Controller comparison over time; identical demand per seed (model twin-1.1.0) | benchmark `timelines` and `refusals`; shared-axis panels in the simulation laboratory; separate arrival stream; replay reports the manifest's model version | `tests/integration/test_benchmark.py`, `apps/web/e2e/ops.test.cjs` | tested locally (synthetic) |

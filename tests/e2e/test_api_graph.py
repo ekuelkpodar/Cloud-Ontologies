@@ -223,3 +223,32 @@ def test_shortest_supporting_path_names_a_statement_for_every_hop(api, ids):
     early = get(api, "/v1/graph/path", source=src, target=dst, valid_at=T("07:00"), known_at=T("07:00"))
     assert early.status_code in (200, 404)
     assert get(api, "/v1/graph/path", "demo-rival-analyst", source=src, target=dst).status_code == 404
+
+
+def test_ontology_terms_carry_constraints_query_examples_and_changes(api):
+    found = get(api, "/v1/ontology/terms", q="Assertion", kind="class", limit=50).json()["items"]
+    assertion = next(t for t in found if t["name"] == "Assertion")
+    tenant = next(c for c in assertion["constraints"] if c["path"] == "tenant")
+    assert tenant["min_count"] == tenant["max_count"] == 1 and tenant["suggested_repair"]
+    dep = next(t for t in found if t["name"] == "DependencyAssertion")
+    assert "cq05-soft-dependency-fallback.rq" in {q["file"] for q in dep["query_examples"]}
+    assert all(q["text"].lstrip().startswith("#") and "SELECT" in q["text"] for q in dep["query_examples"])
+    prop = get(api, "/v1/ontology/terms", q="validFrom").json()["items"][0]
+    assert prop["constraints"] == [] and prop["constrained_on"] == ["Assertion"]
+    modules = get(api, "/v1/ontology/modules").json()
+    assert modules["changes"][0]["version"] == modules["version"] == "0.1.0" and modules["changes"][0]["entries"]
+
+
+def test_quality_states_model_validation_without_overclaiming(api):
+    own = get(api, "/v1/quality").json()["model_validation"]
+    assert own["twin"]["calibration_status"] == "uncalibrated-synthetic" and own["twin"]["validated_against_a_real_system"] is False
+    fc = own["forecast"]
+    assert fc["available"] and fc["origin"] == "synthetic" and fc["tree_model"]["trained"] is False
+    for h in fc["horizons"]:
+        assert h["test_points"] > 0 and h["selected_on_validation"]
+        if h["test_wape"] is not None:
+            assert h["beats_last_value"] == (h["test_wape"] < h["last_value_test_wape"])
+            assert 0 <= h["interval_test_coverage"] <= 1
+    # the rival tenant has no demand series: the report says so and carries none of the first tenant's scores
+    rival = get(api, "/v1/quality", token="demo-rival-analyst").json()["model_validation"]
+    assert rival["forecast"] == {"available": False, "reason": rival["forecast"]["reason"]} and "horizons" not in rival["forecast"]

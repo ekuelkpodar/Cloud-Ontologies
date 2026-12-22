@@ -49,6 +49,9 @@ def simulate(config: dict, *, seed: int = 0, controller=None, interventions: lis
         if item.get("kind") not in INTERVENTIONS or float(item.get("at_s", -1)) < 0:
             raise ConfigError(f"unknown or malformed intervention: {item!r}")
     rng = random.Random(seed)
+    # Demand has its own stream: with one stream, the first scaling decision that changes the order of service draws
+    # would also change every later arrival, and two controllers run on "the same seed" would face different demand.
+    arrival_rng = random.Random(f"{seed}/arrivals")
     distribution = config["service_time_distribution"]
     shape = 1.0 / max(1e-6, float(config.get("service_time_cv", 0.5))) ** 2   # gamma shape from the coefficient of variation
     poisson = config["arrival_process"] == "poisson"
@@ -121,7 +124,7 @@ def simulate(config: dict, *, seed: int = 0, controller=None, interventions: lis
             if rate <= 0:
                 t = boundary
                 continue
-            gap = rng.expovariate(rate) if poisson else 1.0 / rate
+            gap = arrival_rng.expovariate(rate) if poisson else 1.0 / rate
             if t + gap < boundary:
                 return t + gap
             if not poisson:

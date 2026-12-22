@@ -10,7 +10,6 @@ from aci.ingestion.loader import FixtureLoader
 from aci.ingestion.pipeline import IngestContext
 from aci.store.db import open_database
 
-
 TENANT, SCOPE = "demo-freight", "111111111111/us-east-1"
 
 

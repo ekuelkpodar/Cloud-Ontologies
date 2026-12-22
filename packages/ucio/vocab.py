@@ -176,6 +176,72 @@ def deprecations(root: Path | None = None) -> list[dict]:
     return [{"term": t.name, "successor": t.successor} for t in terms(root) if t.deprecated]
 
 
+@lru_cache(maxsize=4)
+def _constraints(root: str) -> dict[str, tuple[dict, ...]]:
+    """SHACL property constraints by the class a shape targets. Read from the shapes file; nothing is restated by hand."""
+    from rdflib.collection import Collection
+    from rdflib.namespace import SH
+    shapes = load_shapes(Path(root))
+    repair = URIRef("https://example.org/ucio/shape/repair")
+    out: dict[str, list[dict]] = {}
+    for shape in sorted(shapes.subjects(RDF.type, SH.NodeShape), key=str):
+        for target in shapes.objects(shape, SH.targetClass):
+            for prop in shapes.objects(shape, SH.property):
+                def one(predicate, node=prop):
+                    value = shapes.value(node, predicate)
+                    return None if value is None else (_short(value) if isinstance(value, URIRef) else value.toPython())
+
+                allowed = shapes.value(prop, SH["in"])
+                row = {"shape": str(shape).rsplit("/", 1)[-1], "path": one(SH.path), "min_count": one(SH.minCount), "max_count": one(SH.maxCount),
+                       "datatype": (str(one(SH.datatype)).rsplit("#", 1)[-1] if one(SH.datatype) else None), "class": one(SH["class"]),
+                       "node_kind": (str(one(SH.nodeKind)).rsplit("#", 1)[-1] if one(SH.nodeKind) else None),
+                       "one_of": sorted(_short(x) for x in Collection(shapes, allowed)) if allowed is not None else None,
+                       "min_inclusive": one(SH.minInclusive), "max_inclusive": one(SH.maxInclusive),
+                       "less_than": one(SH.lessThan), "message": one(SH.message), "suggested_repair": one(repair)}
+                out.setdefault(_short(target), []).append({k: (str(v) if k in ("path", "message", "suggested_repair") and v is not None else v)
+                                                           for k, v in row.items()})
+    return {k: tuple(sorted(v, key=lambda r: (str(r["path"]), r["shape"]))) for k, v in out.items()}
+
+
+def constraints(root: Path | None = None) -> dict[str, list[dict]]:
+    """{class name: [constraint, …]} for every class a SHACL shape targets directly."""
+    return {k: [dict(r) for r in v] for k, v in _constraints(str(root or ontology_dir())).items()}
+
+
+@lru_cache(maxsize=4)
+def _queries(root: str) -> tuple[dict, ...]:
+    import re
+    out = []
+    for path in sorted((Path(root) / "queries").glob("*.rq")):
+        text = path.read_text(encoding="utf-8")
+        comment = " ".join(line.lstrip("# ").strip() for line in text.splitlines() if line.startswith("#"))
+        out.append({"file": path.name, "description": comment, "text": text, "terms": tuple(sorted(set(re.findall(r"\bu:([A-Za-z][A-Za-z0-9]*)", text))))})
+    return tuple(out)
+
+
+def query_examples(root: Path | None = None) -> list[dict]:
+    """The SPARQL files under ontology/queries with the vocabulary terms each one uses."""
+    return [dict(q) | {"terms": list(q["terms"])} for q in _queries(str(root or ontology_dir()))]
+
+
+def changelog(root: Path | None = None) -> list[dict]:
+    """Release sections of ontology/CHANGELOG.md: [{version, date, entries}]. The file is the record; this only splits it."""
+    import re
+    path = (root or ontology_dir()) / "CHANGELOG.md"
+    releases: list[dict] = []
+    if not path.is_file():
+        return releases
+    for line in path.read_text(encoding="utf-8").splitlines():
+        head = re.match(r"^## +(\S+)(?: +[—-] +(\S+))?", line)
+        if head:
+            releases.append({"version": head.group(1), "date": head.group(2), "entries": []})
+        elif releases and line.startswith("- "):
+            releases[-1]["entries"].append(line[2:].strip())
+        elif releases and line.startswith("  ") and releases[-1]["entries"]:
+            releases[-1]["entries"][-1] += " " + line.strip()
+    return releases
+
+
 def migrate_deprecated(graph: Graph, root: Path | None = None) -> tuple[Graph, int]:
     """Rewrite deprecated predicates/classes to their successors. Returns (new graph, rewrites)."""
     mapping: dict[Node, Node] = {U[d["term"]]: U[d["successor"]] for d in deprecations(root) if d["successor"]}

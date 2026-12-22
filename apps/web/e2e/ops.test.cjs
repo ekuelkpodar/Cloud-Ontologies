@@ -136,6 +136,17 @@ async function walkthrough(viewport, shots) {
       assert.match(benchText, /fewer than three matched seeds: no interval reported/);
       assert.match(benchText, /approximation of HPA behaviour, not Kubernetes HPA/);
       assert.match(benchText, /not a billed amount/);
+      // one panel per controller, all on the same vertical scale, with the spread of the seeds as a band
+      const lines = page.getByTestId("controller-timelines");
+      assert.equal(await lines.locator("figure.chart").count(), 5, "five controller panels");
+      const scale = (await lines.getByText(/same vertical scale \(0 to [\d.]+ ms\)/).innerText()).match(/0 to ([\d.]+) ms/)[1];
+      assert.match(await lines.innerText(), /lowest to highest of 2 seeds \(shaded\)/);
+      assert.match(await lines.innerText(), /not a confidence interval/);
+      await page.locator("#timeline-metric").selectOption({ label: "Ready API pods" });
+      await lines.getByText(/same vertical scale \(0 to [\d.]+ pods\)/).waitFor();
+      assert.ok(Number(scale) > 0);
+      assert.match(await lines.innerText(), /refused at admission \(queue full\)/);
+      if (process.env.ACI_SHOT_DIR) await lines.screenshot({ path: require("node:path").join(process.env.ACI_SHOT_DIR, "timelines.png") });
       const plan = page.getByTestId("plan-result");
       await plan.waitFor({ timeout: 180000 });
       const planText = await plan.innerText();

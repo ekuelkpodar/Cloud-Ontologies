@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { ProblemBody } from "../api/client";
 import { decideConflict, getDrift, getQuality } from "../api/endpoints";
 import type { Conflict, MapperCoverage } from "../api/types";
-import { Async, Note } from "../components/Async";
+import { Async, Empty, Note } from "../components/Async";
 import { StatusBadge } from "../components/Badges";
 import { DataTable, KeyValues } from "../components/DataTable";
 import { ClaimButton, ResourceButton } from "../components/Inspector";
@@ -127,6 +127,33 @@ export function QualityView() {
                     ...Object.entries(q.counts).map(([k, v]) => [`Store: ${k.replace(/_/g, " ")}`, String(v)] as [string, string]),
                   ]} />
                 </div>
+              </div>
+
+              <div className="panel" data-testid="model-validation">
+                <h2>Model validation status</h2>
+                <KeyValues rows={[
+                  ["Simulation model", q.model_validation.twin.model_version],
+                  ["Calibration", <StatusBadge key="cal" value={q.model_validation.twin.calibration_status} />],
+                  ["Calibration evidence", q.model_validation.twin.calibration_evidence],
+                  ["Compared with a real system", q.model_validation.twin.validated_against_a_real_system ? "yes" : "no"],
+                  ["Stated range", `${q.model_validation.twin.valid_arrival_rate_rps.join("–")} requests/s, ${q.model_validation.twin.valid_api_pods.join("–")} API pods`],
+                ]} />
+                {q.model_validation.forecast.available ? (
+                  <>
+                    <DataTable caption={`Demand forecast ${q.model_validation.forecast.model_revision}: untouched test window, ${q.model_validation.forecast.points} ${q.model_validation.forecast.origin ?? ""} points`}
+                      rows={q.model_validation.forecast.horizons} rowKey={(h) => String(h.horizon_s)} empty="No horizon was evaluated."
+                      columns={[
+                        { header: "Horizon", cell: (h) => `${h.horizon_s / 60} min`, primary: true },
+                        { header: "Model chosen on validation", cell: (h) => h.selected_on_validation ?? "—" },
+                        { header: "Test error (WAPE)", cell: (h) => (h.test_wape === null ? "undefined" : h.test_wape.toFixed(3)) },
+                        { header: "Last-value baseline", cell: (h) => (h.last_value_test_wape === null ? "undefined" : h.last_value_test_wape.toFixed(3)) },
+                        { header: "Beats baseline", cell: (h) => (h.beats_last_value === null ? "—" : h.beats_last_value ? "yes" : "no") },
+                        { header: "Interval coverage", cell: (h) => (h.interval_test_coverage === null || h.interval_nominal === null ? "—" : `${(h.interval_test_coverage * 100).toFixed(0)}% (nominal ${(h.interval_nominal * 100).toFixed(0)}%)`) },
+                      ]} />
+                    <p className="muted">Tree model: {q.model_validation.forecast.tree_model.trained ? "trained" : `not trained — ${q.model_validation.forecast.tree_model.reason}`}.</p>
+                  </>
+                ) : <Empty>Forecast not evaluated: {q.model_validation.forecast.reason}.</Empty>}
+                <Note>{q.model_validation.note}</Note>
               </div>
 
               <div className="panel">

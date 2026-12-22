@@ -121,3 +121,33 @@ def test_context_owns_no_term_that_turtle_does_not_define():
     defined = {t.name for t in terms()}
     reserved = {"@version", "u", "up", "ex", "prov", "xsd", "id", "type", "wasDerivedFrom"}
     assert set(context) - reserved <= defined
+
+
+def test_constraints_query_examples_and_changes_come_from_the_ontology_files():
+    from rdflib.namespace import RDF, SH
+
+    from ucio.paths import ontology_dir
+    from ucio.vocab import changelog, constraints, load_shapes, query_examples, terms
+
+    shapes, by_class = load_shapes(), constraints()
+    names = {t.name for t in terms()}
+    assert set(by_class) <= names                                           # every shape targets a term that exists
+    declared = sum(1 for shape in shapes.subjects(RDF.type, SH.NodeShape) for _ in shapes.objects(shape, SH.targetClass)
+                   for _ in shapes.objects(shape, SH.property))
+    assert sum(len(v) for v in by_class.values()) == declared > 20           # none dropped, none invented
+    tenant = next(r for r in by_class["Assertion"] if r["path"] == "tenant")
+    assert (tenant["min_count"], tenant["max_count"], tenant["node_kind"]) == (1, 1, "IRI") and "exactly one tenant" in tenant["message"]
+    kind = next(r for r in by_class["Assertion"] if r["path"] == "evidenceKind")
+    assert kind["one_of"] == ["Declared", "Inferred", "Observed", "Predicted", "Simulated"]
+    confidence = next(r for r in by_class["Assertion"] if r["path"] == "confidence")
+    assert (confidence["min_inclusive"], confidence["max_inclusive"]) == (0, 1)
+    assert all(r["path"] in names for rows in by_class.values() for r in rows if r["path"] and ":" not in r["path"] and "/" not in r["path"])
+
+    queries = query_examples()
+    assert {q["file"] for q in queries} == {p.name for p in (ontology_dir() / "queries").glob("*.rq")} and len(queries) >= 10
+    for q in queries:
+        assert q["description"] and q["terms"] and set(q["terms"]) <= names, q["file"]   # a query never uses an undefined term
+
+    releases = changelog()
+    assert releases[0]["version"] == "0.1.0" and releases[0]["date"] == "2026-12-20"
+    assert any("u:requires" in e and "u:dependsOn" in e for e in releases[0]["entries"])

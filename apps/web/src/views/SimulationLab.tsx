@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import type { ProblemBody } from "../api/client";
 import { comparePlans, createExperiment, getExperiment, getScenario, listExperiments, replayExperiment } from "../api/endpoints";
 import { downloadJson } from "../lib/download";
-import type { BenchmarkResult, JobRow, PlanResult, Replay, RunResult, Scenario, Stat } from "../api/opsTypes";
+import type { BenchmarkResult, TimelinePoint, JobRow, PlanResult, Replay, RunResult, Scenario, Stat } from "../api/opsTypes";
 import { Async, Empty, Note } from "../components/Async";
-import { LineChart } from "../components/Charts";
+import { LineChart, niceMax } from "../components/Charts";
 import { DataTable, KeyValues } from "../components/DataTable";
 import { JobBanner, PlanTable, PlanVerdict, Reasons, ScenarioPicker, succeeded, Synthetic } from "../components/Ops";
 import { ProblemBanner } from "../components/ProblemBanner";
@@ -177,6 +177,56 @@ const METRIC_UNITS: Record<string, { label: string; f: (v: number) => string }> 
   time_outside_slo_s: { label: "Time outside objective", f: (v) => secs(v, 0) },
 };
 
+const TIMELINE_METRICS: { key: "p95_ms" | "confirmation_queue" | "ready_pods"; label: string; unit: string; step?: boolean }[] = [
+  { key: "p95_ms", label: "Accept-booking latency P95", unit: "ms" },
+  { key: "confirmation_queue", label: "Confirmation backlog", unit: "messages waiting" },
+  { key: "ready_pods", label: "Ready API pods", unit: "pods", step: true },
+];
+
+/** One panel per controller on the same axes: the line is the mean over seeds, the band the lowest and highest seed. */
+function ControllerTimelines({ r }: { r: BenchmarkResult }) {
+  const [metric, setMetric] = useState(0);
+  const m = TIMELINE_METRICS[metric];
+  const arms = Object.entries(r.timelines);
+  const spread = (p: TimelinePoint) => p[m.key];
+  const top = niceMax(Math.max(0, ...arms.flatMap(([, rows]) => rows.map((p) => spread(p)?.max ?? 0))) * 1.05);
+  const tf = (x: number) => `${Math.round(x / 60)} min`;
+  return (
+    <div data-testid="controller-timelines">
+      <h3>Controllers over time</h3>
+      <div className="filters">
+        <div>
+          <label htmlFor="timeline-metric">Measure</label>
+          <select id="timeline-metric" value={metric} onChange={(e) => setMetric(Number(e.target.value))}>
+            {TIMELINE_METRICS.map((t, i) => <option key={t.key} value={i}>{t.label}</option>)}
+          </select>
+        </div>
+      </div>
+      <p className="muted">Every panel uses the same time axis and the same vertical scale (0 to {top} {m.unit}). {r.timeline_note}</p>
+      <div className="subgrid">
+        {arms.map(([name, rows]) => {
+          const pts = rows.filter((p) => spread(p) !== null);
+          return (
+            <LineChart key={name + m.key} title={name} unit={m.unit} xLabel="time into the run" xFormat={tf} yMax={top} height={170}
+              series={[{ name: "mean over seeds", points: rows.map((p) => ({ x: p.t, y: spread(p)?.mean ?? null })), step: m.step }]}
+              band={r.seeds.length > 1 ? { name: `lowest to highest of ${r.seeds.length} seeds`, points: pts.map((p) => ({ x: p.t, low: spread(p)!.min, high: spread(p)!.max })) } : undefined}
+              caption={<Synthetic />} />
+          );
+        })}
+      </div>
+      <DataTable caption="Requests not served, by reason (mean per run)" rows={Object.entries(r.refusals)} rowKey={([k]) => k} empty="No arm."
+        columns={[
+          { header: "Controller", primary: true, cell: ([k]) => k },
+          ...Object.entries(Object.values(r.refusals)[0]?.reasons ?? {}).map(([key, reason]) => ({
+            header: reason.label,
+            cell: ([, v]: [string, BenchmarkResult["refusals"][string]]) => { const x = v.reasons[key]; return x.mean_per_run === 0 ? "0" : `${num(x.mean_per_run, 1)} (${x.share_of_arrivals === null ? "—" : pct(x.share_of_arrivals)})`; },
+          })),
+          { header: "Arrivals per run", cell: ([, v]) => num(v.arrivals_per_run, 0) },
+        ]} />
+    </div>
+  );
+}
+
 function BenchmarkView({ r }: { r: BenchmarkResult }) {
   const cur = r.price_table.currency;
   return (
@@ -195,6 +245,7 @@ function BenchmarkView({ r }: { r: BenchmarkResult }) {
           { header: `Modelled cost (${cur}, not billed)`, cell: (a) => range(a.modeled_cost, (v) => num(v, 3)) },
           { header: "Scale events", cell: (a) => range(a.scale_events, (v) => num(v, 1)) },
         ]} />
+      {r.timelines ? <ControllerTimelines r={r} /> : null}
       {Object.entries(r.paired_differences).map(([base, byController]) => (
         <div key={base}>
           <h3>Paired differences {base.replace("vs_", "versus ")} (controller minus baseline, same seeds)</h3>

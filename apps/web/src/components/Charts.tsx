@@ -15,7 +15,7 @@ export interface ChartSeries {
 }
 export interface ChartBand { name: string; points: { x: number; low: number; high: number }[]; colour?: 0 | 1 }
 
-function niceMax(v: number): number {
+export function niceMax(v: number): number {
   if (v <= 0) return 1;
   const pow = Math.pow(10, Math.floor(Math.log10(v)));
   for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (v <= m * pow) return m * pow;
@@ -37,7 +37,7 @@ function useWidth(): [React.RefObject<HTMLDivElement>, number] {
   return [ref, width];
 }
 
-export function LineChart({ title, unit, xLabel, xFormat, yFormat, series, band, refLines = [], vLine, height = 200, caption }: {
+export function LineChart({ title, unit, xLabel, xFormat, yFormat, series, band, refLines = [], vLine, height = 200, caption, yMax }: {
   title: string;
   /** Unit of the y-axis, always shown. */
   unit: string;
@@ -49,6 +49,8 @@ export function LineChart({ title, unit, xLabel, xFormat, yFormat, series, band,
   refLines?: { y: number; label: string }[];
   vLine?: { x: number; label: string };
   height?: number;
+  /** Fix the top of the y-axis, so several charts placed side by side share one scale. */
+  yMax?: number;
   /** Provenance line under the chart, e.g. "synthetic simulation". */
   caption?: ReactNode;
 }) {
@@ -59,8 +61,8 @@ export function LineChart({ title, unit, xLabel, xFormat, yFormat, series, band,
   const model = useMemo(() => {
     const xs = Array.from(new Set([...series.flatMap((s) => s.points.map((p) => p.x)), ...(band?.points.map((p) => p.x) ?? [])])).sort((a, b) => a - b);
     const ys = [...series.flatMap((s) => s.points.map((p) => p.y).filter((y): y is number => y !== null)), ...(band?.points.map((p) => p.high) ?? []), ...refLines.map((r) => r.y)];
-    return { xs, x0: xs[0] ?? 0, x1: xs[xs.length - 1] ?? 1, yMax: niceMax(Math.max(0, ...ys) * 1.05) };
-  }, [series, band, refLines]);
+    return { xs, x0: xs[0] ?? 0, x1: xs[xs.length - 1] ?? 1, yMax: yMax ?? niceMax(Math.max(0, ...ys) * 1.05) };
+  }, [series, band, refLines, yMax]);
 
   const m = { l: 46, r: 12, t: 10, b: 34 };
   const w = Math.max(width, 240);

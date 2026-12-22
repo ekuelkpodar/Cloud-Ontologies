@@ -159,6 +159,42 @@ def evidence_bundle(db: Database, tenant: str, assertion_ids: list[str], generat
             "assertions": items, "manifest": manifest, "bundle_digest": sha256(manifest)}
 
 
+# ---------------------------------------------------------------------------------- model validation status
+def model_validation(db: Database, tenant: str, now: str) -> dict:
+    """What is known about how well the models match anything: the twin's calibration statement and a rolling-origin
+    evaluation of the demand forecasters on this tenant's stored history. Nothing here compares with a real system."""
+    from ..twin import config as twin_config  # imported here: the twin modules import this one
+    from ..twin import experiments
+    from ..twin import forecast as fc
+    cal = twin_config.reference_config()["calibration"]
+    out: dict[str, Any] = {
+        "twin": {"model_version": twin_config.MODEL_VERSION, "calibration_status": cal["status"], "calibration_evidence": cal["evidence"],
+                 "valid_arrival_rate_rps": cal["valid_arrival_rate_rps"], "valid_api_pods": cal["valid_api_pods"],
+                 "validated_against_a_real_system": False},
+        "note": "Forecast scores are measured on stored history only. They say how well past demand was predicted, "
+                "not how a change would behave, and nothing has been compared with a real system."}
+    history = experiments.demand_history(db, tenant, {"as_of": now, "known_at": now}, 15.0)
+    if not history.get("available"):
+        out["forecast"] = {"available": False, "reason": "this tenant has no demand series to evaluate a forecaster on"}
+        return out
+    ev = fc.evaluate(history["values"], step_s=15.0)
+    horizons = []
+    for h in ev["horizons"]:
+        by_model = {m["model"]: m for m in h["models"]}
+        chosen, naive = by_model.get(h.get("selected")), by_model.get("last-value")
+        defined = bool(chosen and naive and chosen["test"]["defined"] and naive["test"]["defined"])
+        horizons.append({"horizon_s": h["horizon_s"], "selected_on_validation": h.get("selected"),
+                         "test_wape": chosen["test"]["wape"] if defined and chosen else None,
+                         "last_value_test_wape": naive["test"]["wape"] if defined and naive else None,
+                         "beats_last_value": (chosen["test"]["wape"] < naive["test"]["wape"]) if defined and chosen and naive else None,
+                         "interval_nominal": chosen["interval"]["nominal"] if chosen else None,
+                         "interval_test_coverage": chosen["interval"]["test_coverage"] if chosen else None,
+                         "test_points": chosen["test"]["n"] if chosen else 0})
+    out["forecast"] = {"available": True, "model_revision": ev["model_revision"], "points": ev["points"], "origin": history.get("origin"),
+                       "windows": ev["windows"], "horizons": horizons, "tree_model": ev["tree_model"]}
+    return out
+
+
 # ---------------------------------------------------------------------------------- desired versus observed
 # Desired field → the observed attribute it is compared with. Only fields the plan mapper keeps are listed.
 DESIRED_FIELDS = {"desired_replicas": "spec_replicas", "instance_class": "instance_class"}
@@ -373,6 +409,7 @@ def quality(db: Database, tenant: str, now: str, clock) -> dict:
                               "name": f["name"], "unit": f["unit"], "last_point_at": f["last_point_at"], "age_seconds": f["age_seconds"],
                               "stale": f["stale"]} for f in metrics.freshness(db, tenant, now)],
         "projection": Projector(db, clock).lag() | {"consistent": Projector(db, clock).verify()["consistent"]},
+        "model_validation": model_validation(db, tenant, now),
         "mapper_coverage": mapper_coverage(),
         "live_connectors": {"status": "none", "note": "No live connector exists in this release; all sources are recorded synthetic fixtures."},
         "counts": History(db).counts(tenant),

@@ -1,7 +1,7 @@
 # Reference workload of the freight-booking twin (brief §8.1). Every number is a SYNTHETIC
 # laboratory assumption, editable here; none is a measurement of a real system.
 # Values marked (graph) are replaced by facts from the tenant graph when a scenario is forked.
-model_version: twin-1.0.0
+model_version: twin-1.1.0
 calibration:
   status: uncalibrated-synthetic      # no real trace was used; results are exploratory
   evidence: "none (synthetic defaults)"

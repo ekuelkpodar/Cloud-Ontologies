@@ -85,6 +85,32 @@ def paired(values: list[float], baseline: list[float], seed: int = 0, resamples:
             "method": f"paired bootstrap, {resamples} resamples"}
 
 
+TIMELINE_METRICS = ("p95_ms", "confirmation_queue", "ready_pods", "arrival_rps")
+REFUSAL_REASONS = {"rejected": "refused at admission (queue full)", "timed_out": "timed out waiting", "failed": "failed while being served"}
+
+
+def _timeline(per_seed: list[list[dict]]) -> list[dict]:
+    """One row per reporting interval every seed reached: mean, lowest and highest seed for each metric."""
+    out = []
+    for rows in zip(*per_seed, strict=False):                      # a stopped run is shorter: only shared intervals are kept
+        point: dict[str, Any] = {"t": rows[0]["t"], "seeds": len(rows)}
+        for key in TIMELINE_METRICS:
+            seen = [r[key] for r in rows if r[key] is not None]
+            point[key] = {"mean": round(statistics.fmean(seen), 3), "min": round(min(seen), 3), "max": round(max(seen), 3)} if seen else None
+        out.append(point)
+    return out
+
+
+def _refusals(per_seed: list[list[dict]]) -> dict:
+    """Requests not served, by reason, as a mean count per run and as a share of arrivals."""
+    arrivals = statistics.fmean(sum(r["arrivals"] for r in rows) for rows in per_seed) if per_seed else 0.0
+    out: dict[str, Any] = {"arrivals_per_run": arrivals, "reasons": {}}
+    for key, label in REFUSAL_REASONS.items():
+        mean = statistics.fmean(sum(r[key] for r in rows) for rows in per_seed) if per_seed else 0.0
+        out["reasons"][key] = {"label": label, "mean_per_run": mean, "share_of_arrivals": (mean / arrivals) if arrivals else None}
+    return out
+
+
 def benchmark(config: dict, *, history: list[float] | None, seeds: list[int], interventions=(), should_stop=None, progress=None) -> dict:
     """Same workload, initial state, observation delay, bounds, startup delay and seeds for every controller."""
     if not seeds or len(seeds) > MAX_SEEDS:
@@ -96,6 +122,7 @@ def benchmark(config: dict, *, history: list[float] | None, seeds: list[int], in
             ("fixed-peak", cfg.apply_overrides(config, {"api.ready_pods": peak}), "fixed", {}),
             ("reactive", config, "reactive", {}), ("forecast", config, "forecast", {}), ("mpc", config, "mpc", {})]
     runs: dict[str, list[dict]] = {}
+    series_by_arm: dict[str, list[list[dict]]] = {}
     descriptions = {}
     done, total = 0, len(arms) * len(seeds)
     for name, arm_config, kind, options in arms:
@@ -109,6 +136,7 @@ def benchmark(config: dict, *, history: list[float] | None, seeds: list[int], in
             runs[name].append({"seed": seed, **summarize(result), "conservation_holds": result["conservation"]["holds"],
                                **({"prediction_residuals": result["controller"]["prediction_residuals"]}
                                   if "prediction_residuals" in result["controller"] else {})})
+            series_by_arm.setdefault(name, []).append(result["series"])
             done += 1
             if progress:
                 progress(done, total)
@@ -132,6 +160,10 @@ def benchmark(config: dict, *, history: list[float] | None, seeds: list[int], in
     cheapest = min(feasible, key=lambda e: e["capacity_seconds"]["mean"]) if feasible else None
     return {"kind": "benchmark", "seeds": seeds, "controllers": descriptions, "summary": table, "runs": runs,
             "paired_differences": comparisons,
+            "timelines": {name: _timeline(per_seed) for name, per_seed in series_by_arm.items()},
+            "timeline_note": "Per reporting interval: mean over the matched seeds, with the lowest and highest seed as the band. "
+                             "The band is the spread of these seeds, not a confidence interval.",
+            "refusals": {name: _refusals(per_seed) for name, per_seed in series_by_arm.items()},
             "baselines": {"fixed": "replicas held at the scenario's current value (no action)",
                           "fixed-peak": f"replicas held at {peak}, the largest count the bounds and connection budget allow: the strongest no-scaling baseline"},
             "finding": (f"'{cheapest['controller']}' is the cheapest arm that met both objectives in every seed"
@@ -320,4 +352,10 @@ def replay(manifest: dict, history: list[float] | None) -> dict:
         result = plans.compare(config, history=history, seeds=request["seeds"], interventions=manifest["interventions"],
                                weights=request.get("weights"), candidates=request.get("candidates"))
     digest = service.sha256(result)
-    return {"result": result, "result_digest": digest, "matches": digest == manifest["result_digest"]}
+    written_by = manifest.get("model_version")
+    out = {"result": result, "result_digest": digest, "matches": digest == manifest["result_digest"],
+           "model_version": cfg.MODEL_VERSION, "manifest_model_version": written_by, "same_model_version": written_by == cfg.MODEL_VERSION}
+    if not out["same_model_version"]:
+        out["note"] = (f"The manifest was written by model {written_by}; this is {cfg.MODEL_VERSION}. A different result is expected "
+                       "and says nothing about tampering.")
+    return out

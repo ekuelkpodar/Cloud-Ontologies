@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ProblemBody } from "../api/client";
 import { getModules, searchTerms, validatePayload } from "../api/endpoints";
-import type { Term, ValidationReport } from "../api/types";
+import type { Term, TermConstraint, ValidationReport } from "../api/types";
 import { Async, Empty, Note } from "../components/Async";
 import { StatusBadge } from "../components/Badges";
 import { DataTable, KeyValues, Pagination } from "../components/DataTable";
@@ -16,6 +16,16 @@ const SAMPLE = `@prefix u: <https://example.org/ucio/core/> .
 
 ex:vm a u:VirtualMachine .
 `;
+
+/** One SHACL property constraint in words: how many values, of what kind, within which limits. */
+function rule(c: TermConstraint): string {
+  const count = c.min_count !== null && c.max_count !== null ? (c.min_count === c.max_count ? `exactly ${c.min_count}` : `${c.min_count} to ${c.max_count}`)
+    : c.min_count !== null ? `at least ${c.min_count}` : c.max_count !== null ? `at most ${c.max_count}` : "any number";
+  const kind = c.one_of ? `one of ${c.one_of.join(", ")}` : c.datatype ?? c.class ?? c.node_kind ?? "";
+  const range = c.min_inclusive !== null || c.max_inclusive !== null ? `within [${c.min_inclusive ?? "−∞"}, ${c.max_inclusive ?? "∞"}]` : "";
+  const order = c.less_than ? `before ${c.less_than}` : "";
+  return [count, kind, range, order].filter(Boolean).join("; ");
+}
 
 function TermDetail({ term, onPick }: { term: Term; onPick: (name: string) => void }) {
   const registry = Object.entries(term.registry);
@@ -74,6 +84,29 @@ function TermDetail({ term, onPick }: { term: Term; onPick: (name: string) => vo
       <section>
         <h4>Examples</h4>
         {term.examples.length === 0 ? <Empty>No example is recorded.</Empty> : term.examples.map((e) => <pre key={e}>{e}</pre>)}
+      </section>
+      <section data-testid="term-constraints">
+        <h4>Constraints</h4>
+        {term.constraints.length === 0 ? (
+          <Empty>{term.constrained_on.length ? `No shape targets this term directly. It is constrained where it is used on: ${term.constrained_on.join(", ")}.` : "No validation shape targets this term directly."}</Empty>
+        ) : (
+          <DataTable caption="Validation constraints" hideCaption rows={term.constraints} rowKey={(c, i) => `${c.shape}-${c.path}-${i}`} empty=""
+            columns={[
+              { header: "Property", cell: (c) => (c.path ? <button type="button" className="linklike" onClick={() => onPick(c.path as string)}>{c.path}</button> : "—"), primary: true },
+              { header: "Rule", cell: (c) => rule(c) },
+              { header: "Message", cell: (c) => c.message ?? "—" },
+              { header: "Suggested repair", cell: (c) => c.suggested_repair ?? "—" },
+            ]} />
+        )}
+      </section>
+      <section data-testid="term-queries">
+        <h4>Query examples</h4>
+        {term.query_examples.length === 0 ? <Empty>No packaged query uses this term.</Empty> : term.query_examples.map((q) => (
+          <details key={q.file}>
+            <summary><code>{q.file}</code> — {q.description}</summary>
+            <pre>{q.text}</pre>
+          </details>
+        ))}
       </section>
       <section>
         <h4>Provider mappings</h4>
@@ -246,6 +279,23 @@ export function OntologyView() {
                 ]} />
             </>
           )}
+        </Async>
+      </div>
+
+      <div className="panel" data-testid="ontology-changes">
+        <h2>Version changes</h2>
+        <Async state={modules} label="version changes">
+          {(m) => (m.changes.length === 0 ? <Empty>No release is recorded.</Empty> : (
+            <>
+              {m.changes.map((r) => (
+                <section key={r.version}>
+                  <h3>{r.version}{r.date ? ` · ${r.date}` : ""}</h3>
+                  <ul>{r.entries.map((e) => <li key={e}>{e}</li>)}</ul>
+                </section>
+              ))}
+              <p className="muted">{m.constraint_note}</p>
+            </>
+          ))}
         </Async>
       </div>
 

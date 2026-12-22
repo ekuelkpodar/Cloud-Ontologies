@@ -308,7 +308,7 @@ HTTP 201
 
 ```json
 {
- "scenario_id": "sc_yxcyveadmd4ywrdqrdbbtfqv",
+ "scenario_id": "sc_wchhz3jeabeg7dcsnwj343qp",
  "name": "eight pods",
  "snapshot": {
   "snapshot_id": "s_wphpswe3xgcwr5a4ro72d2vo",
@@ -326,12 +326,12 @@ HTTP 201
  "effective_overrides": {
   "api.ready_pods": {
    "value": 8,
-   "set_in": "sc_yxcyveadmd4ywrdqrdbbtfqv"
+   "set_in": "sc_wchhz3jeabeg7dcsnwj343qp"
   }
  },
  "interventions": [],
  "config": {
-  "model_version": "twin-1.0.0",
+  "model_version": "twin-1.1.0",
   "calibration": {
    "status": "uncalibrated-synthetic",
    "evidence": "none (synthetic defaults)",
@@ -377,8 +377,8 @@ HTTP 201
   "service_time_distribution": "gamma",
   "…": "7 more keys"
  },
- "config_digest": "sha256:ef718330eed6d8786799dfa604dddf829186bad5abcfa5dd5fdfd9c9db5c1b46",
- "model_version": "twin-1.0.0",
+ "config_digest": "sha256:c939c468f221a39290f418233f0f0a55edcf53729b7f3a25b0bbd5c6dc6ebc0b",
+ "model_version": "twin-1.1.0",
  "graph_inputs": {
   "api.ready_pods": {
    "value": 4,
@@ -457,7 +457,7 @@ HTTP 201
 ## Why were 10 replicas rejected?
 
 ```
-curl -s -H 'Authorization: Bearer demo-freight-analyst' 'http://127.0.0.1:8000/v1/explanations/replica-rejection?scenario_id=sc_yxcyveadmd4ywrdqrdbbtfqv&replicas=10'
+curl -s -H 'Authorization: Bearer demo-freight-analyst' 'http://127.0.0.1:8000/v1/explanations/replica-rejection?scenario_id=sc_wchhz3jeabeg7dcsnwj343qp&replicas=10'
 ```
 
 HTTP 200
@@ -631,7 +631,7 @@ GET /v1/resources/<id of another tenant>   → HTTP 404
  "status": 404,
  "detail": "resource not found",
  "instance": "/v1/resources/r_3w5fh2yxgtqva53q6nnl5sjnhqg6n4f4",
- "request_id": "f493317e15c4498a90abf9510d767e31"
+ "request_id": "30e0371bb2bf430ab8a0948333a74841"
 }
 ```
 
@@ -643,7 +643,7 @@ GET /v1/resources   (no token)   → HTTP 401
  "status": 401,
  "detail": "missing bearer credential",
  "instance": "/v1/resources",
- "request_id": "9eff19a45e4e4c70b696dc25058c0b0c"
+ "request_id": "b08f36eb0537418d8fef6e488cae28df"
 }
 ```
 

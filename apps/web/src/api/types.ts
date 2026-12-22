@@ -15,12 +15,21 @@ export interface Term {
   iri: string; name: string; kind: "class" | "relation" | "property" | "individual"; label: string; definition: string;
   domain_number: string | null; parents: string[]; deprecated: boolean; successor: string | null; examples: string[];
   registry: Record<string, string>; provider_mappings: ProviderMapping[];
+  constraints: TermConstraint[]; constrained_on: string[]; query_examples: { file: string; description: string; text: string }[];
 }
 export interface OntologyModule {
   number: string; iri: string; version_iri: string; title: string; depth: string; competency_question: string;
   classes: string[]; relations: string[];
 }
-export interface Modules { version: string; modules: OntologyModule[]; deprecations: { term: string; successor: string | null }[] }
+export interface TermConstraint {
+  shape: string; path: string | null; min_count: number | null; max_count: number | null; datatype: string | null; class: string | null;
+  node_kind: string | null; one_of: string[] | null; min_inclusive: number | null; max_inclusive: number | null; less_than: string | null;
+  message: string | null; suggested_repair: string | null;
+}
+export interface Modules {
+  version: string; modules: OntologyModule[]; deprecations: { term: string; successor: string | null }[];
+  changes: { version: string; date: string | null; entries: string[] }[]; constraint_note: string;
+}
 
 export interface Violation {
   focus_node: string | null; path: string | null; severity: string; message: string; shape: string; constraint: string;
@@ -112,6 +121,16 @@ export interface Freshness {
   age_seconds: number | null; stale: boolean;
 }
 export interface MapperCoverage { pack: string; version: string; provider: string; native_kind: string; family: string; canonical_class: string; status: string }
+export interface ModelValidation {
+  twin: { model_version: string; calibration_status: string; calibration_evidence: string; valid_arrival_rate_rps: number[]; valid_api_pods: number[]; validated_against_a_real_system: boolean };
+  note: string;
+  forecast: { available: false; reason: string } | {
+    available: true; model_revision: string; points: number; origin: string | null;
+    horizons: { horizon_s: number; selected_on_validation: string | null; test_wape: number | null; last_value_test_wape: number | null;
+      beats_last_value: boolean | null; interval_nominal: number | null; interval_test_coverage: number | null; test_points: number }[];
+    tree_model: { model: string; trained: boolean; status: string; reason: string };
+  };
+}
 export interface Quality {
   as_of: string; sources: SourceScan[]; source_summary: Record<string, number>;
   unmapped_kinds: { source: string; native_kind: string; seen: number; last_seen_at: string }[];
@@ -121,6 +140,7 @@ export interface Quality {
   metric_freshness: Freshness[];
   projection: { projection: string; checkpoint: number; head: number; pending: number; oldest_pending_created_at: string | null; consistent: boolean };
   mapper_coverage: MapperCoverage[]; live_connectors: { status: string; note: string };
+  model_validation: ModelValidation;
   counts: Record<string, number>; events_by_source: { source: string; events: number; first_at: string; last_at: string }[];
 }
 

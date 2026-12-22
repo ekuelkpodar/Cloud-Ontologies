@@ -18,7 +18,10 @@ from ucio import __version__ as UCIO_VERSION
 from ucio.jsonld import RemoteContextRefused
 from ucio.temporal import FixedClock, TimestampError, norm_ts
 from ucio.validation import parse_text, validate_two_phase
+from ucio.vocab import changelog as vocab_changelog
+from ucio.vocab import constraints as vocab_constraints
 from ucio.vocab import deprecations, modules, search_terms
+from ucio.vocab import query_examples as vocab_queries
 
 from ..connectors.registry import coverage as mapper_coverage
 from ..graph.view import GraphView
@@ -177,13 +180,23 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         coverage_by_class: dict[str, list[dict]] = {}
         for row in mapper_coverage():
             coverage_by_class.setdefault(row["canonical_class"], []).append({"provider": row["provider"], "native_kind": row["native_kind"], "status": row["status"]})
-        items = [t.as_dict() | {"provider_mappings": coverage_by_class.get(t.name, [])} for t in found[offset:offset + limit]]
+        shapes, queries = vocab_constraints(), vocab_queries()
+        constrained_on: dict[str, list[str]] = {}
+        for cls, rows in shapes.items():
+            for row in rows:
+                constrained_on.setdefault(str(row["path"]), []).append(cls)
+        items = [t.as_dict() | {"provider_mappings": coverage_by_class.get(t.name, []),
+                                # rules a record of this class must satisfy, and for a property the classes that constrain it
+                                "constraints": shapes.get(t.name, []), "constrained_on": sorted(set(constrained_on.get(t.name, []))),
+                                "query_examples": [{k: q[k] for k in ("file", "description", "text")} for q in queries if t.name in q["terms"]]}
+                 for t in found[offset:offset + limit]]
         return {"total": len(found), "limit": limit, "offset": offset, "items": items,
                 "next_offset": offset + limit if offset + limit < len(found) else None}
 
     @v1.get("/ontology/modules", tags=["ontology"])
     def ontology_modules(who: Who):
-        return {"version": UCIO_VERSION, "modules": modules(), "deprecations": deprecations()}
+        return {"version": UCIO_VERSION, "modules": modules(), "deprecations": deprecations(), "changes": vocab_changelog(),
+                "constraint_note": "Constraints are read from ontology/shapes; a class also inherits what its parents declare when data is validated."}
 
     @v1.get("/ontology/mappings", tags=["ontology"])
     def ontology_mappings(who: Who):

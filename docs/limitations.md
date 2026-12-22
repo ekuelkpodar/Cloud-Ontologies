@@ -61,7 +61,7 @@ Still open, with the brief's line number. Each was reported by the audit; those 
 
 | Brief | Requirement | State |
 |---|---|---|
-| L409 | Simulation lab: download the run manifest; compare the four controllers in charts with shared axes and uncertainty bands | manifest download **done 2026-12-22**; comparison is still a table, charts exist for a single run only |
+| L409 | Four-controller comparison charts with shared axes and uncertainty bands | **done 2026-12-22**: one panel per controller on the same time axis and vertical scale (P95, confirmation backlog, ready pods), with the lowest and highest seed as a band and a table of requests not served by reason. The band is the spread of the seeds, not a confidence interval; cost is in the table, not charted over time |
 | L450 | Operational documents: backup and restore, tenant offboarding, retention, policy outage, failed ingestion, telemetry delays, model drift, incident response | **written 2026-12-22** (`docs/runbooks/`); backup and offboarding are new tested commands; retention and drift monitoring are documented as not implemented |
 | L186 | Record resolution decisions for conflicting statements | **done 2026-12-22**: `POST /v1/conflicts/{id}/decisions` (prefer, both-valid, reopen), append-only, with a form on the Quality page for operators |
 | L440 | Benchmark report: historical reads, hardware, cold versus warm, memory, P50 and P95 | **done 2026-12-22** for SQLite in memory at two sizes (`experiments/benchmarks/report.md`); PostgreSQL, concurrency and the HTTP layer are not measured |
@@ -74,16 +74,26 @@ Still open, with the brief's line number. Each was reported by the audit; those 
 | L242 | Reconcile Terraform drift against observed state | **done 2026-12-22**: `GET /v1/drift` and the Quality page compare replica count and instance class (the only desired fields the plan mapper keeps) and separate drift from a planned change; nothing is repaired |
 | L406 | Dependency map: shortest supporting path | **done 2026-12-22**: `GET /v1/graph/path` and a path finder on the map; shortest by number of statements, not by strength |
 | L408 | Twin studio: edit workload and redundancy; show unsaved changes | replicas, cache and pool limits only |
-| L404 | Ontology browser: constraints, query examples, version changes | definitions, parents, examples and provider mappings only |
+| L404 | Ontology browser: constraints, query examples, version changes | **done 2026-12-22**: each term shows the SHACL constraints that target it (read from the shapes file), the packaged queries that use it and the release history; inherited constraints are not expanded per subclass |
 | L65 | JSON Schema contract files and a statement of which representation owns each field | **done 2026-12-22**: `packages/contracts/schemas/`, `openapi.json`, `docs/contracts.md`; web client types remain hand-written and responses have no declared schema |
 | L396 | Event contract: payload reference and documented delivery guarantees | **done 2026-12-22**: `docs/contracts.md`; no subscription interface for outside consumers exists |
 | L212 | Separate mapping packs for identity, monitoring, keys, DNS, analytics and AI services | absent |
 | L304 | Controller comparison reports prediction residuals | **done 2026-12-22**: bias, mean, P95 and worst absolute error per seed for the forecast and receding-horizon arms (`experiments/benchmarks/report.md`) |
 | L446 | Property tests for policy bounds and for no cross-tenant results | **done 2026-12-22**: `tests/integration/test_policy_properties.py` (generated inputs); the Rego copy is compared by examples only |
 | L238 | Retain the original precision of source timestamps | every timestamp is stored at microsecond precision |
-| L411 | Quality page: model validation status | on the simulation page only |
+| L411 | Model validation status on the Quality page | **done 2026-12-22**: the quality report states the twin's calibration status (uncalibrated, synthetic, never compared with a real system) and the forecasters' scores on an untouched test window against the last-value baseline. Scores are on synthetic history only |
 
 Weaker points the audit noted: "source completeness" in governance now also requires that every source behind the
 evidence finished its last scan (fixed 2026-12-22); questions 7–13 now have tests of their answer content
 (`tests/integration/test_question_answers.py`). Still open: responses carry no declared schema in the OpenAPI
 document; keyboard navigation is tested for Escape only.
+
+## Simulation model 1.1.0 (2026-12-22)
+
+Until `twin-1.0.0` the simulator drew arrivals and service times from one random stream. Once two controllers made
+different scaling decisions, the same seed no longer produced the same arrivals, so "matched seeds" were matched only
+up to the first decision. `twin-1.1.0` gives arrivals their own stream; `tests/integration/test_benchmark.py` checks
+that demand is identical for a seed under every controller. Consequences: results for a given seed differ from 1.0.0,
+the benchmark report was regenerated (the finding did not change), and a manifest written by 1.0.0 does not replay to
+its stored digest — replay now says which model version wrote the manifest instead of reporting a bare mismatch.
+Service times, retries and cache hits still share one stream, so two controllers do not see identical service draws.

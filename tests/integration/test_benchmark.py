@@ -177,6 +177,11 @@ def test_experiment_jobs_store_a_replayable_manifest(world):
         runner.submit(A, "analyst", scenario_id=sc["scenario_id"], kind="run", request={"controller": "mpc", "seed": 11}, idempotency_key="k1")
     replayed = experiments.replay(json.loads(json.dumps(job["manifest"])), history["values"])
     assert replayed["matches"] and replayed["result_digest"] == job["manifest"]["result_digest"]
+    assert replayed["same_model_version"] and "note" not in replayed
+    # a manifest written by another model version is not reported as a silent mismatch: the reason is stated
+    older = json.loads(json.dumps(job["manifest"])) | {"model_version": "twin-1.0.0"}
+    aged = experiments.replay(older, history["values"])
+    assert aged["same_model_version"] is False and "twin-1.0.0" in aged["note"] and aged["manifest_model_version"] == "twin-1.0.0"
     assert {t: db.scalar(f"SELECT COUNT(*) FROM {t}") for t in ("events", "assertions")} == before
     with pytest.raises(C.ConfigError):
         runner.submit(A, "analyst", scenario_id=sc["scenario_id"], kind="run", request={"controller": "fixed", "shell": "id"})
@@ -241,3 +246,50 @@ def test_forecasting_controllers_report_prediction_residuals(world, bench):
     # the benchmark keeps the residuals of every seed for the forecasting arms only
     assert all(r["prediction_residuals"]["samples"] > 10 for r in bench["runs"]["forecast"] + bench["runs"]["mpc"])
     assert not any("prediction_residuals" in r for r in bench["runs"]["fixed"] + bench["runs"]["reactive"])
+
+
+def test_benchmark_timelines_share_a_time_axis_and_bands_enclose_the_mean(world, bench):
+    _, _, sc, hist = world
+    lines = bench["timelines"]
+    assert set(lines) == {"fixed", "fixed-peak", "reactive", "forecast", "mpc"}
+    axis = [p["t"] for p in lines["fixed"]]
+    assert len(axis) > 20 and all([p["t"] for p in rows] == axis for rows in lines.values())       # shared x-axis
+    for rows in lines.values():
+        for p in rows:
+            assert p["seeds"] == len(bench["seeds"])
+            for key in experiments.TIMELINE_METRICS:
+                if p[key] is not None:
+                    assert p[key]["min"] - 1e-9 <= p[key]["mean"] <= p[key]["max"] + 1e-9
+    # every seed sees the same demand, whichever controller acts
+    assert [p["arrival_rps"] for p in lines["fixed"]] == [p["arrival_rps"] for p in lines["mpc"]]
+    # the timeline is the per-seed series, not something recomputed: seed 2 of the reactive arm lies inside the band
+    one = experiments.run_once(sc["config"], controller="reactive", seed=2, history=hist["values"], interventions=sc["interventions"])
+    for p, row in zip(lines["reactive"], one["series"], strict=True):
+        assert p["ready_pods"]["min"] <= row["ready_pods"] <= p["ready_pods"]["max"]
+    # the fixed arm never scales; the peak arm holds more pods throughout
+    assert all(p["ready_pods"]["min"] == p["ready_pods"]["max"] for p in lines["fixed"])
+    assert all(a["ready_pods"]["mean"] <= b["ready_pods"]["mean"] for a, b in zip(lines["fixed"], lines["fixed-peak"], strict=True))
+
+
+def test_benchmark_refusals_by_reason_agree_with_the_failed_fraction(bench):
+    for arm in bench["summary"]:
+        ref = bench["refusals"][arm["controller"]]
+        assert set(ref["reasons"]) == {"rejected", "timed_out", "failed"} and ref["arrivals_per_run"] > 0
+        assert all(r["mean_per_run"] >= 0 and 0 <= r["share_of_arrivals"] <= 1 for r in ref["reasons"].values())
+        if arm["failed_request_fraction"]["max"] == 0:
+            assert sum(r["mean_per_run"] for r in ref["reasons"].values()) == 0
+    worst = max(bench["summary"], key=lambda a: a["failed_request_fraction"]["mean"])
+    if worst["failed_request_fraction"]["mean"] > 0:
+        assert sum(r["mean_per_run"] for r in bench["refusals"][worst["controller"]]["reasons"].values()) > 0
+
+
+def test_demand_is_identical_for_a_seed_whatever_the_controller_does(world):
+    """Common random numbers: scaling changes service order, and must not change who arrives when."""
+    _, _, sc, hist = world
+    arrivals = {}
+    for kind in ("fixed", "reactive", "mpc"):
+        out = experiments.run_once(sc["config"], controller=kind, seed=4, history=hist["values"], interventions=sc["interventions"])
+        arrivals[kind] = [row["arrivals"] for row in out["series"]]
+    assert arrivals["fixed"] == arrivals["reactive"] == arrivals["mpc"]
+    other = experiments.run_once(sc["config"], controller="fixed", seed=5, history=hist["values"], interventions=sc["interventions"])
+    assert [row["arrivals"] for row in other["series"]] != arrivals["fixed"]             # a different seed is a different draw

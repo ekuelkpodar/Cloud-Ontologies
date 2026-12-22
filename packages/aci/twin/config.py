@@ -12,7 +12,9 @@ import yaml
 
 from ucio.paths import fixtures_dir
 
-MODEL_VERSION = "twin-1.0.0"
+# 1.1.0: arrivals are drawn from their own random stream, so runs with the same seed face identical demand whatever the
+# controller does. Results for a given seed differ from 1.0.0; manifests written by 1.0.0 do not replay to the same digest.
+MODEL_VERSION = "twin-1.1.0"
 ALLOWED_OVERRIDES = {
     "api.ready_pods": (int, 0, 50), "api.concurrency_per_pod": (int, 1, 16), "api.cpu_ms": (float, 1, 5000),
     "api.pool_size_per_pod": (int, 1, 64), "api.readiness_delay_s": (float, 0, 600), "api.request_timeout_s": (float, 0.05, 120),

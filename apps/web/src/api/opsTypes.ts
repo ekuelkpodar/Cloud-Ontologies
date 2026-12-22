@@ -84,7 +84,11 @@ export interface BenchmarkResult {
   summary: BenchmarkArm[]; paired_differences: Record<string, Record<string, Record<string, Paired>>>; baselines: Record<string, string>;
   finding: string; cheapest_feasible: string | null; controllers: Record<string, Json>; notes: string[]; seeds: number[];
   price_table: { currency: string; version: string; api_pod_hour: number };
+  timelines: Record<string, TimelinePoint[]>; timeline_note: string;
+  refusals: Record<string, { arrivals_per_run: number; reasons: Record<string, { label: string; mean_per_run: number; share_of_arrivals: number | null }> }>;
 }
+export interface Spread { mean: number; min: number; max: number }
+export interface TimelinePoint { t: number; seeds: number; p95_ms: Spread | null; confirmation_queue: Spread | null; ready_pods: Spread | null; arrival_rps: Spread | null }
 export interface Reason { gate: string; detail: string; arithmetic?: string[] }
 export interface CandidateMetrics {
   capacity_seconds: number; modeled_cost: number; nominal_p95_ms: number | null; worst_p95_ms: number | null;
