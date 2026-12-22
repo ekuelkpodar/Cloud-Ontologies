@@ -24,7 +24,7 @@ from .config import MODEL_VERSION, ConfigError, connection_budget, digest
 
 ARRIVAL, STAGE1_END, DB_END, WORKER_END, POD_READY, CONTROL, BUCKET, INTERVENE = range(8)
 INTERVENTIONS = {"cache_down", "cache_up", "queue_down", "queue_up", "database_down", "database_up", "database_slowdown",
-                 "set_replicas", "set_hit_rate"}
+                 "set_replicas", "set_hit_rate", "database_failover", "database_member_down", "database_member_up"}
 
 
 class Stopped(RuntimeError):
@@ -91,6 +91,28 @@ def simulate(config: dict, *, seed: int = 0, controller=None, interventions: lis
     conf_q: deque = deque()              # enqueue times
     workers_busy = 0
     hit_rate, cache_up, queue_up, db_up, db_slow = cache["hit_rate"], True, True, True, 1.0
+    # Database availability has three independent causes: an operator-style outage (database_down), a failover in
+    # progress, and too few members for the write quorum. The service is up only when none of them holds.
+    db_members = int(db.get("members", 1))
+    db_quorum = int(db.get("quorum", 1))
+    db_standby = bool(db.get("standby", 0))
+    db_failover_s = float(db.get("failover_time_s", 30.0))
+    db_forced_down, db_failing_over, db_members_up = False, False, db_members
+    failovers: list[dict] = []
+    state_seconds = {"available": 0.0, "degraded": 0.0, "unavailable": 0.0}
+    state_since = 0.0
+
+    def dependency_state() -> str:
+        if not db_up:
+            return "unavailable"                      # the database is a hard dependency of accepting a booking
+        if not cache_up or not queue_up or db_slow > 1.0 or db_members_up < db_members:
+            return "degraded"                         # a soft dependency is missing, or redundancy is reduced
+        return "available"
+
+    def account_state(now: float):
+        nonlocal state_since
+        state_seconds[dependency_state()] += max(0.0, min(now, duration) - state_since)
+        state_since = min(now, duration)
 
     c = dict(arrivals=0, retries=0, completed=0, rejected=0, timed_out=0, failed_dependency=0, published=0, unpublished=0,
              confirmation_rejected=0, confirmed=0, budget_clamps=0, scale_events=0, events=0)
@@ -304,7 +326,23 @@ def simulate(config: dict, *, seed: int = 0, controller=None, interventions: lis
             bucket = dict(arrivals=0, completed=0, rejected=0, timed_out=0, failed=0, lat=[])
         elif kind == INTERVENE:
             what = payload["kind"]
-            if what == "cache_down":
+            account_state(t)                          # close the interval spent in the state that held until now
+            if what == "database_failover":
+                event = {"at_s": t, "standby": db_standby, "restored_at_s": None, "failed_requests_before": c["failed_dependency"]}
+                failovers.append(event)
+                db_failing_over = True
+                if db_standby:
+                    wait = float(payload["value"]) if payload.get("value") is not None else db_failover_s
+                    push(t + max(0.0, wait), INTERVENE, {"kind": "_failover_complete", "event": len(failovers) - 1})
+            elif what == "_failover_complete":
+                db_failing_over = False
+                failovers[payload["event"]]["restored_at_s"] = t
+                failovers[payload["event"]]["failed_requests_during"] = c["failed_dependency"] - failovers[payload["event"]].pop("failed_requests_before")
+            elif what == "database_member_down":
+                db_members_up = max(0, db_members_up - 1)
+            elif what == "database_member_up":
+                db_members_up = min(db_members, db_members_up + 1)
+            elif what == "cache_down":
                 cache_up = False
             elif what == "cache_up":
                 cache_up = True
@@ -313,16 +351,29 @@ def simulate(config: dict, *, seed: int = 0, controller=None, interventions: lis
             elif what == "queue_up":
                 queue_up = True
             elif what == "database_down":
-                db_up = False
+                db_forced_down = True
             elif what == "database_up":
-                db_up = True
+                db_forced_down = False
+                if db_failing_over:                   # an explicit restore also ends a failover that had no standby to complete it
+                    db_failing_over = False
+                    for event in failovers:
+                        if event["restored_at_s"] is None:
+                            event["restored_at_s"] = t
+                            event["failed_requests_during"] = c["failed_dependency"] - event.pop("failed_requests_before")
             elif what == "database_slowdown":
                 db_slow = float(payload.get("factor", 1.0))
             elif what == "set_hit_rate":
                 hit_rate = min(1.0, max(0.0, float(payload["value"])))
             elif what == "set_replicas":
                 set_desired(t, int(payload["value"]), "intervention")
+            db_up = not db_forced_down and not db_failing_over and db_members_up >= db_quorum
     account_capacity(duration)
+    account_state(duration)
+    for event in failovers:
+        if event["restored_at_s"] is None:
+            event["failed_requests_during"] = c["failed_dependency"] - event.pop("failed_requests_before")
+        event["outage_s"] = (duration if event["restored_at_s"] is None else event["restored_at_s"]) - event["at_s"]
+        event["restored_within_run"] = event["restored_at_s"] is not None
 
     attempts = c["arrivals"] + c["retries"]
     pending_retries = sum(1 for e in heap if e[2] == ARRIVAL and e[3] > 0)
@@ -383,11 +434,26 @@ def simulate(config: dict, *, seed: int = 0, controller=None, interventions: lis
             "confirmation_slo_met": max_conf_age <= slo_age and c["unpublished"] == 0 and c["confirmation_rejected"] == 0,
         },
         "scale_log": scale_log, "series": series,
+        "dependencies": {
+            "state_seconds": state_seconds,
+            "unknown_seconds": 0.0,
+            "definitions": {"available": "every dependency up and no redundancy lost",
+                            "degraded": "the cache or the confirmation queue is down, the database is slowed, or a database member is "
+                                        "down while the write quorum still holds",
+                            "unavailable": "the database, a hard dependency, cannot serve: forced down, failing over, or below its write quorum",
+                            "unknown": "not produced by the simulator, which sets every component's state itself; unknown arises in the "
+                                       "graph when a source cannot say"},
+            "database": {"members": db_members, "write_quorum": db_quorum, "members_up_at_end": db_members_up, "standby": db_standby,
+                         "failover_time_s": db_failover_s},
+            "failovers": failovers,
+        },
         "outside_calibrated_range": out_of_range,
         "data_label": "synthetic simulation output (not a measurement)",
         "limitations": [
             "All parameters are synthetic laboratory assumptions (calibration status: " + cal["status"] + ").",
             "Workers do not contend for database query slots in this model.",
             "A short synthetic run says nothing about annual availability; none is reported.",
+            "Failover is a fixed outage of the configured length; replication lag, lost writes and split-brain are not modelled.",
+            "A quorum is counted from member-down and member-up events; members do not differ in load or latency.",
         ],
     }

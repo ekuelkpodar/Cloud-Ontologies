@@ -179,3 +179,55 @@ def test_property_fluid_model_conserves_mass(rate, pods, seconds):
     assert out["backlog"] >= 0 and out["confirmation_backlog"] >= 0
     assert out["arrived"] == pytest.approx(out["served"] + out["backlog"] + out["rejected"], abs=1e-6)
     assert out["served"] == pytest.approx(out["confirmed"] + out["confirmation_backlog"], abs=1e-6)
+
+
+def _short(overrides=None):
+    return C.apply_overrides(C.reference_config(), {"workload.duration_s": 300.0, "workload.warmup_s": 0.0, **(overrides or {})})
+
+
+def test_failover_is_a_bounded_outage_with_a_standby_and_an_open_one_without():
+    calm = simulate(_short(), seed=1)
+    assert calm["dependencies"]["state_seconds"] == {"available": 300.0, "degraded": 0.0, "unavailable": 0.0}
+    assert calm["dependencies"]["failovers"] == [] and calm["counters"]["failed_dependency"] == 0
+
+    with_standby = simulate(_short(), seed=1, interventions=[{"kind": "database_failover", "at_s": 100}])
+    event = with_standby["dependencies"]["failovers"][0]
+    assert (event["at_s"], event["restored_at_s"], event["outage_s"], event["restored_within_run"]) == (100.0, 130.0, 30.0, True)
+    assert with_standby["dependencies"]["state_seconds"]["unavailable"] == 30.0
+    assert event["failed_requests_during"] == with_standby["counters"]["failed_dependency"] > 0
+    assert with_standby["conservation"]["holds"] and not with_standby["metrics"]["accept_slo_met"]
+
+    quicker = simulate(_short(), seed=1, interventions=[{"kind": "database_failover", "at_s": 100, "value": 5}])
+    assert quicker["dependencies"]["failovers"][0]["outage_s"] == 5.0
+    assert quicker["counters"]["failed_dependency"] < with_standby["counters"]["failed_dependency"]
+
+    alone = simulate(_short({"database.standby": 0}), seed=1, interventions=[{"kind": "database_failover", "at_s": 100}])
+    event = alone["dependencies"]["failovers"][0]
+    assert event["restored_at_s"] is None and event["restored_within_run"] is False and event["outage_s"] == 200.0
+    assert alone["dependencies"]["state_seconds"]["unavailable"] == 200.0 and alone["conservation"]["holds"]
+    assert sum(alone["dependencies"]["state_seconds"].values()) == 300.0
+    assert any("split-brain" in text for text in alone["limitations"]) and alone["dependencies"]["unknown_seconds"] == 0.0
+    # an explicit restore ends an outage that no standby could end
+    repaired = simulate(_short({"database.standby": 0}), seed=1,
+                        interventions=[{"kind": "database_failover", "at_s": 100}, {"kind": "database_up", "at_s": 160}])
+    assert repaired["dependencies"]["failovers"][0]["restored_at_s"] == 160.0
+    assert repaired["dependencies"]["state_seconds"]["unavailable"] == 60.0
+
+
+def test_write_quorum_degrades_first_and_fails_only_below_the_quorum():
+    three = _short({"database.members": 3, "database.quorum": 2})
+    one_down = simulate(three, seed=1, interventions=[{"kind": "database_member_down", "at_s": 100}])
+    assert one_down["dependencies"]["state_seconds"] == {"available": 100.0, "degraded": 200.0, "unavailable": 0.0}
+    assert one_down["counters"]["failed_dependency"] == 0                       # the quorum still holds: no request fails
+    two_down = simulate(three, seed=1, interventions=[{"kind": "database_member_down", "at_s": 100}, {"kind": "database_member_down", "at_s": 120},
+                                                      {"kind": "database_member_up", "at_s": 160}])
+    assert two_down["dependencies"]["state_seconds"] == {"available": 100.0, "degraded": 160.0, "unavailable": 40.0}
+    assert two_down["counters"]["failed_dependency"] > 0 and two_down["conservation"]["holds"]
+    assert two_down["dependencies"]["database"]["members_up_at_end"] == 2
+    # a single-member database has no redundancy to lose: one member down is an outage
+    single = simulate(_short(), seed=1, interventions=[{"kind": "database_member_down", "at_s": 100}])
+    assert single["dependencies"]["state_seconds"]["unavailable"] == 200.0
+    with pytest.raises(C.ConfigError):
+        C.apply_overrides(C.reference_config(), {"database.members": 2, "database.quorum": 3})
+    with pytest.raises(C.ConfigError):
+        simulate(_short(), seed=1, interventions=[{"kind": "_failover_complete", "at_s": 1, "event": 0}])    # the internal step cannot be injected

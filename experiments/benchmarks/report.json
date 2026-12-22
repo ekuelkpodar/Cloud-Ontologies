@@ -13754,33 +13754,33 @@
    "system": "Linux"
   },
   "note": "wall-clock on the machine that ran the benchmark; indicative only",
-  "process_peak_rss_mb": 67.5,
+  "process_peak_rss_mb": 67.4,
   "repeats": 20,
   "sizes": [
    {
     "assertions": 477,
-    "build_view_cold_s": 0.0111,
-    "build_view_s": 0.0111,
+    "build_view_cold_s": 0.0188,
+    "build_view_s": 0.0188,
     "build_view_warm": {
-     "max_s": 0.00906,
-     "p50_s": 0.00256,
-     "p95_s": 0.00532,
+     "max_s": 0.00714,
+     "p50_s": 0.00275,
+     "p95_s": 0.00449,
      "samples": 20
     },
     "events": 317,
     "historical_valid_at": "2026-01-01T08:01:00.000000Z",
     "historical_view": {
-     "max_s": 0.00749,
-     "p50_s": 0.0016,
-     "p95_s": 0.00409,
+     "max_s": 0.00278,
+     "p50_s": 0.00169,
+     "p95_s": 0.00252,
      "samples": 20
     },
     "historical_view_nodes": 64,
-    "ingest_and_project_s": 0.188,
+    "ingest_and_project_s": 0.254,
     "neighborhood_depth2": {
-     "max_s": 0.00018,
+     "max_s": 0.00017,
      "p50_s": 4e-05,
-     "p95_s": 9e-05,
+     "p95_s": 0.00012,
      "samples": 20
     },
     "neighborhood_depth2_s": 4e-05,
@@ -13794,32 +13794,32 @@
    },
    {
     "assertions": 1269,
-    "build_view_cold_s": 0.0787,
-    "build_view_s": 0.0787,
+    "build_view_cold_s": 0.046,
+    "build_view_s": 0.046,
     "build_view_warm": {
-     "max_s": 0.02355,
-     "p50_s": 0.01662,
-     "p95_s": 0.02341,
+     "max_s": 0.0127,
+     "p50_s": 0.00829,
+     "p95_s": 0.01167,
      "samples": 20
     },
     "events": 629,
     "historical_valid_at": "2026-01-01T08:05:00.000000Z",
     "historical_view": {
-     "max_s": 0.01594,
-     "p50_s": 0.0097,
-     "p95_s": 0.01438,
+     "max_s": 0.02189,
+     "p50_s": 0.01609,
+     "p95_s": 0.02104,
      "samples": 20
     },
     "historical_view_nodes": 300,
-    "ingest_and_project_s": 0.771,
+    "ingest_and_project_s": 0.505,
     "neighborhood_depth2": {
-     "max_s": 0.00019,
+     "max_s": 0.00022,
      "p50_s": 7e-05,
-     "p95_s": 0.0001,
+     "p95_s": 0.00015,
      "samples": 20
     },
     "neighborhood_depth2_s": 7e-05,
-    "projection_rebuild_s": 0.018,
+    "projection_rebuild_s": 0.025,
     "projection_rows": 1259,
     "size": "demo fixtures + 12 synthetic cluster copies",
     "tenant": "perf-lab",
@@ -14596,10 +14596,14 @@
    "database": {
     "concurrent_queries": 10,
     "connection_limit": 80,
+    "failover_time_s": 30,
+    "members": 1,
+    "quorum": 1,
     "reserved_connections": 8,
+    "standby": 1,
     "write_ms": 42
    },
-   "model_version": "twin-1.1.0",
+   "model_version": "twin-1.2.0",
    "price_table": {
     "api_pod_hour": 0.048,
     "currency": "USD",
@@ -14641,9 +14645,9 @@
     "warmup_s": 60
    }
   },
-  "config_digest": "sha256:0686835a3302e592cf0a1ffcf6b1a8ee684fbd9f714c39ec89a18e28a923e111",
-  "model_version": "twin-1.1.0",
-  "scenario_id": "sc_vsy6oiaudniav3lae6atczjs",
+  "config_digest": "sha256:7d21dd935a40c09fcf3a164097ab05e4bed52037edab841a96f4599507125358",
+  "model_version": "twin-1.2.0",
+  "scenario_id": "sc_vupxkhmobnnlnywinb26wnn2",
   "snapshot": {
    "as_of": "2026-01-01T10:40:00.000000Z",
    "created_at": "2026-01-01T10:40:00.000000Z",

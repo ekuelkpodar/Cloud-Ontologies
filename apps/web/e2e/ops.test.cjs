@@ -123,6 +123,11 @@ async function walkthrough(viewport, shots) {
     await page.getByRole("button", { name: "Start run" }).click();
     const run = page.getByTestId("run-result");
     await run.waitFor({ timeout: 60000 });
+    // dependency states are reported separately; a run without a fault is available throughout and never "unknown"
+    const states = page.getByTestId("dependency-states");
+    await states.getByText(/Available/).first().waitFor();
+    assert.match(await states.innerText(), /Unavailable\s*0 s/);
+    assert.match(await states.innerText(), /not produced by the simulator/);
     assert.match(await run.innerText(), /Accept-booking objective met\s*yes \(P95 ≤ 200 ms\)/);
     assert.match(await run.innerText(), /synthetic simulation output \(not a measurement\)/);
     assert.equal(await page.getByTestId("run-charts").locator("svg[role=img]").count(), 4, "four time-series charts");

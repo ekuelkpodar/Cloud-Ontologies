@@ -308,7 +308,7 @@ HTTP 201
 
 ```json
 {
- "scenario_id": "sc_wchhz3jeabeg7dcsnwj343qp",
+ "scenario_id": "sc_mqsjz52fj5rj6adec4jqapgw",
  "name": "eight pods",
  "snapshot": {
   "snapshot_id": "s_wphpswe3xgcwr5a4ro72d2vo",
@@ -326,12 +326,12 @@ HTTP 201
  "effective_overrides": {
   "api.ready_pods": {
    "value": 8,
-   "set_in": "sc_wchhz3jeabeg7dcsnwj343qp"
+   "set_in": "sc_mqsjz52fj5rj6adec4jqapgw"
   }
  },
  "interventions": [],
  "config": {
-  "model_version": "twin-1.1.0",
+  "model_version": "twin-1.2.0",
   "calibration": {
    "status": "uncalibrated-synthetic",
    "evidence": "none (synthetic defaults)",
@@ -364,7 +364,11 @@ HTTP 201
    "connection_limit": 80,
    "reserved_connections": 8,
    "write_ms": 42,
-   "concurrent_queries": 10
+   "concurrent_queries": 10,
+   "members": 1,
+   "quorum": 1,
+   "standby": 1,
+   "failover_time_s": 30
   },
   "workers": {
    "count": 2,
@@ -377,8 +381,8 @@ HTTP 201
   "service_time_distribution": "gamma",
   "…": "7 more keys"
  },
- "config_digest": "sha256:c939c468f221a39290f418233f0f0a55edcf53729b7f3a25b0bbd5c6dc6ebc0b",
- "model_version": "twin-1.1.0",
+ "config_digest": "sha256:fcd6161735c56523519442d37d6049a3dc3cd4107ec218424e1da4454aca5a0a",
+ "model_version": "twin-1.2.0",
  "graph_inputs": {
   "api.ready_pods": {
    "value": 4,
@@ -457,7 +461,7 @@ HTTP 201
 ## Why were 10 replicas rejected?
 
 ```
-curl -s -H 'Authorization: Bearer demo-freight-analyst' 'http://127.0.0.1:8000/v1/explanations/replica-rejection?scenario_id=sc_wchhz3jeabeg7dcsnwj343qp&replicas=10'
+curl -s -H 'Authorization: Bearer demo-freight-analyst' 'http://127.0.0.1:8000/v1/explanations/replica-rejection?scenario_id=sc_mqsjz52fj5rj6adec4jqapgw&replicas=10'
 ```
 
 HTTP 200
@@ -631,7 +635,7 @@ GET /v1/resources/<id of another tenant>   → HTTP 404
  "status": 404,
  "detail": "resource not found",
  "instance": "/v1/resources/r_3w5fh2yxgtqva53q6nnl5sjnhqg6n4f4",
- "request_id": "e9cd3ecbc39341d5a48e69ff35d20734"
+ "request_id": "4c7c9b7154764af59dbad5712e59ac70"
 }
 ```
 
@@ -643,7 +647,7 @@ GET /v1/resources   (no token)   → HTTP 401
  "status": 401,
  "detail": "missing bearer credential",
  "instance": "/v1/resources",
- "request_id": "d21c9958d7b240bbac452064e6e503e7"
+ "request_id": "776a8eaafd0d4f9ca313830cc6f964dc"
 }
 ```
 

@@ -63,6 +63,21 @@ function RunResultView({ result, sc, experimentId }: { result: RunResult; sc: Sc
         ["Scale events", String(s.scale_events)],
         ["Run length", `${result.duration_s} s, first ${result.warmup_s} s is warm-up; measured window ${result.metrics.measured_window_s} s`],
       ]} />
+      {result.dependencies ? (
+        <div data-testid="dependency-states">
+          <h3>Dependency states during the run</h3>
+          <KeyValues rows={[
+            ...(["available", "degraded", "unavailable"] as const).map((k) => [`${k[0].toUpperCase()}${k.slice(1)}`, `${secs(result.dependencies!.state_seconds[k], 0)} — ${result.dependencies!.definitions[k]}`] as [string, string]),
+            ["Unknown", `${secs(result.dependencies.unknown_seconds, 0)} — ${result.dependencies.definitions.unknown}`],
+            ["Database", `${result.dependencies.database.members} member(s), write quorum ${result.dependencies.database.write_quorum}, ${result.dependencies.database.members_up_at_end} up at the end; standby ${result.dependencies.database.standby ? "available" : "none"}`],
+          ]} />
+          {result.dependencies.failovers.map((f, i) => (
+            <Note key={i} kind="warn">
+              Failover at {secs(f.at_s, 0)}: {f.restored_within_run ? `service restored after ${secs(f.outage_s, 0)}` : `not restored within the run (${f.standby ? "standby still taking over" : "no standby"}); down for the remaining ${secs(f.outage_s, 0)}`}; {num(f.failed_requests_during, 0)} request(s) failed meanwhile. The outage length is a configured assumption, not a measurement.
+            </Note>
+          ))}
+        </div>
+      ) : null}
       {result.outside_calibrated_range.length ? <Note kind="warn">Outside the stated validity range of the model: {result.outside_calibrated_range.map((x) => text(x)).join("; ")}</Note> : null}
 
       <h3>Time series</h3>

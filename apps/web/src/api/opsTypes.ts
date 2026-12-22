@@ -73,6 +73,11 @@ export interface RunResult {
   summary: RunSummary; series?: SeriesPoint[]; scale_log: Json[]; controller: Json; limitations: string[]; outside_calibrated_range: unknown[];
   data_label: string; seed: number; duration_s: number; warmup_s: number; bucket_s: number; config_digest: string;
   metrics: { modeled_cost: { amount: number; currency: string; kind: string; price_table_version: string }; measured_window_s: number };
+  dependencies?: {
+    state_seconds: { available: number; degraded: number; unavailable: number }; unknown_seconds: number; definitions: Record<string, string>;
+    database: { members: number; write_quorum: number; members_up_at_end: number; standby: boolean; failover_time_s: number };
+    failovers: { at_s: number; standby: boolean; restored_at_s: number | null; outage_s: number; restored_within_run: boolean; failed_requests_during: number }[];
+  };
 }
 export interface Stat { mean: number; min: number; max: number; n: number }
 export interface BenchmarkArm {

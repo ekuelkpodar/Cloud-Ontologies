@@ -14,13 +14,16 @@ from ucio.paths import fixtures_dir
 
 # 1.1.0: arrivals are drawn from their own random stream, so runs with the same seed face identical demand whatever the
 # controller does. Results for a given seed differ from 1.0.0; manifests written by 1.0.0 do not replay to the same digest.
-MODEL_VERSION = "twin-1.1.0"
+# 1.2.0: database failover, write quorum and dependency-state accounting. Existing scenarios behave as before, but the
+# configuration gained keys and results gained a section, so digests differ from 1.1.0.
+MODEL_VERSION = "twin-1.2.0"
 ALLOWED_OVERRIDES = {
     "api.ready_pods": (int, 0, 50), "api.concurrency_per_pod": (int, 1, 16), "api.cpu_ms": (float, 1, 5000),
     "api.pool_size_per_pod": (int, 1, 64), "api.readiness_delay_s": (float, 0, 600), "api.request_timeout_s": (float, 0.05, 120),
     "api.queue_limit": (int, 0, 10_000_000), "cache.hit_rate": (float, 0, 1), "cache.hit_ms": (float, 0, 1000),
     "cache.miss_read_ms": (float, 0, 5000), "database.write_ms": (float, 0.1, 5000), "database.concurrent_queries": (int, 1, 512),
     "database.connection_limit": (int, 1, 100000), "database.reserved_connections": (int, 0, 100000),
+    "database.members": (int, 1, 9), "database.quorum": (int, 1, 9), "database.standby": (int, 0, 1), "database.failover_time_s": (float, 0, 3600),
     "workers.count": (int, 0, 64), "workers.rate_per_worker_rps": (float, 0.1, 10000), "workers.pool_size_per_pod": (int, 0, 64),
     "confirmation_queue.limit": (int, 0, 100_000_000), "retries.max_retries": (int, 0, 5), "retries.probability": (float, 0, 1),
     "retries.backoff_s": (float, 0.01, 60), "workload.duration_s": (float, 1, 7200), "workload.warmup_s": (float, 0, 3600),
@@ -84,6 +87,8 @@ def apply_overrides(config: dict, overrides: dict) -> dict:
             raise ConfigError(f"{key} must be a number in [{low}, {high}]")
         section, name = key.split(".")
         out[section][name] = kind(value)
+    if out["database"].get("quorum", 1) > out["database"].get("members", 1):
+        raise ConfigError("database.quorum cannot exceed database.members")
     return out
 
 

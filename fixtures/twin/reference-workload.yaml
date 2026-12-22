@@ -1,7 +1,7 @@
 # Reference workload of the freight-booking twin (brief §8.1). Every number is a SYNTHETIC
 # laboratory assumption, editable here; none is a measurement of a real system.
 # Values marked (graph) are replaced by facts from the tenant graph when a scenario is forked.
-model_version: twin-1.1.0
+model_version: twin-1.2.0
 calibration:
   status: uncalibrated-synthetic      # no real trace was used; results are exploratory
   evidence: "none (synthetic defaults)"
@@ -28,6 +28,10 @@ database:
   reserved_connections: 8             # (graph) admin and replication
   write_ms: 42                        # mean booking write
   concurrent_queries: 10               # queries the database serves at once before requests wait
+  members: 1                          # database members that take part in a write quorum (synthetic assumption)
+  quorum: 1                           # members that must be up for writes to be served
+  standby: 1                          # 1 = a standby can take over after a failover; 0 = none (synthetic assumption)
+  failover_time_s: 30                 # outage while a standby takes over (synthetic assumption, not a measured value)
 workers:
   count: 2                            # (graph)
   rate_per_worker_rps: 75        # 2 workers → 150 confirmations/s, above the 140 requests/s burst
