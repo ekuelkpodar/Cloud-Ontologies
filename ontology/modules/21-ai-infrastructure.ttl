@@ -33,3 +33,8 @@ u:servesModel a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "serves m
     u:domainNumber "21" ; rdfs:isDefinedBy <https://example.org/ucio/module/ai-infrastructure> ; u:expectedSource u:InferenceEndpoint ; u:expectedTarget u:ModelVersion ;
     u:projectionName "SERVES_MODEL" ; u:inferenceBehavior "None." ;
     skos:definition "Endpoint to the model version it serves." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:servesModel u:evidenceRule "Deployed endpoint configuration naming the model version." ;
+    u:temporalScope "While that version is deployed on the endpoint." ;
+    skos:example "ex:endpoint-ranker u:servesModel ex:model-ranker-v3 ." .

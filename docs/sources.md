@@ -57,6 +57,25 @@ Alignments are references with a stated status, not imports. Checked on 2026-12-
 | OpenTelemetry `service.name`, `server.address`, peer service | https://opentelemetry.io/docs/specs/semconv/registry/attributes/ (`service`, `server`, `peer`), version 1.46.0 | `peer.service` and `service.peer.name` are marked deprecated in favour of `server.service.name`; the mapper now accepts all three |
 | TOSCA `ServiceTemplate`, STIX `Vulnerability` | — | not checked: no RDF vocabulary is published; the STIX namespace IRI answered 404 (the STIX row asserts no mapping) |
 
+### Licences of the aligned vocabularies (read on each page, 2026-12-22)
+
+Nothing from these vocabularies is copied into this repository: the alignment file names their terms by IRI and the
+FOCUS mapping uses seven column identifiers. The terms below are what each publisher's own page states.
+
+| Vocabulary | Terms as stated on the page | Page |
+|---|---|---|
+| W3C PROV-O (Recommendation 2013-04-30) | "W3C liability, trademark and document use rules apply"; no specific licence is named on the page | https://www.w3.org/TR/prov-o/ |
+| W3C / OGC SOSA/SSN (Recommendation 2017-10-19) | copyright OGC and W3C; "W3C liability, trademark and document use rules apply" | https://www.w3.org/TR/vocab-ssn/ |
+| W3C DCAT 3 (Recommendation 2024-08-22) | "permissive document license rules apply", linking to the W3C Software and Document Notice and License (the linked licence text itself was not read) | https://www.w3.org/TR/vocab-dcat-3/ |
+| FinOps FOCUS 1.5 | Creative Commons Attribution 4.0 International, as summarised from the page; not checked word for word | https://focus.finops.org/focus-specification/ |
+| CoCoOn 1.0 (release 2019-02-04) | "Attribution 4.0 International (CC BY 4.0)" | https://w3id.org/cocoon/v1.0 |
+| OASIS TOSCA 2.0 (OASIS Standard, 2025-07-22) | copyright OASIS Open; "RF on Limited Terms" mode of the OASIS IPR Policy; the full notices appendix was not read | https://docs.oasis-open.org/tosca/TOSCA/v2.0/TOSCA-v2.0.html |
+| OpenTelemetry semantic conventions | Apache License, Version 2.0 (repository `LICENSE` file) | https://github.com/open-telemetry/semantic-conventions/blob/main/LICENSE |
+| OASIS STIX 2.1 | copyright OASIS Open; "Non-Assertion Mode" of the OASIS IPR Policy; no mapping to it is asserted here | https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html |
+
+SKOS, OWL, RDFS and Dublin Core Terms are used as namespaces only; their licences were not looked up. This repository
+declares Apache-2.0 in `pyproject.toml` and the README but carries no `LICENSE` file: adding one is the owner's decision.
+
 ## Sibling repositories (read-only, pinned commits)
 
 See `docs/integrations/inspection-2026-12-20.md` for commit ids and `path:line` citations.

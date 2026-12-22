@@ -42,3 +42,8 @@ u:inScope a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "in scope" ;
     u:domainNumber "27" ; rdfs:isDefinedBy <https://example.org/ucio/module/organization> ; u:expectedSource u:Resource ; u:expectedTarget u:Resource ;
     u:projectionName "IN_SCOPE" ; u:inferenceBehavior "None." ;
     skos:definition "Resource to the provider scope (account, subscription, project, compartment) that contains it." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:inScope u:evidenceRule "Provider inventory: the account, subscription, project or compartment in the resource's identity." ;
+    u:temporalScope "The resource's lifetime in that scope." ;
+    skos:example "ex:vm-1 u:inScope ex:account-1 ." .

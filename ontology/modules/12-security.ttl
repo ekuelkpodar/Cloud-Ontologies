@@ -43,3 +43,11 @@ u:supportedByEvidence a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "
     u:domainNumber "12" ; rdfs:isDefinedBy <https://example.org/ucio/module/security> ; u:expectedSource u:Assessment ; u:expectedTarget u:Evidence ;
     u:projectionName "SUPPORTED_BY_EVIDENCE" ; u:inferenceBehavior "None." ;
     skos:definition "Assessment to evidence that supports it." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:assesses u:evidenceRule "An assessment record that names the control, its assessor and the evidence it used." ;
+    u:temporalScope "The assessment's stated period; a new assessment supersedes, it does not overwrite." ;
+    skos:example "ex:assessment-1 u:assesses ex:control-backup ." .
+u:supportedByEvidence u:evidenceRule "A reference to stored evidence by identifier; the evidence must be retrievable." ;
+    u:temporalScope "The assessment's period." ;
+    skos:example "ex:assessment-1 u:supportedByEvidence ex:evidence-1 ." .

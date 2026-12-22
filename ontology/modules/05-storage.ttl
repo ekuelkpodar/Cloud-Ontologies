@@ -42,3 +42,8 @@ u:snapshotOf a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "snapshot 
     u:domainNumber "05" ; rdfs:isDefinedBy <https://example.org/ucio/module/storage> ; u:expectedSource u:Snapshot ; u:expectedTarget u:Resource ;
     u:projectionName "SNAPSHOT_OF" ; u:inferenceBehavior "None." ;
     skos:definition "Snapshot to the resource it was taken from." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:snapshotOf u:evidenceRule "Provider snapshot or backup record naming its source." ;
+    u:temporalScope "Permanent: a snapshot's source does not change." ;
+    skos:example "ex:snapshot-9 u:snapshotOf ex:orders-db ." .

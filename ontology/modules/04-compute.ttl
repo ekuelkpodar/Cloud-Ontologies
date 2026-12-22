@@ -33,3 +33,8 @@ u:hasInstanceType a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "has 
     u:domainNumber "04" ; rdfs:isDefinedBy <https://example.org/ucio/module/compute> ; u:expectedSource u:VirtualMachine ; u:expectedTarget u:InstanceType ;
     u:projectionName "HAS_INSTANCE_TYPE" ; u:inferenceBehavior "None." ;
     skos:definition "Deployed VM to its machine shape." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:hasInstanceType u:evidenceRule "Provider inventory field for the machine shape." ;
+    u:temporalScope "While the instance keeps that shape; a resize ends it." ;
+    skos:example "ex:vm-1 u:hasInstanceType ex:shape-general-4 ." .

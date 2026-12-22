@@ -33,3 +33,8 @@ u:classifiedAs a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "classif
     u:domainNumber "13" ; rdfs:isDefinedBy <https://example.org/ucio/module/data-governance> ; u:expectedSource u:Dataset ; u:expectedTarget u:Classification ;
     u:projectionName "CLASSIFIED_AS" ; u:inferenceBehavior "None." ;
     skos:definition "Dataset to its classification." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:classifiedAs u:evidenceRule "A reviewed data-governance record; a tag or name alone is not sufficient." ;
+    u:temporalScope "From the review until it is superseded." ;
+    skos:example "ex:dataset-orders u:classifiedAs ex:class-confidential ." .

@@ -574,17 +574,21 @@
    "definition": "Assessment to the control it judges.",
    "deprecated": false,
    "domain_number": "12",
-   "examples": [],
+   "examples": [
+    "ex:assessment-1 u:assesses ex:control-backup ."
+   ],
    "iri": "https://example.org/ucio/core/assesses",
    "kind": "relation",
    "label": "assesses",
    "name": "assesses",
    "parents": [],
    "registry": {
+    "evidence_rule": "An assessment record that names the control, its assessor and the evidence it used.",
     "expected_source": "Assessment",
     "expected_target": "Control",
     "inference_behavior": "None.",
-    "projection_name": "ASSESSES"
+    "projection_name": "ASSESSES",
+    "temporal_scope": "The assessment's stated period; a new assessment supersedes, it does not overwrite."
    },
    "successor": null
   },
@@ -592,7 +596,9 @@
    "definition": "Allocated cost to a resource, workload or cost center.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:allocation-jan u:attributedTo ex:booking ."
+   ],
    "iri": "https://example.org/ucio/core/attributedTo",
    "kind": "relation",
    "label": "attributed to",
@@ -612,7 +618,9 @@
    "definition": "Policy decision or approval to the specific plan digest and step it authorizes.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:approval-7 u:authorizes ex:plan-7 ."
+   ],
    "iri": "https://example.org/ucio/core/authorizes",
    "kind": "relation",
    "label": "authorizes",
@@ -632,17 +640,21 @@
    "definition": "Artifact to the repository revision it was built from.",
    "deprecated": false,
    "domain_number": "20",
-   "examples": [],
+   "examples": [
+    "ex:image-42 u:builtFrom ex:repo-booking ."
+   ],
    "iri": "https://example.org/ucio/core/builtFrom",
    "kind": "relation",
    "label": "built from",
    "name": "builtFrom",
    "parents": [],
    "registry": {
+    "evidence_rule": "Build provenance recorded by the delivery system (repository and revision); never inferred from names or tags.",
     "expected_source": "Artifact",
     "expected_target": "Repository",
     "inference_behavior": "None.",
-    "projection_name": "BUILT_FROM"
+    "projection_name": "BUILT_FROM",
+    "temporal_scope": "Permanent: an artifact's origin does not change."
    },
    "successor": null
   },
@@ -672,7 +684,9 @@
    "definition": "An inferred, unreviewed possible dependency (strength unknown) derived from observed calls.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:booking u:candidateDependsOn ex:analytics ."
+   ],
    "iri": "https://example.org/ucio/core/candidateDependsOn",
    "kind": "relation",
    "label": "candidate depends on",
@@ -692,17 +706,21 @@
    "definition": "Dataset to its classification.",
    "deprecated": false,
    "domain_number": "13",
-   "examples": [],
+   "examples": [
+    "ex:dataset-orders u:classifiedAs ex:class-confidential ."
+   ],
    "iri": "https://example.org/ucio/core/classifiedAs",
    "kind": "relation",
    "label": "classified as",
    "name": "classifiedAs",
    "parents": [],
    "registry": {
+    "evidence_rule": "A reviewed data-governance record; a tag or name alone is not sufficient.",
     "expected_source": "Dataset",
     "expected_target": "Classification",
     "inference_behavior": "None.",
-    "projection_name": "CLASSIFIED_AS"
+    "projection_name": "CLASSIFIED_AS",
+    "temporal_scope": "From the review until it is superseded."
    },
    "successor": null
   },
@@ -710,17 +728,21 @@
    "definition": "Reviewed statement that two provider products serve a comparable function. Never owl:sameAs; incompatible assumptions are recorded with u:incompatibleAssumption.",
    "deprecated": false,
    "domain_number": "01",
-   "examples": [],
+   "examples": [
+    "ex:product-a u:comparableTo ex:product-b ."
+   ],
    "iri": "https://example.org/ucio/core/comparableTo",
    "kind": "relation",
    "label": "comparable to",
    "name": "comparableTo",
    "parents": [],
    "registry": {
+    "evidence_rule": "A human-reviewed comparison citing each provider's documentation, with the incompatible assumptions stated.",
     "expected_source": "ProviderProduct",
     "expected_target": "ProviderProduct",
     "inference_behavior": "None.",
-    "projection_name": "COMPARABLE_TO"
+    "projection_name": "COMPARABLE_TO",
+    "temporal_scope": "Valid for the reviewed product versions; re-review when either product changes."
    },
    "successor": null
   },
@@ -794,7 +816,9 @@
    "definition": "Assertion or output to its source evidence.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:assertion-9 u:derivedFrom ex:observation-3 ."
+   ],
    "iri": "https://example.org/ucio/core/derivedFrom",
    "kind": "relation",
    "label": "derived from",
@@ -814,17 +838,21 @@
    "definition": "Service or failure mode to the runbook that documents the response.",
    "deprecated": false,
    "domain_number": "25",
-   "examples": [],
+   "examples": [
+    "ex:booking u:documentedBy ex:runbook-db-failover ."
+   ],
    "iri": "https://example.org/ucio/core/documentedBy",
    "kind": "relation",
    "label": "documented by",
    "name": "documentedBy",
    "parents": [],
    "registry": {
+    "evidence_rule": "Declared in the service catalog; the runbook must exist at the referenced location.",
     "expected_source": "Entity",
     "expected_target": "Runbook",
     "inference_behavior": "None.",
-    "projection_name": "DOCUMENTED_BY"
+    "projection_name": "DOCUMENTED_BY",
+    "temporal_scope": "From declaration until withdrawn."
    },
    "successor": null
   },
@@ -832,17 +860,21 @@
    "definition": "Consumer to the finite pool it reserves capacity from.",
    "deprecated": false,
    "domain_number": "26",
-   "examples": [],
+   "examples": [
+    "ex:booking-pods u:drawsFrom ex:pool-gpu-east ."
+   ],
    "iri": "https://example.org/ucio/core/drawsFrom",
    "kind": "relation",
    "label": "draws from",
    "name": "drawsFrom",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider reservation or quota records, or declared capacity planning; not inferred from usage.",
     "expected_source": "Entity",
     "expected_target": "CapacityPool",
     "inference_behavior": "None.",
-    "projection_name": "DRAWS_FROM"
+    "projection_name": "DRAWS_FROM",
+    "temporal_scope": "The reservation or quota period."
    },
    "successor": null
   },
@@ -850,17 +882,21 @@
    "definition": "Reading to the boundary under which it was estimated.",
    "deprecated": false,
    "domain_number": "28",
-   "examples": [],
+   "examples": [
+    "ex:reading-1 u:estimatedWithin ex:boundary-rack-12 ."
+   ],
    "iri": "https://example.org/ucio/core/estimatedWithin",
    "kind": "relation",
    "label": "estimated within",
    "name": "estimatedWithin",
    "parents": [],
    "registry": {
+    "evidence_rule": "Stated by the source of the reading together with the estimation method.",
     "expected_source": "EnergyReading",
     "expected_target": "EstimateBoundary",
     "inference_behavior": "None.",
-    "projection_name": "ESTIMATED_WITHIN"
+    "projection_name": "ESTIMATED_WITHIN",
+    "temporal_scope": "The reading's interval."
    },
    "successor": null
   },
@@ -868,17 +904,21 @@
    "definition": "Service to an endpoint it serves.",
    "deprecated": false,
    "domain_number": "19",
-   "examples": [],
+   "examples": [
+    "ex:booking u:exposes ex:endpoint-bookings-v1 ."
+   ],
    "iri": "https://example.org/ucio/core/exposes",
    "kind": "relation",
    "label": "exposes",
    "name": "exposes",
    "parents": [],
    "registry": {
+    "evidence_rule": "Service catalog or deployed configuration (listener, route or port); not observed traffic.",
     "expected_source": "Microservice",
     "expected_target": "Endpoint",
     "inference_behavior": "None.",
-    "projection_name": "EXPOSES"
+    "projection_name": "EXPOSES",
+    "temporal_scope": "While the configuration is in effect."
    },
    "successor": null
   },
@@ -908,7 +948,9 @@
    "definition": "Resource to a policy or requirement that applies to it.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:orders-db u:governedBy ex:policy-encryption-at-rest ."
+   ],
    "iri": "https://example.org/ucio/core/governedBy",
    "kind": "relation",
    "label": "governed by",
@@ -928,17 +970,21 @@
    "definition": "Binding to the principal it grants. A grant is not effective access and never implies a dependency.",
    "deprecated": false,
    "domain_number": "11",
-   "examples": [],
+   "examples": [
+    "ex:binding-17 u:grantedTo ex:principal-ci ."
+   ],
    "iri": "https://example.org/ucio/core/grantedTo",
    "kind": "relation",
    "label": "granted to",
    "name": "grantedTo",
    "parents": [],
    "registry": {
+    "evidence_rule": "The provider's binding or role-assignment record. A grant is not proof of effective access.",
     "expected_source": "Binding",
     "expected_target": "Principal",
     "inference_behavior": "None.",
-    "projection_name": "GRANTED_TO"
+    "projection_name": "GRANTED_TO",
+    "temporal_scope": "From the binding's creation to its deletion."
    },
    "successor": null
   },
@@ -946,17 +992,21 @@
    "definition": "Deployed VM to its machine shape.",
    "deprecated": false,
    "domain_number": "04",
-   "examples": [],
+   "examples": [
+    "ex:vm-1 u:hasInstanceType ex:shape-general-4 ."
+   ],
    "iri": "https://example.org/ucio/core/hasInstanceType",
    "kind": "relation",
    "label": "has instance type",
    "name": "hasInstanceType",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider inventory field for the machine shape.",
     "expected_source": "VirtualMachine",
     "expected_target": "InstanceType",
     "inference_behavior": "None.",
-    "projection_name": "HAS_INSTANCE_TYPE"
+    "projection_name": "HAS_INSTANCE_TYPE",
+    "temporal_scope": "While the instance keeps that shape; a resize ends it."
    },
    "successor": null
   },
@@ -986,17 +1036,21 @@
    "definition": "Resource to a failure domain it shares with others.",
    "deprecated": false,
    "domain_number": "15",
-   "examples": [],
+   "examples": [
+    "ex:replica-a u:inFailureDomain ex:zone-1 ."
+   ],
    "iri": "https://example.org/ucio/core/inFailureDomain",
    "kind": "relation",
    "label": "in failure domain",
    "name": "inFailureDomain",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider inventory (zone, fault domain) or private-infrastructure inventory; never inferred from names.",
     "expected_source": "Entity",
     "expected_target": "FailureDomain",
     "inference_behavior": "None.",
-    "projection_name": "IN_FAILURE_DOMAIN"
+    "projection_name": "IN_FAILURE_DOMAIN",
+    "temporal_scope": "While the placement holds."
    },
    "successor": null
   },
@@ -1004,17 +1058,21 @@
    "definition": "Reviewed mapping of a region to a jurisdiction.",
    "deprecated": false,
    "domain_number": "02",
-   "examples": [],
+   "examples": [
+    "ex:region-east u:inJurisdiction ex:jurisdiction-x ."
+   ],
    "iri": "https://example.org/ucio/core/inJurisdiction",
    "kind": "relation",
    "label": "in jurisdiction",
    "name": "inJurisdiction",
    "parents": [],
    "registry": {
+    "evidence_rule": "A reviewed mapping that cites its source; provider region names alone are not evidence.",
     "expected_source": "Region",
     "expected_target": "Jurisdiction",
     "inference_behavior": "None.",
-    "projection_name": "IN_JURISDICTION"
+    "projection_name": "IN_JURISDICTION",
+    "temporal_scope": "From the review until superseded."
    },
    "successor": null
   },
@@ -1022,17 +1080,21 @@
    "definition": "Resource to the provider scope (account, subscription, project, compartment) that contains it.",
    "deprecated": false,
    "domain_number": "27",
-   "examples": [],
+   "examples": [
+    "ex:vm-1 u:inScope ex:account-1 ."
+   ],
    "iri": "https://example.org/ucio/core/inScope",
    "kind": "relation",
    "label": "in scope",
    "name": "inScope",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider inventory: the account, subscription, project or compartment in the resource's identity.",
     "expected_source": "Resource",
     "expected_target": "Resource",
     "inference_behavior": "None.",
-    "projection_name": "IN_SCOPE"
+    "projection_name": "IN_SCOPE",
+    "temporal_scope": "The resource's lifetime in that scope."
    },
    "successor": null
   },
@@ -1040,16 +1102,21 @@
    "definition": "Links a deployed instance to the provider service or offering it was created from.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:orders-db u:instanceOfOffering ex:product-managed-postgres ."
+   ],
    "iri": "https://example.org/ucio/core/instanceOfOffering",
    "kind": "relation",
    "label": "instance of offering",
    "name": "instanceOfOffering",
    "parents": [],
    "registry": {
+    "evidence_rule": "The native resource type reported by provider inventory, mapped by a versioned mapping pack.",
     "expected_source": "Resource",
     "expected_target": "ProviderProduct",
-    "projection_name": "INSTANCE_OF_OFFERING"
+    "inference_behavior": "None. Two instances of the same offering are not thereby related.",
+    "projection_name": "INSTANCE_OF_OFFERING",
+    "temporal_scope": "The resource's lifetime."
    },
    "successor": null
   },
@@ -1101,17 +1168,21 @@
    "definition": "Assessment to a requirement it is offered as evidence for.",
    "deprecated": false,
    "domain_number": "18",
-   "examples": [],
+   "examples": [
+    "ex:assessment-1 u:mapsToRequirement ex:requirement-7 ."
+   ],
    "iri": "https://example.org/ucio/core/mapsToRequirement",
    "kind": "relation",
    "label": "maps to requirement",
    "name": "mapsToRequirement",
    "parents": [],
    "registry": {
+    "evidence_rule": "Stated by the assessment's author; requires review before it is treated as accepted.",
     "expected_source": "Assessment",
     "expected_target": "Requirement",
     "inference_behavior": "None.",
-    "projection_name": "MAPS_TO_REQUIREMENT"
+    "projection_name": "MAPS_TO_REQUIREMENT",
+    "temporal_scope": "The assessment's period."
    },
    "successor": null
   },
@@ -1119,7 +1190,9 @@
    "definition": "Entity to a metric series. Bulk samples stay outside the graph.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:booking u:measuredBy ex:series-request-rate ."
+   ],
    "iri": "https://example.org/ucio/core/measuredBy",
    "kind": "relation",
    "label": "measured by",
@@ -1139,17 +1212,21 @@
    "definition": "Provider product to the provider that offers it.",
    "deprecated": false,
    "domain_number": "01",
-   "examples": [],
+   "examples": [
+    "ex:product-managed-postgres u:offeredBy ex:provider-a ."
+   ],
    "iri": "https://example.org/ucio/core/offeredBy",
    "kind": "relation",
    "label": "offered by",
    "name": "offeredBy",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider catalog or documentation.",
     "expected_source": "ProviderProduct",
     "expected_target": "CloudProvider",
     "inference_behavior": "None.",
-    "projection_name": "OFFERED_BY"
+    "projection_name": "OFFERED_BY",
+    "temporal_scope": "While the product is offered."
    },
    "successor": null
   },
@@ -1202,17 +1279,21 @@
    "definition": "VM to its placement group.",
    "deprecated": false,
    "domain_number": "07",
-   "examples": [],
+   "examples": [
+    "ex:vm-1 u:placedIn ex:placement-spread-1 ."
+   ],
    "iri": "https://example.org/ucio/core/placedIn",
    "kind": "relation",
    "label": "placed in",
    "name": "placedIn",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider inventory field for the placement group.",
     "expected_source": "VirtualMachine",
     "expected_target": "PlacementGroup",
     "inference_behavior": "None.",
-    "projection_name": "PLACED_IN"
+    "projection_name": "PLACED_IN",
+    "temporal_scope": "While the instance is in the group."
    },
    "successor": null
   },
@@ -1220,17 +1301,21 @@
    "definition": "Physical equipment to the power domain that feeds it. Only asserted from private-infrastructure inventory.",
    "deprecated": false,
    "domain_number": "03",
-   "examples": [],
+   "examples": [
+    "ex:rack-12 u:poweredBy ex:power-domain-a ."
+   ],
    "iri": "https://example.org/ucio/core/poweredBy",
    "kind": "relation",
    "label": "powered by",
    "name": "poweredBy",
    "parents": [],
    "registry": {
+    "evidence_rule": "Private-infrastructure inventory only; never asserted for public cloud resources.",
     "expected_source": "Entity",
     "expected_target": "PowerDomain",
     "inference_behavior": "None.",
-    "projection_name": "POWERED_BY"
+    "projection_name": "POWERED_BY",
+    "temporal_scope": "While the feed is connected."
    },
    "successor": null
   },
@@ -1238,7 +1323,9 @@
    "definition": "Actor or record to the specific plan it proposes.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:operator-1 u:proposes ex:plan-7 ."
+   ],
    "iri": "https://example.org/ucio/core/proposes",
    "kind": "relation",
    "label": "proposes",
@@ -1258,7 +1345,9 @@
    "definition": "Resource to a defensive control that covers it.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:orders-db u:protectedBy ex:control-backup ."
+   ],
    "iri": "https://example.org/ucio/core/protectedBy",
    "kind": "relation",
    "label": "protected by",
@@ -1300,17 +1389,21 @@
    "definition": "Network-level reachability under stated rules. Reachability is not a call and not a dependency.",
    "deprecated": false,
    "domain_number": "06",
-   "examples": [],
+   "examples": [
+    "ex:gateway u:reachable ex:booking ."
+   ],
    "iri": "https://example.org/ucio/core/reachable",
    "kind": "relation",
    "label": "reachable",
    "name": "reachable",
    "parents": [],
    "registry": {
+    "evidence_rule": "Computed from recorded network rules, with the rule set named; not observed traffic.",
     "expected_source": "Entity",
     "expected_target": "Entity",
     "inference_behavior": "None.",
-    "projection_name": "REACHABLE"
+    "projection_name": "REACHABLE",
+    "temporal_scope": "While those rules are in effect."
    },
    "successor": null
   },
@@ -1318,7 +1411,9 @@
    "definition": "Links a logical component (microservice, database, queue) to the deployed resource that realizes it, by declaration.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:booking u:realizedBy ex:deployment-booking-api ."
+   ],
    "iri": "https://example.org/ucio/core/realizedBy",
    "kind": "relation",
    "label": "realized by",
@@ -1360,17 +1455,21 @@
    "definition": "Restore test to the protected resource it exercised.",
    "deprecated": false,
    "domain_number": "16",
-   "examples": [],
+   "examples": [
+    "ex:restore-test-3 u:restoreTestOf ex:orders-db ."
+   ],
    "iri": "https://example.org/ucio/core/restoreTestOf",
    "kind": "relation",
    "label": "restore test of",
    "name": "restoreTestOf",
    "parents": [],
    "registry": {
+    "evidence_rule": "A recorded restore test with its result and time.",
     "expected_source": "RestoreTest",
     "expected_target": "Entity",
     "inference_behavior": "None.",
-    "projection_name": "RESTORE_TEST_OF"
+    "projection_name": "RESTORE_TEST_OF",
+    "temporal_scope": "Instant: the test's time."
    },
    "successor": null
   },
@@ -1378,17 +1477,21 @@
    "definition": "Gateway to a backend it is configured to route to. Configuration, not observed traffic.",
    "deprecated": false,
    "domain_number": "24",
-   "examples": [],
+   "examples": [
+    "ex:gateway u:routesTo ex:booking ."
+   ],
    "iri": "https://example.org/ucio/core/routesTo",
    "kind": "relation",
    "label": "routes to",
    "name": "routesTo",
    "parents": [],
    "registry": {
+    "evidence_rule": "Gateway or load-balancer configuration; not observed traffic.",
     "expected_source": "Gateway",
     "expected_target": "Entity",
     "inference_behavior": "None.",
-    "projection_name": "ROUTES_TO"
+    "projection_name": "ROUTES_TO",
+    "temporal_scope": "While the route is configured."
    },
    "successor": null
   },
@@ -1396,17 +1499,21 @@
    "definition": "Service to pods matched by its selector at observation time. Configuration link only.",
    "deprecated": false,
    "domain_number": "08",
-   "examples": [],
+   "examples": [
+    "ex:service-booking u:selects ex:pod-booking-1 ."
+   ],
    "iri": "https://example.org/ucio/core/selects",
    "kind": "relation",
    "label": "selects",
    "name": "selects",
    "parents": [],
    "registry": {
+    "evidence_rule": "The service's selector evaluated against pod labels at observation time.",
     "expected_source": "Service",
     "expected_target": "Pod",
     "inference_behavior": "None.",
-    "projection_name": "SELECTS"
+    "projection_name": "SELECTS",
+    "temporal_scope": "The observation; re-evaluated at each scan."
    },
    "successor": null
   },
@@ -1414,17 +1521,21 @@
    "definition": "Endpoint to the model version it serves.",
    "deprecated": false,
    "domain_number": "21",
-   "examples": [],
+   "examples": [
+    "ex:endpoint-ranker u:servesModel ex:model-ranker-v3 ."
+   ],
    "iri": "https://example.org/ucio/core/servesModel",
    "kind": "relation",
    "label": "serves model",
    "name": "servesModel",
    "parents": [],
    "registry": {
+    "evidence_rule": "Deployed endpoint configuration naming the model version.",
     "expected_source": "InferenceEndpoint",
     "expected_target": "ModelVersion",
     "inference_behavior": "None.",
-    "projection_name": "SERVES_MODEL"
+    "projection_name": "SERVES_MODEL",
+    "temporal_scope": "While that version is deployed on the endpoint."
    },
    "successor": null
   },
@@ -1432,17 +1543,21 @@
    "definition": "Snapshot to the resource it was taken from.",
    "deprecated": false,
    "domain_number": "05",
-   "examples": [],
+   "examples": [
+    "ex:snapshot-9 u:snapshotOf ex:orders-db ."
+   ],
    "iri": "https://example.org/ucio/core/snapshotOf",
    "kind": "relation",
    "label": "snapshot of",
    "name": "snapshotOf",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider snapshot or backup record naming its source.",
     "expected_source": "Snapshot",
     "expected_target": "Resource",
     "inference_behavior": "None.",
-    "projection_name": "SNAPSHOT_OF"
+    "projection_name": "SNAPSHOT_OF",
+    "temporal_scope": "Permanent: a snapshot's source does not change."
    },
    "successor": null
   },
@@ -1450,17 +1565,21 @@
    "definition": "Assessment to evidence that supports it.",
    "deprecated": false,
    "domain_number": "12",
-   "examples": [],
+   "examples": [
+    "ex:assessment-1 u:supportedByEvidence ex:evidence-1 ."
+   ],
    "iri": "https://example.org/ucio/core/supportedByEvidence",
    "kind": "relation",
    "label": "supported by evidence",
    "name": "supportedByEvidence",
    "parents": [],
    "registry": {
+    "evidence_rule": "A reference to stored evidence by identifier; the evidence must be retrievable.",
     "expected_source": "Assessment",
     "expected_target": "Evidence",
     "inference_behavior": "None.",
-    "projection_name": "SUPPORTED_BY_EVIDENCE"
+    "projection_name": "SUPPORTED_BY_EVIDENCE",
+    "temporal_scope": "The assessment's period."
    },
    "successor": null
   },
@@ -1490,17 +1609,21 @@
    "definition": "SLO to the service function it constrains.",
    "deprecated": false,
    "domain_number": "15",
-   "examples": [],
+   "examples": [
+    "ex:slo-accept-booking u:targetsService ex:booking ."
+   ],
    "iri": "https://example.org/ucio/core/targetsService",
    "kind": "relation",
    "label": "targets service",
    "name": "targetsService",
    "parents": [],
    "registry": {
+    "evidence_rule": "Declared with the SLO in the service catalog.",
     "expected_source": "SLO",
     "expected_target": "Entity",
     "inference_behavior": "None.",
-    "projection_name": "TARGETS_SERVICE"
+    "projection_name": "TARGETS_SERVICE",
+    "temporal_scope": "While the SLO is in force."
    },
    "successor": null
   },
@@ -1508,17 +1631,21 @@
    "definition": "Function to its configured trigger.",
    "deprecated": false,
    "domain_number": "09",
-   "examples": [],
+   "examples": [
+    "ex:fn-confirm u:triggeredBy ex:trigger-queue-confirmations ."
+   ],
    "iri": "https://example.org/ucio/core/triggeredBy",
    "kind": "relation",
    "label": "triggered by",
    "name": "triggeredBy",
    "parents": [],
    "registry": {
+    "evidence_rule": "Deployed function configuration.",
     "expected_source": "Function",
     "expected_target": "Trigger",
     "inference_behavior": "None.",
-    "projection_name": "TRIGGERED_BY"
+    "projection_name": "TRIGGERED_BY",
+    "temporal_scope": "While the trigger is configured."
    },
    "successor": null
   },
@@ -1526,7 +1653,9 @@
    "definition": "Verification record to the execution it checked.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:verification-7 u:verifies ex:execution-7 ."
+   ],
    "iri": "https://example.org/ucio/core/verifies",
    "kind": "relation",
    "label": "verifies",
@@ -1546,17 +1675,21 @@
    "definition": "Job to a dataset or store it writes.",
    "deprecated": false,
    "domain_number": "22",
-   "examples": [],
+   "examples": [
+    "ex:job-nightly u:writesTo ex:dataset-orders ."
+   ],
    "iri": "https://example.org/ucio/core/writesTo",
    "kind": "relation",
    "label": "writes to",
    "name": "writesTo",
    "parents": [],
    "registry": {
+    "evidence_rule": "Job definition or declared lineage; observed writes are recorded separately as evidence.",
     "expected_source": "Job",
     "expected_target": "Entity",
     "inference_behavior": "None.",
-    "projection_name": "WRITES_TO"
+    "projection_name": "WRITES_TO",
+    "temporal_scope": "While the job definition names the target."
    },
    "successor": null
   }
@@ -4499,17 +4632,21 @@
    "definition": "Assessment to the control it judges.",
    "deprecated": false,
    "domain_number": "12",
-   "examples": [],
+   "examples": [
+    "ex:assessment-1 u:assesses ex:control-backup ."
+   ],
    "iri": "https://example.org/ucio/core/assesses",
    "kind": "relation",
    "label": "assesses",
    "name": "assesses",
    "parents": [],
    "registry": {
+    "evidence_rule": "An assessment record that names the control, its assessor and the evidence it used.",
     "expected_source": "Assessment",
     "expected_target": "Control",
     "inference_behavior": "None.",
-    "projection_name": "ASSESSES"
+    "projection_name": "ASSESSES",
+    "temporal_scope": "The assessment's stated period; a new assessment supersedes, it does not overwrite."
    },
    "successor": null
   },
@@ -4517,7 +4654,9 @@
    "definition": "Allocated cost to a resource, workload or cost center.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:allocation-jan u:attributedTo ex:booking ."
+   ],
    "iri": "https://example.org/ucio/core/attributedTo",
    "kind": "relation",
    "label": "attributed to",
@@ -4537,7 +4676,9 @@
    "definition": "Policy decision or approval to the specific plan digest and step it authorizes.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:approval-7 u:authorizes ex:plan-7 ."
+   ],
    "iri": "https://example.org/ucio/core/authorizes",
    "kind": "relation",
    "label": "authorizes",
@@ -4587,17 +4728,21 @@
    "definition": "Artifact to the repository revision it was built from.",
    "deprecated": false,
    "domain_number": "20",
-   "examples": [],
+   "examples": [
+    "ex:image-42 u:builtFrom ex:repo-booking ."
+   ],
    "iri": "https://example.org/ucio/core/builtFrom",
    "kind": "relation",
    "label": "built from",
    "name": "builtFrom",
    "parents": [],
    "registry": {
+    "evidence_rule": "Build provenance recorded by the delivery system (repository and revision); never inferred from names or tags.",
     "expected_source": "Artifact",
     "expected_target": "Repository",
     "inference_behavior": "None.",
-    "projection_name": "BUILT_FROM"
+    "projection_name": "BUILT_FROM",
+    "temporal_scope": "Permanent: an artifact's origin does not change."
    },
    "successor": null
   },
@@ -4627,7 +4772,9 @@
    "definition": "An inferred, unreviewed possible dependency (strength unknown) derived from observed calls.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:booking u:candidateDependsOn ex:analytics ."
+   ],
    "iri": "https://example.org/ucio/core/candidateDependsOn",
    "kind": "relation",
    "label": "candidate depends on",
@@ -4675,17 +4822,21 @@
    "definition": "Dataset to its classification.",
    "deprecated": false,
    "domain_number": "13",
-   "examples": [],
+   "examples": [
+    "ex:dataset-orders u:classifiedAs ex:class-confidential ."
+   ],
    "iri": "https://example.org/ucio/core/classifiedAs",
    "kind": "relation",
    "label": "classified as",
    "name": "classifiedAs",
    "parents": [],
    "registry": {
+    "evidence_rule": "A reviewed data-governance record; a tag or name alone is not sufficient.",
     "expected_source": "Dataset",
     "expected_target": "Classification",
     "inference_behavior": "None.",
-    "projection_name": "CLASSIFIED_AS"
+    "projection_name": "CLASSIFIED_AS",
+    "temporal_scope": "From the review until it is superseded."
    },
    "successor": null
   },
@@ -4706,17 +4857,21 @@
    "definition": "Reviewed statement that two provider products serve a comparable function. Never owl:sameAs; incompatible assumptions are recorded with u:incompatibleAssumption.",
    "deprecated": false,
    "domain_number": "01",
-   "examples": [],
+   "examples": [
+    "ex:product-a u:comparableTo ex:product-b ."
+   ],
    "iri": "https://example.org/ucio/core/comparableTo",
    "kind": "relation",
    "label": "comparable to",
    "name": "comparableTo",
    "parents": [],
    "registry": {
+    "evidence_rule": "A human-reviewed comparison citing each provider's documentation, with the incompatible assumptions stated.",
     "expected_source": "ProviderProduct",
     "expected_target": "ProviderProduct",
     "inference_behavior": "None.",
-    "projection_name": "COMPARABLE_TO"
+    "projection_name": "COMPARABLE_TO",
+    "temporal_scope": "Valid for the reviewed product versions; re-review when either product changes."
    },
    "successor": null
   },
@@ -4937,7 +5092,9 @@
    "definition": "Assertion or output to its source evidence.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:assertion-9 u:derivedFrom ex:observation-3 ."
+   ],
    "iri": "https://example.org/ucio/core/derivedFrom",
    "kind": "relation",
    "label": "derived from",
@@ -4970,17 +5127,21 @@
    "definition": "Service or failure mode to the runbook that documents the response.",
    "deprecated": false,
    "domain_number": "25",
-   "examples": [],
+   "examples": [
+    "ex:booking u:documentedBy ex:runbook-db-failover ."
+   ],
    "iri": "https://example.org/ucio/core/documentedBy",
    "kind": "relation",
    "label": "documented by",
    "name": "documentedBy",
    "parents": [],
    "registry": {
+    "evidence_rule": "Declared in the service catalog; the runbook must exist at the referenced location.",
     "expected_source": "Entity",
     "expected_target": "Runbook",
     "inference_behavior": "None.",
-    "projection_name": "DOCUMENTED_BY"
+    "projection_name": "DOCUMENTED_BY",
+    "temporal_scope": "From declaration until withdrawn."
    },
    "successor": null
   },
@@ -5001,17 +5162,21 @@
    "definition": "Consumer to the finite pool it reserves capacity from.",
    "deprecated": false,
    "domain_number": "26",
-   "examples": [],
+   "examples": [
+    "ex:booking-pods u:drawsFrom ex:pool-gpu-east ."
+   ],
    "iri": "https://example.org/ucio/core/drawsFrom",
    "kind": "relation",
    "label": "draws from",
    "name": "drawsFrom",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider reservation or quota records, or declared capacity planning; not inferred from usage.",
     "expected_source": "Entity",
     "expected_target": "CapacityPool",
     "inference_behavior": "None.",
-    "projection_name": "DRAWS_FROM"
+    "projection_name": "DRAWS_FROM",
+    "temporal_scope": "The reservation or quota period."
    },
    "successor": null
   },
@@ -5019,17 +5184,21 @@
    "definition": "Reading to the boundary under which it was estimated.",
    "deprecated": false,
    "domain_number": "28",
-   "examples": [],
+   "examples": [
+    "ex:reading-1 u:estimatedWithin ex:boundary-rack-12 ."
+   ],
    "iri": "https://example.org/ucio/core/estimatedWithin",
    "kind": "relation",
    "label": "estimated within",
    "name": "estimatedWithin",
    "parents": [],
    "registry": {
+    "evidence_rule": "Stated by the source of the reading together with the estimation method.",
     "expected_source": "EnergyReading",
     "expected_target": "EstimateBoundary",
     "inference_behavior": "None.",
-    "projection_name": "ESTIMATED_WITHIN"
+    "projection_name": "ESTIMATED_WITHIN",
+    "temporal_scope": "The reading's interval."
    },
    "successor": null
   },
@@ -5102,17 +5271,21 @@
    "definition": "Service to an endpoint it serves.",
    "deprecated": false,
    "domain_number": "19",
-   "examples": [],
+   "examples": [
+    "ex:booking u:exposes ex:endpoint-bookings-v1 ."
+   ],
    "iri": "https://example.org/ucio/core/exposes",
    "kind": "relation",
    "label": "exposes",
    "name": "exposes",
    "parents": [],
    "registry": {
+    "evidence_rule": "Service catalog or deployed configuration (listener, route or port); not observed traffic.",
     "expected_source": "Microservice",
     "expected_target": "Endpoint",
     "inference_behavior": "None.",
-    "projection_name": "EXPOSES"
+    "projection_name": "EXPOSES",
+    "temporal_scope": "While the configuration is in effect."
    },
    "successor": null
   },
@@ -5168,7 +5341,9 @@
    "definition": "Resource to a policy or requirement that applies to it.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:orders-db u:governedBy ex:policy-encryption-at-rest ."
+   ],
    "iri": "https://example.org/ucio/core/governedBy",
    "kind": "relation",
    "label": "governed by",
@@ -5201,17 +5376,21 @@
    "definition": "Binding to the principal it grants. A grant is not effective access and never implies a dependency.",
    "deprecated": false,
    "domain_number": "11",
-   "examples": [],
+   "examples": [
+    "ex:binding-17 u:grantedTo ex:principal-ci ."
+   ],
    "iri": "https://example.org/ucio/core/grantedTo",
    "kind": "relation",
    "label": "granted to",
    "name": "grantedTo",
    "parents": [],
    "registry": {
+    "evidence_rule": "The provider's binding or role-assignment record. A grant is not proof of effective access.",
     "expected_source": "Binding",
     "expected_target": "Principal",
     "inference_behavior": "None.",
-    "projection_name": "GRANTED_TO"
+    "projection_name": "GRANTED_TO",
+    "temporal_scope": "From the binding's creation to its deletion."
    },
    "successor": null
   },
@@ -5232,17 +5411,21 @@
    "definition": "Deployed VM to its machine shape.",
    "deprecated": false,
    "domain_number": "04",
-   "examples": [],
+   "examples": [
+    "ex:vm-1 u:hasInstanceType ex:shape-general-4 ."
+   ],
    "iri": "https://example.org/ucio/core/hasInstanceType",
    "kind": "relation",
    "label": "has instance type",
    "name": "hasInstanceType",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider inventory field for the machine shape.",
     "expected_source": "VirtualMachine",
     "expected_target": "InstanceType",
     "inference_behavior": "None.",
-    "projection_name": "HAS_INSTANCE_TYPE"
+    "projection_name": "HAS_INSTANCE_TYPE",
+    "temporal_scope": "While the instance keeps that shape; a resize ends it."
    },
    "successor": null
   },
@@ -5285,17 +5468,21 @@
    "definition": "Resource to a failure domain it shares with others.",
    "deprecated": false,
    "domain_number": "15",
-   "examples": [],
+   "examples": [
+    "ex:replica-a u:inFailureDomain ex:zone-1 ."
+   ],
    "iri": "https://example.org/ucio/core/inFailureDomain",
    "kind": "relation",
    "label": "in failure domain",
    "name": "inFailureDomain",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider inventory (zone, fault domain) or private-infrastructure inventory; never inferred from names.",
     "expected_source": "Entity",
     "expected_target": "FailureDomain",
     "inference_behavior": "None.",
-    "projection_name": "IN_FAILURE_DOMAIN"
+    "projection_name": "IN_FAILURE_DOMAIN",
+    "temporal_scope": "While the placement holds."
    },
    "successor": null
   },
@@ -5303,17 +5490,21 @@
    "definition": "Reviewed mapping of a region to a jurisdiction.",
    "deprecated": false,
    "domain_number": "02",
-   "examples": [],
+   "examples": [
+    "ex:region-east u:inJurisdiction ex:jurisdiction-x ."
+   ],
    "iri": "https://example.org/ucio/core/inJurisdiction",
    "kind": "relation",
    "label": "in jurisdiction",
    "name": "inJurisdiction",
    "parents": [],
    "registry": {
+    "evidence_rule": "A reviewed mapping that cites its source; provider region names alone are not evidence.",
     "expected_source": "Region",
     "expected_target": "Jurisdiction",
     "inference_behavior": "None.",
-    "projection_name": "IN_JURISDICTION"
+    "projection_name": "IN_JURISDICTION",
+    "temporal_scope": "From the review until superseded."
    },
    "successor": null
   },
@@ -5321,17 +5512,21 @@
    "definition": "Resource to the provider scope (account, subscription, project, compartment) that contains it.",
    "deprecated": false,
    "domain_number": "27",
-   "examples": [],
+   "examples": [
+    "ex:vm-1 u:inScope ex:account-1 ."
+   ],
    "iri": "https://example.org/ucio/core/inScope",
    "kind": "relation",
    "label": "in scope",
    "name": "inScope",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider inventory: the account, subscription, project or compartment in the resource's identity.",
     "expected_source": "Resource",
     "expected_target": "Resource",
     "inference_behavior": "None.",
-    "projection_name": "IN_SCOPE"
+    "projection_name": "IN_SCOPE",
+    "temporal_scope": "The resource's lifetime in that scope."
    },
    "successor": null
   },
@@ -5367,16 +5562,21 @@
    "definition": "Links a deployed instance to the provider service or offering it was created from.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:orders-db u:instanceOfOffering ex:product-managed-postgres ."
+   ],
    "iri": "https://example.org/ucio/core/instanceOfOffering",
    "kind": "relation",
    "label": "instance of offering",
    "name": "instanceOfOffering",
    "parents": [],
    "registry": {
+    "evidence_rule": "The native resource type reported by provider inventory, mapped by a versioned mapping pack.",
     "expected_source": "Resource",
     "expected_target": "ProviderProduct",
-    "projection_name": "INSTANCE_OF_OFFERING"
+    "inference_behavior": "None. Two instances of the same offering are not thereby related.",
+    "projection_name": "INSTANCE_OF_OFFERING",
+    "temporal_scope": "The resource's lifetime."
    },
    "successor": null
   },
@@ -5441,17 +5641,21 @@
    "definition": "Assessment to a requirement it is offered as evidence for.",
    "deprecated": false,
    "domain_number": "18",
-   "examples": [],
+   "examples": [
+    "ex:assessment-1 u:mapsToRequirement ex:requirement-7 ."
+   ],
    "iri": "https://example.org/ucio/core/mapsToRequirement",
    "kind": "relation",
    "label": "maps to requirement",
    "name": "mapsToRequirement",
    "parents": [],
    "registry": {
+    "evidence_rule": "Stated by the assessment's author; requires review before it is treated as accepted.",
     "expected_source": "Assessment",
     "expected_target": "Requirement",
     "inference_behavior": "None.",
-    "projection_name": "MAPS_TO_REQUIREMENT"
+    "projection_name": "MAPS_TO_REQUIREMENT",
+    "temporal_scope": "The assessment's period."
    },
    "successor": null
   },
@@ -5485,7 +5689,9 @@
    "definition": "Entity to a metric series. Bulk samples stay outside the graph.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:booking u:measuredBy ex:series-request-rate ."
+   ],
    "iri": "https://example.org/ucio/core/measuredBy",
    "kind": "relation",
    "label": "measured by",
@@ -5557,17 +5763,21 @@
    "definition": "Provider product to the provider that offers it.",
    "deprecated": false,
    "domain_number": "01",
-   "examples": [],
+   "examples": [
+    "ex:product-managed-postgres u:offeredBy ex:provider-a ."
+   ],
    "iri": "https://example.org/ucio/core/offeredBy",
    "kind": "relation",
    "label": "offered by",
    "name": "offeredBy",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider catalog or documentation.",
     "expected_source": "ProviderProduct",
     "expected_target": "CloudProvider",
     "inference_behavior": "None.",
-    "projection_name": "OFFERED_BY"
+    "projection_name": "OFFERED_BY",
+    "temporal_scope": "While the product is offered."
    },
    "successor": null
   },
@@ -5663,17 +5873,21 @@
    "definition": "VM to its placement group.",
    "deprecated": false,
    "domain_number": "07",
-   "examples": [],
+   "examples": [
+    "ex:vm-1 u:placedIn ex:placement-spread-1 ."
+   ],
    "iri": "https://example.org/ucio/core/placedIn",
    "kind": "relation",
    "label": "placed in",
    "name": "placedIn",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider inventory field for the placement group.",
     "expected_source": "VirtualMachine",
     "expected_target": "PlacementGroup",
     "inference_behavior": "None.",
-    "projection_name": "PLACED_IN"
+    "projection_name": "PLACED_IN",
+    "temporal_scope": "While the instance is in the group."
    },
    "successor": null
   },
@@ -5711,17 +5925,21 @@
    "definition": "Physical equipment to the power domain that feeds it. Only asserted from private-infrastructure inventory.",
    "deprecated": false,
    "domain_number": "03",
-   "examples": [],
+   "examples": [
+    "ex:rack-12 u:poweredBy ex:power-domain-a ."
+   ],
    "iri": "https://example.org/ucio/core/poweredBy",
    "kind": "relation",
    "label": "powered by",
    "name": "poweredBy",
    "parents": [],
    "registry": {
+    "evidence_rule": "Private-infrastructure inventory only; never asserted for public cloud resources.",
     "expected_source": "Entity",
     "expected_target": "PowerDomain",
     "inference_behavior": "None.",
-    "projection_name": "POWERED_BY"
+    "projection_name": "POWERED_BY",
+    "temporal_scope": "While the feed is connected."
    },
    "successor": null
   },
@@ -5755,7 +5973,9 @@
    "definition": "Actor or record to the specific plan it proposes.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:operator-1 u:proposes ex:plan-7 ."
+   ],
    "iri": "https://example.org/ucio/core/proposes",
    "kind": "relation",
    "label": "proposes",
@@ -5775,7 +5995,9 @@
    "definition": "Resource to a defensive control that covers it.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:orders-db u:protectedBy ex:control-backup ."
+   ],
    "iri": "https://example.org/ucio/core/protectedBy",
    "kind": "relation",
    "label": "protected by",
@@ -5845,17 +6067,21 @@
    "definition": "Network-level reachability under stated rules. Reachability is not a call and not a dependency.",
    "deprecated": false,
    "domain_number": "06",
-   "examples": [],
+   "examples": [
+    "ex:gateway u:reachable ex:booking ."
+   ],
    "iri": "https://example.org/ucio/core/reachable",
    "kind": "relation",
    "label": "reachable",
    "name": "reachable",
    "parents": [],
    "registry": {
+    "evidence_rule": "Computed from recorded network rules, with the rule set named; not observed traffic.",
     "expected_source": "Entity",
     "expected_target": "Entity",
     "inference_behavior": "None.",
-    "projection_name": "REACHABLE"
+    "projection_name": "REACHABLE",
+    "temporal_scope": "While those rules are in effect."
    },
    "successor": null
   },
@@ -5876,7 +6102,9 @@
    "definition": "Links a logical component (microservice, database, queue) to the deployed resource that realizes it, by declaration.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:booking u:realizedBy ex:deployment-booking-api ."
+   ],
    "iri": "https://example.org/ucio/core/realizedBy",
    "kind": "relation",
    "label": "realized by",
@@ -5998,17 +6226,21 @@
    "definition": "Restore test to the protected resource it exercised.",
    "deprecated": false,
    "domain_number": "16",
-   "examples": [],
+   "examples": [
+    "ex:restore-test-3 u:restoreTestOf ex:orders-db ."
+   ],
    "iri": "https://example.org/ucio/core/restoreTestOf",
    "kind": "relation",
    "label": "restore test of",
    "name": "restoreTestOf",
    "parents": [],
    "registry": {
+    "evidence_rule": "A recorded restore test with its result and time.",
     "expected_source": "RestoreTest",
     "expected_target": "Entity",
     "inference_behavior": "None.",
-    "projection_name": "RESTORE_TEST_OF"
+    "projection_name": "RESTORE_TEST_OF",
+    "temporal_scope": "Instant: the test's time."
    },
    "successor": null
   },
@@ -6044,17 +6276,21 @@
    "definition": "Gateway to a backend it is configured to route to. Configuration, not observed traffic.",
    "deprecated": false,
    "domain_number": "24",
-   "examples": [],
+   "examples": [
+    "ex:gateway u:routesTo ex:booking ."
+   ],
    "iri": "https://example.org/ucio/core/routesTo",
    "kind": "relation",
    "label": "routes to",
    "name": "routesTo",
    "parents": [],
    "registry": {
+    "evidence_rule": "Gateway or load-balancer configuration; not observed traffic.",
     "expected_source": "Gateway",
     "expected_target": "Entity",
     "inference_behavior": "None.",
-    "projection_name": "ROUTES_TO"
+    "projection_name": "ROUTES_TO",
+    "temporal_scope": "While the route is configured."
    },
    "successor": null
   },
@@ -6090,17 +6326,21 @@
    "definition": "Service to pods matched by its selector at observation time. Configuration link only.",
    "deprecated": false,
    "domain_number": "08",
-   "examples": [],
+   "examples": [
+    "ex:service-booking u:selects ex:pod-booking-1 ."
+   ],
    "iri": "https://example.org/ucio/core/selects",
    "kind": "relation",
    "label": "selects",
    "name": "selects",
    "parents": [],
    "registry": {
+    "evidence_rule": "The service's selector evaluated against pod labels at observation time.",
     "expected_source": "Service",
     "expected_target": "Pod",
     "inference_behavior": "None.",
-    "projection_name": "SELECTS"
+    "projection_name": "SELECTS",
+    "temporal_scope": "The observation; re-evaluated at each scan."
    },
    "successor": null
   },
@@ -6108,17 +6348,21 @@
    "definition": "Endpoint to the model version it serves.",
    "deprecated": false,
    "domain_number": "21",
-   "examples": [],
+   "examples": [
+    "ex:endpoint-ranker u:servesModel ex:model-ranker-v3 ."
+   ],
    "iri": "https://example.org/ucio/core/servesModel",
    "kind": "relation",
    "label": "serves model",
    "name": "servesModel",
    "parents": [],
    "registry": {
+    "evidence_rule": "Deployed endpoint configuration naming the model version.",
     "expected_source": "InferenceEndpoint",
     "expected_target": "ModelVersion",
     "inference_behavior": "None.",
-    "projection_name": "SERVES_MODEL"
+    "projection_name": "SERVES_MODEL",
+    "temporal_scope": "While that version is deployed on the endpoint."
    },
    "successor": null
   },
@@ -6126,17 +6370,21 @@
    "definition": "Snapshot to the resource it was taken from.",
    "deprecated": false,
    "domain_number": "05",
-   "examples": [],
+   "examples": [
+    "ex:snapshot-9 u:snapshotOf ex:orders-db ."
+   ],
    "iri": "https://example.org/ucio/core/snapshotOf",
    "kind": "relation",
    "label": "snapshot of",
    "name": "snapshotOf",
    "parents": [],
    "registry": {
+    "evidence_rule": "Provider snapshot or backup record naming its source.",
     "expected_source": "Snapshot",
     "expected_target": "Resource",
     "inference_behavior": "None.",
-    "projection_name": "SNAPSHOT_OF"
+    "projection_name": "SNAPSHOT_OF",
+    "temporal_scope": "Permanent: a snapshot's source does not change."
    },
    "successor": null
   },
@@ -6183,17 +6431,21 @@
    "definition": "Assessment to evidence that supports it.",
    "deprecated": false,
    "domain_number": "12",
-   "examples": [],
+   "examples": [
+    "ex:assessment-1 u:supportedByEvidence ex:evidence-1 ."
+   ],
    "iri": "https://example.org/ucio/core/supportedByEvidence",
    "kind": "relation",
    "label": "supported by evidence",
    "name": "supportedByEvidence",
    "parents": [],
    "registry": {
+    "evidence_rule": "A reference to stored evidence by identifier; the evidence must be retrievable.",
     "expected_source": "Assessment",
     "expected_target": "Evidence",
     "inference_behavior": "None.",
-    "projection_name": "SUPPORTED_BY_EVIDENCE"
+    "projection_name": "SUPPORTED_BY_EVIDENCE",
+    "temporal_scope": "The assessment's period."
    },
    "successor": null
   },
@@ -6236,17 +6488,21 @@
    "definition": "SLO to the service function it constrains.",
    "deprecated": false,
    "domain_number": "15",
-   "examples": [],
+   "examples": [
+    "ex:slo-accept-booking u:targetsService ex:booking ."
+   ],
    "iri": "https://example.org/ucio/core/targetsService",
    "kind": "relation",
    "label": "targets service",
    "name": "targetsService",
    "parents": [],
    "registry": {
+    "evidence_rule": "Declared with the SLO in the service catalog.",
     "expected_source": "SLO",
     "expected_target": "Entity",
     "inference_behavior": "None.",
-    "projection_name": "TARGETS_SERVICE"
+    "projection_name": "TARGETS_SERVICE",
+    "temporal_scope": "While the SLO is in force."
    },
    "successor": null
   },
@@ -6293,17 +6549,21 @@
    "definition": "Function to its configured trigger.",
    "deprecated": false,
    "domain_number": "09",
-   "examples": [],
+   "examples": [
+    "ex:fn-confirm u:triggeredBy ex:trigger-queue-confirmations ."
+   ],
    "iri": "https://example.org/ucio/core/triggeredBy",
    "kind": "relation",
    "label": "triggered by",
    "name": "triggeredBy",
    "parents": [],
    "registry": {
+    "evidence_rule": "Deployed function configuration.",
     "expected_source": "Function",
     "expected_target": "Trigger",
     "inference_behavior": "None.",
-    "projection_name": "TRIGGERED_BY"
+    "projection_name": "TRIGGERED_BY",
+    "temporal_scope": "While the trigger is configured."
    },
    "successor": null
   },
@@ -6350,7 +6610,9 @@
    "definition": "Verification record to the execution it checked.",
    "deprecated": false,
    "domain_number": null,
-   "examples": [],
+   "examples": [
+    "ex:verification-7 u:verifies ex:execution-7 ."
+   ],
    "iri": "https://example.org/ucio/core/verifies",
    "kind": "relation",
    "label": "verifies",
@@ -6400,17 +6662,21 @@
    "definition": "Job to a dataset or store it writes.",
    "deprecated": false,
    "domain_number": "22",
-   "examples": [],
+   "examples": [
+    "ex:job-nightly u:writesTo ex:dataset-orders ."
+   ],
    "iri": "https://example.org/ucio/core/writesTo",
    "kind": "relation",
    "label": "writes to",
    "name": "writesTo",
    "parents": [],
    "registry": {
+    "evidence_rule": "Job definition or declared lineage; observed writes are recorded separately as evidence.",
     "expected_source": "Job",
     "expected_target": "Entity",
     "inference_behavior": "None.",
-    "projection_name": "WRITES_TO"
+    "projection_name": "WRITES_TO",
+    "temporal_scope": "While the job definition names the target."
    },
    "successor": null
   },

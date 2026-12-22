@@ -36,3 +36,8 @@ u:triggeredBy a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "triggere
     u:domainNumber "09" ; rdfs:isDefinedBy <https://example.org/ucio/module/serverless> ; u:expectedSource u:Function ; u:expectedTarget u:Trigger ;
     u:projectionName "TRIGGERED_BY" ; u:inferenceBehavior "None." ;
     skos:definition "Function to its configured trigger." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:triggeredBy u:evidenceRule "Deployed function configuration." ;
+    u:temporalScope "While the trigger is configured." ;
+    skos:example "ex:fn-confirm u:triggeredBy ex:trigger-queue-confirmations ." .

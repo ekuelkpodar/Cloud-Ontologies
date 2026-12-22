@@ -33,3 +33,8 @@ u:writesTo a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "writes to" 
     u:domainNumber "22" ; rdfs:isDefinedBy <https://example.org/ucio/module/data-engineering> ; u:expectedSource u:Job ; u:expectedTarget u:Entity ;
     u:projectionName "WRITES_TO" ; u:inferenceBehavior "None." ;
     skos:definition "Job to a dataset or store it writes." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:writesTo u:evidenceRule "Job definition or declared lineage; observed writes are recorded separately as evidence." ;
+    u:temporalScope "While the job definition names the target." ;
+    skos:example "ex:job-nightly u:writesTo ex:dataset-orders ." .

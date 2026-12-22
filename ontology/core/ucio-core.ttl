@@ -322,3 +322,19 @@ u:coversPredicate a owl:ObjectProperty ; rdfs:label "covers predicate" ; rdfs:do
 u:coverageComplete a owl:DatatypeProperty ; rdfs:label "coverage complete" ; rdfs:range xsd:boolean ; rdfs:domain u:CoverageDeclaration .
 u:ExplicitlyUnassigned a u:Team ; rdfs:label "explicitly unassigned" ;
     skos:definition "Object of u:ownedBy when a reviewed record states that nobody owns the subject. Different from having no ownership record." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:attributedTo skos:example "ex:allocation-jan u:attributedTo ex:booking ." .
+u:authorizes skos:example "ex:approval-7 u:authorizes ex:plan-7 ." .
+u:candidateDependsOn skos:example "ex:booking u:candidateDependsOn ex:analytics ." .
+u:derivedFrom skos:example "ex:assertion-9 u:derivedFrom ex:observation-3 ." .
+u:governedBy skos:example "ex:orders-db u:governedBy ex:policy-encryption-at-rest ." .
+u:instanceOfOffering u:evidenceRule "The native resource type reported by provider inventory, mapped by a versioned mapping pack." ;
+    u:temporalScope "The resource's lifetime." ;
+    skos:example "ex:orders-db u:instanceOfOffering ex:product-managed-postgres ." .
+u:measuredBy skos:example "ex:booking u:measuredBy ex:series-request-rate ." .
+u:proposes skos:example "ex:operator-1 u:proposes ex:plan-7 ." .
+u:protectedBy skos:example "ex:orders-db u:protectedBy ex:control-backup ." .
+u:realizedBy skos:example "ex:booking u:realizedBy ex:deployment-booking-api ." .
+u:verifies skos:example "ex:verification-7 u:verifies ex:execution-7 ." .
+u:instanceOfOffering u:inferenceBehavior "None. Two instances of the same offering are not thereby related." .

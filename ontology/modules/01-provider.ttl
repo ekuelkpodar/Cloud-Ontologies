@@ -37,3 +37,11 @@ u:comparableTo a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "compara
     u:domainNumber "01" ; rdfs:isDefinedBy <https://example.org/ucio/module/provider> ; u:expectedSource u:ProviderProduct ; u:expectedTarget u:ProviderProduct ;
     u:projectionName "COMPARABLE_TO" ; u:inferenceBehavior "None." ;
     skos:definition "Reviewed statement that two provider products serve a comparable function. Never owl:sameAs; incompatible assumptions are recorded with u:incompatibleAssumption." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:comparableTo u:evidenceRule "A human-reviewed comparison citing each provider's documentation, with the incompatible assumptions stated." ;
+    u:temporalScope "Valid for the reviewed product versions; re-review when either product changes." ;
+    skos:example "ex:product-a u:comparableTo ex:product-b ." .
+u:offeredBy u:evidenceRule "Provider catalog or documentation." ;
+    u:temporalScope "While the product is offered." ;
+    skos:example "ex:product-managed-postgres u:offeredBy ex:provider-a ." .

@@ -40,3 +40,11 @@ u:targetsService a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "targe
     u:domainNumber "15" ; rdfs:isDefinedBy <https://example.org/ucio/module/reliability> ; u:expectedSource u:SLO ; u:expectedTarget u:Entity ;
     u:projectionName "TARGETS_SERVICE" ; u:inferenceBehavior "None." ;
     skos:definition "SLO to the service function it constrains." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:inFailureDomain u:evidenceRule "Provider inventory (zone, fault domain) or private-infrastructure inventory; never inferred from names." ;
+    u:temporalScope "While the placement holds." ;
+    skos:example "ex:replica-a u:inFailureDomain ex:zone-1 ." .
+u:targetsService u:evidenceRule "Declared with the SLO in the service catalog." ;
+    u:temporalScope "While the SLO is in force." ;
+    skos:example "ex:slo-accept-booking u:targetsService ex:booking ." .

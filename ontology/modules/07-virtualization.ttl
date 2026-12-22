@@ -30,3 +30,8 @@ u:placedIn a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "placed in" 
     u:domainNumber "07" ; rdfs:isDefinedBy <https://example.org/ucio/module/virtualization> ; u:expectedSource u:VirtualMachine ; u:expectedTarget u:PlacementGroup ;
     u:projectionName "PLACED_IN" ; u:inferenceBehavior "None." ;
     skos:definition "VM to its placement group." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:placedIn u:evidenceRule "Provider inventory field for the placement group." ;
+    u:temporalScope "While the instance is in the group." ;
+    skos:example "ex:vm-1 u:placedIn ex:placement-spread-1 ." .

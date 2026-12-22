@@ -39,3 +39,8 @@ u:mapsToRequirement a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "ma
     u:domainNumber "18" ; rdfs:isDefinedBy <https://example.org/ucio/module/compliance> ; u:expectedSource u:Assessment ; u:expectedTarget u:Requirement ;
     u:projectionName "MAPS_TO_REQUIREMENT" ; u:inferenceBehavior "None." ;
     skos:definition "Assessment to a requirement it is offered as evidence for." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:mapsToRequirement u:evidenceRule "Stated by the assessment's author; requires review before it is treated as accepted." ;
+    u:temporalScope "The assessment's period." ;
+    skos:example "ex:assessment-1 u:mapsToRequirement ex:requirement-7 ." .

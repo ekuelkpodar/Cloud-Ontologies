@@ -48,3 +48,8 @@ u:selects a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "selects" ;
     u:domainNumber "08" ; rdfs:isDefinedBy <https://example.org/ucio/module/containers> ; u:expectedSource u:Service ; u:expectedTarget u:Pod ;
     u:projectionName "SELECTS" ; u:inferenceBehavior "None." ;
     skos:definition "Service to pods matched by its selector at observation time. Configuration link only." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:selects u:evidenceRule "The service's selector evaluated against pod labels at observation time." ;
+    u:temporalScope "The observation; re-evaluated at each scan." ;
+    skos:example "ex:service-booking u:selects ex:pod-booking-1 ." .

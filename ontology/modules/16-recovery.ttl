@@ -39,3 +39,8 @@ u:restoreTestOf a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "restor
 u:outcome a owl:DatatypeProperty ; rdfs:label "outcome" ; rdfs:range xsd:string ;
     u:domainNumber "16" ; rdfs:isDefinedBy <https://example.org/ucio/module/recovery> ; u:expectedSource u:RestoreTest ;
     skos:definition "Outcome of a test: 'succeeded' or 'failed' (datatype property)." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:restoreTestOf u:evidenceRule "A recorded restore test with its result and time." ;
+    u:temporalScope "Instant: the test's time." ;
+    skos:example "ex:restore-test-3 u:restoreTestOf ex:orders-db ." .

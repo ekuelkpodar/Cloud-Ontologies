@@ -87,9 +87,13 @@ def test_registry_covers_the_brief_predicates_and_none_is_transitive():
     assert list(g.subjects(RDF.type, OWL.TransitiveProperty)) == []
     assert list(g.subject_objects(OWL.sameAs)) == []  # reserved for verified identical individuals
     core = {r.name: r for r in relation_registry()}
-    for name in required:
-        for key in ("evidence_rule", "temporal_scope", "inference_behavior"):
-            assert core[name].registry.get(key), f"{name} lacks {key}"
+    for name, relation in core.items():        # every registered relation, not only the brief's table
+        for key in ("expected_source", "expected_target", "projection_name", "evidence_rule", "temporal_scope", "inference_behavior"):
+            assert relation.registry.get(key), f"{name} lacks {key}"
+        assert relation.examples, f"{name} has no example"
+        for example in relation.examples:      # an example uses the relation it illustrates and parses as a statement
+            example_graph = Graph().parse(format="turtle", data=f"@prefix u: <{U}> . @prefix ex: <https://example.org/x/> . {example}")
+            assert any(str(pred) == relation.iri for _, pred, _ in example_graph), f"{name}: example does not use the relation"
 
 
 def test_release_metadata_and_stable_term_iris():

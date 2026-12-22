@@ -36,3 +36,8 @@ u:grantedTo a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "granted to
     u:domainNumber "11" ; rdfs:isDefinedBy <https://example.org/ucio/module/identity> ; u:expectedSource u:Binding ; u:expectedTarget u:Principal ;
     u:projectionName "GRANTED_TO" ; u:inferenceBehavior "None." ;
     skos:definition "Binding to the principal it grants. A grant is not effective access and never implies a dependency." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:grantedTo u:evidenceRule "The provider's binding or role-assignment record. A grant is not proof of effective access." ;
+    u:temporalScope "From the binding's creation to its deletion." ;
+    skos:example "ex:binding-17 u:grantedTo ex:principal-ci ." .

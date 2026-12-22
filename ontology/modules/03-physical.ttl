@@ -36,3 +36,8 @@ u:poweredBy a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "powered by
     u:domainNumber "03" ; rdfs:isDefinedBy <https://example.org/ucio/module/physical> ; u:expectedSource u:Entity ; u:expectedTarget u:PowerDomain ;
     u:projectionName "POWERED_BY" ; u:inferenceBehavior "None." ;
     skos:definition "Physical equipment to the power domain that feeds it. Only asserted from private-infrastructure inventory." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:poweredBy u:evidenceRule "Private-infrastructure inventory only; never asserted for public cloud resources." ;
+    u:temporalScope "While the feed is connected." ;
+    skos:example "ex:rack-12 u:poweredBy ex:power-domain-a ." .

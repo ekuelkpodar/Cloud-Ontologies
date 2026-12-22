@@ -33,3 +33,8 @@ u:documentedBy a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "documen
     u:domainNumber "25" ; rdfs:isDefinedBy <https://example.org/ucio/module/service-management> ; u:expectedSource u:Entity ; u:expectedTarget u:Runbook ;
     u:projectionName "DOCUMENTED_BY" ; u:inferenceBehavior "None." ;
     skos:definition "Service or failure mode to the runbook that documents the response." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:documentedBy u:evidenceRule "Declared in the service catalog; the runbook must exist at the referenced location." ;
+    u:temporalScope "From declaration until withdrawn." ;
+    skos:example "ex:booking u:documentedBy ex:runbook-db-failover ." .

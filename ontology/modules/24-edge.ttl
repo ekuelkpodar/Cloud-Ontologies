@@ -30,3 +30,8 @@ u:routesTo a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "routes to" 
     u:domainNumber "24" ; rdfs:isDefinedBy <https://example.org/ucio/module/edge> ; u:expectedSource u:Gateway ; u:expectedTarget u:Entity ;
     u:projectionName "ROUTES_TO" ; u:inferenceBehavior "None." ;
     skos:definition "Gateway to a backend it is configured to route to. Configuration, not observed traffic." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:routesTo u:evidenceRule "Gateway or load-balancer configuration; not observed traffic." ;
+    u:temporalScope "While the route is configured." ;
+    skos:example "ex:gateway u:routesTo ex:booking ." .

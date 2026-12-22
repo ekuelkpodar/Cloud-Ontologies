@@ -36,3 +36,8 @@ u:exposes a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "exposes" ;
     u:domainNumber "19" ; rdfs:isDefinedBy <https://example.org/ucio/module/applications> ; u:expectedSource u:Microservice ; u:expectedTarget u:Endpoint ;
     u:projectionName "EXPOSES" ; u:inferenceBehavior "None." ;
     skos:definition "Service to an endpoint it serves." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:exposes u:evidenceRule "Service catalog or deployed configuration (listener, route or port); not observed traffic." ;
+    u:temporalScope "While the configuration is in effect." ;
+    skos:example "ex:booking u:exposes ex:endpoint-bookings-v1 ." .

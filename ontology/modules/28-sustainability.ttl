@@ -33,3 +33,8 @@ u:estimatedWithin a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "esti
 u:dataQuality a owl:DatatypeProperty ; rdfs:label "data quality" ; rdfs:range xsd:string ;
     u:domainNumber "28" ; rdfs:isDefinedBy <https://example.org/ucio/module/sustainability> ; u:expectedSource u:Entity ;
     skos:definition "'measured', 'estimated' or 'unknown' (datatype property)." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:estimatedWithin u:evidenceRule "Stated by the source of the reading together with the estimation method." ;
+    u:temporalScope "The reading's interval." ;
+    skos:example "ex:reading-1 u:estimatedWithin ex:boundary-rack-12 ." .

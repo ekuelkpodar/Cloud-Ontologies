@@ -36,3 +36,8 @@ u:builtFrom a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "built from
     u:domainNumber "20" ; rdfs:isDefinedBy <https://example.org/ucio/module/delivery> ; u:expectedSource u:Artifact ; u:expectedTarget u:Repository ;
     u:projectionName "BUILT_FROM" ; u:inferenceBehavior "None." ;
     skos:definition "Artifact to the repository revision it was built from." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:builtFrom u:evidenceRule "Build provenance recorded by the delivery system (repository and revision); never inferred from names or tags." ;
+    u:temporalScope "Permanent: an artifact's origin does not change." ;
+    skos:example "ex:image-42 u:builtFrom ex:repo-booking ." .

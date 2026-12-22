@@ -42,3 +42,8 @@ u:reachable a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "reachable"
     u:domainNumber "06" ; rdfs:isDefinedBy <https://example.org/ucio/module/network> ; u:expectedSource u:Entity ; u:expectedTarget u:Entity ;
     u:projectionName "REACHABLE" ; u:inferenceBehavior "None." ;
     skos:definition "Network-level reachability under stated rules. Reachability is not a call and not a dependency." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:reachable u:evidenceRule "Computed from recorded network rules, with the rule set named; not observed traffic." ;
+    u:temporalScope "While those rules are in effect." ;
+    skos:example "ex:gateway u:reachable ex:booking ." .

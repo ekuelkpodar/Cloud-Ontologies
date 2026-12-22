@@ -39,3 +39,8 @@ u:reservedUnits a owl:DatatypeProperty ; rdfs:label "reserved units" ; rdfs:rang
 u:capacityUnits a owl:DatatypeProperty ; rdfs:label "capacity units" ; rdfs:range xsd:integer ;
     u:domainNumber "26" ; rdfs:isDefinedBy <https://example.org/ucio/module/capacity> ; u:expectedSource u:CapacityPool ;
     skos:definition "Total units in the pool (datatype property)." .
+
+# ---------------------------------------------------------------- registry: evidence rules, temporal scope and examples
+u:drawsFrom u:evidenceRule "Provider reservation or quota records, or declared capacity planning; not inferred from usage." ;
+    u:temporalScope "The reservation or quota period." ;
+    skos:example "ex:booking-pods u:drawsFrom ex:pool-gpu-east ." .
