@@ -71,7 +71,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | §8.3 UNDE adapter | `packages/aci/integrations/unde.py` | `tests/contract` | fixture-tested (engine not installed) | run against installed `unde` |
 | §9 forecast, controllers, plans | `packages/aci/twin/{forecast,controllers,plans}.py` | `tests/unit/test_forecast.py`, `tests/integration/test_benchmark.py` | tested locally (synthetic) | tree model never trained; 15 % cost target not met |
 | §10 governance lifecycle, fail closed | `packages/aci/governance/`, `policies/` | `tests/integration/test_governance.py`, `test_opa.py` | tested locally (simulated) | lab executor (not authorized) |
-| §10 AEGIS boundary | `packages/aci/governance/policy.py::AegisAdapter` | `tests/contract` | implemented but unverified | exchange with a running AEGIS |
+| §10 AEGIS boundary | `packages/aci/governance/policy.py::AegisAdapter` | `tests/contract` | implemented but unverified (decision words cross-checked against the sibling's policy, offline) | exchange with a running AEGIS |
 | §11 typed capabilities, no model | `packages/aci/agent/` | `tests/e2e/test_api_ops.py` | tested locally | |
 | §13 web client | `apps/web/` | `apps/web/e2e/*.test.cjs` | tested locally (9 browser tests) | gaps listed in `docs/limitations.md` |
 | §14 measurement targets | — | — | see `docs/limitations.md` | independent labelled corpus |
@@ -122,3 +122,4 @@ download of the OPA binary into the git-ignored `.tools/`, reads of public vendo
 | Web: typed capabilities view | `apps/web/src/views/Capabilities.tsx` | `apps/web/e2e/capabilities.test.cjs` (1280 px and 390 px) | tested locally |
 | Neo4j projection through the outbox | `packages/aci/graph/remote.py` (`RemoteProjector`, `Neo4jHttpSink`), `aci projection-remote`, compose profile `neo4j` | `tests/integration/test_remote_projection.py` (5, in-memory sink); `scripts/compose-smoke.sh neo4j` against Neo4j 5.26 (10 checks; CI job `compose`) | tested locally |
 | New SQLite store files are owner-only | `packages/aci/store/db.py` | `tests/unit/test_db_permissions.py` | tested locally |
+| Sibling contract cross-checks (opt-in, offline, on copies) | `scripts/defense-crosscheck.sh`, `scripts/aegis-crosscheck.sh` | run 2026-12-22: defense reader accepted 71 + 41 records, refused wrong tenant and extra fields; AEGIS gateway policy answers interpreted, never dispatched | tested locally (opt-in); no sibling service run, no sibling file changed |

@@ -26,7 +26,9 @@ def matrix() -> list[dict]:
                      "and reported as skipped"},
         {"integration": "AEGIS-T2A", "capability": "build decision request, interpret ALLOW / AWAIT_APPROVAL / DENY; never dispatches",
          "status": "implemented but unverified", "live_contact": False,
-         "evidence": "tests/contract/test_integrations.py (shape only; no AEGIS service was run)",
+         "evidence": "tests/contract/test_integrations.py (shape only); scripts/aegis-crosscheck.sh evaluated the sibling's own gateway policy "
+                     "offline with the pinned OPA and fed its ALLOW / AWAIT_APPROVAL / DENY answers to the adapter (2026-12-22). "
+                     "The request the adapter builds was not checked against anything, and no AEGIS service was run",
          "blocker": "installed revision decides once per intent and cannot bind a decision to a plan digest and state version"},
         {"integration": "Network Dynamics Engine", "capability": "export_snapshot, validate_capabilities, run_experiment (M/M/1, Erlang-B), import_results",
          "status": "tested locally", "live_contact": False,
@@ -34,8 +36,11 @@ def matrix() -> list[dict]:
                      "2026-12-20); tests/contract/test_integrations.py runs without the engine and then uses the labelled local reference",
          "blocker": "upstream has no licence, so it is neither vendored nor a dependency; the cross-check is opt-in, not part of the default suite"},
         {"integration": "Autonomous-Cyber-Defense", "capability": "export cloud-ontology-resources 0.1 envelope (opaque references only)",
-         "status": "fixture-tested", "live_contact": False, "evidence": "tests/contract/test_integrations.py",
-         "blocker": "contract is a proposal in the sibling repository; its validator needs a live PostgreSQL and was not run"},
+         "status": "tested locally", "live_contact": False,
+         "evidence": "scripts/defense-crosscheck.sh: the sibling's own reader (the function behind its validate-only endpoint) accepted "
+                     "both demo tenants' exports whole and refused a wrong tenant and extra fields (2026-12-22, opt-in, throwaway "
+                     "environment); tests/contract/test_integrations.py runs without the sibling",
+         "blocker": "the contract is still a proposal in the sibling repository; its HTTP endpoint was not run and nothing was exchanged"},
         {"integration": "Sector extension", "capability": "freight example module layered on the core vocabulary", "status": "tested locally",
          "live_contact": False, "evidence": "tests/semantic"},
         {"integration": "PostgreSQL store", "capability": "event/assertion store with the same migrations as SQLite",
