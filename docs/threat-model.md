@@ -28,6 +28,8 @@ use would need this redone.
 | T10 | Reaching real infrastructure | no provider SDK call, no kubeconfig read, no executor other than the simulated one; lab modes refused | `docs/integrations/status.md` |
 | T11 | Exposed demo server | loopback bind enforced unless explicitly overridden; demo tokens documented as not authentication | ADR 0007 |
 | T12 | Tampered export | bundle carries digests; replay recomputes the experiment digest exactly | demo step 8 |
+| T13 | An equation or "fit" from an external discovery tool taken as established, or carrying code or instructions | the expression is plain arithmetic text, stored and never evaluated; free text from the tool is dropped; a proposal has no standing until an approver other than its submitter decides, and even then no model reads it | `tests/contract/test_discovery.py` |
+| T14 | An experiment bundle sent outside carrying tenant, identifiers or names | the bundle is built from an allow-list of numeric and code-like values; names and identifiers are excluded and a test searches the output for them | `tests/contract/test_discovery.py` |
 
 ## Known weaknesses (not mitigated)
 
@@ -38,6 +40,9 @@ use would need this redone.
   between processes, and unauthenticated requests are refused but not counted. No TLS, no audit of read access. Refused governance requests and mode / kill-switch changes are recorded (`GET /v1/governance/audit`), unsigned. A new SQLite store file is created readable by its owner only
   (tested); a file that already exists keeps whatever mode it has.
 - Timing side channels between tenants are not measured.
+- A de-identified bundle still describes the shape of a workload (rates, pool sizes, timings). Whether that is
+  sensitive for a given tenant is a decision for a person before the bundle leaves; nothing here sends it anywhere.
+- A reviewer of a proposed equation is shown the tool's claimed fit, which is not verified by this system.
 - Web client dev tooling has two published advisories in the Vite/esbuild development server (not part of the built
   client); the dev server must not be exposed.
 - The compose profile is run by `scripts/compose-smoke.sh` (unprivileged user, read-only root and no network in its
