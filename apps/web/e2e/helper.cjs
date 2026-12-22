@@ -71,7 +71,7 @@ async function startServer() {
     }
     await new Promise((r) => setTimeout(r, 250));
   }
-  return { baseURL, stop };
+  return { baseURL, stop, dataDir, python };
 }
 
 /** Collects console errors, uncaught page errors, failed requests and HTTP error responses. */

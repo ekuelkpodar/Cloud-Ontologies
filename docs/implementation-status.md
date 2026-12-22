@@ -23,7 +23,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | M0 | Baseline, skeleton, harness | tested locally | `make test` |
 | M1 | Ontology, shapes, mappings, fixture graph, vocabulary docs | tested locally | `make validate`, `tests/semantic` |
 | M2 | Event history, bitemporal, provider packs, projection | fixture-tested | `pytest tests -m postgres` → 46 passed on local PostgreSQL 16; SQLite in the main suite |
-| M3 | API, CLI, interactive graph | tested locally | `tests/e2e`, `apps/web` `npm run e2e` → 6 passed |
+| M3 | API, CLI, interactive graph | tested locally | `tests/e2e`, `apps/web` `npm run e2e` → 7 passed |
 | M4 | Twin and simulation | tested locally (synthetic) | `tests/unit/test_twin.py`, `tests/integration/test_scenarios.py`: 2,400 backlog, 9-pool bound, soft fallback, conservation, isolation (`a96dcc7`) |
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
@@ -73,7 +73,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | §10 governance lifecycle, fail closed | `packages/aci/governance/`, `policies/` | `tests/integration/test_governance.py`, `test_opa.py` | tested locally (simulated) | lab executor (not authorized) |
 | §10 AEGIS boundary | `packages/aci/governance/policy.py::AegisAdapter` | `tests/contract` | implemented but unverified | exchange with a running AEGIS |
 | §11 typed capabilities, no model | `packages/aci/agent/` | `tests/e2e/test_api_ops.py` | tested locally | |
-| §13 web client | `apps/web/` | `apps/web/e2e/*.test.cjs` | tested locally (6 browser tests) | gaps listed in `docs/limitations.md` |
+| §13 web client | `apps/web/` | `apps/web/e2e/*.test.cjs` | tested locally (7 browser tests) | gaps listed in `docs/limitations.md` |
 | §14 measurement targets | — | — | see `docs/limitations.md` | independent labelled corpus |
 | §15 final demonstration | `packages/aci/cli/ops.py::cmd_demo` | `tests/e2e/test_cli_ops.py` | tested locally | |
 | Deliverable documents | `README.md`, `docs/` | `scripts/build_docs.py --check` in `make ci` | tested locally | |
@@ -118,3 +118,4 @@ download of the OPA binary into the git-ignored `.tools/`, reads of public vendo
 | Trace mapper accepts the current peer attribute name | `packages/aci/connectors/otel.py` (`server.service.name`, then the deprecated `service.peer.name`, `peer.service`; disagreement is counted, never resolved) | `tests/integration/test_ingestion.py` | fixture-tested |
 | External alignments against published vocabularies | `ontology/mappings/alignments.ttl`, `scripts/check-alignments.py` | run 2026-12-22: 6 of 6 RDF terms declared | checked (opt-in, network); FOCUS and OpenTelemetry read by hand; TOSCA, STIX unchecked |
 | CLI on PostgreSQL | `packages/aci/cli/main.py` (`--database-url` on every command; a non-empty server database is refused, never erased) | `tests/integration/test_postgres.py::test_cli_on_postgresql` (ingest, question, rebuild, simulate + replay, full demonstration) | tested locally |
+| Neighbourhood and impact follow identity merges | `packages/aci/api/app.py` (an absorbed id is answered with the surviving record and `requested`), `apps/web/src/views/DependencyMap.tsx` | `tests/integration/test_identity_merge.py::test_api_neighbourhood_and_impact_follow_a_merge`, `apps/web/e2e/merge.test.cjs` | tested locally (found by the new browser test: the map was empty for an absorbed id) |

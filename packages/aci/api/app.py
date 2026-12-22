@@ -239,12 +239,15 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         view = GraphView(state.db, who.tenant_id, *times(valid_at, known_at))
         if state.db.one("SELECT 1 AS x FROM resources WHERE tenant_id = ? AND resource_id = ?", (who.tenant_id, center)) is None:
             raise service.NotFound("resource not found")
-        return view.neighborhood(center, depth, limit) | {"center": center, "depth": depth, "owner": view.owner(center)}
+        requested, center = center, view.canonical(center)   # an id absorbed by a merge leads to the surviving record
+        return view.neighborhood(center, depth, limit) | {"center": center, "depth": depth, "owner": view.owner(center),
+                                                          **({"requested": requested} if requested != center else {})}
 
     @v1.get("/graph/impact", tags=["graph"])
     def impact(who: Who, unavailable: Annotated[list[str], Query(max_length=20)] = [], valid_at: str | None = None, known_at: str | None = None):  # noqa: B006
         """What-if: state of each business capability if the listed resources were unavailable. Nothing is written."""
         view = GraphView(state.db, who.tenant_id, *times(valid_at, known_at))
+        unavailable = list(dict.fromkeys(view.canonical(u) for u in unavailable))   # merged ids count as their surviving record
         unknown = [u for u in unavailable if u not in view.nodes]
         if unknown:
             raise service.NotFound("resource not found")

@@ -109,3 +109,23 @@ def test_rdf_slice_follows_the_merged_view_and_stays_valid(world):
     report = validate_graph(g)
     assert report.conforms, report
     assert (ID[ids.replica_b], None, None) in to_rdf(GraphView(db, A, T("10:40"), T("10:40")))
+
+
+
+def test_api_neighbourhood_and_impact_follow_a_merge(world):
+    from fastapi.testclient import TestClient
+
+    from aci.api.app import create_app
+    ids = Ids()
+    world.clock.set(T("10:39"))
+    world.pipeline.record_identity_decision(IngestContext(A, "steward"), decision="merge", subject_id=ids.replica_a, other_id=ids.replica_b,
+                                            rationale="same instance reported twice", valid_from=T("10:00"))
+    world.clock.set(T("10:40"))
+    client = TestClient(create_app(db=world.db, clock=world.clock))
+    auth = {"Authorization": "Bearer demo-freight-analyst"}
+    survivor = client.get("/v1/graph/neighborhood", params={"center": ids.replica_a}, headers=auth).json()
+    absorbed = client.get("/v1/graph/neighborhood", params={"center": ids.replica_b}, headers=auth).json()
+    assert absorbed["center"] == ids.replica_a and absorbed["requested"] == ids.replica_b and "requested" not in survivor
+    assert absorbed["nodes"] == survivor["nodes"] and absorbed["nodes"] and absorbed["edges"] == survivor["edges"]
+    impact = client.get("/v1/graph/impact", params={"unavailable": [ids.replica_b, ids.replica_a]}, headers=auth)
+    assert impact.status_code == 200 and [u["id"] for u in impact.json()["unavailable"]] == [ids.replica_a]

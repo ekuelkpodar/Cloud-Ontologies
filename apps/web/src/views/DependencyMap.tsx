@@ -86,9 +86,10 @@ function MapBody({ id }: { id: string }) {
   const [depth, setDepth] = useState(1);
   const hood = useAsync(() => getNeighborhood(id, depth, times), [id, depth, scopeKey]);
   const detail = useAsync(() => getResource(id, times), [id, scopeKey]);
-  const centre = hood.data?.nodes.find((n) => n.id === id);
+  const centreId = hood.data?.center ?? id;   // an id absorbed by a merge is answered with the surviving record
+  const centre = hood.data?.nodes.find((n) => n.id === centreId);
   const providers = useMemo(() => Array.from(new Set((hood.data?.nodes ?? []).map((n) => n.provider))).sort(), [hood.data]);
-  const onNode = (nodeId: string) => (nodeId === id ? openResource(nodeId) : navigate(`/map/${encodeURIComponent(nodeId)}`));
+  const onNode = (nodeId: string) => (nodeId === centreId ? openResource(nodeId) : navigate(`/map/${encodeURIComponent(nodeId)}`));
 
   return (
     <>
@@ -102,7 +103,7 @@ function MapBody({ id }: { id: string }) {
           </select>
         </div>
         <div className="filter-actions">
-          <button type="button" className="btn" onClick={() => openResource(id)}>Details of the centre</button>
+          <button type="button" className="btn" onClick={() => openResource(centreId)}>Details of the centre</button>
         </div>
       </form>
 
@@ -114,13 +115,14 @@ function MapBody({ id }: { id: string }) {
               <h2 className="map-title">
                 {centre?.label ?? id} <span className="muted">{centre ? `· ${centre.class}` : ""}</span>
               </h2>
+              {g.requested ? <Note>You asked for <code>{g.requested}</code>, which was merged into this record.</Note> : null}
               <p className="muted" data-testid="map-summary">
                 {g.nodes.length} resources, {g.edges.length} relationships ({["declared", "observed", "inferred"].map((k) => `${kinds[k] ?? 0} ${k}`).join(", ")}) · valid {fmtTime(g.valid_at)} · known {fmtTime(g.known_at)} · owner: {g.owner.label ?? g.owner.status}
               </p>
               {!(kinds.observed || kinds.inferred) ? <Note>No observed or inferred relationship is valid at this valid/knowledge time. Trace-derived edges only exist for the window in which calls were observed; move the valid time to see them.</Note> : null}
               {g.unresolved.length ? <Note kind="warn">{g.unresolved.length} relationship(s) point to a resource this tenant has no record of; they are not drawn and never joined to another tenant.</Note> : null}
               <div className="map-layout">
-                <GraphCanvas nodes={g.nodes} edges={g.edges} center={id} onNodeTap={onNode} onEdgeTap={openClaim} />
+                <GraphCanvas nodes={g.nodes} edges={g.edges} center={centreId} onNodeTap={onNode} onEdgeTap={openClaim} />
                 <GraphLegend providers={providers} />
               </div>
               <p className="muted">Click a node to recentre (click the centre for its details); click an edge to inspect the claim. The tables below hold the same content and work with the keyboard.</p>
@@ -150,14 +152,14 @@ function MapBody({ id }: { id: string }) {
                     { header: "State", cell: (n) => (n.present ? "recorded" : "no recorded state") },
                     { header: "Actions", cell: (n) => (
                       <span className="row-actions">
-                        {n.id === id ? <span className="muted">centre</span> : <button type="button" className="btn small" onClick={() => navigate(`/map/${encodeURIComponent(n.id)}`)}>Recentre</button>}
+                        {n.id === centreId ? <span className="muted">centre</span> : <button type="button" className="btn small" onClick={() => navigate(`/map/${encodeURIComponent(n.id)}`)}>Recentre</button>}
                         <button type="button" className="btn small" onClick={() => openResource(n.id)}>Details</button>
                       </span>
                     ) },
                   ]} />
               </div>
 
-              <WhatIf nodes={g.nodes} center={id} />
+              <WhatIf nodes={g.nodes} center={centreId} />
             </>
           );
         }}

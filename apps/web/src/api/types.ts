@@ -66,7 +66,7 @@ export interface ResourceDetail {
 
 export interface Neighborhood {
   tenant: string; valid_at: string; known_at: string; nodes: Resource[]; edges: Edge[];
-  unresolved: { assertion_id: string; predicate: string; missing: string }[]; center: string; depth: number; owner: Owner;
+  unresolved: { assertion_id: string; predicate: string; missing: string }[]; center: string; requested?: string; depth: number; owner: Owner;
 }
 
 export interface Supporter {
