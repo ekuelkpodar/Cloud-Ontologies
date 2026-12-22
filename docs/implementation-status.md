@@ -28,7 +28,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
 | M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; compose profile run by `scripts/compose-smoke.sh`; kind manifests never applied |
-| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 429 passed (SQLite) + 49 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
+| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 435 passed (SQLite) + 49 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
 
 ## Requirement ledger
 

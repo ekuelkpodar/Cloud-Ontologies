@@ -85,6 +85,14 @@ def resource_detail(db: Database, tenant: str, resource_id: str, valid_at: str, 
                for member in members for r in History(db).subject_history(tenant, member) if r["recorded_from"] <= view.known_at]
     series = [{"series_id": s["series_id"], "name": s["name"], "unit": s["unit"], "origin": s["origin"]}
               for s in metrics.list_series(db, tenant, resource_id)]
+    reported: dict[str, str] = {}     # per source: when it last told us anything about this resource's own state, as known then
+    for row in history:
+        if row["kind"] == "state" and row["subject"] in members:
+            reported[row["source"]] = max(reported.get(row["source"], ""), row["recorded_from"])
+    freshness = [{"source": source, "last_reported_at": at,
+                  "age_seconds": round((parse_ts(view.known_at) - parse_ts(at)).total_seconds(), 3),
+                  "stale": (parse_ts(view.known_at) - parse_ts(at)).total_seconds() > SOURCE_STALE_AFTER_S}
+                 for source, at in sorted(reported.items())]
     return {"valid_at": view.valid_at, "known_at": view.known_at,
             **({"merged": {"requested": requested, "resolved_to": resource_id, "members": members}} if len(members) > 1 else {}),
             "resource": node.as_dict() if node else {"id": resource_id, "class": res["canonical_class"], "provider": res["provider"],
@@ -97,6 +105,9 @@ def resource_detail(db: Database, tenant: str, resource_id: str, valid_at: str, 
                               "incoming": [view.edge_dict(e) for e in view.in_edges(resource_id)]},
             "dependencies": [{**d, "provider_label": view.label(d["provider"]), "fallback_label": view.label(d["fallback"]) if d["fallback"] else None}
                              for d in view.dependencies(resource_id)] if node else [],
+            "freshness": {"as_of": view.known_at, "stale_after_seconds": SOURCE_STALE_AFTER_S, "sources": freshness,
+                          "note": "Age of the last report about this resource itself, at the knowledge time shown. "
+                                  "Metric freshness and scan status are on the coverage page."},
             "metric_series": series, "history": history}
 
 

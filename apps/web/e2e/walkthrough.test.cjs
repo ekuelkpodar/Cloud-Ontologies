@@ -60,6 +60,7 @@ async function walkthrough(viewport, shots) {
     const resourceDrawer = page.getByRole("dialog", { name: "Resource details" });
     await resourceDrawer.getByRole("heading", { name: "Booking API" }).waitFor();
     await resourceDrawer.getByText("withheld (kept in authorized storage only)").first().waitFor();
+    await resourceDrawer.getByTestId("freshness").getByText("last reported", { exact: false }).first().waitFor();
     await page.keyboard.press("Escape");
     await resourceDrawer.waitFor({ state: "detached" });
     // the scope filter narrows the inventory to one account, project, cluster or namespace

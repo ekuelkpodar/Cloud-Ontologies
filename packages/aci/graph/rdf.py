@@ -13,7 +13,7 @@ from rdflib.namespace import XSD
 from ucio.identity import tenant_key
 from ucio.ns import bind_all
 
-from .view import GraphView
+from .view import UNASSIGNED_NATIVE_ID, GraphView
 
 U = Namespace("https://example.org/ucio/core/")
 UP = Namespace("https://example.org/ucio/provider/")
@@ -50,6 +50,8 @@ def to_rdf(view: GraphView) -> Graph:
             g.add((s, U.displayName, Literal(node.label)))
         if node.attrs.get("offering"):
             g.add((s, U.instanceOfOffering, UP[node.attrs["offering"]]))
+        if node.cls == "RestoreTest" and node.sources:      # a dated record: when the test was carried out
+            g.add((s, U.validFrom, _dt(min(src["valid_from"] for src in node.sources))))
         for key, prop in DATA_PROPS.items():
             if node.attrs.get(key) is not None:
                 g.add((s, prop, Literal(node.attrs[key])))
@@ -61,8 +63,12 @@ def to_rdf(view: GraphView) -> Graph:
                 g.add((s, U.gracePeriodSeconds, Literal(node.attrs["grace_period_seconds"])))
             if node.attrs.get("retry_budget") is not None:
                 g.add((s, U.retryBudget, Literal(int(node.attrs["retry_budget"]))))
+    unassigned = {row["resource_id"] for row in view.db.query(
+        "SELECT resource_id FROM native_ids WHERE tenant_id = ? AND native_id = ?", (view.tenant_id, UNASSIGNED_NATIVE_ID))}
     for e in view.edges:
         s, o, a = ID[e["subject_id"]], ID[e["object_id"]], ID[e["assertion_id"]]
+        if e["predicate"] == "ownedBy" and e["object_id"] in unassigned:
+            o = U.ExplicitlyUnassigned      # a record that says nobody owns it, not an owner
         g.add((s, U[e["predicate"]], o))
         if e["kind"] == "link" and e["predicate"] == "member":
             continue  # group membership is structure of the group node, not a separate claim

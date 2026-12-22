@@ -89,6 +89,16 @@ export function ResourcePanel({ id }: { id: string }) {
           </section>
 
           <section>
+            <h4>Freshness</h4>
+            {d.freshness.sources.length === 0 ? <p className="muted">No source has reported this resource's own state at this knowledge time.</p> : (
+              <ul className="plain" data-testid="freshness">
+                {d.freshness.sources.map((f) => (
+                  <li key={f.source}>
+                    {f.source}: last reported {fmtTime(f.last_reported_at)} ({f.age_seconds < 5400 ? `${Math.round(f.age_seconds / 60)} min` : `${(f.age_seconds / 3600).toFixed(1)} h`} before the knowledge time){f.stale ? " · stale" : ""}
+                  </li>
+                ))}
+              </ul>
+            )}
             <h4>Provenance</h4>
             <KeyValues rows={[["Provider", d.provenance.provider], ["Native kind", d.provenance.native_kind], ["Source scope", d.provenance.source_scope], ["Origin", d.provenance.origin], ["Native id", d.provenance.native_id]]} />
           </section>

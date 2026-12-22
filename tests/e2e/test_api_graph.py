@@ -60,6 +60,16 @@ def test_neighborhood_follows_one_direction_or_one_relationship_and_says_when_it
     assert get(api, "/v1/graph/neighborhood", center=ids.orders, direction="sideways").status_code == 422
 
 
+def test_resource_detail_says_how_fresh_each_source_is_at_the_knowledge_time(api, ids):
+    now = get(api, f"/v1/resources/{ids.booking_deploy}").json()["freshness"]
+    assert now["sources"] and all(s["age_seconds"] >= 0 and s["last_reported_at"] <= now["as_of"] for s in now["sources"])
+    assert all(s["stale"] == (s["age_seconds"] > now["stale_after_seconds"]) for s in now["sources"])
+    earlier = get(api, f"/v1/resources/{ids.booking_deploy}", valid_at=T("09:00"), known_at=T("09:00")).json()["freshness"]
+    assert all(s["last_reported_at"] <= earlier["as_of"] for s in earlier["sources"])        # nothing learned later leaks in
+    later = get(api, f"/v1/resources/{ids.booking_deploy}", known_at="2026-01-02T10:40:00Z", valid_at="2026-01-02T10:40:00Z").json()["freshness"]
+    assert later["sources"] and all(s["stale"] for s in later["sources"])                    # a day on, every report is old
+
+
 def test_diff_and_snapshots(api):
     a = api.post("/v1/snapshots", json={"name": "before", "as_of": T("10:15"), "known_at": T("10:20")}, headers=auth()).json()
     b = api.post("/v1/snapshots", json={"name": "after"}, headers=auth()).json()

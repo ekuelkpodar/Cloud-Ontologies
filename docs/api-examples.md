@@ -148,6 +148,19 @@ HTTP 200
   ]
  },
  "dependencies": [],
+ "freshness": {
+  "as_of": "2026-01-01T10:40:00.000000Z",
+  "stale_after_seconds": 14400,
+  "sources": [
+   {
+    "source": "fixture.aws.config",
+    "last_reported_at": "2026-01-01T08:02:00.000000Z",
+    "age_seconds": 9480.0,
+    "stale": false
+   }
+  ],
+  "note": "Age of the last report about this resource itself, at the knowledge time shown. Metric freshness and scan s…"
+ },
  "metric_series": [],
  "history": [
   {
@@ -615,7 +628,7 @@ GET /v1/resources/<id of another tenant>   → HTTP 404
  "status": 404,
  "detail": "resource not found",
  "instance": "/v1/resources/r_3w5fh2yxgtqva53q6nnl5sjnhqg6n4f4",
- "request_id": "30523beb45bc4f63a15486d704ba7681"
+ "request_id": "3b91c3cdba044fbdb59d41352160250e"
 }
 ```
 
@@ -627,7 +640,7 @@ GET /v1/resources   (no token)   → HTTP 401
  "status": 401,
  "detail": "missing bearer credential",
  "instance": "/v1/resources",
- "request_id": "067aacc812c04703b2b67a3283040263"
+ "request_id": "2ff2308315a54ee5a0fa7dc5c4482423"
 }
 ```
 

@@ -63,3 +63,51 @@ def test_cq13_assessments_evidence_and_review_status_agree(api, demo):
             entry["evidence"].add(_local(r["evidence"]))
     sql = {a["assessment"]: {"evidence": {e["id"] for e in a["evidence"]}, "review": a["review_status"]} for a in _answer(api, 13)["assessments"]}
     assert sparql == sql and len(sql) == 2
+
+
+def test_cq2_capabilities_and_when_the_owner_was_learned_agree(api, demo):
+    view, graph = _rdf(demo)
+    rows = select(graph, packaged_query("cq02-capability-and-owner"), {"serviceName": "Booking API"})
+    answer = _answer(api, 2)
+    assert sorted({view.label(_local(r["capability"])) for r in rows}) == sorted(answer["capabilities"])
+    assert {view.label(_local(r["owner"])) for r in rows} == {answer["owner"]}
+    learned = {r["ownerRecordedAt"].isoformat()[:19] for r in rows}
+    assert learned == {answer["learned_at"][:19]} and {r["ownerValidFrom"].isoformat()[:19] for r in rows} == {answer["owner_effective_from"][:19]}
+
+
+def test_cq4_missing_owner_and_explicitly_unassigned_are_told_apart_the_same_way(api, demo):
+    _, graph = _rdf(demo)
+    rows = {_local(r["service"]): r["status"] for r in select(graph, packaged_query("cq04-owner-evidence"))}
+    answer = _answer(api, 4)
+    assert {k for k, v in rows.items() if v == "explicitly-unassigned"} == {x["id"] for x in answer["explicitly_unassigned"]} != set()
+    assert {k for k, v in rows.items() if v != "explicitly-unassigned"} == {x["id"] for x in answer["no_owner_record"]} != set()
+    assert set(rows.values()) == {"explicitly-unassigned", "unknown-coverage-incomplete"}        # no source declares ownership complete
+
+
+def test_cq6_group_members_and_failure_domains_agree(api, demo):
+    view, graph = _rdf(demo)
+    rows = select(graph, packaged_query("cq06-redundancy-groups"))
+    answer = _answer(api, 6)
+    sparql = {(view.label(_local(r["consumer"])), view.label(_local(r["group"])), _local(r["mode"]).upper(), view.label(_local(r["member"]))) for r in rows}
+    sql = {(g["consumer"], g["group"], g["mode"], m["label"]) for g in answer for m in g["members"]}
+    assert sparql == sql and len(sql) == 2
+
+
+def test_cq9_inferred_edges_and_their_premise_sources_agree(api, demo):
+    during = GraphView(demo.db, A, T("10:10"), NOW)                     # the inferred edge is valid only for its trace window
+    rows = select(to_rdf(during) + load_vocabulary(), packaged_query("cq09-inferred-edges-by-source"))
+    answer = _answer(api, 9)
+    sparql = {(_local(r["inferred"]), _local(r["premise"]), r["premiseSource"]) for r in rows}
+    sql = {(e["assertion_id"], p, answer["source"]) for e in answer["would_disappear"] for p in e["premises"]}
+    assert sparql == sql and len(sql) == 1
+    assert select(_rdf(demo)[1], packaged_query("cq09-inferred-edges-by-source")) == []          # and it is gone from the slice after the window
+
+
+def test_cq12_restore_tests_and_untested_backups_agree(api, demo):
+    view, graph = _rdf(demo)
+    rows = select(graph, packaged_query("cq12-restore-tests"))
+    tested = {(view.label(_local(r["target"])), r["outcome"], r["testedAt"].isoformat()[:19]) for r in rows if r["test"]}
+    untested = {view.label(_local(r["target"])) for r in rows if r["backup"]}
+    targets = _answer(api, 12)["targets"]
+    assert tested == {(t["target"], x["outcome"], x["at"][:19]) for t in targets for x in t["restore_tests"]} and len(tested) == 2
+    assert untested == {t["target"] for t in targets if t["backups"] and not t["restore_tests"]} != set()
