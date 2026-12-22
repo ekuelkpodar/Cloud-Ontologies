@@ -133,7 +133,7 @@ export function QualityView() {
                 <h2>Model validation status</h2>
                 <KeyValues rows={[
                   ["Simulation model", q.model_validation.twin.model_version],
-                  ["Calibration", <StatusBadge key="cal" value={q.model_validation.twin.calibration_status} />],
+                  ["Calibration", <strong key="cal" style={{ overflowWrap: "anywhere" }}>{q.model_validation.twin.calibration_status.replace(/-/g, ", ")}</strong>],
                   ["Calibration evidence", q.model_validation.twin.calibration_evidence],
                   ["Compared with a real system", q.model_validation.twin.validated_against_a_real_system ? "yes" : "no"],
                   ["Stated range", `${q.model_validation.twin.valid_arrival_rate_rps.join("–")} requests/s, ${q.model_validation.twin.valid_api_pods.join("–")} API pods`],
