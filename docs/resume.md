@@ -27,7 +27,10 @@
 3. Owner decision: should the API be allowed to call a policy engine that is not on loopback (the compose OPA service)?
    Today `OpaPolicy` refuses any non-loopback URL (ADR 0005), so compose runs OPA unused.
 
-4. Work down the table "Requirements of the brief found unmet by a re-audit" at the end of `docs/limitations.md`
-   (none of it needs approval; verify each item before fixing it).
+4. Both re-audit tables in `docs/limitations.md` are worked through (second one on 2026-12-22). Still open there and
+   needing no approval: declared response schemas in the OpenAPI document; web TypeScript types generated from it instead
+   of hand-written; a request mix in the simulator (one request class today); freshness inside the resource drawer;
+   SPARQL parity for the packaged queries not yet compared (CQ2, 4, 6, 9, 12); service packs for providers other than AWS.
+5. Owner decision: the repository declares Apache-2.0 but has no `LICENSE` file.
 
 Outstanding failures: none.
