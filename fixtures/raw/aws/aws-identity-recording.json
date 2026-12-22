@@ -1,0 +1,66 @@
+{
+ "captured_at": "2026-01-01T08:00:00Z",
+ "kinds": {
+  "AWS::IAM::Role": {
+   "pages": [
+    {
+     "records": [
+      {
+       "arn": "arn:aws:synthetic::111111111111:AROASYNTHETIC0000001",
+       "availabilityZone": null,
+       "awsAccountId": "111111111111",
+       "awsRegion": "global",
+       "configuration": {
+        "secretLookingField": "never-mapped",
+        "synthetic": true
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "relationships": [],
+       "resourceId": "AROASYNTHETIC0000001",
+       "resourceName": "booking-api-task-role",
+       "resourceType": "AWS::IAM::Role",
+       "supplementaryConfiguration": {},
+       "tags": {
+        "team": "synthetic"
+       },
+       "version": "1.3"
+      }
+     ]
+    }
+   ]
+  },
+  "AWS::IAM::User": {
+   "pages": [
+    {
+     "records": [
+      {
+       "arn": "arn:aws:synthetic::111111111111:AIDASYNTHETIC0000001",
+       "availabilityZone": null,
+       "awsAccountId": "111111111111",
+       "awsRegion": "global",
+       "configuration": {
+        "secretLookingField": "never-mapped",
+        "synthetic": true
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "relationships": [],
+       "resourceId": "AIDASYNTHETIC0000001",
+       "resourceName": "deploy-bot",
+       "resourceType": "AWS::IAM::User",
+       "supplementaryConfiguration": {},
+       "tags": {
+        "team": "synthetic"
+       },
+       "version": "1.3"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "aws-identity",
+ "scope": "111111111111",
+ "synthetic": true
+}

@@ -1,0 +1,37 @@
+{
+ "captured_at": "2026-01-01T08:00:00Z",
+ "kinds": {
+  "AWS::KMS::Key": {
+   "pages": [
+    {
+     "records": [
+      {
+       "arn": "arn:aws:synthetic:us-east-1:111111111111:00000000-0000-4000-8000-000000000001",
+       "availabilityZone": null,
+       "awsAccountId": "111111111111",
+       "awsRegion": "us-east-1",
+       "configuration": {
+        "secretLookingField": "never-mapped",
+        "synthetic": true
+       },
+       "configurationItemCaptureTime": "2026-01-01T08:00:00Z",
+       "configurationItemStatus": "OK",
+       "relationships": [],
+       "resourceId": "00000000-0000-4000-8000-000000000001",
+       "resourceName": null,
+       "resourceType": "AWS::KMS::Key",
+       "supplementaryConfiguration": {},
+       "tags": {
+        "team": "synthetic"
+       },
+       "version": "1.3"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "aws-keys",
+ "scope": "111111111111/us-east-1",
+ "synthetic": true
+}

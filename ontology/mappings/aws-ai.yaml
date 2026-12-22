@@ -1,0 +1,33 @@
+pack: aws-ai
+version: aws-ai-1.0.0
+provider: aws
+source: fixture.aws.config.ai
+api: {name: "AWS Config configuration item", version: "configuration item schema (resourceType, resourceId, resourceName, awsAccountId, awsRegion)"}
+status: provisional
+# doc check 2026-12-22 (docs/sources.md): the type strings below were read verbatim on the live supported-types page.
+# Only top-level configuration item fields are read (the ones aws.yaml already relies on). No path inside `configuration`
+# is mapped, because none was verified for these types.
+sources: ["https://docs.aws.amazon.com/config/latest/developerguide/resource-config-reference.html"]
+record:
+  kind_path: resourceType
+  kind_match: case-insensitive
+  accept: {aliases: {awsAccountId: accountId}, json_fields: [configuration]}
+defaults:
+  observed_at: configurationItemCaptureTime
+  identity: {native_id: resourceId, partition: "=aws", scope: "{awsAccountId}/{awsRegion}"}
+  deleted_when: {path: configurationItemStatus, in: [ResourceDeleted, ResourceDeletedNotRecorded]}
+  links:
+    - {predicate: inScope, kind: "AWS::Account", id_path: awsAccountId, scope: "=@absent", ensure: Account}
+    - {predicate: locatedIn, kind: "aws/Region", id_path: awsRegion, scope: "=@absent", ensure: Region}
+derived_kinds:
+  - {native_kind: "AWS::Account", attributes: [derived_from_field]}
+  - {native_kind: "aws/Region", attributes: [derived_from_field]}
+kinds:
+  - native_kind: "AWS::SageMaker::Model"
+    status: type-verified
+    family: AI services
+    canonical_class: Model
+    fixture: "fixtures/raw/aws/aws-ai-recording.json#AWS::SageMaker::Model"
+    attributes:
+      display_name: {path: resourceName}
+    unsupported: ["configuration (no path inside it is verified for this type)", tags, "container image, model data location, execution role"]

@@ -1,0 +1,41 @@
+pack: aws-identity
+version: aws-identity-1.0.0
+provider: aws
+source: fixture.aws.config.identity
+api: {name: "AWS Config configuration item", version: "configuration item schema (resourceType, resourceId, resourceName, awsAccountId, awsRegion)"}
+status: provisional
+# doc check 2026-12-22 (docs/sources.md): the type strings below were read verbatim on the live supported-types page.
+# Only top-level configuration item fields are read (the ones aws.yaml already relies on). No path inside `configuration`
+# is mapped, because none was verified for these types.
+# These services are not regional. The scope is the account alone and no region link is made; how AWS Config fills
+# awsRegion for them is not relied on.
+sources: ["https://docs.aws.amazon.com/config/latest/developerguide/resource-config-reference.html"]
+record:
+  kind_path: resourceType
+  kind_match: case-insensitive
+  accept: {aliases: {awsAccountId: accountId}, json_fields: [configuration]}
+defaults:
+  observed_at: configurationItemCaptureTime
+  identity: {native_id: resourceId, partition: "=aws", scope: "{awsAccountId}"}
+  deleted_when: {path: configurationItemStatus, in: [ResourceDeleted, ResourceDeletedNotRecorded]}
+  links:
+    - {predicate: inScope, kind: "AWS::Account", id_path: awsAccountId, scope: "=@absent", ensure: Account}
+derived_kinds:
+  - {native_kind: "AWS::Account", attributes: [derived_from_field]}
+kinds:
+  - native_kind: "AWS::IAM::Role"
+    status: type-verified
+    family: Identity
+    canonical_class: Role
+    fixture: "fixtures/raw/aws/aws-identity-recording.json#AWS::IAM::Role"
+    attributes:
+      display_name: {path: resourceName}
+    unsupported: ["configuration (no path inside it is verified for this type)", tags, "trust policy and attached policies (never ingested)"]
+  - native_kind: "AWS::IAM::User"
+    status: type-verified
+    family: Identity
+    canonical_class: Principal
+    fixture: "fixtures/raw/aws/aws-identity-recording.json#AWS::IAM::User"
+    attributes:
+      display_name: {path: resourceName}
+    unsupported: ["configuration (no path inside it is verified for this type)", tags, "credentials and access keys (never ingested)"]

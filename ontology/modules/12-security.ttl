@@ -16,6 +16,9 @@
     u:depth u:CoreDepth ;
     u:competencyQuestion "Which evidence supports a control assessment, and which requirements await review?" .
 
+u:EncryptionKey a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Encryption Key" ;
+    u:domainNumber "12" ; rdfs:isDefinedBy <https://example.org/ucio/module/security> ;
+    skos:definition "A managed cryptographic key as an inventory item. Only its existence and metadata are modelled; key material is never ingested." .
 u:Control a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Control" ;
     u:domainNumber "12" ; rdfs:isDefinedBy <https://example.org/ucio/module/security> ;
     skos:definition "A defensive safeguard." .

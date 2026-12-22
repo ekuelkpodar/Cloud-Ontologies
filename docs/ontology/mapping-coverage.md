@@ -8,19 +8,26 @@ Status per native kind: `type-verified` — the type string was read in the prov
 
 | Provider | Kinds mapped | Canonical classes | Status |
 |---|---|---|---|
-| aws | 9 | 9 | type-verified (9) |
+| aws | 16 | 16 | type-verified (16) |
 | azure | 10 | 10 | provisional (1), type-verified (9) |
 | gcp | 7 | 7 | type-verified (7) |
 | kubernetes | 8 | 8 | type-verified (8) |
 | oci | 10 | 10 | provisional (10) |
 
-Total: 44 native kinds across 5 packs.
+Total: 51 native kinds across 5 packs.
 
 ## Per native kind
 
 | Pack | Native kind | Status | Family | Canonical class | Source API | Fixture | Fields knowingly not mapped |
 |---|---|---|---|---|---|---|---|
+| aws-ai aws-ai-1.0.0 | `AWS::SageMaker::Model` | type-verified | AI services | `Model` | AWS Config configuration item | `fixtures/raw/aws/aws-ai-recording.json#AWS::SageMaker::Model` | configuration (no path inside it is verified for this type), tags, container image, model data location, execution role |
+| aws-analytics aws-analytics-1.0.0 | `AWS::Glue::Job` | type-verified | Analytics | `Job` | AWS Config configuration item | `fixtures/raw/aws/aws-analytics-recording.json#AWS::Glue::Job` | configuration (no path inside it is verified for this type), tags, script location, connections, arguments |
+| aws-dns aws-dns-1.0.0 | `AWS::Route53::HostedZone` | type-verified | DNS | `DNSService` | AWS Config configuration item | `fixtures/raw/aws/aws-dns-recording.json#AWS::Route53::HostedZone` | configuration (no path inside it is verified for this type), tags, record sets |
 | aws-elasticache aws-elasticache-1.0.0 | `AWS::ElastiCache::CacheCluster` | type-verified | Cache (workload) | `CacheService` | ElastiCache DescribeCacheClusters | `fixtures/raw/aws/elasticache-recording.json#AWS::ElastiCache::CacheCluster` | EngineVersion, NumCacheNodes, CacheSubnetGroupName, ReplicationGroupId, CacheClusterCreateTime, ARN |
+| aws-identity aws-identity-1.0.0 | `AWS::IAM::Role` | type-verified | Identity | `Role` | AWS Config configuration item | `fixtures/raw/aws/aws-identity-recording.json#AWS::IAM::Role` | configuration (no path inside it is verified for this type), tags, trust policy and attached policies (never ingested) |
+| aws-identity aws-identity-1.0.0 | `AWS::IAM::User` | type-verified | Identity | `Principal` | AWS Config configuration item | `fixtures/raw/aws/aws-identity-recording.json#AWS::IAM::User` | configuration (no path inside it is verified for this type), tags, credentials and access keys (never ingested) |
+| aws-keys aws-keys-1.0.0 | `AWS::KMS::Key` | type-verified | Key management | `EncryptionKey` | AWS Config configuration item | `fixtures/raw/aws/aws-keys-recording.json#AWS::KMS::Key` | configuration (no path inside it is verified for this type), tags, key policy, key material (never ingested) |
+| aws-monitoring aws-monitoring-1.0.0 | `AWS::CloudWatch::Alarm` | type-verified | Monitoring | `AlertRule` | AWS Config configuration item | `fixtures/raw/aws/aws-monitoring-recording.json#AWS::CloudWatch::Alarm` | configuration (no path inside it is verified for this type), tags, threshold, metric and actions |
 | aws aws-1.0.0 | `AWS::EC2::Instance` | type-verified | VM | `VirtualMachine` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EC2::Instance` | configuration.blockDeviceMappings, configuration.networkInterfaces, configuration.securityGroups, configuration.iamInstanceProfile, supplementaryConfiguration |
 | aws aws-1.0.0 | `AWS::S3::Bucket` | type-verified | Object storage | `Bucket` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::S3::Bucket` | supplementaryConfiguration.BucketPolicy, supplementaryConfiguration.AccessControlList |
 | aws aws-1.0.0 | `AWS::EC2::VPC` | type-verified | Network | `VirtualNetwork` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::EC2::VPC` | — |

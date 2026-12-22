@@ -28,7 +28,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
 | M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; compose profile run by `scripts/compose-smoke.sh`; kind manifests never applied |
-| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 404 passed (SQLite) + 49 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
+| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 405 passed (SQLite) + 49 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
 
 ## Requirement ledger
 
@@ -140,3 +140,4 @@ download of the OPA binary into the git-ignored `.tools/`, reads of public vendo
 | Controller comparison over time; identical demand per seed (model twin-1.1.0) | benchmark `timelines` and `refusals`; shared-axis panels in the simulation laboratory; separate arrival stream; replay reports the manifest's model version | `tests/integration/test_benchmark.py`, `apps/web/e2e/ops.test.cjs` | tested locally (synthetic) |
 | Twin studio: demand scale and unsaved-changes indicator | `workload.rate_scale` override; unsaved state, leave warning and discard in the fork form | `tests/integration/test_scenarios.py`, `apps/web/e2e/ops.test.cjs` | tested locally |
 | Source timestamp precision | `observed_at_source` in the stored envelope (server-derived, outside the content hash) | `tests/integration/test_ingestion.py`, `tests/contract/test_schemas.py` | tested locally |
+| AWS service packs (identity, monitoring, keys, DNS, analytics, AI); `u:AlertRule`, `u:EncryptionKey` | six packs under `ontology/mappings/`, synthetic recordings under `fixtures/raw/aws/` | `tests/integration/test_ingestion.py` | fixture-tested |

@@ -20,9 +20,9 @@ queries; **extension** modules have vocabulary, one example and one competency q
 | 09 | Serverless | core | Function, FunctionApp, Invocation, Revision, Trigger | Which functions exist per tenant and which parent application scopes them? |
 | 10 | Databases | core | CacheService, ConnectionPool, DatabaseInstance, DatabaseService, Replica | Which workloads used the orders database in the last 15 minutes, observed calls separately from declared requirements? |
 | 11 | Identity | extension | Binding, Permission, Principal, Role, WorkloadIdentity | Which workload identities hold a binding on the orders database scope? (Grant, not proven effective access.) |
-| 12 | Defensive security | core | Assessment, Control, Evidence, Finding, Remediation | Which evidence supports a control assessment, and which requirements await review? |
+| 12 | Defensive security | core | Assessment, Control, EncryptionKey, Evidence, Finding, Remediation | Which evidence supports a control assessment, and which requirements await review? |
 | 13 | Data governance | extension | Classification, Dataset, LineageActivity, Steward | Which datasets are classified confidential and who stewards them? |
-| 14 | Observability | core | Alert, MeasurementWindow, MetricSeries, Observation, Trace | Which resources lack fresh measurements for decision-making? |
+| 14 | Observability | core | Alert, AlertRule, MeasurementWindow, MetricSeries, Observation, Trace | Which resources lack fresh measurements for decision-making? |
 | 15 | Reliability | core | ErrorBudget, FailureDomain, RedundancyGroup, SLI, SLO | Which consumer still works when one of two ready replicas is unavailable, and what changes if both share a failure domain? |
 | 16 | Recovery | core | Backup, RPO, RTO, RecoveryPlan, RestoreTest | Which recovery target has a recent successful restore test? Configuration alone is insufficient. |
 | 17 | FinOps | core | Allocation, Charge, Currency, Price, UsageQuantity | Which billing lines can be allocated once to booking, preserving unallocated spend and currency? |
@@ -390,6 +390,7 @@ Direction is subject → object. No relation is transitive; indirect paths are s
 |---|---|---|---|
 | `u:Assessment` | class | Entity | A dated judgement of whether a control is met for a scope, with evidence references and a review status. |
 | `u:Control` | class | Entity | A defensive safeguard. |
+| `u:EncryptionKey` | class | Entity | A managed cryptographic key as an inventory item. Only its existence and metadata are modelled; key material is never ingested. |
 | `u:Evidence` | class | Entity | A referenced artefact that supports an assessment. Referenced by ID and hash, not copied. |
 | `u:Finding` | class | Entity | An observed weakness or deviation. |
 | `u:Remediation` | class | Entity | A proposed corrective change. |
@@ -411,6 +412,7 @@ Direction is subject → object. No relation is transitive; indirect paths are s
 | Term | Kind | Parents | Definition |
 |---|---|---|---|
 | `u:Alert` | class | Entity | A fired alerting rule. |
+| `u:AlertRule` | class | Entity | A configured condition on a signal that raises an alert when it holds; the rule itself, not a firing of it. |
 | `u:MeasurementWindow` | class | Entity | The interval a summary covers. |
 | `u:MetricSeries` | class | Entity | A named time series with a unit. Samples are stored outside the graph. |
 | `u:Observation` | class | Entity | A summarized measurement with a value, unit and measurement window. Aligned with sosa:Observation. |

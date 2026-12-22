@@ -28,6 +28,9 @@ u:Trace a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Trace" ;
 u:Alert a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Alert" ;
     u:domainNumber "14" ; rdfs:isDefinedBy <https://example.org/ucio/module/observability> ;
     skos:definition "A fired alerting rule." .
+u:AlertRule a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Alert Rule" ;
+    u:domainNumber "14" ; rdfs:isDefinedBy <https://example.org/ucio/module/observability> ;
+    skos:definition "A configured condition on a signal that raises an alert when it holds; the rule itself, not a firing of it." .
 u:MeasurementWindow a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Measurement Window" ;
     u:domainNumber "14" ; rdfs:isDefinedBy <https://example.org/ucio/module/observability> ;
     skos:definition "The interval a summary covers." .

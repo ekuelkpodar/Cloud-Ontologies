@@ -441,3 +441,46 @@ def test_the_precision_the_source_wrote_is_kept_beside_the_normalised_instant(lo
     # finer than storage can hold is said to be truncated; coarser is not padded into false precision
     assert source_time("2026-01-01T08:30:00.123456789Z")["truncated_in_storage"] is True
     assert source_time("2026-01-01T08:30Z")["precision"] == "minute" and source_time("2026-01-01T08:30:00Z")["precision"] == "second"
+
+
+SERVICE_PACKS = {"aws-identity": {"AWS::IAM::Role": "Role", "AWS::IAM::User": "Principal"}, "aws-monitoring": {"AWS::CloudWatch::Alarm": "AlertRule"},
+                 "aws-keys": {"AWS::KMS::Key": "EncryptionKey"}, "aws-dns": {"AWS::Route53::HostedZone": "DNSService"},
+                 "aws-analytics": {"AWS::Glue::Job": "Job"}, "aws-ai": {"AWS::SageMaker::Model": "Model"}}
+
+
+def test_service_packs_for_identity_monitoring_keys_dns_analytics_and_ai(loader):
+    """Six separate packs. Each maps a documented type to a class that means what the resource is, and reads nothing
+    from inside `configuration`: the recordings carry a secret-looking field there that must never be stored."""
+    from ucio.vocab import terms
+
+    packs, classes = load_packs(), {t.name for t in terms() if t.kind == "class"}
+    ctx = IngestContext(A, "tester")
+    loader.clock.set(T("08:05"))
+    for name, expected in SERVICE_PACKS.items():
+        pack = packs[name]
+        assert {k: s["canonical_class"] for k, s in pack.kinds.items()} == expected and set(expected.values()) <= classes
+        assert all(row["status"] == "type-verified" and row["provenance"] for row in pack.coverage())
+        transport = RecordedTransport.from_file(fixtures_dir() / f"raw/aws/{name}-recording.json")
+        scope = json.loads((fixtures_dir() / f"raw/aws/{name}-recording.json").read_text())["scope"]
+        result = Collector(loader.pipeline, pack, transport).collect(ctx, scope=scope, kinds=sorted(expected), scan_id=f"scan-{name}", observed_at=T("08:05"))
+        assert result.coverage == dict.fromkeys(expected, "complete"), (name, result.coverage)
+    view = GraphView(loader.db, A, T("08:10"))
+    by_class = {}
+    for node in view.nodes.values():
+        by_class.setdefault(node.cls, []).append(node)
+    for expected in SERVICE_PACKS.values():
+        for cls in expected.values():
+            assert len(by_class[cls]) == 1, cls
+    key = by_class["EncryptionKey"][0]
+    assert key.attrs.get("display_name") is None                       # the recording gives the key no name: none is invented
+    assert by_class["Role"][0].attrs["display_name"] == "booking-api-task-role"
+    stored = " ".join(r["envelope"] for r in loader.db.query("SELECT envelope FROM events WHERE tenant_id = ?", (A,)))
+    assert "never-mapped" not in stored and "secretLookingField" not in stored and '"team"' not in stored
+    # account-wide services are placed in the account and in no region; regional ones in both
+    def targets(node, predicate):
+        return {view.nodes[e["object_id"]].cls for e in view.edges
+                if e["subject_id"] == node.id and e["predicate"] == predicate and e["object_id"] in view.nodes}
+    assert targets(by_class["Role"][0], "inScope") == {"Account"} and targets(by_class["Role"][0], "locatedIn") == set()
+    assert targets(by_class["DNSService"][0], "locatedIn") == set()
+    assert targets(by_class["AlertRule"][0], "locatedIn") == {"Region"} and targets(key, "inScope") == {"Account"}
+    assert not GraphView(loader.db, B, T("08:10")).nodes                # nothing of this reached the other tenant

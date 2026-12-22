@@ -70,3 +70,14 @@ rdflib, pySHACL, owlrl, pydantic, FastAPI, hypothesis, pytest (versions in `requ
 
 Queueing identities used in checks (M/M/1 sojourn time, Erlang-B recursion, fluid backlog = (arrival − capacity) × time)
 are textbook results; no specific edition was consulted.
+
+## AWS service packs for identity, monitoring, keys, DNS, analytics and AI (checked 2026-12-22)
+
+Page read: `https://docs.aws.amazon.com/config/latest/developerguide/resource-config-reference.html` (AWS Config,
+supported resource types; the page says it is updated monthly). Read in full on 2026-12-22. These strings were found
+verbatim, each on its own row: `AWS::IAM::Role`, `AWS::IAM::User`, `AWS::CloudWatch::Alarm`, `AWS::KMS::Key`,
+`AWS::Route53::HostedZone`, `AWS::Glue::Job`, `AWS::SageMaker::Model`.
+
+Not checked: any field inside `configuration` for these types, and how `awsRegion` is filled for account-wide
+services. The packs read neither. Azure, Google Cloud and OCI have no packs for these six areas.
+

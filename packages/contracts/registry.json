@@ -213,6 +213,7 @@
    "classes": [
     "Assessment",
     "Control",
+    "EncryptionKey",
     "Evidence",
     "Finding",
     "Remediation"
@@ -248,6 +249,7 @@
   {
    "classes": [
     "Alert",
+    "AlertRule",
     "MeasurementWindow",
     "MetricSeries",
     "Observation",
@@ -1621,6 +1623,21 @@
    "successor": null
   },
   {
+   "definition": "A configured condition on a signal that raises an alert when it holds; the rule itself, not a firing of it.",
+   "deprecated": false,
+   "domain_number": "14",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/AlertRule",
+   "kind": "class",
+   "label": "Alert Rule",
+   "name": "AlertRule",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
    "definition": "Every member must be ready.",
    "deprecated": false,
    "domain_number": null,
@@ -2448,6 +2465,21 @@
    "kind": "class",
    "label": "Emission Factor",
    "name": "EmissionFactor",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A managed cryptographic key as an inventory item. Only its existence and metadata are modelled; key material is never ingested.",
+   "deprecated": false,
+   "domain_number": "12",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/EncryptionKey",
+   "kind": "class",
+   "label": "Encryption Key",
+   "name": "EncryptionKey",
    "parents": [
     "Entity"
    ],
