@@ -60,3 +60,31 @@ stream endpoint). The change feed is a table read by in-process projectors and b
 accepted only through `POST /v1/ingestions` for the recorded fixture packs and through the local command line; no
 endpoint accepts arbitrary events from the network in this release. Exactly-once delivery is not claimed anywhere;
 consumers are written to tolerate repeats.
+
+## What each mutating request does when it is repeated or conflicts
+
+Observed behaviour, asserted in `tests/e2e/test_api_ops.py::test_repeated_and_conflicting_mutations_behave_as_documented`
+and the tests named in the last column. "Key" means the `Idempotency-Key` header.
+
+| Request | Repeated unchanged | Conflict | Tested in |
+|---|---|---|---|
+| `POST /v1/ingestions` | 201 again; every event is recognised as already stored, nothing changes | an event id reused with different content is recorded as an event conflict and not applied | `tests/integration/test_ingestion.py` |
+| `POST /v1/snapshots` | the same snapshot id is returned (the id is derived from name and the two times) | none: a snapshot is immutable | `tests/e2e/test_api_graph.py` |
+| `POST /v1/scenarios` | the same scenario id is returned | none: a scenario is immutable; a change is a new fork | `tests/integration/test_scenarios.py` |
+| `POST /v1/experiments`, `POST /v1/plans/compare` | with the same key and body, the same job | same key with a different body: 409 | `tests/e2e/test_api_ops.py` |
+| `POST /v1/experiments/{id}/cancel` | 200 with the job as it is; a finished job stays finished | none | this test |
+| `POST /v1/experiments/{id}/replay` | recomputes each time; nothing is stored | a digest mismatch is reported in the body, not as an error | `tests/integration/test_benchmark.py` |
+| `PUT /v1/governance` | 200, settings unchanged; the change is still written to the audit log | lab modes: 409; unknown mode: 422 | `tests/e2e/test_api_ops.py` |
+| `POST /v1/proposals` | with the same key and body, the same proposal | same key with a different body: 409 | this test |
+| `POST /v1/proposals/{id}/review` | 409 once the proposal has left `pending_approval`; a decision is final | digest other than the plan's: 409; author or agent: 403 | this test |
+| `POST /v1/proposals/{id}/execute` | with the same key, the first result with `idempotent_replay: true`; nothing is dispatched again | without a key: 422; not authorized, expired, canceled, or target changed: 409 | `tests/integration/test_governance.py` |
+| `POST /v1/proposals/{id}/cancel` | 409 (`canceled` cannot become `canceled`) | terminal states cannot be canceled: 409 | this test |
+| `POST /v1/proposals/{id}/resume` | 409 unless the proposal is halted | same | this test |
+| `POST /v1/conflicts/{id}/decisions` | 409 until the conflict is reopened; reopening an open conflict: 409. Every decision is kept | — | this test |
+| `POST /v1/simulated-environment/{uid}/inject` | **not idempotent by design**: each call changes the synthetic target again (a redeploy raises its generation each time) | outside simulated mode: 409 | `tests/integration/test_governance.py` |
+| `POST /v1/integrations/equations` | the same proposal id | bundle digest that does not match: 409; not plain arithmetic: 422 | `tests/contract/test_discovery.py` |
+| `POST /v1/integrations/equations/{id}/review` | 409: a review is final | the submitter reviewing their own proposal: 403 | `tests/contract/test_discovery.py` |
+| `POST /v1/validation`, `/v1/forecasts`, `/v1/aliases/lookup`, `/v1/capabilities/{name}` | compute and return; nothing is stored (capability calls count against the caller's budget) | — | `tests/e2e/test_api_ops.py` |
+
+List endpoints are bounded: `limit` has a maximum (200 for most lists, 400 nodes for a neighbourhood) and lists that can
+grow return `total`, `limit` and `offset`.

@@ -321,8 +321,8 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         return service.create_snapshot(state.db, who.tenant_id, name=body.name, as_of=va, known_at=ka, now=state.clock.now())
 
     @v1.get("/snapshots", tags=["history"])
-    def snapshot_list(who: Who):
-        return {"items": service.list_snapshots(state.db, who.tenant_id)}
+    def snapshot_list(who: Who, limit: int = Query(100, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0)):
+        return service.page(service.list_snapshots(state.db, who.tenant_id), limit, offset)
 
     @v1.get("/snapshots/diff", tags=["history"])
     def snapshot_diff(who: Who, from_snapshot: str | None = None, to_snapshot: str | None = None, from_valid: str | None = None,

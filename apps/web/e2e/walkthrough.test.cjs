@@ -192,6 +192,7 @@ async function walkthrough(viewport, shots) {
     await driftPanel.getByText("spec_replicas: desired 3, observed 2", { exact: false }).first().waitFor();
     await driftPanel.getByText("planned-change", { exact: true }).first().waitFor();
     // model validation status: the twin says it is uncalibrated, and forecast scores are shown against the naive baseline
+    await page.getByTestId("stale-sources").getByText("never", { exact: false }).waitFor();   // the scan that was denied access never completed
     const models = page.getByTestId("model-validation");
     await models.getByText("uncalibrated, synthetic").first().waitFor();
     await models.getByText("seasonal-naive").first().waitFor();

@@ -1,5 +1,5 @@
 """Instance-level rules. Every inferred claim names its rule, rule version and premises,
-is stored as evidence kind `inferred`, and can be recomputed or retracted.
+is stored as evidence kind `inferred`, and is cut back when a premise is retracted or shortened.
 
 R-CALL-CANDIDATE  observed `calls` (≥ MIN_SPANS sampled spans in its window) with no declared
                   dependency between the same endpoints  ⇒  `candidateDependsOn`, awaiting review.
@@ -19,8 +19,31 @@ SOURCE = "rule." + RULE
 MIN_SPANS = 5
 
 
+def retract_unsupported(db: Database, tenant_id: str, now: str) -> list[str]:
+    """End inferred claims where their premises no longer hold. A candidate is believed only for the time its premises are
+    currently believed: if a premise was retracted or shortened, the conclusion is cut back to match, and nothing of it is left
+    when no premise remains. Earlier knowledge stays in history. Returns the claim keys that changed."""
+    history, touched = History(db), []
+    believed = db.query("SELECT * FROM assertions WHERE tenant_id = ? AND source = ? AND evidence_kind = 'inferred' "
+                        "AND recorded_to IS NULL ORDER BY row_id", (tenant_id, SOURCE))
+    for row in believed:
+        premises = json.loads(row["value"]).get("premises", [])
+        support = [p for a in premises for p in db.query(
+            "SELECT valid_from, valid_to FROM assertions WHERE tenant_id = ? AND assertion_id = ? AND recorded_to IS NULL", (tenant_id, a))]
+        if not support:
+            until = row["valid_from"]                                   # nothing supports it any more
+        elif any(p["valid_to"] is None for p in support):
+            continue
+        else:
+            until = max(max(p["valid_to"] for p in support), row["valid_from"])
+        if row["valid_to"] is None or row["valid_to"] > until:
+            touched += history.end(tenant_id, until, now, claim_key=row["claim_key"])
+    return sorted(set(touched))
+
+
 def run_call_candidates(db: Database, tenant_id: str, now: str) -> dict:
     history = History(db)
+    retracted = retract_unsupported(db, tenant_id, now)
     made, skipped_declared, skipped_sparse = 0, 0, 0
     calls = db.query("SELECT * FROM assertions WHERE tenant_id = ? AND predicate = 'calls' AND evidence_kind = 'observed' "
                      "AND recorded_to IS NULL ORDER BY row_id", (tenant_id,))
@@ -55,4 +78,5 @@ def run_call_candidates(db: Database, tenant_id: str, now: str) -> dict:
                                  "event_seq": seq, "payload": json.dumps({"claim_keys": [result.claim_key]}), "created_at": now})
             made += 1
     return {"rule": RULE, "rule_version": RULE_VERSION, "candidates_created": made,
-            "skipped_already_declared": skipped_declared, "skipped_below_min_spans": skipped_sparse}
+            "skipped_already_declared": skipped_declared, "skipped_below_min_spans": skipped_sparse,
+            "retracted_for_lost_premises": len(retracted)}

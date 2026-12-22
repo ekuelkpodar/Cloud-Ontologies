@@ -114,7 +114,7 @@ export interface Diff { from: TimePoint; to: TimePoint; summary: Record<string, 
 
 export interface SourceScan {
   source: string; scope: string; native_kind: string; scan_id: string; status: string; started_at: string | null;
-  finished_at: string | null; last_complete_at: string | null; records: number | null; detail: string | null;
+  finished_at: string | null; last_complete_at: string | null; records: number | null; detail: string | null; age_seconds: number | null; stale: boolean;
 }
 export interface Freshness {
   series_id: string; resource_id: string; resource_label: string; name: string; unit: string; last_point_at: string | null;
@@ -132,7 +132,7 @@ export interface ModelValidation {
   };
 }
 export interface Quality {
-  as_of: string; sources: SourceScan[]; source_summary: Record<string, number>;
+  as_of: string; sources: SourceScan[]; source_summary: Record<string, number>; source_stale_after_seconds: number; stale_sources: string[];
   unmapped_kinds: { source: string; native_kind: string; seen: number; last_seen_at: string }[];
   quarantine: { source: string; stage: string; reason: string; count: number; last_at: string }[];
   conflicts: (Conflict & { subject: string; subject_label: string })[];

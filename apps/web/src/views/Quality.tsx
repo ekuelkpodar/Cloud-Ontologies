@@ -102,6 +102,7 @@ export function QualityView() {
               <Note kind="warn">
                 Live connectors: <strong>{q.live_connectors.status}</strong>. {q.live_connectors.note}
               </Note>
+              {q.stale_sources.length > 0 ? <Note kind="warn"><span data-testid="stale-sources">Stale sources: {q.stale_sources.length} source scan(s) last completed more than {Math.round(q.source_stale_after_seconds / 60)} minutes ago or never ({q.stale_sources.slice(0, 6).join("; ")}{q.stale_sources.length > 6 ? "; …" : ""}). What they report may no longer be true.</span></Note> : null}
               {incomplete.length > 0 ? <Note kind="warn">Partial picture: {incomplete.length} of {q.sources.length} source scans did not complete ({incomplete.map((s) => `${s.native_kind}: ${s.status}`).join("; ")}). Absence of a resource of those kinds is not evidence that none exists.</Note> : null}
 
               <div className="grid-2">
@@ -166,6 +167,7 @@ export function QualityView() {
                     { header: "Scope", cell: (s) => s.scope },
                     { header: "Records", cell: (s) => s.records ?? "—" },
                     { header: "Last complete", cell: (s) => fmtTime(s.last_complete_at) },
+                    { header: "Age", cell: (s) => (s.age_seconds === null ? "never completed" : `${Math.round(s.age_seconds / 60)} min`) + (s.stale ? " · stale" : "") },
                     { header: "Detail", cell: (s) => s.detail ?? "—" },
                   ]} />
               </div>

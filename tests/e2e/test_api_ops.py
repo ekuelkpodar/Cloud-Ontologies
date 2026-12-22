@@ -280,3 +280,48 @@ def test_cq15_as_a_background_job(app, sc):
     assert app.get(url, params={**params, "scenario_id": "sc_nope"}, headers=ANALYST).status_code == 404
     assert app.get(url, params=params, headers=RIVAL).status_code == 404
     assert app.get(url, params={**params, "wait_seconds": 500}, headers=ANALYST).status_code == 422
+
+
+def test_repeated_and_conflicting_mutations_behave_as_documented():
+    """The table "What each mutating request does when it is repeated or conflicts" in docs/contracts.md."""
+    app = TestClient(create_app(load_demo=True))                 # its own store: the walkthrough above already scaled the shared target
+    snap = app.post("/v1/snapshots", json={"name": "repeat"}, headers=ANALYST).json()
+    assert app.post("/v1/snapshots", json={"name": "repeat"}, headers=ANALYST).json()["snapshot_id"] == snap["snapshot_id"]
+    sc = app.post("/v1/scenarios", json={"name": "repeat", "snapshot_id": snap["snapshot_id"]}, headers=ANALYST).json()
+    assert app.post("/v1/scenarios", json={"name": "repeat", "snapshot_id": snap["snapshot_id"]}, headers=ANALYST).json()["scenario_id"] == sc["scenario_id"]
+    app.put("/v1/governance", json={"mode": "simulated"}, headers=OPERATOR)
+    evidence = run(app, sc, controller="fixed", seed=1, overrides=QUIET | {"api.ready_pods": 5})
+    body = {"scenario_id": sc["scenario_id"], "experiment_id": evidence["experiment_id"], "to": 5}
+    keyed = {**OPERATOR, "Idempotency-Key": "repeat-1"}
+    p = app.post("/v1/proposals", json=body, headers=keyed).json()
+    pid = p["proposal_id"]
+    assert app.post("/v1/proposals", json=body, headers=keyed).json()["proposal_id"] == pid
+    assert app.post("/v1/proposals", json=body | {"to": 4}, headers=keyed).status_code == 409           # same key, different body
+    review = {"decision": "approve", "digest": p["digest"]}
+    assert app.post(f"/v1/proposals/{pid}/review", json=review, headers=APPROVER).json()["state"] == "authorized"
+    assert app.post(f"/v1/proposals/{pid}/review", json=review, headers=APPROVER).status_code == 409    # a decision is final
+    assert app.post(f"/v1/proposals/{pid}/review", json=review | {"decision": "reject"}, headers=APPROVER).status_code == 409
+    assert app.post(f"/v1/proposals/{pid}/resume", headers=OPERATOR).status_code == 409                 # nothing halted
+    assert app.post(f"/v1/proposals/{pid}/cancel", headers=OPERATOR).json()["state"] == "canceled"
+    assert app.post(f"/v1/proposals/{pid}/cancel", headers=OPERATOR).status_code == 409
+    assert app.post(f"/v1/proposals/{pid}/execute", headers={**OPERATOR, "Idempotency-Key": "repeat-x"}).status_code == 409
+    calls = app.get("/v1/governance", headers=ANALYST).json()["executor_calls"]
+    # a finished job cannot be canceled into another state, however often it is asked
+    xid = evidence["experiment_id"]
+    assert [app.post(f"/v1/experiments/{xid}/cancel", headers=OPERATOR).json()["status"] for _ in range(2)] == ["succeeded", "succeeded"]
+    # settings: repeating a change is harmless
+    same = [app.put("/v1/governance", json={"kill_switch": False}, headers=OPERATOR) for _ in range(2)]
+    assert [r.status_code for r in same] == [200, 200] and same[0].json()["kill_switch"] is same[1].json()["kill_switch"] is False
+    # conflict decisions: one decision until reopened, and every decision is kept
+    cid = app.get("/v1/quality", headers=ANALYST).json()["conflicts"][0]["id"]
+    decide = lambda d: app.post(f"/v1/conflicts/{cid}/decisions", json={"decision": d, "rationale": "repeat test"}, headers=OPERATOR)  # noqa: E731
+    assert decide("both-valid").status_code == 201 and decide("both-valid").status_code == 409
+    assert decide("reopen").status_code == 201 and decide("reopen").status_code == 409
+    # bounded lists say how many there are
+    listing = app.get("/v1/scenarios", params={"limit": 1}, headers=ANALYST).json()
+    assert len(listing["items"]) == 1 and listing["total"] >= 1 and listing["limit"] == 1 and listing["offset"] == 0
+    assert app.get("/v1/scenarios", params={"limit": 5000}, headers=ANALYST).status_code == 422
+    assert app.get("/v1/snapshots", params={"limit": 1, "offset": 10_000}, headers=ANALYST).json()["items"] == []
+    assert app.get("/v1/experiments", params={"limit": 5000}, headers=ANALYST).status_code == 422
+    assert app.get("/v1/integrations/equations", params={"limit": 0}, headers=ANALYST).status_code == 422
+    assert app.get("/v1/governance", headers=ANALYST).json()["executor_calls"] == calls                  # none of this dispatched anything

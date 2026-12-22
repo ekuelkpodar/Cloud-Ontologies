@@ -27,7 +27,7 @@ from .redaction import ForbiddenRecord, redact_attributes, redact_diagnostic
 
 MAX_FUTURE_SKEW_S = 300.0  # observed_at later than server time by more than this is flagged
 MAX_REJECT_SKEW_S = 86400.0  # ... and by more than this is quarantined
-CLAIM_ATTRIBUTE_ALLOWLIST = {"predicate", "object", "strength", "condition", "fallback", "capacity_condition",
+CLAIM_ATTRIBUTE_ALLOWLIST = {"predicate", "object", "retention_seconds", "strength", "condition", "fallback", "capacity_condition",
                              "grace_period_seconds", "retry_budget", "confidence", "evidence_ref", "span_count",
                              "sample_coverage", "error_count", "window_seconds", "rationale"}
 
@@ -171,7 +171,7 @@ class Pipeline:
             report.warnings.append(f"clock skew: {env.source}/{env.event_id} observed_at is ahead of server time")
         # --- redact
         try:
-            if env.operation == "claim":
+            if env.operation in ("claim", "retract"):
                 allow: set[str] | None = CLAIM_ATTRIBUTE_ALLOWLIST
             else:
                 allow = self.allowlists.get(env.native_kind)
@@ -320,7 +320,9 @@ class Pipeline:
                       source=env.source, confidence=attrs.get("confidence"),
                       discriminator="c:" + str(attrs.get("condition") or ""))
         if env.operation == "retract":
-            return self.history.end(tenant, env.observed_at, now, claim_key=claim.claim_key)
+            ended = self.history.end(tenant, env.observed_at, now, claim_key=claim.claim_key)
+            from ..graph.inference import retract_unsupported  # conclusions do not outlive their premises
+            return ended + retract_unsupported(self.db, tenant, now)
         result = self.history.put(claim, now, seq, event_key)
         if result.changed:
             keys.append(result.claim_key)

@@ -3,7 +3,7 @@
 
 from typing import TYPE_CHECKING, Annotated, Literal
 
-from fastapi import Header, Response
+from fastapi import Header, Query, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ..agent import capabilities
@@ -148,8 +148,8 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
                                                interventions=body.interventions))
 
     @app.get("/v1/scenarios", tags=["twin"])
-    def scenario_list(who: Who):
-        return {"items": scenario.list_scenarios(state.db, who.tenant_id)}
+    def scenario_list(who: Who, limit: int = Query(100, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0)):
+        return service.page(scenario.list_scenarios(state.db, who.tenant_id), limit, offset)
 
     @app.get("/v1/scenarios/{scenario_id}", tags=["twin"])
     def scenario_get(scenario_id: str, who: Who):
@@ -199,7 +199,7 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
         return _submit(who, body.scenario_id, body.kind, given, idempotency_key)
 
     @app.get("/v1/experiments", tags=["twin"])
-    def experiment_list(who: Who, limit: int = 50):
+    def experiment_list(who: Who, limit: int = Query(50, ge=1, le=service.LIST_MAX)):
         return {"items": experiments.list_experiments(state.db, who.tenant_id, limit)}
 
     @app.get("/v1/experiments/{experiment_id}", tags=["twin"])
@@ -331,8 +331,8 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
         return discovered(lambda d: d.export_bundle(state.db, who.tenant_id, experiment_id))
 
     @app.get("/v1/integrations/equations", tags=["integrations"])
-    def equation_list(who: Who):
-        return discovered(lambda d: {"items": d.list_equations(state.db, who.tenant_id),
+    def equation_list(who: Who, limit: int = Query(100, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0)):
+        return discovered(lambda d: service.page(d.list_equations(state.db, who.tenant_id), limit, offset) | {
                                      "note": "Proposals are data. No expression is evaluated and no model reads an accepted equation."})
 
     @app.post("/v1/integrations/equations", tags=["integrations"], status_code=201)

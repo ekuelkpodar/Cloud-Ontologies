@@ -8,7 +8,7 @@ import json
 from typing import Any
 
 from ucio.identity import opaque_id
-from ucio.temporal import norm_ts
+from ucio.temporal import norm_ts, parse_ts
 
 from ..connectors.registry import coverage as mapper_coverage
 from ..graph.projection import Projector
@@ -385,7 +385,18 @@ def diff(db: Database, tenant: str, a: tuple[str, str], b: tuple[str, str]) -> d
                             "snapshot's knowledge time about a fact effective at or before its valid time."]}
 
 
+LIST_MAX = 200
+
+
+def page(rows: list, limit: int, offset: int) -> dict:
+    """One bounded page of a list that is small enough to read whole from the store, with the total so a client can go on."""
+    return {"items": rows[offset:offset + limit], "total": len(rows), "limit": limit, "offset": offset}
+
+
 # ---------------------------------------------------------------------------------- coverage and quality
+SOURCE_STALE_AFTER_S = 4 * 3600     # default: no source declares its scan interval, so one threshold is used for all
+
+
 def quality(db: Database, tenant: str, now: str, clock) -> dict:
     now = norm_ts(now)
     scans = db.query("SELECT source, scope, native_kind, scan_id, status, started_at, finished_at, last_complete_at, records, detail "
@@ -394,12 +405,17 @@ def quality(db: Database, tenant: str, now: str, clock) -> dict:
                           "GROUP BY source, stage, reason ORDER BY source, reason", (tenant,))
     conflicts = db.query("SELECT id, claim_key, assertion_a, assertion_b, reason, detected_at, resolution, resolved_by, resolved_at "
                          "FROM conflicts WHERE tenant_id = ? ORDER BY id", (tenant,))
+    for scan in scans:      # an inventory source that has not finished a scan recently describes the past, not the present
+        last = scan["last_complete_at"]
+        scan["age_seconds"] = round((parse_ts(now) - parse_ts(last)).total_seconds(), 3) if last else None
+        scan["stale"] = last is None or scan["age_seconds"] > SOURCE_STALE_AFTER_S
     view = GraphView(db, tenant, now)
     for c in conflicts:
         subject = c.pop("claim_key").split("|")[0]
         c["subject"], c["subject_label"] = subject, view.label(subject)
     return {
-        "as_of": now, "sources": scans,
+        "as_of": now, "sources": scans, "source_stale_after_seconds": SOURCE_STALE_AFTER_S,
+        "stale_sources": sorted({f"{r['source']} / {r['native_kind']}" for r in scans if r["stale"]}),
         "source_summary": {s: sum(1 for r in scans if r["status"] == s) for s in sorted({r["status"] for r in scans})},
         "unmapped_kinds": db.query("SELECT source, native_kind, seen, last_seen_at FROM unmapped_kinds WHERE tenant_id = ? ORDER BY source, native_kind", (tenant,)),
         "quarantine": quarantine, "conflicts": conflicts,

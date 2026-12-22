@@ -484,3 +484,28 @@ def test_service_packs_for_identity_monitoring_keys_dns_analytics_and_ai(loader)
     assert targets(by_class["DNSService"][0], "locatedIn") == set()
     assert targets(by_class["AlertRule"][0], "locatedIn") == {"Region"} and targets(key, "inScope") == {"Account"}
     assert not GraphView(loader.db, B, T("08:10")).nodes                # nothing of this reached the other tenant
+
+
+def test_an_inferred_candidate_does_not_outlive_a_retracted_premise(loader, ids):
+    loader.run()
+    db, analytics = loader.db, ids.cat("Microservice", "analytics")
+    before = GraphView(db, A, T("10:10"), T("10:40"))
+    candidate = before.out_edges(ids.booking, "candidateDependsOn")[0]
+    premise_id = candidate["value"]["premises"][0]
+    premise = db.one("SELECT * FROM assertions WHERE tenant_id = ? AND assertion_id = ? AND recorded_to IS NULL", (A, premise_id))
+    stored = json.loads(db.one("SELECT envelope FROM events WHERE tenant_id = ? AND seq = ?", (A, premise["event_seq"]))["envelope"])
+    assert premise["object_id"] == analytics and json.loads(premise["value"])["retention_seconds"] == 86400   # how long the trace is kept
+    # the source withdraws the observation from the start of its window
+    loader.clock.set(T("10:50"))
+    retraction = dict(stored, operation="retract", event_id="otel:withdrawn", observed_at=premise["valid_from"])
+    retraction.pop("content_hash", None), retraction.pop("observed_at_source", None), retraction.pop("valid_to", None)
+    report = loader.pipeline.ingest(IngestContext(A, "tester"), [retraction])
+    assert report.accepted == 1, report
+    after = GraphView(db, A, T("10:10"), T("10:50"))
+    assert [e for e in after.out_edges(ids.booking, "calls") if e["object_id"] == analytics] == []
+    assert after.out_edges(ids.booking, "candidateDependsOn") == []                    # the conclusion went with its premise
+    earlier = GraphView(db, A, T("10:10"), T("10:40"))                                # what was believed before is still on record
+    assert [e["assertion_id"] for e in earlier.out_edges(ids.booking, "candidateDependsOn")] == [candidate["assertion_id"]]
+    from aci.graph.inference import run_call_candidates
+    again = run_call_candidates(db, A, T("10:50"))                                    # and the rule does not bring it back
+    assert again["candidates_created"] == 0 and GraphView(db, A, T("10:10"), T("10:50")).out_edges(ids.booking, "candidateDependsOn") == []

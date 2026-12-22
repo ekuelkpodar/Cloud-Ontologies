@@ -102,6 +102,11 @@ A second read of the brief against the code found these; each was checked in the
 | L381 | Neighbourhood traversal had no direction and cut silently at the limit | **fixed**: `direction=out|in|both`, repeatable `predicate`, and a `truncated` flag shown on the map |
 | L406 | The map coloured nodes by source provider, not by resource family | **fixed**: nodes carry `family` (their domain module); seven families get a colour each, further ones share grey and are named in the legend |
 | L15 | Browser-test counts differed between documents; one sentence said nothing under `deploy/` was run | **fixed** |
+| L190 | An inferred candidate stayed believed after its premise was retracted; and a `retract` event could not get through ingestion at all (its attributes were filtered with the wrong allow-list, so it was quarantined as invalid) | **fixed**: retraction is accepted, and inferred claims are cut back to the time their premises are still believed; earlier knowledge stays on record. Tested through the pipeline |
+| L242 | Trace retention in the recording was read by nothing | **fixed**: recorded on each `calls` claim (`retention_seconds`). Nothing acts on it: no trace data is deleted by this system |
+| L236 | No warning for an inventory source that has not completed a scan recently | **fixed**: `age_seconds`, `stale` per source and `stale_sources` in the quality report, shown on the Quality page. One default threshold (4 h) for all sources, because no source declares its scan interval |
+| L372 | Three lists returned every row | **fixed**: scenarios, snapshots and equation proposals take `limit`/`offset` and return `total`; the experiment list's limit is capped |
+| L394 | Idempotency and conflict behaviour was not stated for every mutation | **fixed**: table in `docs/contracts.md`, each row observed and tested. Simulated-environment injection is deliberately not idempotent |
 
 ## Simulation model 1.1.0 (2026-12-22)
 

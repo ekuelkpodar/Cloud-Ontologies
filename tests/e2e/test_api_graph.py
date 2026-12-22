@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from tests.conftest import B, Ids, T, auth
+from tests.conftest import A, B, Ids, T, auth
 
 
 def get(api, path, token="demo-freight-analyst", **params):
@@ -98,6 +98,18 @@ def test_quality_reports_partial_coverage_conflicts_and_staleness(api):
     assert q["conflicts"][0]["subject_label"] == "Booking API" and q["quarantine"][0]["reason"] == "charge_invalid"
     assert any(f["stale"] and f["name"] == "cache.hit_ratio" for f in q["metric_freshness"])
     assert q["projection"]["consistent"] and q["projection"]["pending"] == 0 and q["live_connectors"]["status"] == "none"
+
+
+def test_quality_warns_about_inventory_sources_that_have_not_completed_a_scan_recently(api, demo):
+    from aci.api import service
+    q = get(api, "/v1/quality").json()
+    never = [s for s in q["sources"] if s["last_complete_at"] is None]
+    assert never and all(s["stale"] and s["age_seconds"] is None for s in never)          # the access-denied scan never completed
+    fresh = [s for s in q["sources"] if s["last_complete_at"]]
+    assert fresh and all(not s["stale"] and 0 <= s["age_seconds"] <= q["source_stale_after_seconds"] for s in fresh)
+    assert q["stale_sources"] == sorted({f"{s['source']} / {s['native_kind']}" for s in never})
+    later = service.quality(demo.db, A, "2026-01-02T10:40:00Z", demo.clock)               # the same store read a day later
+    assert all(s["stale"] for s in later["sources"]) and len(later["stale_sources"]) > len(q["stale_sources"])
 
 
 def test_auth_and_problem_details(api, ids):

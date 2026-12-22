@@ -65,5 +65,6 @@ def map_spans(doc: dict, *, tenant_id: str) -> tuple[list[dict], dict]:
             tenant_id=tenant_id, source=SOURCE, source_scope="traces", subject=resolution[service], predicate="calls",
             obj=resolution[peer], observed_at=start, valid_to=end, event_id=f"otel:{digest}", mapping_version=PACK_VERSION,
             evidence_kind="observed", span_count=agg["spans"], error_count=agg["errors"],
-            sample_coverage=doc.get("sample_rate"), window_seconds=seconds))
+            sample_coverage=doc.get("sample_rate"), window_seconds=seconds,
+            retention_seconds=doc.get("retention_seconds")))
     return envelopes, stats
