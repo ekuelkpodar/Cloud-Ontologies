@@ -36,9 +36,24 @@ def data_dir(path: str, fresh: bool = False) -> Path:
 
 
 def open_store(args, fresh: bool = False) -> tuple[Database, FixtureLoader]:
-    root = data_dir(args.data_dir, fresh)
-    db = open_database(f"sqlite:///{root / 'ucio.sqlite'}")
+    url = database_url(args)
+    if url is None:
+        root = data_dir(args.data_dir, fresh)
+        return (db := open_database(f"sqlite:///{root / 'ucio.sqlite'}")), FixtureLoader(db)
+    data_dir(args.data_dir)   # still used for transcripts and exports
+    db = open_database(url)
+    if fresh and db.scalar("SELECT COUNT(*) FROM events") != 0:
+        # a server database is never erased from here: --fresh means "start empty", and only the caller can make it so
+        raise SystemExit("this command starts from an empty store; the given database already holds events (use an empty database)")
     return db, FixtureLoader(db)
+
+
+def database_url(args) -> str | None:
+    """--database-url, else ACI_DATABASE_URL, else None (SQLite under --data-dir)."""
+    url = getattr(args, "database_url", None) or os.environ.get("ACI_DATABASE_URL")
+    if url and not url.startswith(("sqlite:", "postgresql:", "postgres:")):
+        raise SystemExit("the database URL must be a sqlite: or postgresql: URL")
+    return url or None
 
 
 def ensure_loaded(db: Database, loader: FixtureLoader) -> None:
@@ -232,9 +247,7 @@ def cmd_serve(args) -> int:
         raise SystemExit("refusing to bind a non-loopback address without --allow-non-loopback (demo identities are not authentication)")
     root = data_dir(args.data_dir)
     static = Path(args.static) if args.static else Path(__file__).resolve().parents[3] / "apps" / "web" / "dist"
-    db_url = args.database_url or os.environ.get("ACI_DATABASE_URL") or f"sqlite:///{root / 'ucio.sqlite'}"
-    if not db_url.startswith(("sqlite:", "postgresql:", "postgres:")):
-        raise SystemExit("the database URL must be a sqlite: or postgresql: URL")
+    db_url = database_url(args) or f"sqlite:///{root / 'ucio.sqlite'}"
     print(f"store: {db_url.split(':', 1)[0]}")   # the scheme only: a URL may carry a password
     app = create_app(db_url, clock=FixedClock("2026-01-01T10:40:00Z"), load_demo=True,
                      static_dir=static if static.is_dir() else None)
@@ -255,6 +268,7 @@ def build_parser() -> argparse.ArgumentParser:
     common.add_argument("--data-dir", default=".demo")
     common.add_argument("--tenant", default=DEFAULT_TENANT)
     common.add_argument("--json", action="store_true")
+    common.add_argument("--database-url", help="sqlite: or postgresql: URL; default ACI_DATABASE_URL, else SQLite under --data-dir")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("ingest", parents=[common], help="load known synthetic fixture packs")
     p.add_argument("--pack", default="all", choices=["all", "inventory", "catalog", "operations", "owner-correction"])
@@ -293,7 +307,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--static")
     p.add_argument("--allow-non-loopback", action="store_true")
-    p.add_argument("--database-url", help="sqlite: or postgresql: URL; default ACI_DATABASE_URL, else SQLite under --data-dir")
     p.set_defaults(fn=cmd_serve)
     for register in COMMANDS:
         register(sub, common)

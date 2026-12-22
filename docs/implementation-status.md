@@ -22,7 +22,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 |---|---|---|---|
 | M0 | Baseline, skeleton, harness | tested locally | `make test` |
 | M1 | Ontology, shapes, mappings, fixture graph, vocabulary docs | tested locally | `make validate`, `tests/semantic` |
-| M2 | Event history, bitemporal, provider packs, projection | fixture-tested | `pytest tests -m postgres` → 45 passed on local PostgreSQL 16; SQLite in the main suite |
+| M2 | Event history, bitemporal, provider packs, projection | fixture-tested | `pytest tests -m postgres` → 46 passed on local PostgreSQL 16; SQLite in the main suite |
 | M3 | API, CLI, interactive graph | tested locally | `tests/e2e`, `apps/web` `npm run e2e` → 6 passed |
 | M4 | Twin and simulation | tested locally (synthetic) | `tests/unit/test_twin.py`, `tests/integration/test_scenarios.py`: 2,400 backlog, 9-pool bound, soft fallback, conservation, isolation (`a96dcc7`) |
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
@@ -117,3 +117,4 @@ download of the OPA binary into the git-ignored `.tools/`, reads of public vendo
 | Alias decisions: recorded, never applied | `docs/adr/0008-aliases-are-recorded-not-applied.md` | — | decided |
 | Trace mapper accepts the current peer attribute name | `packages/aci/connectors/otel.py` (`server.service.name`, then the deprecated `service.peer.name`, `peer.service`; disagreement is counted, never resolved) | `tests/integration/test_ingestion.py` | fixture-tested |
 | External alignments against published vocabularies | `ontology/mappings/alignments.ttl`, `scripts/check-alignments.py` | run 2026-12-22: 6 of 6 RDF terms declared | checked (opt-in, network); FOCUS and OpenTelemetry read by hand; TOSCA, STIX unchecked |
+| CLI on PostgreSQL | `packages/aci/cli/main.py` (`--database-url` on every command; a non-empty server database is refused, never erased) | `tests/integration/test_postgres.py::test_cli_on_postgresql` (ingest, question, rebuild, simulate + replay, full demonstration) | tested locally |

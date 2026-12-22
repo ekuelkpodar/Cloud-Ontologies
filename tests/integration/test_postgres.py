@@ -1,6 +1,7 @@
 """PostgreSQL integration profile. Runs only when ACI_TEST_POSTGRES_URL is set
 (`scripts/pg-local.sh start` prints one for a throwaway local server). Skipped otherwise — never faked."""
 
+import json
 import os
 
 import pytest
@@ -111,3 +112,37 @@ def test_api_operations_suite_on_postgresql(pg):
             continue
         ran.append(name)
     assert len(ran) >= 12, ran
+
+
+def test_cli_on_postgresql(pg, tmp_path, capsys):
+    """The command line against a server database: ingest, a question, the read-model rebuild, a simulation with
+    replay, and the whole demonstration. `--fresh` never erases a server database: it refuses a non-empty one."""
+    from aci.cli.main import main
+
+    def run(*argv):
+        capsys.readouterr()
+        code = main([*argv, "--data-dir", str(tmp_path / "d"), "--database-url", URL])
+        return code, capsys.readouterr().out
+
+    code, out = run("ingest", "--fresh")
+    assert code == 0 and "accepted=" in out
+    events = pg.scalar("SELECT COUNT(*) FROM events")
+    assert events > 0 and not (tmp_path / "d" / "ucio.sqlite").exists()   # nothing was written to a local file store
+    code, out = run("query", "cq", "1", "--json")
+    assert code == 0 and json.loads(out)["answer"]["count"] == 4
+    code, out = run("projection-rebuild", "--json")
+    assert code == 0 and json.loads(out)["identical"] is True
+    code, out = run("simulate", "--controller", "forecast", "--seed", "5", "--json")
+    job = json.loads(out)
+    assert code == 0 and job["status"] == "succeeded"
+    code, out = run("simulate", "--replay", job["experiment_id"], "--json")
+    assert code == 0 and json.loads(out)["matches"] is True
+    with pytest.raises(SystemExit, match="already holds events"):
+        run("demo")
+    assert pg.scalar("SELECT COUNT(*) FROM events") == events             # refused without erasing anything
+    with pg.transaction():
+        for row in pg.query("SELECT tablename FROM pg_tables WHERE schemaname = 'public'"):
+            if row["tablename"] != "schema_migrations":
+                pg.execute(f'TRUNCATE "{row["tablename"]}" RESTART IDENTITY')
+    code, out = run("demo")
+    assert code == 0 and "all checks passed" in out.lower()
