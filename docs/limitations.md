@@ -88,7 +88,8 @@ evidence finished its last scan (fixed 2026-12-22); questions 7–13 now have te
 (`tests/integration/test_question_answers.py`). Still open: responses carry no declared schema in the OpenAPI
 document. Keyboard use is now tested end to end (`apps/web/e2e/keyboard.test.cjs`, 2026-12-22): skip link, opening a
 drawer with Enter, focus kept inside it in both directions, stacked drawers, focus returned to the opener, and a visible
-focus indicator on every control of the explorer page. Other pages' controls are not swept for focus indicators.
+focus indicator and an accessible name on every control of every page reachable from the navigation (as first rendered;
+controls that appear only after an action are covered on the explorer page alone).
 
 ## Simulation model 1.1.0 (2026-12-22)
 

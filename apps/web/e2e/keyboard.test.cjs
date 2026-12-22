@@ -84,8 +84,8 @@ test("the workspace can be used from the keyboard alone", { timeout: 200000 }, a
     const home = await active(page);
     assert.deepEqual([home.inDialog, home.text], [false, "Booking API"], "focus returns to the row that opened the drawer");
 
-    // every interactive control on the page shows where focus is
-    const invisible = await page.evaluate(() => {
+    // every interactive control shows where focus is, on every page of the workspace
+    const sweep = () => page.evaluate(() => {
       const bad = [];
       for (const el of document.querySelectorAll("main button, main a[href], main select, main input, nav a")) {
         if (el.offsetParent === null || el.disabled) continue;
@@ -97,7 +97,21 @@ test("the workspace can be used from the keyboard alone", { timeout: 200000 }, a
       }
       return bad;
     });
-    assert.deepEqual(invisible, [], "controls without a visible focus indicator");
+    assert.deepEqual(await sweep(), [], "explorer: controls without a visible focus indicator");
+    const pages = await page.getByRole("navigation", { name: "Views" }).getByRole("link").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+    assert.ok(pages.length >= 10, "the navigation lists the workspace pages");
+    for (const href of pages) {
+      await page.goto(server.baseURL + href);
+      await page.locator("main h1").first().waitFor();
+      await page.waitForLoadState("networkidle");
+      assert.deepEqual(await sweep(), [], `${href}: controls without a visible focus indicator`);
+      const unnamed = await page.evaluate(() => Array.from(document.querySelectorAll("main button, main a[href], main select, main input:not([type=hidden]), main textarea"))
+        .filter((el) => el.offsetParent !== null)
+        .filter((el) => !((el.textContent || "").trim() || el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.getAttribute("title")
+          || (el.id && document.querySelector(`label[for="${el.id}"]`)) || el.closest("label")))
+        .map((el) => el.tagName + "#" + el.id));
+      assert.deepEqual(unnamed, [], `${href}: controls without an accessible name`);
+    }
     assert.deepEqual(problems, []);
   } finally {
     await browser.close();
