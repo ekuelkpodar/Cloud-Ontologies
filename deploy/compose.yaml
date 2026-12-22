@@ -1,10 +1,11 @@
 # VERIFIED LOCALLY 2026-12-21 (Docker 29.9, Compose 5.7) with scripts/compose-smoke.sh, which CI also runs: the image
 # builds, the API answers on 127.0.0.1:8000 as an unprivileged user, refuses unauthenticated reads, reaches opa on the
 # internal network, and with the `postgres` profile stores its data in the PostgreSQL service.
+# With the `neo4j` profile the same script projects the synthetic demo into the Neo4j service and compares it row for row.
 # NOT verified: anything beyond that smoke check. NOT wired: the API decides with its built-in local policy engine;
 # the OPA client accepts loopback URLs only, so the opa service here is reachable but unused by the API.
 # Isolated local profile: synthetic fixtures only, no cloud credentials, no kubeconfig, nothing mounted from the host
-# except the read-only policy bundle. Only the API is published, on loopback. The `internal` network has no route
+# except the read-only policy bundle. Only the API is published, on loopback (the opt-in `neo4j` profile also publishes Neo4j's HTTP port, on loopback, without authentication). The `internal` network has no route
 # out; the api service is also on `edge` (needed to publish its port), so its own egress is not blocked by compose.
 #
 #   docker compose -f deploy/compose.yaml up --build
@@ -51,12 +52,21 @@ services:
       POSTGRES_DB: ucio
     networks: [internal]
     volumes: [pg-data:/var/lib/postgresql/data]
+  neo4j:
+    profiles: ["neo4j"]             # optional remote graph projection; filled from the host with `aci projection-remote`
+    image: neo4j:5.26-community
+    environment:
+      NEO4J_AUTH: none               # loopback and internal network only, synthetic data only, removed with `down -v`
+    ports: ["127.0.0.1:7474:7474"]   # the projection sink accepts loopback URLs only, so it is used from this machine
+    networks: [internal, edge]
+    volumes: [neo4j-data:/data]
 networks:
   internal: { internal: true }
   edge: {}
 volumes:
   api-data: {}
   pg-data: {}
+  neo4j-data: {}
 secrets:
   # Only needed behind a TLS-inspecting proxy: ACI_BUILD_CA_BUNDLE=/path/to/ca.crt docker compose ... build
   ca_bundle:

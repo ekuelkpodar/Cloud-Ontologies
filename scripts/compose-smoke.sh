@@ -4,6 +4,7 @@
 #   scripts/compose-smoke.sh            # SQLite store
 #   scripts/compose-smoke.sh postgres   # API on the compose PostgreSQL service
 #   scripts/compose-smoke.sh tests      # the suite (all but the PostgreSQL lane) inside the image, without network
+#   scripts/compose-smoke.sh neo4j      # the remote graph projection against the compose Neo4j service
 set -euo pipefail
 cd "$(dirname "$0")/.."
 compose=(docker compose -f deploy/compose.yaml)
@@ -23,6 +24,23 @@ if [ "${1:-}" = "tests" ]; then
     -v "$tools:/app/.tools:ro" \
     -w /app ucio-local-api python -m pytest tests -m "not postgres" -p no:cacheprovider -p no:warnings -rs
   echo "compose smoke passed (tests inside the image)"
+  exit 0
+fi
+if [ "${1:-}" = "neo4j" ]; then
+  # The projection sink talks to loopback only. The check therefore runs in the shipped image inside the Neo4j
+  # container's own network namespace, where Neo4j is 127.0.0.1; nothing else can reach either of them.
+  compose+=(--profile neo4j)
+  trap '"${compose[@]}" down -v >/dev/null 2>&1 || true' EXIT
+  "${compose[@]}" build api
+  "${compose[@]}" up -d neo4j
+  graph=$("${compose[@]}" ps -q neo4j)
+  probe=(docker run --rm --network "container:$graph" --read-only --tmpfs /tmp -e HOME=/tmp -v "$PWD/scripts:/app/scripts:ro" -w /app ucio-local-api python)
+  for _ in $(seq 1 60); do
+    "${probe[@]}" -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7474/', timeout=3)" >/dev/null 2>&1 && break
+    sleep 3
+  done
+  "${probe[@]}" scripts/neo4j_live_check.py http://127.0.0.1:7474
+  echo "compose smoke passed (neo4j projection)"
   exit 0
 fi
 if [ "${1:-}" = "postgres" ]; then

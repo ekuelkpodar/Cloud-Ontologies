@@ -51,7 +51,7 @@ flowchart LR
 3. **Evidence kinds stay apart.** Declared, observed, inferred and simulated claims are never merged; inferred edges
    carry the rule and expire with their source.
 4. **The store owns history; projections are disposable.** `make projection-rebuild` drops and rebuilds the read
-   model and compares digests.
+   model and compares digests; `aci projection-remote` does the same for an optional Neo4j copy fed through the outbox.
 5. **Scenario isolation.** Scenario and experiment tables reference a snapshot; the simulator has no handle to the
    observed store's write path.
 6. **Fail closed.** `policy.checked` turns any missing, malformed, timed-out or unreachable policy result into a denial.

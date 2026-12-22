@@ -42,8 +42,10 @@ def matrix() -> list[dict]:
          "status": "tested locally", "live_contact": False,
          "evidence": "ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start) pytest -m postgres (local throwaway server: store, governance, scenario and "
                      "identity-merge suites, the HTTP walkthrough and the command line)"},
-        {"integration": "Neo4j projection", "capability": "rebuildable graph projection via outbox", "status": "planned", "live_contact": False,
-         "evidence": "none", "blocker": "no Neo4j available offline; the in-process read model is the only projection"},
+        {"integration": "Neo4j projection", "capability": "rebuildable graph projection via outbox", "status": "tested locally", "live_contact": False,
+         "evidence": "scripts/compose-smoke.sh neo4j against Neo4j 5.26 in a throwaway container (row-for-row comparison, replay, damage and "
+                     "rebuild, no cross-tenant relationship); tests/integration/test_remote_projection.py covers the consumer without Neo4j",
+         "blocker": "opt-in: filled from the command line against a loopback address; the API never reads from it"},
         {"integration": "Compose profile", "capability": "API, OPA and optional PostgreSQL containers; API published on loopback only", "status": "tested locally",
          "live_contact": False,
          "evidence": "scripts/compose-smoke.sh, SQLite and PostgreSQL modes (health, refused anonymous read, inventory, CQ1, OPA reachable); "

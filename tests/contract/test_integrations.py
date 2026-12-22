@@ -125,8 +125,11 @@ def test_deploy_manifests_parse_and_stay_closed(repo_root):
     import yaml
     compose = yaml.safe_load((repo_root / "deploy/compose.yaml").read_text())
     assert compose["networks"]["internal"]["internal"] is True
-    published = [p for svc in compose["services"].values() for p in svc.get("ports", [])]
-    assert published == ["127.0.0.1:8000:8000"]
+    default = [p for svc in compose["services"].values() if not svc.get("profiles") for p in svc.get("ports", [])]
+    assert default == ["127.0.0.1:8000:8000"]                       # without an opt-in profile only the API is published
+    published = {name: svc["ports"] for name, svc in compose["services"].items() if svc.get("ports")}
+    assert published == {"api": ["127.0.0.1:8000:8000"], "neo4j": ["127.0.0.1:7474:7474"]}   # every published port is loopback
+    assert compose["services"]["neo4j"]["profiles"] == ["neo4j"]
     assert "ports" not in compose["services"]["opa"] and "ports" not in compose["services"]["postgres"]
     docs = [d for f in sorted((repo_root / "deploy/lab").glob("*.yaml")) for d in yaml.safe_load_all(f.read_text()) if d]
     kinds = {d["kind"] for d in docs}

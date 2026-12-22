@@ -48,3 +48,4 @@ jobs:
       - run: scripts/compose-smoke.sh
       - run: scripts/compose-smoke.sh postgres
       - run: scripts/compose-smoke.sh tests
+      - run: scripts/compose-smoke.sh neo4j

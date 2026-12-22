@@ -28,8 +28,7 @@ Read this before relying on anything in the repository.
 ## Known gaps
 
 - Identity merges are applied in the point-in-time view and in resource detail (reversible, history untouched); alias decisions never change a view (ADR 0008); `POST /v1/aliases/lookup` returns the candidates a name referred to at a time, never a single resolved identity. The RDF slice follows the merged view; the stored projection is a raw mirror of the history and deliberately does not.
-- Remote projections (Neo4j, external RDF store) and the outbox consumer for them are not implemented; the in-process
-  read model is the only projection.
+- Remote projection: a Neo4j copy of the believed assertions is kept through the outbox with its own checkpoint (`aci projection-remote`, loopback URLs only). It is checked row for row against Neo4j 5.26 in a throwaway container (`scripts/compose-smoke.sh neo4j`, also in CI). It is a mirror for graph queries: the API never reads from it, it holds no attribute values or native ids, and it is filled on demand from the command line, not continuously. An external RDF store projection is not implemented.
 - PostgreSQL: the store, scenario, governance and identity-merge suites and the HTTP operations walkthrough (background experiment jobs included) pass on a local throwaway server (46 tests). Every CLI command accepts `--database-url` (or `ACI_DATABASE_URL`); ingest, a question, the read-model rebuild, a simulation with replay and the whole demonstration pass there. Commands that start from an empty store (`ingest --fresh`, `demo`) refuse a server database that already holds events and never erase one.
 - The tree forecasting model is never trained on the demo data (two seasons of history; eight are required).
 - The receding-horizon controller missed the objective in one of five seeds in an earlier run with a different

@@ -239,6 +239,26 @@ def cmd_projection_rebuild(args) -> int:
     return 0 if verify["consistent"] else 1
 
 
+def cmd_projection_remote(args) -> int:
+    """Bring a Neo4j on loopback up to date with the store through the outbox (or rebuild it), then compare."""
+    from ..graph import remote
+    db, loader = open_store(args)
+    ensure_loaded(db, loader)
+    try:
+        sink = remote.Neo4jHttpSink(args.neo4j_url, user=os.environ.get("ACI_NEO4J_USER"), password=os.environ.get("ACI_NEO4J_PASSWORD"))
+        sink.prepare()
+        projector = remote.RemoteProjector(db, loader.clock, sink)
+        before = projector.lag()
+        result = projector.rebuild() if args.rebuild else (projector.run(), projector.verify())[1]
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+    except remote.SinkUnavailable as exc:
+        emit({"projection": "neo4j", "consistent": False, "error": str(exc), "note": "nothing was marked as delivered"}, args)
+        return 1
+    emit({**result, "pending_before": before["pending"], "mode": "rebuild" if args.rebuild else "catch-up"}, args)
+    return 0 if result["consistent"] else 1
+
+
 def cmd_serve(args) -> int:
     import uvicorn
 
@@ -302,6 +322,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.set_defaults(fn=cmd_export)
     p = sub.add_parser("projection-rebuild", parents=[common], help="rebuild the graph read model from the store and verify it")
     p.set_defaults(fn=cmd_projection_rebuild)
+    p = sub.add_parser("projection-remote", parents=[common], help="fill or rebuild a Neo4j projection on loopback and verify it")
+    p.add_argument("--neo4j-url", default="http://127.0.0.1:7474", help="loopback http URL; credentials, if any, from ACI_NEO4J_USER / ACI_NEO4J_PASSWORD")
+    p.add_argument("--rebuild", action="store_true")
+    p.set_defaults(fn=cmd_projection_remote)
     p = sub.add_parser("serve", parents=[common], help="serve the API (and the web client if built) on loopback")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8765)
