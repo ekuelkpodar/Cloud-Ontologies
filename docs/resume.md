@@ -24,8 +24,8 @@
 2. OCI: a real response is the only way left to confirm `additionalDetails` keys and type-name casing
    (`oci search resource structured-search --query-text "query instance resources return allAdditionalFields"`, run by
    an authorized reader on a tenancy they own; this repository must not do it).
-3. Owner decision: should the API be allowed to call a policy engine that is not on loopback (the compose OPA service)?
-   Today `OpaPolicy` refuses any non-loopback URL (ADR 0005), so compose runs OPA unused.
+3. Decided by the owner on 2026-12-22: the policy engine stays loopback-only (ADR 0005). Do not add a non-loopback
+   policy host; in compose the OPA container stays unused by the API.
 
 4. Both re-audit tables in `docs/limitations.md` are worked through (second one on 2026-12-22). Still open there and
    needing no approval: declared response schemas in the OpenAPI document; web TypeScript types generated from it instead
