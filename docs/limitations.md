@@ -86,7 +86,9 @@ Still open, with the brief's line number. Each was reported by the audit; those 
 Weaker points the audit noted: "source completeness" in governance now also requires that every source behind the
 evidence finished its last scan (fixed 2026-12-22); questions 7–13 now have tests of their answer content
 (`tests/integration/test_question_answers.py`). Still open: responses carry no declared schema in the OpenAPI
-document; keyboard navigation is tested for Escape only.
+document. Keyboard use is now tested end to end (`apps/web/e2e/keyboard.test.cjs`, 2026-12-22): skip link, opening a
+drawer with Enter, focus kept inside it in both directions, stacked drawers, focus returned to the opener, and a visible
+focus indicator on every control of the explorer page. Other pages' controls are not swept for focus indicators.
 
 ## Simulation model 1.1.0 (2026-12-22)
 

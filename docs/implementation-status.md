@@ -144,3 +144,4 @@ download of the OPA binary into the git-ignored `.tools/`, reads of public vendo
 | Simulator failover, write quorum, dependency states (twin-1.2.0) | interventions `database_failover`, `database_member_down/up`; `dependencies` section of a run; panel in the simulation laboratory | `tests/unit/test_twin.py`, `apps/web/e2e/ops.test.cjs` | tested locally (synthetic) |
 | Experiment bundles and reviewed equation proposals | `packages/aci/integrations/discovery.py`, migration 0006, four routes | `tests/contract/test_discovery.py` | implemented but unverified (no counterpart tool present) |
 | Sector package `ucio-sector-0.1.0` | `ontology/sectors/`, `packages/aci/integrations/sector.py`, generated manifest | `tests/semantic/test_sector.py` | fixture-tested |
+| Keyboard-only use | focus management in drawers, skip link, focus indicators | `apps/web/e2e/keyboard.test.cjs` | tested locally |
