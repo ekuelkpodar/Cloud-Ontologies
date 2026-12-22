@@ -45,8 +45,17 @@ The inventory sources do not list three kinds, so each is read from the API that
 
 W3C PROV-O, SKOS, DCAT, SOSA/SSN, OWL, RDFS, Dublin Core Terms; OASIS TOSCA and STIX namespaces; OpenTelemetry
 semantic conventions (https://opentelemetry.io/docs/specs/semconv/); FinOps FOCUS (https://focus.finops.org/).
-Alignments are `skos:closeMatch` / `skos:relatedMatch` statements, not imports, and were not validated against the
-current published versions.
+Alignments are references with a stated status, not imports. Checked on 2026-12-22:
+
+| Target | How | Result |
+|---|---|---|
+| `prov:Entity`, `prov:wasDerivedFrom` | `scripts/check-alignments.py` against https://www.w3.org/ns/prov | declared (class, object property); version 2013-04-30 |
+| `dcat:Dataset` | same, https://www.w3.org/ns/dcat | declared; version 3 |
+| `sosa:Observation`, `sosa:ObservableProperty` | same, https://www.w3.org/ns/sosa/ | declared (the document carries no version statement) |
+| CoCoOn `Service` | same, https://w3id.org/cocoon/v1.0 | declared; the ontology states version 1.0 (the pin said 1.0.1 and was corrected) |
+| FOCUS columns `BilledCost`, `BillingCurrency`, `ChargeCategory`, `ChargePeriodStart`, `ChargePeriodEnd`, `ResourceId`, `ServiceName` | each column page under https://focus.finops.org/docs/specification/v1-5/columns/cost-and-usage/ | each identifier appears on its page; allowed values and meanings not compared |
+| OpenTelemetry `service.name`, `server.address`, peer service | https://opentelemetry.io/docs/specs/semconv/registry/attributes/ (`service`, `server`, `peer`), version 1.46.0 | `peer.service` and `service.peer.name` are marked deprecated in favour of `server.service.name`; the mapper now accepts all three |
+| TOSCA `ServiceTemplate`, STIX `Vulnerability` | — | not checked: no RDF vocabulary is published; the STIX namespace IRI answered 404 (the STIX row asserts no mapping) |
 
 ## Sibling repositories (read-only, pinned commits)
 

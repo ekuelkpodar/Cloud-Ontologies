@@ -311,6 +311,27 @@ def test_spans_outside_resolution_are_counted_not_guessed():
     assert len(envelopes) == 6 and stats["unresolved_peers"]["unknown service identifier"] == 6
 
 
+def test_current_and_deprecated_peer_attribute_names_give_the_same_claim():
+    doc = json.loads((fixtures_dir() / "raw/otel/spans.json").read_text())
+    before, _ = otel.map_spans(doc, tenant_id=A)
+    renamed = json.loads(json.dumps(doc))
+    for i, span in enumerate(s for s in renamed["spans"] if "peer.service" in s["attributes"]):
+        name = span["attributes"].pop("peer.service")
+        span["attributes"]["server.service.name" if i % 2 else "service.peer.name"] = name
+    after, stats = otel.map_spans(renamed, tenant_id=A)
+    assert after == before and set(stats["peer_attributes"]) == {"server.service.name", "service.peer.name"}
+    # both names present and equal is fine; present and different is counted and never resolved
+    clash = json.loads(json.dumps(doc))
+    first = next(s for s in clash["spans"] if "peer.service" in s["attributes"])
+    other = next(k for k in clash["resolution"] if k not in (first["attributes"]["peer.service"], first["attributes"]["service.name"]))
+    first["attributes"]["server.service.name"] = other
+    _, stats = otel.map_spans(clash, tenant_id=A)
+    assert stats["unresolved_peers"]["conflicting peer attributes"] == 1
+    first["attributes"]["server.service.name"] = first["attributes"]["peer.service"]
+    same, stats = otel.map_spans(clash, tenant_id=A)
+    assert same == before and "conflicting peer attributes" not in stats["unresolved_peers"]
+
+
 def test_terraform_desired_state_is_separate_and_sensitive_values_are_dropped(demo, ids):
     view = GraphView(demo.db, A, T("10:40"))
     desired = [view.nodes[e["object_id"]] for e in view.out_edges(ids.k8s("apps/v1/Deployment", "00000000-0000-4000-8000-000000000400"), "governedBy")]

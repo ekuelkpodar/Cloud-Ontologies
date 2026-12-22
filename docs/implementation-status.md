@@ -22,12 +22,12 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 |---|---|---|---|
 | M0 | Baseline, skeleton, harness | tested locally | `make test` |
 | M1 | Ontology, shapes, mappings, fixture graph, vocabulary docs | tested locally | `make validate`, `tests/semantic` |
-| M2 | Event history, bitemporal, provider packs, projection | fixture-tested | `pytest tests -m postgres` → 3 passed on local PostgreSQL 16; SQLite in the main suite |
-| M3 | API, CLI, interactive graph | tested locally | `tests/e2e`, `apps/web` `npm run e2e` → 4 passed (commits `ac7532b`, `ece3c97`) |
+| M2 | Event history, bitemporal, provider packs, projection | fixture-tested | `pytest tests -m postgres` → 45 passed on local PostgreSQL 16; SQLite in the main suite |
+| M3 | API, CLI, interactive graph | tested locally | `tests/e2e`, `apps/web` `npm run e2e` → 6 passed |
 | M4 | Twin and simulation | tested locally (synthetic) | `tests/unit/test_twin.py`, `tests/integration/test_scenarios.py`: 2,400 backlog, 9-pool bound, soft fallback, conservation, isolation (`a96dcc7`) |
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
-| M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; `deploy/` never run (`8762580`) |
+| M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; compose profile run by `scripts/compose-smoke.sh`; kind manifests never applied |
 | M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 355 passed (SQLite) + 45 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
 
 ## Requirement ledger
@@ -41,7 +41,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | §5.4 executable example | M1 | `ontology/examples/freight-booking.ttl` | `tests/semantic/test_queries.py` | tested locally | |
 | §5.5 bounded entailment, derivations, retraction | M1 | `packages/ucio/reasoning.py` | `tests/semantic/test_reasoning.py` | tested locally, cross-checked with `owlrl` | |
 | §5.5 SHACL, validate→infer→validate, repair hints | M1 | `ontology/shapes/ucio-shapes.ttl`, `packages/ucio/validation.py` | `tests/semantic/test_shapes.py` | tested locally (29 negative cases, reason asserted) | |
-| §5.5 external alignments | M1 | `ontology/mappings/alignments.ttl` | parse test | provisional mappings (offline) | verify versions online → `docs/sources.md` |
+| §5.5 external alignments | M1 | `ontology/mappings/alignments.ttl` | parse test | W3C and CoCoOn terms found declared in the published vocabularies (`scripts/check-alignments.py`, opt-in, network); FOCUS column identifiers and OpenTelemetry attribute names read in the published specifications (`docs/sources.md`) | TOSCA and STIX publish no RDF vocabulary: unchecked |
 | §6.2 envelope, redaction, quarantine, idempotency | M2 | `packages/aci/ingestion/{envelope,redaction,pipeline}.py` | `tests/integration/test_ingestion.py` | fixture-tested | |
 | §6.2 bitemporal history, late correction, deletion | M2 | `packages/aci/store/history.py` | `tests/integration/test_bitemporal.py` (golden replay, half-open bounds, hypothesis invariants) | tested locally | |
 | §6.1 collection contract (pagination, throttling, access denied, partial, resume) | M2 | `packages/aci/connectors/collect.py` | `test_ingestion.py` | fixture-tested (recorded transport only) | live transports: not implemented; none verified |
@@ -53,11 +53,10 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | Projection: outbox, checkpoint, lag, rebuild, verify | M2 | `packages/aci/graph/projection.py` | `test_ingestion.py::test_projection_lags_catches_up_and_rebuilds_identically` | tested locally | Neo4j/Cypher export → M7 |
 | RDF slice conforms to shapes (validate → infer → validate) | M2 | `packages/aci/graph/rdf.py` | `test_ingestion.py::test_rdf_slice_of_each_tenant_conforms_and_answers_sparql` | tested locally | |
 | Dependency evaluation (hard/soft/fallback/ANY group/condition scope) | M2 | `packages/aci/graph/view.py` | `test_ingestion.py::test_dependency_semantics_hard_soft_fallback_and_groups` | tested locally | fallback capacity check → M4 twin |
-| PostgreSQL profile | M2 | `packages/aci/store/db.py`, `scripts/pg-local.sh` | `tests/integration/test_postgres.py` | tested locally against local PostgreSQL 16 (skipped unless `ACI_TEST_POSTGRES_URL` is set) | Compose profile blocked: no Docker daemon here |
+| PostgreSQL profile | M2 | `packages/aci/store/db.py`, `scripts/pg-local.sh` | `tests/integration/test_postgres.py` | tested locally against local PostgreSQL 16 (skipped unless `ACI_TEST_POSTGRES_URL` is set) | |
 
 ## Known gaps after M2
 - Identity merges are applied in views (added after M8); alias decisions are recorded only (ADR 0008).
-- `make demo|e2e|benchmark|export|serve` reference CLI commands that arrive in M3–M6.
 - No live connector exists; nothing in this repository can contact a provider or cluster.
 
 
@@ -74,18 +73,19 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | §10 governance lifecycle, fail closed | `packages/aci/governance/`, `policies/` | `tests/integration/test_governance.py`, `test_opa.py` | tested locally (simulated) | lab executor (not authorized) |
 | §10 AEGIS boundary | `packages/aci/governance/policy.py::AegisAdapter` | `tests/contract` | implemented but unverified | exchange with a running AEGIS |
 | §11 typed capabilities, no model | `packages/aci/agent/` | `tests/e2e/test_api_ops.py` | tested locally | |
-| §13 web client | `apps/web/` | `apps/web/e2e/*.test.cjs` | tested locally (4 browser tests) | CQ14–17 and forecast evaluation views |
+| §13 web client | `apps/web/` | `apps/web/e2e/*.test.cjs` | tested locally (6 browser tests) | gaps listed in `docs/limitations.md` |
 | §14 measurement targets | — | — | see `docs/limitations.md` | independent labelled corpus |
 | §15 final demonstration | `packages/aci/cli/ops.py::cmd_demo` | `tests/e2e/test_cli_ops.py` | tested locally | |
 | Deliverable documents | `README.md`, `docs/` | `scripts/build_docs.py --check` in `make ci` | tested locally | |
 | CI | `.github/workflows/ci.yml` | GitHub Actions | tested on hosted runners (green on `8c8e6b2`) | |
-| Compose / kind | `deploy/` | static parse test only | implemented but unverified | never run or applied |
+| Compose / kind | `deploy/` | `scripts/compose-smoke.sh` (compose); static parse test only (kind) | compose: tested locally and on hosted CI; kind: implemented but unverified | kind manifests never applied (no cluster is authorized) |
 
 ## Contact with external systems
 
 None. No cloud, cluster, tenant, sibling service or external model was contacted, and no real resource was changed.
-Network use was limited to package installs, read-only clones of the sibling repositories, and one checksum-verified
-download of the OPA binary into the git-ignored `.tools/`.
+Network use was limited to package installs, read-only clones of the sibling repositories, one checksum-verified
+download of the OPA binary into the git-ignored `.tools/`, reads of public vendor and standards documentation
+(`docs/sources.md`), and container image pulls for the local compose check.
 
 ## After M8 (resume list, 2026-12-20)
 
@@ -111,7 +111,9 @@ download of the OPA binary into the git-ignored `.tools/`.
 | Labelled-corpus scorer | `packages/aci/quality/corpus.py`, `aci score-labels`, `docs/labelled-corpus.md` | `tests/integration/test_corpus_score.py` | tested locally; **no independent corpus exists, targets not measured** |
 | Cache clusters, blob containers, site functions from their own APIs | `ontology/mappings/aws-elasticache.yaml`, `azure-arm.yaml` | `tests/integration/test_ingestion.py` | fixture-tested |
 | Nested attribute paths against vendor references | `docs/sources.md` | — | AWS, Azure, Google Cloud, Kubernetes confirmed (1 fix); OCI `additionalDetails` keys unconfirmed |
-| Compose profile, SQLite and PostgreSQL | `deploy/compose.yaml`, `deploy/Dockerfile`, `aci serve --database-url` | `scripts/compose-smoke.sh` in three modes: SQLite, PostgreSQL, and the suite minus the PostgreSQL lane inside the image without network, 355 passed (CI job `compose`) | tested locally |
+| Compose profile, SQLite and PostgreSQL | `deploy/compose.yaml`, `deploy/Dockerfile`, `aci serve --database-url` | `scripts/compose-smoke.sh` in three modes: SQLite, PostgreSQL, and the suite minus the PostgreSQL lane inside the image without network (CI job `compose`) | tested locally |
 | Kubernetes mapper fields against the API reference | `docs/sources.md` | — | all fields read verbatim |
 | Lookup by alias | `packages/aci/graph/aliases.py`, `POST /v1/aliases/lookup` | `tests/integration/test_alias_lookup.py`, `tests/e2e/test_api_graph.py` | tested locally |
 | Alias decisions: recorded, never applied | `docs/adr/0008-aliases-are-recorded-not-applied.md` | — | decided |
+| Trace mapper accepts the current peer attribute name | `packages/aci/connectors/otel.py` (`server.service.name`, then the deprecated `service.peer.name`, `peer.service`; disagreement is counted, never resolved) | `tests/integration/test_ingestion.py` | fixture-tested |
+| External alignments against published vocabularies | `ontology/mappings/alignments.ttl`, `scripts/check-alignments.py` | run 2026-12-22: 6 of 6 RDF terms declared | checked (opt-in, network); FOCUS and OpenTelemetry read by hand; TOSCA, STIX unchecked |
