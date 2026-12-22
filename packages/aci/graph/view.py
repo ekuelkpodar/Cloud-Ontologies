@@ -193,6 +193,37 @@ class GraphView:
             frontier = nxt
         return self.as_dict(seen)
 
+    def shortest_path(self, source: str, target: str, max_hops: int = 12) -> list[dict] | None:
+        """Fewest statements linking two resources at this view's times, following relationships in either direction.
+        Each hop names the statement and whether it was followed as stated ("forward") or against it ("reverse").
+        None when no path of at most `max_hops` exists. Ties are broken by statement id, so the result is stable."""
+        if source == target:
+            return []
+        came: dict[str, tuple[str, dict, str]] = {}
+        seen, frontier = {source}, [source]
+        for _ in range(max_hops):
+            nxt: list[str] = []
+            for n in frontier:
+                steps = [(e["object_id"], e, "forward") for e in self._out.get(n, [])] + [(e["subject_id"], e, "reverse") for e in self._in.get(n, [])]
+                for end, e, direction in sorted(steps, key=lambda x: (x[1]["assertion_id"], x[2])):
+                    if end in seen or end not in self.nodes:
+                        continue
+                    seen.add(end)
+                    came[end] = (n, e, direction)
+                    nxt.append(end)
+            if target in came:
+                hops, at = [], target
+                while at != source:
+                    prev, e, direction = came[at]
+                    hops.append({"from": prev, "from_label": self.label(prev), "to": at, "to_label": self.label(at), "direction": direction,
+                                 "statement": self.edge_dict(e)})
+                    at = prev
+                return hops[::-1]
+            frontier = sorted(nxt)
+            if not frontier:
+                break
+        return None
+
     def as_dict(self, only: set[str] | None = None) -> dict:
         ids = set(self.nodes) if only is None else only & set(self.nodes)
         return {"tenant": self.tenant_id, "valid_at": self.valid_at, "known_at": self.known_at,

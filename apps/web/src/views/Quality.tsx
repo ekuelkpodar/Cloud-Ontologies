@@ -1,11 +1,13 @@
-import { getQuality } from "../api/endpoints";
-import type { MapperCoverage } from "../api/types";
+import { useState } from "react";
+import type { ProblemBody } from "../api/client";
+import { decideConflict, getDrift, getQuality } from "../api/endpoints";
+import type { Conflict, MapperCoverage } from "../api/types";
 import { Async, Note } from "../components/Async";
 import { StatusBadge } from "../components/Badges";
 import { DataTable, KeyValues } from "../components/DataTable";
 import { ClaimButton, ResourceButton } from "../components/Inspector";
 import { fmtAge, fmtTime } from "../lib/time";
-import { useAsync } from "../lib/useAsync";
+import { toProblem, useAsync } from "../lib/useAsync";
 import { useSession } from "../session";
 
 function CoverageMatrix({ rows }: { rows: MapperCoverage[] }) {
@@ -46,9 +48,47 @@ function CoverageMatrix({ rows }: { rows: MapperCoverage[] }) {
   );
 }
 
+/** Record a decision about one conflict (operators). Neither statement changes; the decision and its reason are kept. */
+function ConflictDecision({ conflict, onDone }: { conflict: Conflict; onDone: () => void }) {
+  const open = !conflict.resolution;
+  const [choice, setChoice] = useState(open ? "both-valid" : "reopen");
+  const [rationale, setRationale] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<ProblemBody>();
+  const fieldId = `conflict-${conflict.id}`;
+  const submit = () => {
+    setBusy(true);
+    setProblem(undefined);
+    const body = choice === "prefer-a" ? { decision: "prefer" as const, preferred_assertion: conflict.assertion_a, rationale }
+      : choice === "prefer-b" ? { decision: "prefer" as const, preferred_assertion: conflict.assertion_b, rationale }
+        : { decision: choice as "both-valid" | "reopen", rationale };
+    decideConflict(conflict.id, body).then(onDone).catch((e) => setProblem(toProblem(e))).finally(() => setBusy(false));
+  };
+  return (
+    <form className="inline-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      <label className="sr-only" htmlFor={`${fieldId}-d`}>Decision for conflict {conflict.id}</label>
+      <select id={`${fieldId}-d`} value={choice} onChange={(e) => setChoice(e.target.value)}>
+        {open ? (
+          <>
+            <option value="both-valid">Both valid</option>
+            <option value="prefer-a">Prefer claim A</option>
+            <option value="prefer-b">Prefer claim B</option>
+          </>
+        ) : <option value="reopen">Reopen</option>}
+      </select>{" "}
+      <label className="sr-only" htmlFor={`${fieldId}-r`}>Reason for the decision on conflict {conflict.id}</label>
+      <input id={`${fieldId}-r`} type="text" maxLength={500} placeholder="Reason (required)" value={rationale} onChange={(e) => setRationale(e.target.value)} />{" "}
+      <button type="submit" className="btn" disabled={busy || rationale.trim() === ""}>Record</button>
+      {problem ? <span role="alert" className="field-error"> {problem.detail ?? problem.title}</span> : null}
+    </form>
+  );
+}
+
 export function QualityView() {
-  const { token } = useSession();
+  const { token, times, scopeKey, me } = useSession();
+  const canDecide = (me.data?.roles ?? []).includes("operator");
   const quality = useAsync(() => getQuality(), [token]);
+  const drift = useAsync(() => getDrift(times), [token, scopeKey]);
   return (
     <section>
       <h1>Coverage and quality</h1>
@@ -125,6 +165,30 @@ export function QualityView() {
                       { header: "Last", cell: (x) => fmtTime(x.last_at) },
                     ]} />
                 </div>
+                <div className="panel" data-testid="drift">
+                  <h2>Desired configuration versus observed state</h2>
+                  <Async state={drift} label="desired and observed comparison">
+                    {(d) => (
+                      <>
+                        <p className="muted">
+                          {d.summary.drift ?? 0} drift · {d.summary["planned-change"] ?? 0} planned change · {d.summary["in-sync"] ?? 0} in sync
+                          {" "}· valid {fmtTime(d.valid_at)}. Read-only: a difference is reported, never repaired.
+                        </p>
+                        <DataTable caption="Desired configuration versus observed state" hideCaption rows={d.items} rowKey={(x) => x.desired}
+                          empty="No reviewed desired configuration governs a resource at this time."
+                          columns={[
+                            { header: "Resource", cell: (x) => <ResourceButton id={x.resource} label={x.resource_label} />, primary: true },
+                            { header: "Status", cell: (x) => <StatusBadge value={x.status} /> },
+                            { header: "Plan", cell: (x) => `${x.address ?? "?"} (${x.plan_actions.join(", ") || "no action"})` },
+                            { header: "Compared", cell: (x) => x.fields.map((f) => `${f.field}: desired ${String(f.desired)}, observed ${f.observed === null ? "unknown" : String(f.observed)}`).join("; ") || "nothing comparable" },
+                            { header: "Evidence", cell: (x) => <span className="row-actions">{x.evidence.map((e) => <ClaimButton key={e} id={e} label="Claim" />)}</span> },
+                          ]} />
+                        {d.desired_without_resource.length ? <p className="muted">Desired configuration with no matching resource: {d.desired_without_resource.join(", ")}.</p> : null}
+                        <Note>{d.limitations.join(" ")}</Note>
+                      </>
+                    )}
+                  </Async>
+                </div>
                 <div className="panel">
                   <h2>Conflicts</h2>
                   <DataTable caption="Conflicting claims" hideCaption rows={q.conflicts} rowKey={(c) => String(c.id)} empty="No conflicting claims."
@@ -132,9 +196,11 @@ export function QualityView() {
                       { header: "Subject", cell: (c) => <ResourceButton id={c.subject} label={c.subject_label} />, primary: true },
                       { header: "Reason", cell: (c) => c.reason },
                       { header: "Detected", cell: (c) => fmtTime(c.detected_at) },
-                      { header: "Resolution", cell: (c) => c.resolution ?? "unresolved" },
+                      { header: "Resolution", cell: (c) => (c.resolution ? `${c.resolution} — ${c.resolved_by ?? "?"}, ${fmtTime(c.resolved_at ?? null)}` : "unresolved") },
+                      ...(canDecide ? [{ header: "Decide", cell: (c: Conflict) => <ConflictDecision key={`${c.id}-${c.resolution ?? "open"}`} conflict={c} onDone={quality.reload} /> }] : []),
                       { header: "Claims", cell: (c) => <span className="row-actions"><ClaimButton id={c.assertion_a} label="Claim A" /><ClaimButton id={c.assertion_b} label="Claim B" /></span> },
                     ]} />
+                  <p className="muted">A decision does not change or withdraw either statement; both stay in the history, and every decision is kept. {canDecide ? "" : "Operators can record a decision."}</p>
                   <p className="muted">Event id conflicts (same id, different content): {q.event_id_conflicts}.</p>
                 </div>
                 <div className="panel">

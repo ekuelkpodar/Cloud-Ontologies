@@ -68,3 +68,47 @@ def test_refused_requests_and_settings_changes_are_audited(client):
     assert all(i["actor"].endswith("@demo-freight") for i in items)
     assert [i["id"] for i in items] == sorted((i["id"] for i in items), reverse=True)
     assert client.get("/v1/governance/audit", headers=auth("demo-rival-analyst")).json()["items"] == []     # another tenant sees none of it
+
+
+def test_desired_configuration_is_compared_with_observed_state_and_never_applied():
+    """Own store: the test records an observation that contradicts a no-op plan."""
+    from aci.ingestion.pipeline import IngestContext
+    from tests.conftest import T
+
+    c = TestClient(create_app(load_demo=True))
+    state = c.app.state.aci
+    before = c.get("/v1/drift", headers=ANALYST).json()
+    by = {i["address"]: i for i in before["items"]}
+    assert before["summary"] == {"drift": 0, "planned-change": 1, "not-comparable": 0, "in-sync": 2}
+    worker = by["kubernetes_deployment.confirmation_worker"]
+    assert worker["status"] == "planned-change" and worker["plan_actions"] == ["update"]
+    assert worker["fields"] == [{"field": "spec_replicas", "desired": 3, "observed": 2, "status": "differs"}]
+    assert by["aws_db_instance.orders"]["status"] == "in-sync" and by["kubernetes_deployment.booking_api"]["status"] == "in-sync"
+    assert before["items"][0]["status"] == "planned-change" and before["snapshot_id"].startswith("s_")
+    # the observed replica count of the worker is still what the cluster reported, not what the plan wants
+    assert c.get(f"/v1/resources/{worker['resource']}", headers=ANALYST).json()["resource"]["attributes"]["spec_replicas"] == 2
+    assert c.get("/v1/drift", headers=auth("demo-rival-analyst")).json()["items"] == []
+    # before the plan was reviewed there was nothing to compare
+    assert c.get("/v1/drift", headers=ANALYST, params={"valid_at": T("08:00"), "known_at": T("08:00")}).json()["items"] == []
+
+    # someone scales booking-api by hand to 6 while the reviewed plan says "no-op, 4 replicas": that is drift
+    import json
+
+    from aci.connectors import kubernetes
+    from aci.ingestion.loader import FixtureLoader
+    from ucio.paths import fixtures_dir
+    doc = json.loads((fixtures_dir() / "raw/kubernetes/freight-cluster.json").read_text())
+    scaled = next(o for o in doc["objects"] if o.get("kind") == "Deployment" and o["metadata"]["name"] == "booking-api")
+    scaled["spec"]["replicas"] = 6
+    scaled["metadata"]["generation"] = 18
+    envelopes, _ = kubernetes.map_objects([scaled], tenant_id="demo-freight", cluster_uid=doc["cluster"]["uid"], cluster_name=doc["cluster"]["name"],
+                                          cluster_version=doc["cluster"]["version"], observed_at=state.clock.now())
+    loader = FixtureLoader(state.db, state.clock)
+    report = loader.pipeline.ingest(IngestContext(tenant_id="demo-freight", actor="test"), envelopes)
+    assert report.accepted >= 1
+    loader.projector.run()
+    after = c.get("/v1/drift", headers=ANALYST).json()
+    drifted = after["items"][0]
+    assert after["summary"]["drift"] == 1 and drifted["address"] == "kubernetes_deployment.booking_api" and drifted["status"] == "drift"
+    assert drifted["fields"] == [{"field": "spec_replicas", "desired": 4, "observed": 6, "status": "differs"}]
+    assert after["snapshot_id"] != before["snapshot_id"]

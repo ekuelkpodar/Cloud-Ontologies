@@ -63,7 +63,7 @@ Still open, with the brief's line number. Each was reported by the audit; those 
 |---|---|---|
 | L409 | Simulation lab: download the run manifest; compare the four controllers in charts with shared axes and uncertainty bands | manifest download **done 2026-12-22**; comparison is still a table, charts exist for a single run only |
 | L450 | Operational documents: backup and restore, tenant offboarding, retention, policy outage, failed ingestion, telemetry delays, model drift, incident response | **written 2026-12-22** (`docs/runbooks/`); backup and offboarding are new tested commands; retention and drift monitoring are documented as not implemented |
-| L186 | Record resolution decisions for conflicting statements | **done 2026-12-22**: `POST /v1/conflicts/{id}/decisions` (prefer, both-valid, reopen), append-only; API only, no page in the web client |
+| L186 | Record resolution decisions for conflicting statements | **done 2026-12-22**: `POST /v1/conflicts/{id}/decisions` (prefer, both-valid, reopen), append-only, with a form on the Quality page for operators |
 | L440 | Benchmark report: historical reads, hardware, cold versus warm, memory, P50 and P95 | **done 2026-12-22** for SQLite in memory at two sizes (`experiments/benchmarks/report.md`); PostgreSQL, concurrency and the HTTP layer are not measured |
 | L356 | Audit records for refused attempts and for mode / kill-switch changes | **done 2026-12-22**: `GET /v1/governance/audit`; rows are not signed and reads are not logged |
 | L284 | Simulator: failover and quorum dependencies | not simulated; k-of-n groups are evaluated structurally only |
@@ -71,8 +71,8 @@ Still open, with the brief's line number. Each was reported by the audit; those 
 | L55 | De-identified experiment bundles for USDE / Complexity Atlas, with review before accepting discovered equations | absent |
 | L53 | Defensive exchange of control assessments, remediation proposals and evidence references | the export carries resource records only |
 | L51 | Network-dynamics export with units and workload trace | graph, ordering, direction and times only |
-| L242 | Reconcile Terraform drift against observed state | desired state is stored separately; no comparison is computed |
-| L406 | Dependency map: shortest supporting path | absent |
+| L242 | Reconcile Terraform drift against observed state | **done 2026-12-22**: `GET /v1/drift` and the Quality page compare replica count and instance class (the only desired fields the plan mapper keeps) and separate drift from a planned change; nothing is repaired |
+| L406 | Dependency map: shortest supporting path | **done 2026-12-22**: `GET /v1/graph/path` and a path finder on the map; shortest by number of statements, not by strength |
 | L408 | Twin studio: edit workload and redundancy; show unsaved changes | replicas, cache and pool limits only |
 | L404 | Ontology browser: constraints, query examples, version changes | definitions, parents, examples and provider mappings only |
 | L65 | JSON Schema contract files and a statement of which representation owns each field | only the registry and TypeScript terms are generated |

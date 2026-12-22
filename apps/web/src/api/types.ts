@@ -84,7 +84,7 @@ export interface EvidenceEvent {
   seq: number; source: string; event_id: string; operation: string; observed_at: string; received_at: string;
   correlation_id: string | null; causation_id: string | null; content_hash: string;
 }
-export interface Conflict { id: number; assertion_a: string; assertion_b: string; reason: string; detected_at: string; resolution: string | null }
+export interface Conflict { id: number; assertion_a: string; assertion_b: string; reason: string; detected_at: string; resolution: string | null; resolved_by?: string | null; resolved_at?: string | null }
 export interface AssertionDetail {
   assertion_id: string; kind: string; predicate: string; subject: string; subject_label: string; object: string | null;
   object_label: string | null; evidence_kind: EvidenceKind; origin: string; source: string; confidence: number | null; details: Json;
@@ -145,4 +145,20 @@ export interface Capability {
 }
 export interface Capabilities {
   capabilities: Capability[]; not_available: string[]; model_required: boolean; budget: { calls_per_session: number }; note: string;
+}
+
+export interface DriftField { field: string; desired: unknown; observed: unknown; status: "match" | "differs" | "not-comparable" }
+export interface DriftItem {
+  resource: string; resource_label: string; present: boolean; desired: string; address: string | null; plan_actions: string[];
+  status: "drift" | "planned-change" | "not-comparable" | "in-sync"; fields: DriftField[]; evidence: string[]; reviewed_by: string | null;
+}
+export interface Drift {
+  valid_at: string; known_at: string; snapshot_id: string; items: DriftItem[]; summary: Record<string, number>;
+  desired_without_resource: string[]; compared_fields: string[]; limitations: string[];
+}
+
+export interface PathHop { from: string; from_label: string; to: string; to_label: string; direction: "forward" | "reverse"; statement: Edge }
+export interface GraphPath {
+  valid_at: string; known_at: string; source: { id: string; label: string }; target: { id: string; label: string };
+  found: boolean; length: number | null; hops: PathHop[]; evidence: string[]; limitations: string[];
 }

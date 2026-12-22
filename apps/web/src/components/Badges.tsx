@@ -8,10 +8,10 @@ export function EvidenceBadge({ kind }: { kind: EvidenceKind }) {
 }
 
 const TONE: Record<string, string> = {
-  complete: "ok", Operational: "ok", assigned: "ok", consistent: "ok", fresh: "ok",
-  partial: "warn", Degraded: "warn", provisional: "warn", stale: "warn", "explicitly-unassigned": "warn", contested: "warn",
+  complete: "ok", Operational: "ok", assigned: "ok", consistent: "ok", fresh: "ok", "in-sync": "ok",
+  partial: "warn", Degraded: "warn", provisional: "warn", stale: "warn", "explicitly-unassigned": "warn", contested: "warn", "planned-change": "warn",
   ImpactUnknown: "unknown", unknown: "unknown",
-  failed: "bad", access_denied: "bad", Unavailable: "bad", inconsistent: "bad",
+  failed: "bad", access_denied: "bad", Unavailable: "bad", inconsistent: "bad", drift: "bad",
 };
 
 /** A status word in a bordered tag. The word itself carries the meaning; tone only adds emphasis. */

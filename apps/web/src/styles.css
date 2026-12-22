@@ -238,3 +238,6 @@ ul.plain.dv-list { padding-left: 0; }
 .question-list button { width: 100%; text-align: left; white-space: normal; height: auto; }
 .question-list button[aria-current="true"] { border-color: var(--accent); font-weight: 600; }
 @media (max-width: 700px) { .dv-row { grid-template-columns: 1fr; gap: 0; } }
+.path-hops { margin: 8px 0; padding-left: 22px; }
+.path-hops li { margin: 4px 0; overflow-wrap: anywhere; }
+.field-error { color: var(--bad, #a40000); }

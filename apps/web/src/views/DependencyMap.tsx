@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { getImpact, getNeighborhood, getResource } from "../api/endpoints";
+import { getImpact, getNeighborhood, getPath, getResource, listResources } from "../api/endpoints";
 import type { Dependency, Edge, Resource } from "../api/types";
 import { Async, Empty, Note } from "../components/Async";
 import { EvidenceBadge, StatusBadge } from "../components/Badges";
@@ -80,6 +80,50 @@ function WhatIf({ nodes, center }: { nodes: Resource[]; center: string }) {
   );
 }
 
+/** The shortest chain of recorded statements from the centre to another resource; every hop opens its claim. */
+function PathFinder({ center }: { center: string }) {
+  const { times, scopeKey } = useSession();
+  const [target, setTarget] = useState("");
+  useEffect(() => setTarget(""), [center, scopeKey]);
+  const all = useAsync(() => listResources({}, times, 200, 0), [scopeKey]);
+  const options = useMemo(() => (all.data?.items ?? []).filter((r) => r.id !== center && r.present).map((r) => ({ id: r.id, label: `${r.label} · ${r.class}` }))
+    .sort((x, y) => x.label.localeCompare(y.label)), [all.data, center]);
+  const path = useAsync(() => (target ? getPath(center, target, times) : Promise.resolve(null)), [center, target, scopeKey]);
+  return (
+    <div className="panel" data-testid="path-finder">
+      <h2>Shortest supporting path</h2>
+      <div className="filters">
+        <div>
+          <label htmlFor="path-target">From the centre to</label>
+          <select id="path-target" value={target} onChange={(e) => setTarget(e.target.value)}>
+            <option value="">Choose a resource…</option>
+            {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+        </div>
+      </div>
+      {target ? (
+        <Async state={path} label="path">
+          {(p) => (p === null ? null : !p.found ? <Empty>No chain of at most 12 statements links {p.source.label} and {p.target.label} at this time.</Empty> : (
+            <>
+              <p className="muted">{p.length} statement(s) link {p.source.label} and {p.target.label} · valid {fmtTime(p.valid_at)} · known {fmtTime(p.known_at)}.</p>
+              <ol className="path-hops">
+                {p.hops.map((h) => (
+                  <li key={h.statement.assertion_id}>
+                    {h.from_label} {h.direction === "forward" ? "—" : "←"}{h.statement.predicate}{h.direction === "forward" ? "→" : "—"} {h.to_label}{" "}
+                    <EvidenceBadge kind={h.statement.evidence_kind} /> <span className="muted">{h.statement.source}</span>{" "}
+                    <ClaimButton id={h.statement.assertion_id} label={`Inspect ${h.statement.predicate} claim`} />
+                  </li>
+                ))}
+              </ol>
+              <ul className="plain muted">{p.limitations.map((l) => <li key={l}>Limitation: {l}</li>)}</ul>
+            </>
+          ))}
+        </Async>
+      ) : <p className="muted">Pick a resource to see which recorded statements connect it to the centre.</p>}
+    </div>
+  );
+}
+
 function MapBody({ id }: { id: string }) {
   const { times, scopeKey } = useSession();
   const { openResource, openClaim } = useInspector();
@@ -126,6 +170,8 @@ function MapBody({ id }: { id: string }) {
                 <GraphLegend providers={providers} />
               </div>
               <p className="muted">Click a node to recentre (click the centre for its details); click an edge to inspect the claim. The tables below hold the same content and work with the keyboard.</p>
+
+              <PathFinder center={centreId} />
 
               <div className="panel">
                 <h2>Relationships (table alternative)</h2>

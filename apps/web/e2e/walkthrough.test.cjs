@@ -111,6 +111,15 @@ async function walkthrough(viewport, shots) {
       await page.waitForTimeout(300);
       await page.screenshot({ path: path.join(SCREENSHOTS, shots.map) });
     }
+    // shortest supporting path from the centre to another resource: every hop names its statement
+    const finder = page.getByTestId("path-finder");
+    const targetSelect = finder.getByLabel("From the centre to");
+    await page.waitForFunction(() => document.querySelectorAll("#path-target option").length > 10);
+    const ordersOption = await targetSelect.locator("option", { hasText: /^orders-db · / }).first().getAttribute("value");
+    await targetSelect.selectOption(ordersOption);
+    await finder.getByText(/1 statement\(s\) link .* and orders-db/).waitFor();
+    assert.match(await finder.locator("ol.path-hops li").first().innerText(), /—dependsOn→ orders-db/);
+    await finder.getByRole("button", { name: "Inspect dependsOn claim" }).first().waitFor();
     await noHorizontalOverflow(page, "map");
 
     // what-if: marking rate-cache unavailable degrades accepting bookings; nothing is written
@@ -166,6 +175,11 @@ async function walkthrough(viewport, shots) {
     await page.getByText("access_denied").first().waitFor();
     await page.getByText("AWS::DynamoDB::Table").first().waitFor();
     await page.getByText("No live connector exists in this release", { exact: false }).first().waitFor();
+    // desired configuration (reviewed plan) against observed state: the worker's planned scale-up is not called drift
+    const driftPanel = page.getByTestId("drift");
+    await driftPanel.getByText("0 drift · 1 planned change · 2 in sync", { exact: false }).waitFor();
+    await driftPanel.getByText("spec_replicas: desired 3, observed 2", { exact: false }).first().waitFor();
+    await driftPanel.getByText("planned-change", { exact: true }).first().waitFor();
     await noHorizontalOverflow(page, "quality");
 
     assert.deepEqual(problems, [], "no console errors, page errors, failed requests or HTTP error responses");

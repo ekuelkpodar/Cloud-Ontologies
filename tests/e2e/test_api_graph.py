@@ -198,3 +198,28 @@ def test_answers_carry_the_snapshot_id_resources_filter_by_scope_and_a_reused_ke
     assert first.status_code == 201 and client.post("/v1/ingestions", headers=op, json={"pack": "inventory"}).json()["idempotent_replay"] is True
     clash = client.post("/v1/ingestions", headers=op, json={"pack": "catalog"})
     assert clash.status_code == 409 and clash.json()["title"] == "Idempotency key reused"
+
+
+def test_shortest_supporting_path_names_a_statement_for_every_hop(api, ids):
+    everything = get(api, "/v1/resources", limit=200).json()["items"]
+    by_label = {}
+    for r in everything:
+        by_label.setdefault(r["label"], r["id"])
+    src, dst = by_label["Booking API"], by_label["orders-db"]
+    out = get(api, "/v1/graph/path", source=src, target=dst).json()
+    assert out["found"] is True and 1 <= out["length"] == len(out["hops"]) <= 3
+    assert out["hops"][0]["from"] == src and out["hops"][-1]["to"] == dst
+    for before, after in zip(out["hops"], out["hops"][1:], strict=False):
+        assert before["to"] == after["from"]                                    # the chain is unbroken
+    for hop in out["hops"]:
+        st = hop["statement"]
+        ends = (st["subject"], st["object"]) if hop["direction"] == "forward" else (st["object"], st["subject"])
+        assert ends == (hop["from"], hop["to"])
+        assert get(api, f"/v1/assertions/{st['assertion_id']}").status_code == 200   # each hop is a real, inspectable statement
+    assert out["evidence"] == [h["statement"]["assertion_id"] for h in out["hops"]]
+    assert get(api, "/v1/graph/path", source=src, target=dst).json() == out   # stable
+    assert get(api, "/v1/graph/path", source=src, target=src).json()["length"] == 0
+    # before the dependency was recorded the path does not exist or is different; never an error
+    early = get(api, "/v1/graph/path", source=src, target=dst, valid_at=T("07:00"), known_at=T("07:00"))
+    assert early.status_code in (200, 404)
+    assert get(api, "/v1/graph/path", "demo-rival-analyst", source=src, target=dst).status_code == 404

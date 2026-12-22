@@ -275,6 +275,22 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
                 "capabilities": view.impact(set(unavailable)),
                 "limitations": ["Structural evaluation of declared dependencies; capacity effects need the twin."]}
 
+    @v1.get("/graph/path", tags=["graph"])
+    def graph_path(who: Who, source: Annotated[str, Query(max_length=80)], target: Annotated[str, Query(max_length=80)],
+                   valid_at: str | None = None, known_at: str | None = None):
+        """The shortest chain of statements that links two resources, each hop with the statement that supports it."""
+        view = GraphView(state.db, who.tenant_id, *times(valid_at, known_at))
+        a, b = view.canonical(source), view.canonical(target)
+        if a not in view.nodes or b not in view.nodes:
+            raise service.NotFound("resource not found")
+        hops = view.shortest_path(a, b)
+        return {"valid_at": view.valid_at, "known_at": view.known_at, "source": {"id": a, "label": view.label(a)},
+                "target": {"id": b, "label": view.label(b)}, "found": hops is not None, "length": None if hops is None else len(hops),
+                "hops": hops or [], "evidence": [h["statement"]["assertion_id"] for h in hops or []],
+                "limitations": ["Shortest by number of statements, not by strength or confidence; other paths may exist.",
+                                "Relationships are followed in both directions; a path is a chain of recorded statements, not proof of dependency.",
+                                "Limited to 12 statements."]}
+
     @v1.get("/assertions/{assertion_id}", tags=["graph"])
     def assertion(assertion_id: str, who: Who):
         return service.assertion_detail(state.db, who.tenant_id, assertion_id)
@@ -308,6 +324,12 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
     @v1.get("/quality", tags=["quality"])
     def quality(who: Who):
         return service.quality(state.db, who.tenant_id, state.clock.now(), state.clock)
+
+    @v1.get("/drift", tags=["quality"])
+    def drift(who: Who, valid_at: str | None = None, known_at: str | None = None):
+        """Reviewed desired configuration compared with observed state. Read-only; a difference is never repaired."""
+        va, ka = times(valid_at, known_at)
+        return service.desired_vs_observed(state.db, who.tenant_id, va, ka)
 
     @v1.get("/conflicts/{conflict_id}", tags=["quality"])
     def conflict_get(conflict_id: int, who: Who):

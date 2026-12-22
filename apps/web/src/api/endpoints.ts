@@ -38,7 +38,12 @@ export const getEvidenceBundle = (id: string) => request<T.EvidenceBundle>(`/v1/
 export const getDiff = (from: T.TimePoint, to: T.TimePoint) =>
   request<T.Diff>("/v1/snapshots/diff", { params: { from_valid: from.valid_at, from_known: from.known_at, to_valid: to.valid_at, to_known: to.known_at } });
 
+export const getPath = (source: string, target: string, times: Times) =>
+  request<T.GraphPath>("/v1/graph/path", { params: { source, target, ...t(times) } });
+export const decideConflict = (id: number, body: { decision: "prefer" | "both-valid" | "reopen"; rationale: string; preferred_assertion?: string }) =>
+  request<Record<string, unknown>>(`/v1/conflicts/${id}/decisions`, { method: "POST", body });
 export const getQuality = () => request<T.Quality>("/v1/quality");
+export const getDrift = (times: Times) => request<T.Drift>("/v1/drift", { params: t(times) });
 export const getQuestion = <A,>(n: number, params?: Record<string, string | number | null | undefined>) =>
   request<T.QuestionAnswer<A>>(`/v1/questions/${n}`, { params });
 export const listQuestions = () => request<{ items: { id: number; question: string }[] }>("/v1/questions");

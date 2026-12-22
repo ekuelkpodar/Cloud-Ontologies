@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from typing import Any
 
 from ucio.identity import opaque_id
 from ucio.temporal import norm_ts
@@ -156,6 +157,54 @@ def evidence_bundle(db: Database, tenant: str, assertion_ids: list[str], generat
     return {"contract": "ucio-evidence-bundle", "contract_version": "1.0.0", "tenant_ref": opaque_id("t", tenant), "generated_at": generated_at,
             "data_label": "synthetic" if all(i["origin"] == "synthetic" for i in items) else "contains real-origin data",
             "assertions": items, "manifest": manifest, "bundle_digest": sha256(manifest)}
+
+
+# ---------------------------------------------------------------------------------- desired versus observed
+# Desired field → the observed attribute it is compared with. Only fields the plan mapper keeps are listed.
+DESIRED_FIELDS = {"desired_replicas": "spec_replicas", "instance_class": "instance_class"}
+
+
+def desired_vs_observed(db: Database, tenant: str, valid_at: str, known_at: str | None) -> dict:
+    """Compare each reviewed desired configuration with the observed state of the resource it governs.
+
+    Read-only: desired state is never written into observed state, and nothing is changed to make them agree.
+    `drift` means the plan says nothing is to change, yet a compared field differs. `planned-change` means the plan
+    itself announces the difference. A field that only one side has is reported as not comparable, never as a match."""
+    view = GraphView(db, tenant, valid_at, known_at)
+    rows: list[dict[str, Any]] = []
+    governed: set[str] = set()
+    for edge in sorted(view.edges, key=lambda e: e["assertion_id"]):
+        if edge["predicate"] != "governedBy":
+            continue
+        desired, observed = view.nodes.get(edge["object_id"]), view.nodes.get(edge["subject_id"])
+        if desired is None or observed is None or desired.cls != "DesiredConfiguration":
+            continue
+        governed.add(desired.id)
+        fields = []
+        for d_field, o_field in DESIRED_FIELDS.items():
+            if d_field not in desired.attrs:
+                continue
+            want, have = desired.attrs[d_field], observed.attrs.get(o_field)
+            fields.append({"field": o_field, "desired": want, "observed": have,
+                           "status": "not-comparable" if have is None else "match" if want == have else "differs"})
+        actions = list(desired.attrs.get("actions") or [])
+        differs = any(f["status"] == "differs" for f in fields)
+        comparable = any(f["status"] != "not-comparable" for f in fields)
+        status = ("not-comparable" if not comparable else "in-sync" if not differs
+                  else "drift" if set(actions) <= {"no-op"} else "planned-change")
+        rows.append({"resource": observed.id, "resource_label": observed.label, "present": observed.present, "desired": desired.id,
+                     "address": desired.attrs.get("address"), "plan_actions": actions, "status": status, "fields": fields,
+                     "evidence": [edge["assertion_id"]], "reviewed_by": desired.attrs.get("reviewed_by")})
+    unattached = sorted(n.attrs.get("address") or n.label for n in view.nodes.values()
+                        if n.cls == "DesiredConfiguration" and n.id not in governed)
+    order = {"drift": 0, "planned-change": 1, "not-comparable": 2, "in-sync": 3}
+    rows.sort(key=lambda r: (order[str(r["status"])], str(r["resource_label"])))
+    return {"valid_at": view.valid_at, "known_at": view.known_at, "snapshot_id": snapshot_id_of(view), "items": rows,
+            "summary": {k: sum(1 for r in rows if r["status"] == k) for k in order},
+            "desired_without_resource": unattached, "compared_fields": sorted(DESIRED_FIELDS.values()),
+            "limitations": ["Only replica count and instance class are compared: the plan mapper keeps no other desired field.",
+                            "Desired state comes from a reviewed, redacted plan export at its review time; a later plan is a new record.",
+                            "A difference is reported, never repaired: nothing here changes a resource."]}
 
 
 # ---------------------------------------------------------------------------------- conflict resolutions
