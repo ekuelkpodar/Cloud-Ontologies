@@ -1,0 +1,300 @@
+{
+ "$defs": {
+  "Identity": {
+   "additionalProperties": false,
+   "properties": {
+    "incarnation": {
+     "default": "@absent",
+     "title": "Incarnation",
+     "type": "string"
+    },
+    "partition": {
+     "default": "@absent",
+     "title": "Partition",
+     "type": "string"
+    },
+    "provider": {
+     "title": "Provider",
+     "type": "string"
+    },
+    "scope": {
+     "default": "@absent",
+     "title": "Scope",
+     "type": "string"
+    }
+   },
+   "required": [
+    "provider"
+   ],
+   "title": "Identity",
+   "type": "object"
+  },
+  "Link": {
+   "additionalProperties": false,
+   "properties": {
+    "evidence_kind": {
+     "anyOf": [
+      {
+       "enum": [
+        "observed",
+        "declared"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Evidence Kind"
+    },
+    "predicate": {
+     "title": "Predicate",
+     "type": "string"
+    },
+    "target": {
+     "$ref": "#/$defs/Ref"
+    }
+   },
+   "required": [
+    "predicate",
+    "target"
+   ],
+   "title": "Link",
+   "type": "object"
+  },
+  "Ref": {
+   "additionalProperties": false,
+   "description": "Reference to another entity by its full identity tuple (never by name).",
+   "properties": {
+    "incarnation": {
+     "default": "@absent",
+     "title": "Incarnation",
+     "type": "string"
+    },
+    "native_id": {
+     "title": "Native Id",
+     "type": "string"
+    },
+    "native_kind": {
+     "title": "Native Kind",
+     "type": "string"
+    },
+    "partition": {
+     "default": "@absent",
+     "title": "Partition",
+     "type": "string"
+    },
+    "provider": {
+     "title": "Provider",
+     "type": "string"
+    },
+    "scope": {
+     "default": "@absent",
+     "title": "Scope",
+     "type": "string"
+    }
+   },
+   "required": [
+    "provider",
+    "native_kind",
+    "native_id"
+   ],
+   "title": "Ref",
+   "type": "object"
+  }
+ },
+ "$id": "urn:ucio:contract:ingestion-envelope:1.0.0",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "attributes": {
+   "additionalProperties": true,
+   "title": "Attributes",
+   "type": "object"
+  },
+  "canonical_class": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Canonical Class"
+  },
+  "causation_id": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Causation Id"
+  },
+  "correlation_id": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Correlation Id"
+  },
+  "event_id": {
+   "maxLength": 200,
+   "minLength": 1,
+   "title": "Event Id",
+   "type": "string"
+  },
+  "evidence_kind": {
+   "enum": [
+    "observed",
+    "declared",
+    "inferred",
+    "simulated",
+    "predicted",
+    "synthetic"
+   ],
+   "title": "Evidence Kind",
+   "type": "string"
+  },
+  "identity": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Identity"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null
+  },
+  "links": {
+   "items": {
+    "$ref": "#/$defs/Link"
+   },
+   "maxItems": 200,
+   "title": "Links",
+   "type": "array"
+  },
+  "mapping_version": {
+   "maxLength": 60,
+   "minLength": 1,
+   "title": "Mapping Version",
+   "type": "string"
+  },
+  "native_id": {
+   "maxLength": 1024,
+   "minLength": 1,
+   "title": "Native Id",
+   "type": "string"
+  },
+  "native_kind": {
+   "maxLength": 200,
+   "minLength": 1,
+   "title": "Native Kind",
+   "type": "string"
+  },
+  "observed_at": {
+   "title": "Observed At",
+   "type": "string"
+  },
+  "operation": {
+   "enum": [
+    "upsert",
+    "delete",
+    "claim",
+    "retract"
+   ],
+   "title": "Operation",
+   "type": "string"
+  },
+  "origin": {
+   "anyOf": [
+    {
+     "enum": [
+      "synthetic",
+      "real"
+     ],
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Origin"
+  },
+  "received_at": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Received At"
+  },
+  "schema_version": {
+   "const": "1.0.0",
+   "title": "Schema Version",
+   "type": "string"
+  },
+  "source": {
+   "maxLength": 100,
+   "minLength": 1,
+   "title": "Source",
+   "type": "string"
+  },
+  "source_scope": {
+   "maxLength": 300,
+   "minLength": 1,
+   "title": "Source Scope",
+   "type": "string"
+  },
+  "tenant_id": {
+   "maxLength": 100,
+   "minLength": 1,
+   "title": "Tenant Id",
+   "type": "string"
+  },
+  "valid_to": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Valid To"
+  }
+ },
+ "required": [
+  "schema_version",
+  "event_id",
+  "tenant_id",
+  "source",
+  "source_scope",
+  "observed_at",
+  "operation",
+  "native_kind",
+  "native_id",
+  "evidence_kind",
+  "mapping_version"
+ ],
+ "title": "Envelope",
+ "type": "object"
+}

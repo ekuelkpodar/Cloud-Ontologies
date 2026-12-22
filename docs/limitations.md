@@ -75,8 +75,8 @@ Still open, with the brief's line number. Each was reported by the audit; those 
 | L406 | Dependency map: shortest supporting path | **done 2026-12-22**: `GET /v1/graph/path` and a path finder on the map; shortest by number of statements, not by strength |
 | L408 | Twin studio: edit workload and redundancy; show unsaved changes | replicas, cache and pool limits only |
 | L404 | Ontology browser: constraints, query examples, version changes | definitions, parents, examples and provider mappings only |
-| L65 | JSON Schema contract files and a statement of which representation owns each field | only the registry and TypeScript terms are generated |
-| L396 | Event contract: payload reference and documented delivery guarantees | absent |
+| L65 | JSON Schema contract files and a statement of which representation owns each field | **done 2026-12-22**: `packages/contracts/schemas/`, `openapi.json`, `docs/contracts.md`; web client types remain hand-written and responses have no declared schema |
+| L396 | Event contract: payload reference and documented delivery guarantees | **done 2026-12-22**: `docs/contracts.md`; no subscription interface for outside consumers exists |
 | L212 | Separate mapping packs for identity, monitoring, keys, DNS, analytics and AI services | absent |
 | L304 | Controller comparison reports prediction residuals | residuals exist in forecast evaluation only |
 | L446 | Property tests for policy bounds and for no cross-tenant results | **done 2026-12-22**: `tests/integration/test_policy_properties.py` (generated inputs); the Rego copy is compared by examples only |

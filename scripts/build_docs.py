@@ -150,6 +150,16 @@ def main() -> int:
              "docs/api-examples.md": api_examples(client, headers), "docs/integrations/status.md": integration_status()}
     check = "--check" in sys.argv
     stale = []
+    from aci import contracts  # noqa: PLC0415 — machine-readable contracts, generated from the enforcing code
+    for path, text in contracts.outputs(ROOT).items():
+        rel = str(path.relative_to(ROOT))
+        if check:
+            if not path.exists() or path.read_text() != text:
+                stale.append(rel)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+            print(f"wrote {rel}")
     for rel, text in pages.items():
         path = ROOT / rel
         if check:

@@ -1,0 +1,64 @@
+{
+ "$id": "urn:ucio:contract:system-record:1",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "description": "A stored event written by the system, not received from a source.",
+ "oneOf": [
+  {
+   "additionalProperties": false,
+   "description": "A resource was absent from a scan that completed for its kind and scope, so its validity ended. Event id 'reconcile:<scan id>:<resource id>', operation 'delete'.",
+   "properties": {
+    "operation": {
+     "const": "delete"
+    },
+    "reason": {
+     "const": "verified complete reconciliation"
+    },
+    "resource_id": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "scan_id": {
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "operation",
+    "reason",
+    "scan_id",
+    "resource_id"
+   ],
+   "title": "Reconciliation",
+   "type": "object"
+  },
+  {
+   "additionalProperties": false,
+   "description": "A rule derived a candidate statement from stored statements. Event id 'infer:<premise id>', operation 'infer'; the derived statement has evidence kind 'inferred' and awaits review.",
+   "properties": {
+    "premises": {
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1,
+     "type": "array"
+    },
+    "rule": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "rule_version": {
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "rule",
+    "rule_version",
+    "premises"
+   ],
+   "title": "Inference",
+   "type": "object"
+  }
+ ],
+ "title": "SystemRecord"
+}

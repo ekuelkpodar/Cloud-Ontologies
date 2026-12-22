@@ -28,7 +28,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
 | M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; compose profile run by `scripts/compose-smoke.sh`; kind manifests never applied |
-| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 389 passed (SQLite) + 49 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
+| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 394 passed (SQLite) + 49 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
 
 ## Requirement ledger
 
@@ -133,3 +133,4 @@ download of the OPA binary into the git-ignored `.tools/`, reads of public vendo
 | Desired versus observed (drift) | `GET /v1/drift`, Quality page panel; drift / planned-change / in-sync / not-comparable | `tests/e2e/test_api_audit_and_conflicts.py`, `apps/web/e2e/walkthrough.test.cjs` | tested locally (two fields only) |
 | Shortest supporting path | `GET /v1/graph/path`, path finder on the dependency map | `tests/e2e/test_api_graph.py`, `apps/web/e2e/walkthrough.test.cjs` | tested locally |
 | Conflict decisions in the web client | form on the Quality page (operators) | `apps/web/e2e/conflicts.test.cjs` | tested locally |
+| Machine-readable contracts | JSON Schemas for ingested records, system records and the change feed; OpenAPI document; ownership and delivery guarantees in `docs/contracts.md` | `tests/contract/test_schemas.py` (every stored event and feed row validates) | tested locally |

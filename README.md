@@ -74,6 +74,7 @@ docs/                see below
 - `docs/integrations/status.md` — capability matrix
 - `docs/limitations.md` — what this is not; **read before relying on anything**
 - `docs/threat-model.md`, `docs/adr/`, `docs/runbooks/`, `docs/sources.md`, `docs/test-results.md`
+- `docs/contracts.md` and `packages/contracts/` — generated schemas, OpenAPI, and which representation owns what
 - `docs/implementation-status.md`, `docs/resume.md` — ledger and continuation notes
 
 ## Safety boundaries

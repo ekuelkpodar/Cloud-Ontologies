@@ -1,0 +1,60 @@
+{
+ "$id": "urn:ucio:contract:outbox-event:1",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "description": "One row of the outbox: 'statements about this subject changed'. It carries keys, never content; a consumer reads the statements from the store with the tenant of the row.",
+ "properties": {
+  "created_at": {
+   "description": "Server knowledge time, UTC, microsecond precision.",
+   "type": "string"
+  },
+  "event_seq": {
+   "description": "The stored event that caused the change.",
+   "minimum": 1,
+   "type": "integer"
+  },
+  "payload": {
+   "additionalProperties": false,
+   "properties": {
+    "claim_keys": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array",
+     "uniqueItems": true
+    }
+   },
+   "required": [
+    "claim_keys"
+   ],
+   "type": "object"
+  },
+  "seq": {
+   "description": "Position in the feed; strictly increasing, gaps possible.",
+   "minimum": 1,
+   "type": "integer"
+  },
+  "subject": {
+   "description": "Opaque id of the resource the changed statements are about.",
+   "type": "string"
+  },
+  "tenant_id": {
+   "minLength": 1,
+   "type": "string"
+  },
+  "topic": {
+   "const": "assertions.changed"
+  }
+ },
+ "required": [
+  "seq",
+  "tenant_id",
+  "topic",
+  "subject",
+  "event_seq",
+  "payload",
+  "created_at"
+ ],
+ "title": "OutboxEvent",
+ "type": "object"
+}
