@@ -117,6 +117,12 @@ async function walkthrough(viewport, shots) {
     await page.getByText("objective 200 ms (dotted)").first().waitFor();
     await page.getByRole("button", { name: "Replay this run and compare digests" }).click();
     await page.getByTestId("replay").filter({ hasText: "Digests match" }).waitFor();
+    // the run manifest downloads as JSON and carries what a replay needs
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download the run manifest (JSON)" }).click()]);
+    assert.match(download.suggestedFilename(), /^ucio-run-manifest-x_[a-z0-9]+\.json$/);
+    const manifestDoc = JSON.parse(require("node:fs").readFileSync(await download.path(), "utf8"));
+    assert.ok(manifestDoc.manifest && manifestDoc.manifest.result_digest && manifestDoc.manifest.config_digest, "the manifest holds its digests");
+    assert.equal(manifestDoc.kind, "run");
     // four-controller benchmark and plan-comparison table (desktop only: about 30 s of simulation)
     if (viewport.width >= 1000) {
       await page.locator("#bench-seeds").fill("1,2");

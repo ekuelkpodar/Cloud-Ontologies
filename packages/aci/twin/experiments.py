@@ -184,6 +184,18 @@ class Runner:
             except Exception:   # noqa: BLE001 — the job records its own failure; a wait timeout is not an error
                 pass
 
+    def recover(self) -> int:
+        """Called once when the service starts. A job still stored as queued or running belongs to a process that no
+        longer exists (jobs run in-process, one service per store): mark it failed so nobody waits for it."""
+        now = self.clock.now()
+        rows = self.db.query("SELECT tenant_id, experiment_id FROM experiments WHERE status IN ('queued', 'running')")
+        with self.lock:
+            lost = [r for r in rows if r["experiment_id"] not in self.futures]
+        for r in lost:
+            self._set(r["tenant_id"], r["experiment_id"], status="failed", finished_at=now,
+                      error="interrupted: the service stopped before this job finished; submit it again")
+        return len(lost)
+
     def cancel(self, tenant: str, experiment_id: str) -> dict:
         row = get(self.db, tenant, experiment_id)
         if row["status"] in ("queued", "running"):

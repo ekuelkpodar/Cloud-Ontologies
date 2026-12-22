@@ -158,6 +158,54 @@ def evidence_bundle(db: Database, tenant: str, assertion_ids: list[str], generat
             "assertions": items, "manifest": manifest, "bundle_digest": sha256(manifest)}
 
 
+# ---------------------------------------------------------------------------------- conflict resolutions
+RESOLUTIONS = ("prefer", "both-valid", "reopen")
+
+
+def resolve_conflict(db: Database, tenant: str, conflict_id: int, *, decision: str, rationale: str, actor: str, now: str,
+                     preferred_assertion: str | None = None) -> dict:
+    """Record a decision about two conflicting statements. Neither statement is changed or withdrawn: history keeps
+    both, and every decision is kept too. From `now` on the conflict is no longer listed as open (until reopened)."""
+    row = db.one("SELECT * FROM conflicts WHERE tenant_id = ? AND id = ?", (tenant, conflict_id))
+    if row is None:
+        raise NotFound("conflict not found")
+    if decision not in RESOLUTIONS:
+        raise ValueError(f"decision must be one of {list(RESOLUTIONS)}")
+    if not rationale.strip():
+        raise ValueError("a rationale is required")
+    if decision == "prefer" and preferred_assertion not in (row["assertion_a"], row["assertion_b"]):
+        raise ValueError("preferred_assertion must be one of the two conflicting assertions")
+    if decision != "prefer" and preferred_assertion is not None:
+        raise ValueError("preferred_assertion is only given with the decision 'prefer'")
+    if decision == "reopen" and row["resolved_at"] is None:
+        raise Conflict("the conflict is already open")
+    if decision != "reopen" and row["resolved_at"] is not None:
+        raise Conflict("the conflict already has a decision; reopen it first")
+    with db.transaction():
+        db.insert("conflict_resolutions", {"tenant_id": tenant, "conflict_id": conflict_id, "decision": decision,
+                                           "preferred_assertion": preferred_assertion, "rationale": rationale.strip(),
+                                           "decided_by": actor, "decided_at": now})
+        if decision == "reopen":
+            db.execute("UPDATE conflicts SET resolution = NULL, resolved_by = NULL, resolved_at = NULL WHERE tenant_id = ? AND id = ?",
+                       (tenant, conflict_id))
+        else:
+            summary = decision if decision != "prefer" else f"prefer {preferred_assertion}"
+            db.execute("UPDATE conflicts SET resolution = ?, resolved_by = ?, resolved_at = ? WHERE tenant_id = ? AND id = ?",
+                       (summary, actor, now, tenant, conflict_id))
+    return conflict_detail(db, tenant, conflict_id)
+
+
+def conflict_detail(db: Database, tenant: str, conflict_id: int) -> dict:
+    row = db.one("SELECT id, assertion_a, assertion_b, reason, detected_at, resolution, resolved_by, resolved_at FROM conflicts "
+                 "WHERE tenant_id = ? AND id = ?", (tenant, conflict_id))
+    if row is None:
+        raise NotFound("conflict not found")
+    history = db.query("SELECT decision, preferred_assertion, rationale, decided_by, decided_at FROM conflict_resolutions "
+                       "WHERE tenant_id = ? AND conflict_id = ? ORDER BY id", (tenant, conflict_id))
+    return row | {"status": "open" if row["resolved_at"] is None else "decided", "decisions": history,
+                  "note": "A decision does not change or withdraw either statement; both stay in the history."}
+
+
 # ---------------------------------------------------------------------------------- snapshots and diff
 def view_digest(view: GraphView) -> str:
     return sha256({"nodes": {n.id: [n.cls, n.attrs, n.present] for n in view.nodes.values()},
@@ -259,7 +307,8 @@ def quality(db: Database, tenant: str, now: str, clock) -> dict:
                      "FROM source_coverage WHERE tenant_id = ? ORDER BY source, native_kind", (tenant,))
     quarantine = db.query("SELECT source, stage, reason, COUNT(*) AS count, MAX(received_at) AS last_at FROM quarantine WHERE tenant_id = ? "
                           "GROUP BY source, stage, reason ORDER BY source, reason", (tenant,))
-    conflicts = db.query("SELECT id, claim_key, assertion_a, assertion_b, reason, detected_at, resolution FROM conflicts WHERE tenant_id = ? ORDER BY id", (tenant,))
+    conflicts = db.query("SELECT id, claim_key, assertion_a, assertion_b, reason, detected_at, resolution, resolved_by, resolved_at "
+                         "FROM conflicts WHERE tenant_id = ? ORDER BY id", (tenant,))
     view = GraphView(db, tenant, now)
     for c in conflicts:
         subject = c.pop("claim_key").split("|")[0]

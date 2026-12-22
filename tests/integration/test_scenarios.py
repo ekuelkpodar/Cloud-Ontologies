@@ -111,3 +111,24 @@ def test_cq14_burst_effect_on_queue_age_and_p95(world):
     assert est["burst"]["p95_ms"] > est["no_burst"]["p95_ms"]
     assert est["burst"]["fluid_max_api_backlog"] == pytest.approx(2000.0)    # bounded queue: (140 − 100) × 120 = 4,800 clipped at the limit
     assert out["answer"]["data_label"].startswith("synthetic") and out["evidence"] and observed(db) == before
+
+
+def test_jobs_left_running_by_a_stopped_service_are_marked_failed(loader):
+    from aci.twin import experiments
+    demo = loader                       # own store: this test writes
+    demo.run()
+    db = demo.db
+    first = experiments.Runner(db, demo.clock, synchronous=True)
+    assert first.recover() == 0
+    done = db.query("SELECT tenant_id, experiment_id, status FROM experiments")
+    snap = service.create_snapshot(db, A, name="r", as_of=demo.clock.now(), known_at=demo.clock.now(), now=demo.clock.now())
+    sc = scenario.create(db, A, "operator@demo-freight", name="r", snapshot_id=snap["snapshot_id"], now=demo.clock.now())
+    job = first.submit(A, "operator@demo-freight", scenario_id=sc["scenario_id"], kind="run", request={"seed": 3})
+    assert job["status"] == "succeeded"
+    db.execute("UPDATE experiments SET status = 'running', finished_at = NULL WHERE experiment_id = ?", (job["experiment_id"],))   # as a crash leaves it
+
+    restarted = experiments.Runner(db, demo.clock, synchronous=True)
+    assert restarted.recover() == 1 and restarted.recover() == 0
+    after = experiments.get(db, A, job["experiment_id"])
+    assert after["status"] == "failed" and after["error"].startswith("interrupted") and after["finished_at"]
+    assert all(db.scalar("SELECT status FROM experiments WHERE experiment_id = ?", (r["experiment_id"],)) == r["status"] for r in done)

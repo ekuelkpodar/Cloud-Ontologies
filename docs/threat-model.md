@@ -35,7 +35,7 @@ use would need this redone.
 - `GET /v1/assertions/{id}` and evidence bundles show native provider ids and the caller's own tenant id to that
   tenant's users. Fine locally; review before sharing bundles outside a tenant.
 - Rate limiting is a per-tenant request quota per minute kept in the server process (tested): it is not shared
-  between processes, and unauthenticated requests are refused but not counted. No TLS, no audit of read access. A new SQLite store file is created readable by its owner only
+  between processes, and unauthenticated requests are refused but not counted. No TLS, no audit of read access. Refused governance requests and mode / kill-switch changes are recorded (`GET /v1/governance/audit`), unsigned. A new SQLite store file is created readable by its owner only
   (tested); a file that already exists keeps whatever mode it has.
 - Timing side channels between tenants are not measured.
 - Web client dev tooling has two published advisories in the Vite/esbuild development server (not part of the built

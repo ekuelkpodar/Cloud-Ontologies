@@ -131,7 +131,23 @@ def set_settings(db: Database, who: Principal, now: str, *, mode: str | None = N
         db.execute("DELETE FROM governance_settings WHERE tenant_id = ?", (who.tenant_id,))
         db.insert("governance_settings", {"tenant_id": who.tenant_id, "mode": new_mode, "kill_switch": int(new_kill),
                                           "updated_by": who.actor, "updated_at": now})
+        audit(db, who, now, action="settings", outcome="changed", detail={
+            "previous": {"mode": current["mode"], "kill_switch": current["kill_switch"], "was_default": current["is_default"]},
+            "new": {"mode": new_mode, "kill_switch": new_kill}})
     return get_settings(db, who.tenant_id)
+
+
+def audit(db: Database, who: Principal, now: str, *, action: str, outcome: str, code: str | None = None, subject: str | None = None,
+          detail: dict | None = None) -> None:
+    """Append one row to the governance audit trail. Never raises into the caller's decision path for bad detail."""
+    db.insert("governance_audit", {"tenant_id": who.tenant_id, "at": now, "actor": who.actor, "actor_kind": who.kind, "action": action,
+                                   "outcome": outcome, "code": code, "subject": subject, "detail": json.dumps(detail or {}, sort_keys=True, default=str)})
+
+
+def audit_trail(db: Database, tenant: str, limit: int = 100) -> list[dict]:
+    rows = db.query("SELECT id, at, actor, actor_kind, action, outcome, code, subject, detail FROM governance_audit WHERE tenant_id = ? "
+                    "ORDER BY id DESC LIMIT ?", (tenant, max(1, min(int(limit), 500))))
+    return [r | {"detail": json.loads(r["detail"])} for r in rows]
 
 
 # --------------------------------------------------------------------------------- sim targets

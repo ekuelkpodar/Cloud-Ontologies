@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ProblemBody } from "../api/client";
-import { comparePlans, createExperiment, getScenario, listExperiments, replayExperiment } from "../api/endpoints";
+import { comparePlans, createExperiment, getExperiment, getScenario, listExperiments, replayExperiment } from "../api/endpoints";
+import { downloadJson } from "../lib/download";
 import type { BenchmarkResult, JobRow, PlanResult, Replay, RunResult, Scenario, Stat } from "../api/opsTypes";
 import { Async, Empty, Note } from "../components/Async";
 import { LineChart } from "../components/Charts";
@@ -39,6 +40,7 @@ function useSubmit(): { busy: boolean; problem: ProblemBody | undefined; run: (f
 
 function RunResultView({ result, sc, experimentId }: { result: RunResult; sc: Scenario; experimentId: string }) {
   const [replay, setReplay] = useState<Replay>();
+  const [downloaded, setDownloaded] = useState(false);
   const submit = useSubmit();
   const s = result.summary;
   const series = result.series ?? [];
@@ -90,10 +92,16 @@ function RunResultView({ result, sc, experimentId }: { result: RunResult; sc: Sc
       <h3>Replay</h3>
       <p>
         <button type="button" className="btn" disabled={submit.busy} onClick={() => submit.run(async () => setReplay(await replayExperiment(experimentId)))}>Replay this run and compare digests</button>{" "}
+        <button type="button" className="btn" disabled={submit.busy} onClick={() => submit.run(async () => {
+          const job = await getExperiment<RunResult>(experimentId, false);
+          downloadJson(`ucio-run-manifest-${experimentId}.json`, { export: "ucio run manifest", experiment_id: experimentId, scenario_id: job.scenario_id, kind: job.kind, status: job.status, manifest: job.manifest, note: "Synthetic simulation. The manifest holds the seed, configuration and digests needed to replay the run." });
+          setDownloaded(true);
+        })}>Download the run manifest (JSON)</button>{" "}
         <Link className="btn" to={`/governance?experiment=${encodeURIComponent(experimentId)}`}>Use this run in a proposal</Link>
       </p>
       <div role="status" aria-live="polite">
         {submit.busy ? <p className="status">Recomputing the run from its manifest…</p> : null}
+        {downloaded ? <p className="status">The run manifest was saved as a JSON file.</p> : null}
         {replay ? (
           <div data-testid="replay">
             <p><strong>{replay.matches ? "Digests match" : "Digests DO NOT match"}</strong> — tolerance: {replay.tolerance}.</p>

@@ -61,11 +61,11 @@ Still open, with the brief's line number. Each was reported by the audit; those 
 
 | Brief | Requirement | State |
 |---|---|---|
-| L409 | Simulation lab: download the run manifest; compare the four controllers in charts with shared axes and uncertainty bands | manifest download absent; comparison is a table, charts exist for a single run only |
-| L450 | Operational documents: backup and restore, tenant offboarding, retention, policy outage, failed ingestion, telemetry delays, model drift, incident response | only fresh install, governed change, halted action and projection rebuild exist |
-| L186 | Record resolution decisions for conflicting statements | conflicts are stored and shown; nothing can record a resolution (the columns are never written) |
+| L409 | Simulation lab: download the run manifest; compare the four controllers in charts with shared axes and uncertainty bands | manifest download **done 2026-12-22**; comparison is still a table, charts exist for a single run only |
+| L450 | Operational documents: backup and restore, tenant offboarding, retention, policy outage, failed ingestion, telemetry delays, model drift, incident response | **written 2026-12-22** (`docs/runbooks/`); backup and offboarding are new tested commands; retention and drift monitoring are documented as not implemented |
+| L186 | Record resolution decisions for conflicting statements | **done 2026-12-22**: `POST /v1/conflicts/{id}/decisions` (prefer, both-valid, reopen), append-only; API only, no page in the web client |
 | L440 | Benchmark report: historical reads, hardware, cold versus warm, memory, P50 and P95 | one timing per operation at two sizes; none of the rest |
-| L356 | Audit records for refused attempts and for mode / kill-switch changes | policy denials are recorded; requests refused before the policy (wrong role, self-approval, digest mismatch) and previous settings values are not |
+| L356 | Audit records for refused attempts and for mode / kill-switch changes | **done 2026-12-22**: `GET /v1/governance/audit`; rows are not signed and reads are not logged |
 | L284 | Simulator: failover and quorum dependencies | not simulated; k-of-n groups are evaluated structurally only |
 | L54 | Versioned sector package linking organization, business service, sector, requirement and evidence | absent; only a freight example dataset exists (the matrix row "Sector extension" overstates it) |
 | L55 | De-identified experiment bundles for USDE / Complexity Atlas, with review before accepting discovered equations | absent |

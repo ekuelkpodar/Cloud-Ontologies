@@ -28,7 +28,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
 | M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; compose profile run by `scripts/compose-smoke.sh`; kind manifests never applied |
-| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 367 passed (SQLite) + 48 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
+| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 374 passed (SQLite) + 48 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
 
 ## Requirement ledger
 
@@ -124,3 +124,8 @@ download of the OPA binary into the git-ignored `.tools/`, reads of public vendo
 | New SQLite store files are owner-only | `packages/aci/store/db.py` | `tests/unit/test_db_permissions.py` | tested locally |
 | Sibling contract cross-checks (opt-in, offline, on copies) | `scripts/defense-crosscheck.sh`, `scripts/aegis-crosscheck.sh` | run 2026-12-22: defense reader accepted 71 + 41 records, refused wrong tenant and extra fields; AEGIS gateway policy answers interpreted, never dispatched | tested locally (opt-in); no sibling service run, no sibling file changed |
 | Re-audit of the brief (2026-12-22): five gaps closed | stale-projection denial in both policy engines; `snapshot_id` in every answer; `scope` filter (API and explorer); ingestion idempotency key bound to the request; request quota tested | `tests/integration/test_governance.py::test_stale_projection`, `test_opa.py`, `tests/e2e/test_api_graph.py`, `apps/web/e2e/walkthrough.test.cjs` | tested locally; 21 further gaps listed in `docs/limitations.md` |
+| Conflict decisions | `POST /v1/conflicts/{id}/decisions` (prefer / both-valid / reopen), append-only `conflict_resolutions`; statements never change | `tests/e2e/test_api_audit_and_conflicts.py` | tested locally (API only; no web page) |
+| Governance audit trail | refused requests and mode / kill-switch changes with previous value; `GET /v1/governance/audit` | same file | tested locally (rows unsigned) |
+| Backup, tenant offboarding, job recovery | `aci backup`, `aci offboard` (dry run unless `--confirm <tenant>`), jobs orphaned by a restart marked failed | `tests/integration/test_offboard.py`, `test_scenarios.py` | tested locally on SQLite; PostgreSQL dump/restore implemented but unverified |
+| Operational runbooks | backup-restore, tenant-offboarding, retention, failed-ingestion, telemetry-delay, model-drift, policy-outage, incident-response | read against the code; commands in the first two are tested | documentation; retention and drift monitoring are not implemented |
+| Run manifest download | Simulation lab button | `apps/web/e2e/ops.test.cjs` | tested locally |

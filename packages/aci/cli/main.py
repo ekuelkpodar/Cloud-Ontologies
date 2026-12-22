@@ -227,6 +227,54 @@ def cmd_export(args) -> int:
     return 0
 
 
+def cmd_backup(args) -> int:
+    """Write a consistent copy of the local SQLite store (SQLite's online backup, safe while the API is running), with
+    mode 0600, and report its event count and SHA-256. A server database is backed up with its own tools."""
+    import hashlib
+    import sqlite3
+    if database_url(args) is not None:
+        raise SystemExit("`aci backup` copies the local SQLite store only; back a server database up with its own tools (pg_dump)")
+    source, target = Path(args.data_dir) / "ucio.sqlite", Path(args.out)
+    if not source.is_file():
+        raise SystemExit(f"no store at {args.data_dir}")
+    if target.exists():
+        raise SystemExit(f"{target} exists; a backup never overwrites a file")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    os.close(os.open(target, os.O_CREAT | os.O_WRONLY | os.O_EXCL, 0o600))
+    src, dst = sqlite3.connect(f"file:{source}?mode=ro", uri=True), sqlite3.connect(target)
+    try:
+        src.backup(dst)
+        events = dst.execute("SELECT COUNT(*) FROM events").fetchone()[0]
+        intact = dst.execute("PRAGMA integrity_check").fetchone()[0]
+    finally:
+        src.close()
+        dst.close()
+    emit({"backup": str(target), "events": events, "integrity_check": intact, "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+          "restore": "copy the file to <new data dir>/ucio.sqlite, then run `aci projection-rebuild --data-dir <new data dir>`"}, args)
+    return 0 if intact == "ok" else 1
+
+
+def cmd_offboard(args) -> int:
+    """Count, or with --confirm delete, every row of one tenant in the local store. Never erases an empty guess: the
+    store is opened as it is, nothing is loaded, and without --confirm <tenant> this only reports."""
+    from ..store import offboard
+    url = database_url(args)
+    if url is None and not (Path(args.data_dir) / "ucio.sqlite").is_file():
+        raise SystemExit(f"no store at {args.data_dir}")
+    db = open_database(url or f"sqlite:///{Path(args.data_dir) / 'ucio.sqlite'}")
+    if args.confirm is None:
+        rows = offboard.tenant_rows(db, args.tenant)
+        emit({"tenant": args.tenant, "dry_run": True, "rows": rows, "rows_total": sum(rows.values()),
+              "next": f"export what must be kept, back the store up, then repeat with --confirm {args.tenant}"}, args)
+        return 0
+    if args.confirm != args.tenant:
+        raise SystemExit("--confirm must repeat the tenant id exactly; nothing was deleted")
+    out = offboard.offboard_tenant(db, args.tenant)
+    verify = Projector(db, FixtureLoader(db).clock).verify()
+    emit(out | {"dry_run": False, "projection_consistent": verify["consistent"]}, args)
+    return 0 if out["remaining_total"] == 0 and verify["consistent"] else 1
+
+
 def cmd_projection_rebuild(args) -> int:
     db, loader = open_store(args)
     ensure_loaded(db, loader)
@@ -320,6 +368,12 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("export", parents=[common], help="write the reproducibility bundle")
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_export)
+    p = sub.add_parser("backup", parents=[common], help="write a consistent copy of the local SQLite store")
+    p.add_argument("--out", required=True)
+    p.set_defaults(fn=cmd_backup)
+    p = sub.add_parser("offboard", parents=[common], help="count, or with --confirm delete, every row of one tenant in the local store")
+    p.add_argument("--confirm", help="repeat the tenant id to delete; without it only row counts are printed")
+    p.set_defaults(fn=cmd_offboard)
     p = sub.add_parser("projection-rebuild", parents=[common], help="rebuild the graph read model from the store and verify it")
     p.set_defaults(fn=cmd_projection_rebuild)
     p = sub.add_parser("projection-remote", parents=[common], help="fill or rebuild a Neo4j projection on loopback and verify it")

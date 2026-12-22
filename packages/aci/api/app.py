@@ -53,6 +53,12 @@ class IngestionRequest(Strict):
     until: str | None = None
 
 
+class ConflictDecision(Strict):
+    decision: Literal["prefer", "both-valid", "reopen"]
+    rationale: str = Field(min_length=1, max_length=500)
+    preferred_assertion: str | None = Field(default=None, max_length=80)
+
+
 class SnapshotRequest(Strict):
     name: str | None = Field(default=None, max_length=80)
     as_of: str | None = None
@@ -302,6 +308,23 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
     @v1.get("/quality", tags=["quality"])
     def quality(who: Who):
         return service.quality(state.db, who.tenant_id, state.clock.now(), state.clock)
+
+    @v1.get("/conflicts/{conflict_id}", tags=["quality"])
+    def conflict_get(conflict_id: int, who: Who):
+        return service.conflict_detail(state.db, who.tenant_id, conflict_id)
+
+    @v1.post("/conflicts/{conflict_id}/decisions", tags=["quality"], status_code=201)
+    def conflict_decide(conflict_id: int, body: ConflictDecision, who: Who):
+        """Record a decision about two conflicting statements (operators). Neither statement is changed; every decision
+        is kept; `reopen` makes the conflict open again."""
+        require(who, "operator")
+        try:
+            return service.resolve_conflict(state.db, who.tenant_id, conflict_id, decision=body.decision, rationale=body.rationale,
+                                            preferred_assertion=body.preferred_assertion, actor=who.actor, now=state.clock.now())
+        except service.Conflict as exc:
+            raise Problem(409, "Conflict", str(exc)) from exc
+        except ValueError as exc:
+            raise Problem(422, "Invalid request", str(exc)[:200]) from exc
 
     @v1.get("/questions", tags=["questions"])
     def question_list(who: Who):

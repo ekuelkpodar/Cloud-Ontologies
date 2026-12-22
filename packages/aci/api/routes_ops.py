@@ -87,14 +87,19 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
         # named `Who` at runtime (this module must not use `from __future__ import annotations`).
         Who = who_dependency  # noqa: N806
     state.runner = experiments.Runner(state.db, state.clock)
+    state.runner.recover()          # jobs left queued or running by an earlier process will never finish
     state.gov = gov.Governance(state.db, state.clock)
     state.agent_calls = {}
 
-    def guarded(fn):
-        """Translate domain refusals into problem details. Nothing leaks beyond the message written for the caller."""
+    def guarded(fn, who=None, action: str | None = None, subject: str | None = None):
+        """Translate domain refusals into problem details. Nothing leaks beyond the message written for the caller.
+        A refused governance request (one given `who` and `action`) is written to the audit trail first."""
         try:
             return fn()
         except gov.Refused as exc:
+            if who is not None and action:
+                gov.audit(state.db, who, state.clock.now(), action=action, outcome="refused", code=exc.code, subject=subject,
+                          detail={"status": exc.status, "reason": exc.detail})
             raise Problem(exc.status, "Refused", exc.detail, code=exc.code) from exc
         except twin_config.ConfigError as exc:
             raise Problem(422, "Invalid twin request", str(exc)) from exc
@@ -229,17 +234,24 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
                 "policy_engine": state.gov.engine.engine, "executor": "simulated", "executor_calls": state.gov.executor.calls,
                 "simulated_targets": targets, "production_execution": "not available in this release"}
 
+    @app.get("/v1/governance/audit", tags=["governance"])
+    def governance_audit(who: Who, limit: int = 100):
+        """Refused governance requests and every change of mode or kill switch (with the previous value), newest first.
+        Policy decisions, approvals and executions are on each decision (`GET /v1/decisions/{id}`)."""
+        return {"items": gov.audit_trail(state.db, who.tenant_id, limit)}
+
     @app.put("/v1/governance", tags=["governance"])
     def governance_put(body: GovernanceUpdate, who: Who):
         """Change the tenant's mode or kill switch. Human operators only; lab modes are refused."""
-        return guarded(lambda: gov.set_settings(state.db, who, state.clock.now(), mode=body.mode, kill_switch=body.kill_switch))
+        return guarded(lambda: gov.set_settings(state.db, who, state.clock.now(), mode=body.mode, kill_switch=body.kill_switch),
+                       who, "settings")
 
     @app.post("/v1/proposals", tags=["governance"], status_code=201)
     def proposal_create(body: gov.ProposalRequest, who: Who, idempotency_key: Annotated[str | None, Header(max_length=100)] = None):
         """Typed recommendation. Never dispatched automatically. Unknown fields are rejected; bounds cannot be widened."""
         if idempotency_key and not body.idempotency_key:
             body = body.model_copy(update={"idempotency_key": idempotency_key})
-        return guarded(lambda: state.gov.propose(who, body))
+        return guarded(lambda: state.gov.propose(who, body), who, "propose")
 
     @app.get("/v1/proposals", tags=["governance"])
     def proposal_list(who: Who, limit: int = 50):
@@ -252,20 +264,20 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
     @app.post("/v1/proposals/{proposal_id}/review", tags=["governance"])
     def proposal_review(proposal_id: str, body: ReviewRequest, who: Who):
         """Independent review bound to the plan digest. Authors and agents cannot approve."""
-        return guarded(lambda: state.gov.review(who, proposal_id, decision=body.decision, digest=body.digest))
+        return guarded(lambda: state.gov.review(who, proposal_id, decision=body.decision, digest=body.digest), who, "review", proposal_id)
 
     @app.post("/v1/proposals/{proposal_id}/execute", tags=["governance"])
     def proposal_execute(proposal_id: str, who: Who, idempotency_key: Annotated[str | None, Header(max_length=120)] = None):
         """Authorized simulated action only. Requires a one-time Idempotency-Key; a repeated request never dispatches again."""
-        return guarded(lambda: state.gov.execute(who, proposal_id, idempotency_key=idempotency_key or ""))
+        return guarded(lambda: state.gov.execute(who, proposal_id, idempotency_key=idempotency_key or ""), who, "execute", proposal_id)
 
     @app.post("/v1/proposals/{proposal_id}/resume", tags=["governance"])
     def proposal_resume(proposal_id: str, who: Who):
-        return guarded(lambda: state.gov.resume(who, proposal_id))
+        return guarded(lambda: state.gov.resume(who, proposal_id), who, "resume", proposal_id)
 
     @app.post("/v1/proposals/{proposal_id}/cancel", tags=["governance"])
     def proposal_cancel(proposal_id: str, who: Who):
-        return guarded(lambda: state.gov.cancel(who, proposal_id))
+        return guarded(lambda: state.gov.cancel(who, proposal_id), who, "cancel", proposal_id)
 
     @app.get("/v1/decisions/{decision_id}", tags=["governance"])
     def decision_get(decision_id: str, who: Who):
@@ -274,7 +286,8 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
     @app.post("/v1/simulated-environment/{target_uid}/inject", tags=["governance"])
     def sim_inject(target_uid: str, body: InjectRequest, who: Who):
         """Change the isolated synthetic environment (fault, competing controller, new deployment). Simulated mode only."""
-        return guarded(lambda: gov.inject(state.db, who, target_uid, fault=body.fault, controllers=body.controllers, redeploy=body.redeploy))
+        return guarded(lambda: gov.inject(state.db, who, target_uid, fault=body.fault, controllers=body.controllers, redeploy=body.redeploy),
+                       who, "inject", target_uid)
 
     # ---------------------------------------------------------------------- integrations
     @app.get("/v1/integrations", tags=["integrations"])
@@ -298,4 +311,4 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
                                                                     experiments.Runner(state.db, state.clock, synchronous=True))
         session.who = who
         require(who, capabilities.CAPABILITIES[name][1]) if name in capabilities.CAPABILITIES else None
-        return guarded(lambda: session.call(name, body.arguments))
+        return guarded(lambda: session.call(name, body.arguments), who, f"capability:{name[:40]}")
