@@ -87,6 +87,19 @@ async function walkthrough(viewport, shots) {
     await claim.getByRole("button", { name: "Download evidence bundle" }).waitFor();
     await page.keyboard.press("Escape");
     await claim.waitFor({ state: "detached" });
+    // unsaved edits are said to be unsaved, and can be discarded without touching the scenario
+    const unsaved = page.getByTestId("unsaved");
+    await unsaved.getByText("No unsaved changes.").waitFor();
+    await page.getByLabel("Parameter", { exact: true }).selectOption("workload.rate_scale");
+    await page.getByText("Multiplies every demand segment of the scenario being forked", { exact: false }).waitFor();
+    await page.locator("#ov-value").fill("1.2");
+    await unsaved.getByText("a value has been typed but not added", { exact: false }).waitFor();
+    await page.getByRole("button", { name: "Add override" }).click();
+    await unsaved.getByText("Unsaved changes: 1 override(s) and 0 intervention(s)", { exact: false }).waitFor();
+    await page.getByText("the simulator has no failover or quorum model", { exact: false }).waitFor();
+    await page.getByRole("button", { name: "Discard changes" }).click();
+    await unsaved.getByText("No unsaved changes.").waitFor();
+    assert.equal(await page.getByLabel("Overrides to apply").count(), 0, "discard empties the form");
     // client-side range validation, then a server-validated fork
     await page.getByLabel("Parameter", { exact: true }).selectOption("cache.hit_rate");
     await page.locator("#ov-value").fill("3");

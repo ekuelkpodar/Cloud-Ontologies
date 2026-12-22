@@ -26,6 +26,7 @@ ALLOWED_OVERRIDES = {
     "retries.backoff_s": (float, 0.01, 60), "workload.duration_s": (float, 1, 7200), "workload.warmup_s": (float, 0, 3600),
     "control.interval_s": (float, 1, 600), "control.observation_delay_s": (float, 0, 600),
 }
+RATE_SCALE_RANGE = (0.1, 3.0)
 ENUM_OVERRIDES = {"service_time_distribution": {"gamma", "exponential", "deterministic"}, "arrival_process": {"poisson", "deterministic"}}
 
 
@@ -62,6 +63,14 @@ def apply_overrides(config: dict, overrides: dict) -> dict:
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not (0.05 <= value <= 3):
                 raise ConfigError("service_time_cv must be a number in [0.05, 3]")
             out[key] = float(value)
+            continue
+        if key == "workload.rate_scale":
+            # demand as a whole, relative to the configuration being forked: every segment's rate is multiplied
+            low, high = RATE_SCALE_RANGE
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not (low <= value <= high):
+                raise ConfigError(f"workload.rate_scale must be a number in [{low}, {high}]")
+            out["workload"]["segments"] = [{**seg, "rate_rps": round(seg["rate_rps"] * float(value), 6)} for seg in out["workload"]["segments"]]
+            out["workload"]["rate_scale_applied"] = round(out["workload"].get("rate_scale_applied", 1.0) * float(value), 6)
             continue
         if key in ENUM_OVERRIDES:
             if value not in ENUM_OVERRIDES[key]:

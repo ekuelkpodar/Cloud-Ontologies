@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ProblemBody } from "../api/client";
 import { createScenario, explainReplicas, getScenario, getTwinReference, listScenarios } from "../api/endpoints";
 import type { Intervention, Scenario, TwinReference } from "../api/opsTypes";
@@ -157,6 +157,16 @@ function ForkForm({ parent, reference, onCreated }: { parent: Scenario; referenc
   const [problem, setProblem] = useState<ProblemBody>();
   const [busy, setBusy] = useState(false);
 
+  const pending = Object.keys(overrides).length + interventions.length;
+  const dirty = pending > 0 || raw.trim() !== "" || param.trim() !== "" || name !== `${parent.name} fork`;
+  // an edit lives only in this form until "Create fork": warn before the page is left with edits in it
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  const discard = () => { setOverrides({}); setInterventions([]); setRaw(""); setParam(""); setName(`${parent.name} fork`); setLocalError(""); setProblem(undefined); };
   const spec = reference.editable[key];
   const isEnum = enumKeys.includes(key);
   const addOverride = () => {
@@ -232,6 +242,7 @@ function ForkForm({ parent, reference, onCreated }: { parent: Scenario; referenc
         </div>
         <button type="button" className="btn" onClick={addOverride}>Add override</button>
       </div>
+      {reference.editable_notes?.[key] ? <p className="muted">{reference.editable_notes[key]}</p> : null}
       {Object.keys(overrides).length ? (
         <ul className="chips" aria-label="Overrides to apply">
           {Object.entries(overrides).map(([k, v]) => (
@@ -276,8 +287,15 @@ function ForkForm({ parent, reference, onCreated }: { parent: Scenario; referenc
 
       <p id="fork-error" role="alert" className={localError ? "note note-warn" : undefined}>{localError}</p>
       {problem ? <ProblemBanner problem={problem} context="The server refused the fork" /> : null}
+      {reference.editable_notes?.redundancy ? <p className="muted">Redundancy: {reference.editable_notes.redundancy}</p> : null}
+      <p role="status" data-testid="unsaved" className={dirty ? "note note-warn" : "muted"}>
+        {dirty
+          ? `Unsaved changes: ${Object.keys(overrides).length} override(s) and ${interventions.length} intervention(s) are in this form only${raw.trim() !== "" || param.trim() !== "" ? ", and a value has been typed but not added" : ""}. Nothing is stored until “Create fork”; the scenario above and observed state are not changed by this form.`
+          : "No unsaved changes."}
+      </p>
       <p>
-        <button type="button" className="btn primary" disabled={busy || name.trim() === ""} onClick={submit}>Create fork</button>
+        <button type="button" className="btn primary" disabled={busy || name.trim() === ""} onClick={submit}>Create fork</button>{" "}
+        <button type="button" className="btn" disabled={busy || !dirty} onClick={discard}>Discard changes</button>
       </p>
     </div>
   );

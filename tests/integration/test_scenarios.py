@@ -132,3 +132,24 @@ def test_jobs_left_running_by_a_stopped_service_are_marked_failed(loader):
     after = experiments.get(db, A, job["experiment_id"])
     assert after["status"] == "failed" and after["error"].startswith("interrupted") and after["finished_at"]
     assert all(db.scalar("SELECT status FROM experiments WHERE experiment_id = ?", (r["experiment_id"],)) == r["status"] for r in done)
+
+
+def test_demand_scale_override_multiplies_every_segment_and_compounds_across_forks():
+    import pytest as _pytest
+
+    from aci.twin import config as C
+    from aci.twin.des import simulate
+    ref = C.reference_config()
+    up = C.apply_overrides(ref, {"workload.rate_scale": 1.2})
+    assert [s["rate_rps"] for s in up["workload"]["segments"]] == [round(s["rate_rps"] * 1.2, 6) for s in ref["workload"]["segments"]]
+    assert [s["start_s"] for s in up["workload"]["segments"]] == [s["start_s"] for s in ref["workload"]["segments"]]
+    assert up["workload"]["rate_scale_applied"] == 1.2 and "rate_scale_applied" not in ref["workload"]      # the input is not modified
+    again = C.apply_overrides(up, {"workload.rate_scale": 0.5})
+    assert again["workload"]["rate_scale_applied"] == 0.6 and C.digest(again) != C.digest(up) != C.digest(ref)
+    for bad in (0, 0.05, 3.5, "2", True, None):
+        with _pytest.raises(C.ConfigError):
+            C.apply_overrides(ref, {"workload.rate_scale": bad})
+    # more demand than the defaults were set for is said so by the model, not silently simulated
+    short = C.apply_overrides(up, {"workload.duration_s": 120.0, "workload.warmup_s": 0.0})
+    out = simulate(short, seed=1)
+    assert sum(r["arrivals"] for r in out["series"]) > sum(r["arrivals"] for r in simulate(C.apply_overrides(ref, {"workload.duration_s": 120.0, "workload.warmup_s": 0.0}), seed=1)["series"])

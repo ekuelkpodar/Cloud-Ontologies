@@ -28,6 +28,7 @@ export interface ScenarioRow { scenario_id: string; name: string; snapshot_id: s
 export interface TwinReference {
   model_version: string; config: TwinConfig; config_digest: string;
   editable: Record<string, { type: string; minimum: number; maximum: number }>; editable_enums: Record<string, string[]>;
+  editable_notes?: Record<string, string>;
   interventions: string[]; calibration: TwinConfig["calibration"]; data_label: string;
 }
 
