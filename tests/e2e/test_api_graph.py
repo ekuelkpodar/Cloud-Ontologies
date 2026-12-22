@@ -147,3 +147,24 @@ def test_alias_lookup_route_takes_the_alias_in_the_body_and_needs_a_token(api):
     assert out.status_code == 200 and out.json()["candidates"] == [] and out.json()["ambiguous"] is False
     assert api.post("/v1/aliases/lookup", json={**body, "alias": ""}, headers=auth()).status_code == 422
     assert api.post("/v1/aliases/lookup", json={**body, "tenant_id": "demo-rival"}, headers=auth()).status_code == 422
+
+
+def test_request_quota_is_per_tenant_says_when_to_retry_and_forgets_old_minutes(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    import aci.api.app as api
+    from aci.api.app import create_app
+    clock = {"t": 120.0}
+    monkeypatch.setattr(api, "RATE_LIMIT_PER_MINUTE", 3)
+    monkeypatch.setattr(api.time, "monotonic", lambda: clock["t"])
+    client = TestClient(create_app(load_demo=False))
+    a, b = {"Authorization": "Bearer demo-freight-analyst"}, {"Authorization": "Bearer demo-rival-analyst"}
+    assert [client.get("/v1/me", headers=a).status_code for _ in range(4)] == [200, 200, 200, 429]
+    refused = client.get("/v1/me", headers=a)
+    assert refused.status_code == 429 and refused.headers["content-type"].startswith("application/problem+json")
+    assert refused.headers["Retry-After"] == "60" and refused.json()["retry_after_seconds"] == 60
+    assert client.get("/v1/me", headers=b).status_code == 200            # another tenant is not affected
+    assert client.get("/v1/me").status_code == 401                        # an anonymous request is refused before it is counted
+    clock["t"] = 185.0                                                    # the next minute
+    assert client.get("/v1/me", headers=a).status_code == 200
+    assert {minute for _, minute in client.app.state.aci.rate} == {3}   # earlier minutes were dropped

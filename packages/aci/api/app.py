@@ -103,7 +103,10 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
 
     @app.exception_handler(Problem)
     async def on_problem(request: Request, exc: Problem):
-        return problem_response(request, exc.status, exc.title, exc.detail, **exc.extra)
+        response = problem_response(request, exc.status, exc.title, exc.detail, **exc.extra)
+        if "retry_after_seconds" in exc.extra:
+            response.headers["Retry-After"] = str(exc.extra["retry_after_seconds"])
+        return response
 
     @app.exception_handler(AuthError)
     async def on_auth(request: Request, exc: AuthError):
@@ -124,10 +127,16 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
 
     def principal(request: Request, authorization: Annotated[str | None, Header()] = None) -> Principal:
         who = resolve(authorization, state.auth_mode)
-        bucket = (who.tenant_id, int(time.monotonic() // 60))
+        now = time.monotonic()
+        minute = int(now // 60)
+        bucket = (who.tenant_id, minute)
+        if bucket not in state.rate:      # a new minute for this tenant: forget every counter of earlier minutes
+            for old in [k for k in state.rate if k[1] < minute]:
+                del state.rate[old]
         state.rate[bucket] = state.rate.get(bucket, 0) + 1
         if state.rate[bucket] > RATE_LIMIT_PER_MINUTE:
-            raise Problem(429, "Quota exceeded", "per-tenant request quota exceeded; retry in the next minute")
+            raise Problem(429, "Quota exceeded", "per-tenant request quota exceeded; retry in the next minute",
+                          retry_after_seconds=max(1, int(60 - now % 60)))
         request.state.principal = who
         return who
 

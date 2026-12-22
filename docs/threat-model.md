@@ -34,7 +34,8 @@ use would need this redone.
 - Demo tokens are static strings. Anyone who can reach the port can act as any demo principal.
 - `GET /v1/assertions/{id}` and evidence bundles show native provider ids and the caller's own tenant id to that
   tenant's users. Fine locally; review before sharing bundles outside a tenant.
-- No rate limiting, no TLS, no audit of read access. A new SQLite store file is created readable by its owner only
+- Rate limiting is a per-tenant request quota per minute kept in the server process (tested): it is not shared
+  between processes, and unauthenticated requests are refused but not counted. No TLS, no audit of read access. A new SQLite store file is created readable by its owner only
   (tested); a file that already exists keeps whatever mode it has.
 - Timing side channels between tenants are not measured.
 - Web client dev tooling has two published advisories in the Vite/esbuild development server (not part of the built
