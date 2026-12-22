@@ -1,7 +1,7 @@
 """Twin, optimizer, governance and capability endpoints (M4–M6). Registered through app.EXTENSIONS."""
 
 
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING, Annotated, Literal
 
 from fastapi import Header, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -75,6 +75,20 @@ class InjectRequest(_Body):
     fault: dict | None = None
     controllers: list[str] | None = Field(default=None, max_length=5)
     redeploy: bool = False
+
+
+class EquationRequest(_Body):
+    experiment_id: str = Field(min_length=1, max_length=100)
+    bundle_digest: str = Field(min_length=10, max_length=100)
+    target: str = Field(min_length=1, max_length=80)
+    expression: str = Field(min_length=1, max_length=500)
+    tool: str = Field(min_length=1, max_length=80)
+    claimed_fit: dict | None = None
+
+
+class EquationReview(_Body):
+    decision: Literal["accept", "reject"]
+    rationale: str = Field(min_length=10, max_length=1000)
 
 
 class CapabilityCall(_Body):
@@ -298,6 +312,38 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
         """Capability matrix of optional integrations with honest status labels. Nothing external is contacted."""
         from ..integrations import matrix
         return {"statuses": ["tested locally", "fixture-tested", "implemented but unverified", "blocked", "planned"], "rows": matrix.matrix()}
+
+    def discovered(fn):
+        from ..integrations import discovery
+        try:
+            return fn(discovery)
+        except discovery.Refused as exc:
+            raise Problem(exc.status, "Refused", exc.detail) from exc
+        except service.NotFound as exc:
+            raise Problem(404, "Not found", str(exc)) from exc
+
+    @app.get("/v1/experiments/{experiment_id}/bundle", tags=["integrations"])
+    def experiment_bundle(experiment_id: str, who: Who):
+        """De-identified bundle of one finished experiment for an external discovery tool. Nothing is sent anywhere."""
+        return discovered(lambda d: d.export_bundle(state.db, who.tenant_id, experiment_id))
+
+    @app.get("/v1/integrations/equations", tags=["integrations"])
+    def equation_list(who: Who):
+        return discovered(lambda d: {"items": d.list_equations(state.db, who.tenant_id),
+                                     "note": "Proposals are data. No expression is evaluated and no model reads an accepted equation."})
+
+    @app.post("/v1/integrations/equations", tags=["integrations"], status_code=201)
+    def equation_submit(body: EquationRequest, who: Who):
+        """Record an equation a discovery tool proposes for a bundle. It stays 'proposed' until reviewed."""
+        require(who, "operator")
+        return discovered(lambda d: d.submit_equation(state.db, who.tenant_id, who.actor, state.clock.now(), **body.model_dump()))
+
+    @app.post("/v1/integrations/equations/{proposal_id}/review", tags=["integrations"])
+    def equation_review(proposal_id: str, body: EquationReview, who: Who):
+        """Accept or reject a proposed equation. Approver role; the submitter cannot review their own proposal."""
+        require(who, "approver")
+        return discovered(lambda d: d.review_equation(state.db, who.tenant_id, who.actor, state.clock.now(), proposal_id,
+                                                      decision=body.decision, rationale=body.rationale))
 
     # ---------------------------------------------------------------------- capabilities
     @app.get("/v1/capabilities", tags=["agent"])

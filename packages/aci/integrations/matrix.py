@@ -41,6 +41,10 @@ def matrix() -> list[dict]:
                      "both demo tenants' exports whole and refused a wrong tenant and extra fields (2026-12-22, opt-in, throwaway "
                      "environment); tests/contract/test_integrations.py runs without the sibling",
          "blocker": "the contract is still a proposal in the sibling repository; its HTTP endpoint was not run and nothing was exchanged"},
+        {"integration": "Equation discovery (USDE, Complexity Atlas)",
+         "capability": "export_bundle (de-identified experiment bundle), submit_equation, review_equation (reviewer other than the submitter)",
+         "status": "implemented but unverified", "live_contact": False,
+         "evidence": "tests/contract/test_discovery.py; neither tool is present, so the bundle format has no counterpart to be checked against"},
         {"integration": "Sector extension",
          "capability": "none yet: a freight example dataset uses the core vocabulary, but there is no versioned sector package "
                        "linking organization, business service, sector, requirement and evidence",

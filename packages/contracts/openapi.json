@@ -187,6 +187,87 @@
     "title": "ConflictDecision",
     "type": "object"
    },
+   "EquationRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "bundle_digest": {
+      "maxLength": 100,
+      "minLength": 10,
+      "title": "Bundle Digest",
+      "type": "string"
+     },
+     "claimed_fit": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Claimed Fit"
+     },
+     "experiment_id": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Experiment Id",
+      "type": "string"
+     },
+     "expression": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Expression",
+      "type": "string"
+     },
+     "target": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Target",
+      "type": "string"
+     },
+     "tool": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Tool",
+      "type": "string"
+     }
+    },
+    "required": [
+     "experiment_id",
+     "bundle_digest",
+     "target",
+     "expression",
+     "tool"
+    ],
+    "title": "EquationRequest",
+    "type": "object"
+   },
+   "EquationReview": {
+    "additionalProperties": false,
+    "properties": {
+     "decision": {
+      "enum": [
+       "accept",
+       "reject"
+      ],
+      "title": "Decision",
+      "type": "string"
+     },
+     "rationale": {
+      "maxLength": 1000,
+      "minLength": 10,
+      "title": "Rationale",
+      "type": "string"
+     }
+    },
+    "required": [
+     "decision",
+     "rationale"
+    ],
+    "title": "EquationReview",
+    "type": "object"
+   },
    "ExperimentRequest": {
     "additionalProperties": false,
     "properties": {
@@ -1453,6 +1534,63 @@
     ]
    }
   },
+  "/v1/experiments/{experiment_id}/bundle": {
+   "get": {
+    "description": "De-identified bundle of one finished experiment for an external discovery tool. Nothing is sent anywhere.",
+    "operationId": "experiment_bundle_v1_experiments__experiment_id__bundle_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "experiment_id",
+      "required": true,
+      "schema": {
+       "title": "Experiment Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Experiment Bundle",
+    "tags": [
+     "integrations"
+    ]
+   }
+  },
   "/v1/experiments/{experiment_id}/cancel": {
    "post": {
     "operationId": "experiment_cancel_v1_experiments__experiment_id__cancel_post",
@@ -2362,6 +2500,176 @@
      }
     },
     "summary": "Integration Matrix",
+    "tags": [
+     "integrations"
+    ]
+   }
+  },
+  "/v1/integrations/equations": {
+   "get": {
+    "operationId": "equation_list_v1_integrations_equations_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Equation List",
+    "tags": [
+     "integrations"
+    ]
+   },
+   "post": {
+    "description": "Record an equation a discovery tool proposes for a bundle. It stays 'proposed' until reviewed.",
+    "operationId": "equation_submit_v1_integrations_equations_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EquationRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Equation Submit",
+    "tags": [
+     "integrations"
+    ]
+   }
+  },
+  "/v1/integrations/equations/{proposal_id}/review": {
+   "post": {
+    "description": "Accept or reject a proposed equation. Approver role; the submitter cannot review their own proposal.",
+    "operationId": "equation_review_v1_integrations_equations__proposal_id__review_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "proposal_id",
+      "required": true,
+      "schema": {
+       "title": "Proposal Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EquationReview"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Equation Review",
     "tags": [
      "integrations"
     ]

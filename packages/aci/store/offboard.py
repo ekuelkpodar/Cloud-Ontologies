@@ -9,7 +9,7 @@ from __future__ import annotations
 from .db import Database
 
 TENANT_TABLES = (
-    "governance_audit", "conflict_resolutions", "executions", "policy_decisions", "approvals", "proposal_transitions", "proposals",
+    "equation_proposals", "governance_audit", "conflict_resolutions", "executions", "policy_decisions", "approvals", "proposal_transitions", "proposals",
     "sim_targets", "governance_settings", "experiments", "scenarios", "snapshots", "metric_points", "metric_series",
     "projection_edges", "outbox", "unmapped_kinds", "source_coverage", "conflicts", "assertions", "identity_decisions",
     "native_ids", "resources", "quarantine", "event_conflicts", "events",
