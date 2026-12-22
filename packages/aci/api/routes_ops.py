@@ -133,7 +133,10 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
                 "editable": {k: {"type": t.__name__, "minimum": lo, "maximum": hi} for k, (t, lo, hi) in twin_config.ALLOWED_OVERRIDES.items()}
                 | {"workload.rate_scale": {"type": "float", "minimum": twin_config.RATE_SCALE_RANGE[0], "maximum": twin_config.RATE_SCALE_RANGE[1]}},
                 "editable_notes": {"workload.rate_scale": "Multiplies every demand segment of the scenario being forked; a fork of a fork compounds.",
-                                   "redundancy": "Not editable: the simulator has no failover or quorum model, so a redundancy change would have no effect to show."},
+                                   "redundancy": "Editable for the database: database.members and database.quorum (write quorum), database.standby and "
+                                                 "database.failover_time_s. Add a database_failover or database_member_down intervention to see "
+                                                 "the effect; a run then reports seconds available, degraded and unavailable. Redundancy of other "
+                                                 "components is not modelled."},
                 "editable_enums": {k: sorted(v) for k, v in twin_config.ENUM_OVERRIDES.items()}, "interventions": sorted(INTERVENTIONS),
                 "calibration": ref["calibration"], "data_label": "synthetic laboratory defaults (not measured)"}
 

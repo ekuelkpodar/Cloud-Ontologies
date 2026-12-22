@@ -96,7 +96,16 @@ async function walkthrough(viewport, shots) {
     await unsaved.getByText("a value has been typed but not added", { exact: false }).waitFor();
     await page.getByRole("button", { name: "Add override" }).click();
     await unsaved.getByText("Unsaved changes: 1 override(s) and 0 intervention(s)", { exact: false }).waitFor();
-    await page.getByText("the simulator has no failover or quorum model", { exact: false }).waitFor();
+    await page.getByText("Redundancy: Editable for the database", { exact: false }).waitFor();
+    // redundancy is edited like any other assumption: three members with a write quorum of two
+    await page.getByLabel("Parameter", { exact: true }).selectOption("database.members");
+    await page.locator("#ov-value").fill("3");
+    await page.getByRole("button", { name: "Add override" }).click();
+    await page.getByLabel("Parameter", { exact: true }).selectOption("database.quorum");
+    await page.locator("#ov-value").fill("2");
+    await page.getByRole("button", { name: "Add override" }).click();
+    await unsaved.getByText("Unsaved changes: 3 override(s)", { exact: false }).waitFor();
+    assert.ok((await page.locator("#iv-kind option").allTextContents()).includes("database_failover"), "failover can be added as an intervention");
     await page.getByRole("button", { name: "Discard changes" }).click();
     await unsaved.getByText("No unsaved changes.").waitFor();
     assert.equal(await page.getByLabel("Overrides to apply").count(), 0, "discard empties the form");
