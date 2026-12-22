@@ -1,6 +1,6 @@
 """Ingestion pipeline: collect → redact → normalize → validate → reconcile → append → project → verify.
 
-Guarantees (each has a test in tests/unit/test_ingestion.py or tests/integration):
+Guarantees (each has a test in tests/integration/test_ingestion.py or elsewhere under tests/integration):
 * tenant and scope come from the authenticated context; a mismatching payload is quarantined
 * (tenant, source, event_id) is idempotent; same id with different content is flagged, never applied
 * knowledge time is the server clock, never the client's `received_at`

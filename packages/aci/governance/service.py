@@ -253,6 +253,9 @@ def _evidence(db: Database, tenant: str, plan: dict, now: str) -> dict:
     out["experiment_ok"] = bool(ok)
     out["experiment_result_digest"] = (exp["manifest"] or {}).get("result_digest")
     out["sources_complete"] = not sc["missing_graph_inputs"]
+    # Store rows not yet applied to the graph read model. Anything that reads the projection would be behind by these.
+    out["projection_pending"] = db.scalar(
+        "SELECT COUNT(*) FROM outbox WHERE seq > COALESCE((SELECT last_outbox_seq FROM projection_checkpoints WHERE projection = 'graph'), 0)")
     out["graph_evidence"] = sorted({a for f in sc["graph_inputs"].values() for a in f["evidence"]})
     fresh = [f for f in metric_store.freshness(db, tenant, now) if f["name"] == experiments.DEMAND_SERIES]
     out["metric_age_seconds"] = min((f["age_seconds"] for f in fresh if f["age_seconds"] is not None), default=None)
@@ -283,7 +286,8 @@ def _policy_input(db: Database, row: dict, now: str, step: str) -> tuple[dict, d
         "bounds": plan["bounds"], "headroom": {"max_api_pods": ev.get("max_api_pods", 0)},
         "evidence": {"experiment_ok": ev["experiment_ok"], "sources_complete": ev["sources_complete"],
                      "snapshot_age_seconds": 0 if compensation else min(ev["snapshot_age_seconds"], 1e12),
-                     "metric_age_seconds": ev["metric_age_seconds"]},
+                     "metric_age_seconds": ev["metric_age_seconds"],
+                     "projection_pending": 0 if compensation else ev.get("projection_pending", 1)},
         "now": now, "expires_at": "9999-12-31T00:00:00.000000Z" if compensation else plan["expires_at"],
         "plan_digest": _digest(plan), "stored_digest": row["digest"],
         "expected_version": (row.get("applied_version") if compensation else int(plan["expected_version"])),

@@ -204,7 +204,10 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
             raise Problem(409, "Fixture ingestion disabled", "fixture packs need the fixed demo clock")
         key = (who.tenant_id, idempotency_key or "")
         if idempotency_key and key in state.idempotency:
-            return state.idempotency[key] | {"idempotent_replay": True}
+            first = state.idempotency[key]
+            if first["request"] != body.model_dump():
+                raise Problem(409, "Idempotency key reused", "this key was already used for a different ingestion request; nothing was ingested")
+            return first["summary"] | {"idempotent_replay": True}
         now = state.clock.now()
         result = state.loader.run(packs=None if body.pack == "all" else [body.pack], tenants=[who.tenant_id], until=body.until, set_now=False)
         state.clock.set(now)
@@ -214,18 +217,20 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
              "stats": s.get("stats")} for s in result["steps"]], "inference": result["inference"].get(who.tenant_id),
             "projected_outbox_rows": result["projected_outbox_rows"], "idempotent_replay": False}
         if idempotency_key:
-            state.idempotency[key] = summary
+            state.idempotency[key] = {"request": body.model_dump(), "summary": summary}
         return summary
 
     # ---------------------------------------------------------------- resources and graph
     @v1.get("/resources", tags=["graph"])
     def resources(who: Who, provider: str | None = Query(None, max_length=40), type: str | None = Query(None, max_length=60),
                   owner: str | None = Query(None, max_length=60), evidence: Literal["observed", "declared"] | None = None,
-                  q: str | None = Query(None, max_length=80), valid_at: str | None = None, known_at: str | None = None,
+                  q: str | None = Query(None, max_length=80), scope: str | None = Query(None, max_length=60),
+                  valid_at: str | None = None, known_at: str | None = None,
                   limit: int = Query(50, ge=1, le=MAX_PAGE), offset: int = Query(0, ge=0)):
+        """`scope` is the opaque id of an account, subscription, project, compartment, cluster or namespace record."""
         va, ka = times(valid_at, known_at)
         return service.list_resources(state.db, who.tenant_id, va, ka, provider=provider, cls=type, owner=owner, evidence=evidence,
-                                      q=q, limit=limit, offset=offset)
+                                      q=q, scope=scope, limit=limit, offset=offset)
 
     @v1.get("/resources/{resource_id}", tags=["graph"])
     def resource(resource_id: str, who: Who, valid_at: str | None = None, known_at: str | None = None):

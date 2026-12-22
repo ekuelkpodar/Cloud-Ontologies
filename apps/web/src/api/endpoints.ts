@@ -21,7 +21,7 @@ export const getModules = () => request<T.Modules>("/v1/ontology/modules");
 export const validatePayload = (content: string) =>
   request<T.ValidationReport>("/v1/validation", { method: "POST", body: { format: "turtle", content } });
 
-export interface ResourceFilter { provider?: string; type?: string; owner?: string; evidence?: string; q?: string }
+export interface ResourceFilter { provider?: string; type?: string; owner?: string; evidence?: string; q?: string; scope?: string }
 export const listResources = (f: ResourceFilter, times: Times, limit: number, offset: number) =>
   request<T.ResourcePage>("/v1/resources", { params: { ...f, ...t(times), limit, offset } });
 export const getResource = (id: string, times: Times) =>

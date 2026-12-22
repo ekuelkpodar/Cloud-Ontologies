@@ -51,3 +51,38 @@ Read this before relying on anything in the repository.
 - External alignments: the W3C and CoCoOn terms are declared in the published vocabularies and the FOCUS column identifiers appear in FOCUS 1.5 (checked 2026-12-22); allowed values and meanings were not compared. TOSCA and STIX targets are unchecked (no RDF vocabulary; the STIX namespace IRI does not resolve) and the STIX row asserts no mapping.
 - See `docs/threat-model.md` for security weaknesses.
 - Until this fix (2026-12-20) the packs' `null: unknown` setting was silently ignored (YAML read the key as empty), so a field that should exist but was missing was dropped instead of stored as an explicit unknown. It is honoured now and tested; no fixture had such a gap, so no recorded result changed.
+
+## Requirements of the brief found unmet by a re-audit (2026-12-22)
+
+A read-only pass over the whole brief compared each concrete requirement with the repository. Fixed the same day:
+the stale-projection denial (the runbook claimed it; no code did it), a snapshot id in every answer, the `scope`
+filter on resources, refusal of a reused ingestion idempotency key with a different body, and four stale references.
+Still open, with the brief's line number. Each was reported by the audit; those marked ✔ were re-checked by hand.
+
+| Brief | Requirement | State |
+|---|---|---|
+| L409 | Simulation lab: download the run manifest; compare the four controllers in charts with shared axes and uncertainty bands | manifest download absent; comparison is a table, charts exist for a single run only |
+| L450 | Operational documents: backup and restore, tenant offboarding, retention, policy outage, failed ingestion, telemetry delays, model drift, incident response | only fresh install, governed change, halted action and projection rebuild exist |
+| L186 | Record resolution decisions for conflicting statements | conflicts are stored and shown; nothing can record a resolution (the columns are never written) |
+| L440 | Benchmark report: historical reads, hardware, cold versus warm, memory, P50 and P95 | one timing per operation at two sizes; none of the rest |
+| L356 | Audit records for refused attempts and for mode / kill-switch changes | policy denials are recorded; requests refused before the policy (wrong role, self-approval, digest mismatch) and previous settings values are not |
+| L284 | Simulator: failover and quorum dependencies | not simulated; k-of-n groups are evaluated structurally only |
+| L54 | Versioned sector package linking organization, business service, sector, requirement and evidence | absent; only a freight example dataset exists (the matrix row "Sector extension" overstates it) |
+| L55 | De-identified experiment bundles for USDE / Complexity Atlas, with review before accepting discovered equations | absent |
+| L53 | Defensive exchange of control assessments, remediation proposals and evidence references | the export carries resource records only |
+| L51 | Network-dynamics export with units and workload trace | graph, ordering, direction and times only |
+| L242 | Reconcile Terraform drift against observed state | desired state is stored separately; no comparison is computed |
+| L406 | Dependency map: shortest supporting path | absent |
+| L408 | Twin studio: edit workload and redundancy; show unsaved changes | replicas, cache and pool limits only |
+| L404 | Ontology browser: constraints, query examples, version changes | definitions, parents, examples and provider mappings only |
+| L65 | JSON Schema contract files and a statement of which representation owns each field | only the registry and TypeScript terms are generated |
+| L396 | Event contract: payload reference and documented delivery guarantees | absent |
+| L212 | Separate mapping packs for identity, monitoring, keys, DNS, analytics and AI services | absent |
+| L304 | Controller comparison reports prediction residuals | residuals exist in forecast evaluation only |
+| L446 | Property tests for policy bounds and for no cross-tenant results | example-based tests only |
+| L238 | Retain the original precision of source timestamps | every timestamp is stored at microsecond precision |
+| L411 | Quality page: model validation status | on the simulation page only |
+
+Weaker points the audit noted, not yet examined: "source completeness" in governance means only that no graph input is
+missing (scan status is not consulted); several questions (CQ7–9, 11–13) have no Python test of their answer content;
+responses carry no declared schema in the OpenAPI document; keyboard navigation is tested for Escape only.

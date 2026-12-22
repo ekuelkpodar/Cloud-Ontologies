@@ -42,7 +42,7 @@ def sha256(doc) -> str:
 # ---------------------------------------------------------------------------------- resources
 def list_resources(db: Database, tenant: str, valid_at: str, known_at: str, *, provider: str | None = None,
                    cls: str | None = None, owner: str | None = None, evidence: str | None = None, q: str | None = None,
-                   limit: int = 50, offset: int = 0) -> dict:
+                   scope: str | None = None, limit: int = 50, offset: int = 0) -> dict:
     view = GraphView(db, tenant, valid_at, known_at)
     items = []
     for node in sorted(view.nodes.values(), key=lambda n: (n.provider, n.cls, n.label, n.id)):
@@ -54,10 +54,14 @@ def list_resources(db: Database, tenant: str, valid_at: str, known_at: str, *, p
             continue
         if q and q.lower() not in node.label.lower() and q.lower() not in node.native_kind.lower():
             continue
+        within = sorted({e["object_id"] for e in view.out_edges(node.id, "inScope")})
+        if scope and scope not in within:
+            continue
         own = view.owner(node.id)
         if owner and owner not in (own["status"], own["owner"]):
             continue
-        items.append({**node.as_dict(), "owner": {"status": own["status"], "id": own["owner"], "label": own["label"]}})
+        items.append({**node.as_dict(), "owner": {"status": own["status"], "id": own["owner"], "label": own["label"]},
+                      "scopes": [{"id": s, "label": view.label(s)} for s in within]})
     return {"valid_at": view.valid_at, "known_at": view.known_at, "total": len(items),
             "items": items[offset:offset + limit], "limit": limit, "offset": offset,
             "next_offset": offset + limit if offset + limit < len(items) else None}
@@ -155,11 +159,21 @@ def evidence_bundle(db: Database, tenant: str, assertion_ids: list[str], generat
 
 
 # ---------------------------------------------------------------------------------- snapshots and diff
+def view_digest(view: GraphView) -> str:
+    return sha256({"nodes": {n.id: [n.cls, n.attrs, n.present] for n in view.nodes.values()},
+                   "edges": sorted([e["assertion_id"], e["valid_from"], e["valid_to"] or ""] for e in view.edges)})
+
+
+def snapshot_id_of(view: GraphView) -> str:
+    """The id a snapshot of this view has (content-addressed: tenant, both times and the graph digest). Nothing is
+    stored; `POST /v1/snapshots` at the same times records the same id."""
+    return opaque_id("s", view.tenant_id, view.valid_at, view.known_at, view_digest(view))
+
+
 def create_snapshot(db: Database, tenant: str, *, name: str | None, as_of: str, known_at: str, now: str) -> dict:
     view = GraphView(db, tenant, as_of, known_at)
-    digest = sha256({"nodes": {n.id: [n.cls, n.attrs, n.present] for n in view.nodes.values()},
-                     "edges": sorted([e["assertion_id"], e["valid_from"], e["valid_to"] or ""] for e in view.edges)})
-    snapshot_id = opaque_id("s", tenant, view.valid_at, view.known_at, digest)
+    digest = view_digest(view)
+    snapshot_id = snapshot_id_of(view)
     head = db.scalar("SELECT MAX(seq) FROM events WHERE tenant_id = ? AND received_at <= ?", (tenant, view.known_at)) or 0
     if db.one("SELECT 1 AS x FROM snapshots WHERE tenant_id = ? AND snapshot_id = ?", (tenant, snapshot_id)) is None:
         db.insert("snapshots", {"snapshot_id": snapshot_id, "tenant_id": tenant, "name": name, "as_of": view.valid_at,
@@ -230,7 +244,8 @@ def diff(db: Database, tenant: str, a: tuple[str, str], b: tuple[str, str]) -> d
     summary: dict[str, int] = {}
     for c in changes:
         summary[c["reason"]] = summary.get(c["reason"], 0) + 1
-    return {"from": {"valid_at": va.valid_at, "known_at": va.known_at}, "to": {"valid_at": vb.valid_at, "known_at": vb.known_at},
+    return {"from": {"valid_at": va.valid_at, "known_at": va.known_at, "snapshot_id": snapshot_id_of(va)},
+            "to": {"valid_at": vb.valid_at, "known_at": vb.known_at, "snapshot_id": snapshot_id_of(vb)},
             "summary": summary, "changes": changes,
             "limitations": ["Reason categories are rule-based: deployment = configuration fields changed or a resource appeared/disappeared; "
                             "telemetry = only runtime-status fields or trace-derived edges changed; late-correction = learned after the first "

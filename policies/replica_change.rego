@@ -36,6 +36,8 @@ deny contains {"code": "stale_snapshot", "detail": "the snapshot is older than t
 
 deny contains {"code": "stale_metrics", "detail": "demand metrics are missing or too old"} if not metric_fresh
 
+deny contains {"code": "stale_projection", "detail": "the graph read model is behind the store; rebuild or catch up first"} if not projection_current
+
 deny contains {"code": "missing_evidence", "detail": "no successful experiment supports the change"} if not input.evidence.experiment_ok
 
 deny contains {"code": "source_incomplete", "detail": "a required source is incomplete"} if not input.evidence.sources_complete
@@ -53,6 +55,8 @@ deny contains {"code": "concurrent_controller", "detail": "another controller ow
 deny contains {"code": "cooldown", "detail": "the cooldown since the last action has not passed"} if input.state.seconds_since_last_action < input.policy.cooldown_seconds
 
 deny contains {"code": "action_rate", "detail": "the hourly action limit is reached"} if input.actions_last_hour >= input.policy.max_actions_per_hour
+
+projection_current if input.evidence.projection_pending == 0
 
 metric_fresh if {
 	input.evidence.metric_age_seconds != null

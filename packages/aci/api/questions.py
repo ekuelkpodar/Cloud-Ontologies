@@ -43,7 +43,10 @@ def answer(db: Database, tenant: str, number: int, *, now: str, **params) -> dic
 def _result(answer, view: GraphView | None, evidence, uncertainty: str, limitations: list[str], **extra) -> dict:
     scope = {"valid_at": view.valid_at, "known_at": view.known_at} if view else \
         {k: extra[k] for k in ("valid_at", "known_at") if extra.get(k)}     # questions pinned to a snapshot report its times
-    return {"answer": answer, "time_scope": scope, "evidence": sorted(set(evidence)), "uncertainty": uncertainty,
+    # The id of the graph state the answer was computed on. Content-addressed, so the same times and the same history
+    # always give the same id; null when the answer does not rest on one graph state (a diff, or reviewed vocabulary).
+    snapshot = {"snapshot_id": service.snapshot_id_of(view) if view else None}
+    return {"answer": answer, "time_scope": scope, **snapshot, "evidence": sorted(set(evidence)), "uncertainty": uncertainty,
             "limitations": limitations, **extra}
 
 
@@ -178,6 +181,7 @@ def cq7(db, tenant, *, now, from_valid=None, from_known=None, to_valid=None, to_
     brief = {k: [{"change": c["change"], "what": c["what"], "label": c.get("label") or f"{c.get('subject_label')} —{c.get('predicate')}→ {c.get('object_label')}",
                   "fields": c.get("fields")} for c in v] for k, v in out.items()}
     return {"answer": {"summary": d["summary"], **brief}, "time_scope": {"from": d["from"], "to": d["to"]},
+            "snapshot_id": d["to"]["snapshot_id"],      # the later of the two compared states; both ids are in time_scope
             "evidence": sorted({c["assertion_id"] for c in d["changes"] if c.get("assertion_id")}),
             "uncertainty": "Categories are rule-based, not learned.", "limitations": d["limitations"]}
 
@@ -382,7 +386,7 @@ def cq15(db, tenant, *, now, scenario_id=None, seeds="1,2", comparison=None):
     evidence = sorted({a for f in sc["graph_inputs"].values() for a in f["evidence"]})
     return _result({k: out[k] for k in keep if k in out} | {"scenario_id": scenario_id}, None, evidence,
                    f"{len(seed_list)} seed(s) × {len(out['uncertainty_scenarios'])} scenarios of an uncalibrated synthetic model.",
-                   out["notes"], valid_at=sc["snapshot"]["as_of"], known_at=sc["snapshot"]["known_at"])
+                   out["notes"], valid_at=sc["snapshot"]["as_of"], known_at=sc["snapshot"]["known_at"], snapshot_id=sc["snapshot"]["snapshot_id"])
 
 
 def _decision(db, tenant, decision_id, now):
@@ -433,7 +437,8 @@ def cq17(db, tenant, *, now, decision_id=None):
                     "forecast": "the demand history referenced by the experiment manifest regenerates the controller forecasts deterministically"},
                    None, [], "Replay is exact (same digest): the simulator is deterministic for a fixed seed and configuration.",
                    ["Reproduction needs the stored snapshot, experiment manifest and metric history of this data directory."],
-                   valid_at=d["snapshot"]["as_of"] if d["snapshot"] else None, known_at=d["snapshot"]["known_at"] if d["snapshot"] else None)
+                   valid_at=d["snapshot"]["as_of"] if d["snapshot"] else None, known_at=d["snapshot"]["known_at"] if d["snapshot"] else None,
+                   snapshot_id=d["snapshot"]["snapshot_id"] if d["snapshot"] else None)
 
 
 @register(18, "Can a second tenant infer any first-tenant resource via search, counts, traversal, exports, errors, caches, events or scenario reports? "

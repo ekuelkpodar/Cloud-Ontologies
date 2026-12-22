@@ -2,8 +2,8 @@
 
 - Branch: `claude/awesome-planck-usnett` (never `main`, no PR unless asked).
 - Milestones M0–M8 are implemented; honest status per item is in `docs/implementation-status.md`, gaps in `docs/limitations.md`.
-- Last passing commands (2026-12-22): `.venv/bin/python -m pytest tests` → 356 passed, 46 skipped (PostgreSQL lane);
-  `pytest -m postgres` with `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start)` → 46 passed; `make ci` (now includes mypy);
+- Last passing commands (2026-12-22): `.venv/bin/python -m pytest tests` → 367 passed, 48 skipped (PostgreSQL lane);
+  `pytest -m postgres` with `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start)` → 48 passed; `make ci` (now includes mypy);
   `make demo` (14 checks); `scripts/compose-smoke.sh [postgres|tests|neo4j]` (needs a Docker daemon: start `dockerd` by hand here,
   and set `ACI_BUILD_CA_BUNDLE=/root/.ccr/ca-bundle.crt` behind this workspace's proxy); `cd apps/web && npm run e2e` → 9 passed. Details: `docs/test-results.md`.
 - Fresh checkout: `make setup && make test && make demo`; optional `make opa`, `make setup-web`.
@@ -26,5 +26,8 @@
    an authorized reader on a tenancy they own; this repository must not do it).
 3. Owner decision: should the API be allowed to call a policy engine that is not on loopback (the compose OPA service)?
    Today `OpaPolicy` refuses any non-loopback URL (ADR 0005), so compose runs OPA unused.
+
+4. Work down the table "Requirements of the brief found unmet by a re-audit" at the end of `docs/limitations.md`
+   (none of it needs approval; verify each item before fixing it).
 
 Outstanding failures: none.

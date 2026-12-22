@@ -19,7 +19,7 @@ const OWNER_STATUSES = ["assigned", "explicitly-unassigned", "unknown", "contest
 export function ExplorerView() {
   const { times, scopeKey, me } = useSession();
   const { openResource } = useInspector();
-  const [filter, setFilter] = useState<Required<ResourceFilter>>({ provider: "", type: "", owner: "", evidence: "", q: "" });
+  const [filter, setFilter] = useState<Required<ResourceFilter>>({ provider: "", type: "", owner: "", evidence: "", q: "", scope: "" });
   const [qInput, setQInput] = useState("");
   const [offset, setOffset] = useState(0);
   const [exporting, setExporting] = useState<{ busy: boolean; message?: string; problem?: ProblemBody }>({ busy: false });
@@ -43,7 +43,10 @@ export function ExplorerView() {
   const facets = useAsync(() => listResources({}, times, FACET_LIMIT, 0), [scopeKey]);
   const options = useMemo(() => {
     const items = facets.data?.items ?? [];
-    return { providers: Array.from(new Set(items.map((i) => i.provider))).sort(), types: Array.from(new Set(items.map((i) => i.class))).sort() };
+    const scopes = new Map<string, string>();
+    for (const i of items) for (const sc of i.scopes ?? []) scopes.set(sc.id, sc.label);
+    return { providers: Array.from(new Set(items.map((i) => i.provider))).sort(), types: Array.from(new Set(items.map((i) => i.class))).sort(),
+      scopes: Array.from(scopes, ([id, label]) => ({ id, label })).sort((x, y) => x.label.localeCompare(y.label)) };
   }, [facets.data]);
   const active = Object.values(filter).some((v) => v !== "");
 
@@ -91,6 +94,13 @@ export function ExplorerView() {
           </select>
         </div>
         <div>
+          <label htmlFor="f-scope">Scope (account, project, cluster, namespace…)</label>
+          <select id="f-scope" value={filter.scope} onChange={(e) => set({ scope: e.target.value })}>
+            <option value="">Any scope</option>
+            {options.scopes.map((sc) => <option key={sc.id} value={sc.id}>{sc.label}</option>)}
+          </select>
+        </div>
+        <div>
           <label htmlFor="f-owner">Owner status</label>
           <select id="f-owner" value={filter.owner} onChange={(e) => set({ owner: e.target.value })}>
             <option value="">Any owner status</option>
@@ -106,7 +116,7 @@ export function ExplorerView() {
           </select>
         </div>
         <div className="filter-actions">
-          <button type="button" className="btn" disabled={!active} onClick={() => { setQInput(""); set({ provider: "", type: "", owner: "", evidence: "", q: "" }); }}>
+          <button type="button" className="btn" disabled={!active} onClick={() => { setQInput(""); set({ provider: "", type: "", owner: "", evidence: "", q: "", scope: "" }); }}>
             Clear filters
           </button>
           <button type="button" className="btn" onClick={exportAll} disabled={exporting.busy || !page.data || page.data.total === 0}>

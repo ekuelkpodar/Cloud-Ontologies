@@ -332,11 +332,13 @@ Answers below were computed by this script at fixture time 2026-01-01T10:40:00Z 
  "time_scope": {
   "from": {
    "valid_at": "2026-01-01T10:15:00.000000Z",
-   "known_at": "2026-01-01T10:20:00.000000Z"
+   "known_at": "2026-01-01T10:20:00.000000Z",
+   "snapshot_id": "s_wg33z2n72uccdyl2iq3cb6yf"
   },
   "to": {
    "valid_at": "2026-01-01T10:40:00.000000Z",
-   "known_at": "2026-01-01T10:40:00.000000Z"
+   "known_at": "2026-01-01T10:40:00.000000Z",
+   "snapshot_id": "s_wphpswe3xgcwr5a4ro72d2vo"
   }
  },
  "evidence": [

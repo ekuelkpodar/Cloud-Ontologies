@@ -10,4 +10,4 @@ under the same IRI; a changed meaning gets a new term and the old one is depreca
   30 domain modules (20 at core depth, 10 at extension depth), provider extensions for AWS, Azure,
   Google Cloud, OCI, Kubernetes and private infrastructure, SHACL shapes, external alignments.
 - Deprecated: `u:requires` → successor `u:dependsOn` (pre-release name; kept to exercise the
-  deprecation and migration path, see `tests/semantic/test_release_metadata.py`).
+  deprecation and migration path, see `tests/semantic/test_vocabulary.py`).

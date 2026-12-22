@@ -5,8 +5,8 @@ with bounded backoff, access-denied, unsupported kinds, partial results and curs
 and records source coverage. A missing record in a failed or partial scan never means deletion:
 only a scan that completed for a kind may reconcile deletions for that kind.
 
-Only RecordedTransport (fixtures) is exercised in this release. Live transports live in
-connectors/live.py behind an explicit opt-in profile and are implemented but unverified.
+Only RecordedTransport (fixtures) exists in this release. No live transport is implemented: nothing here can
+reach a provider or a cluster.
 """
 
 from __future__ import annotations

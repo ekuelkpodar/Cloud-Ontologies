@@ -62,6 +62,20 @@ async function walkthrough(viewport, shots) {
     await resourceDrawer.getByText("withheld (kept in authorized storage only)").first().waitFor();
     await page.keyboard.press("Escape");
     await resourceDrawer.waitFor({ state: "detached" });
+    // the scope filter narrows the inventory to one account, project, cluster or namespace
+    await page.getByLabel("Text (label or native kind)").fill("");
+    await page.getByLabel("Type", { exact: true }).selectOption("");
+    const scopeSelect = page.getByLabel("Scope (account, project, cluster, namespace…)");
+    assert.ok((await scopeSelect.locator("option").count()) > 2, "several scopes are offered");
+    const total = async () => Number((await page.locator("body").innerText()).match(/(\d+) resource\(s\)/)[1]);
+    await page.waitForFunction(() => /\d+ resource\(s\) ·/.test(document.body.innerText));   // no filter is active
+    const unfiltered = await total();
+    await scopeSelect.selectOption({ index: 1 });
+    // the heading switches to "match the filters" at once; the count follows when the filtered page has loaded
+    await page.waitForFunction((n) => { const m = document.body.innerText.match(/(\d+) resource\(s\) match the filters/); return m !== null && Number(m[1]) < n; }, unfiltered);
+    const narrowed = await total();
+    assert.ok(narrowed > 0 && narrowed < unfiltered, `scope filter narrows ${unfiltered} to ${narrowed}`);
+    await scopeSelect.selectOption("");
     await noHorizontalOverflow(page, "explorer");
 
     // 3. dependency map: three declared dependencies in the table alternative

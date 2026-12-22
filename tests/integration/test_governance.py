@@ -176,6 +176,16 @@ def test_stale_snapshot(w):
     blocked(w, w.propose(), "stale_snapshot")
 
 
+def test_stale_projection(w):
+    """A graph read model that is behind the store blocks a decision until it has caught up."""
+    from aci.graph.projection import Projector
+    head = w.db.scalar("SELECT last_outbox_seq FROM projection_checkpoints WHERE projection = 'graph'")
+    w.db.execute("UPDATE projection_checkpoints SET last_outbox_seq = ? WHERE projection = 'graph'", (head - 1,))
+    blocked(w, w.propose(), "stale_projection")
+    assert Projector(w.db, w.clock).run() == 1
+    assert w.propose()["state"] == "pending_approval"
+
+
 def test_policy_outage_fails_closed():
     class Down:
         engine = "opa"

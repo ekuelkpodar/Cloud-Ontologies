@@ -75,6 +75,7 @@ class LocalPolicy:
         rule("stale_snapshot", ev["snapshot_age_seconds"] > p["max_snapshot_age_seconds"], "the snapshot is older than the policy allows")
         rule("stale_metrics", ev["metric_age_seconds"] is None or ev["metric_age_seconds"] > p["max_metric_age_seconds"],
              "demand metrics are missing or too old")
+        rule("stale_projection", ev.get("projection_pending", 1) > 0, "the graph read model is behind the store; rebuild or catch up first")
         rule("missing_evidence", not ev["experiment_ok"], "no successful experiment supports the change")
         rule("source_incomplete", not ev["sources_complete"], "a required source is incomplete")
         rule("expired", doc["now"] >= doc["expires_at"], "the proposal has expired")

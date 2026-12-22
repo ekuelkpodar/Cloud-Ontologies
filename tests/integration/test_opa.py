@@ -85,7 +85,7 @@ def test_opa_and_local_engine_agree_rule_for_rule(opa_url):
              mutate(["target", "cluster_scope"], "cluster/x"), mutate(["target", "namespace"], "default"), mutate(["to"], 9), mutate(["to"], 2),
              mutate(["to"], 7), mutate(["to"], 4), mutate(["headroom", "max_api_pods"], 4), mutate(["evidence", "snapshot_age_seconds"], 301),
              mutate(["evidence", "metric_age_seconds"], None), mutate(["evidence", "metric_age_seconds"], 999),
-             mutate(["evidence", "experiment_ok"], False), mutate(["evidence", "sources_complete"], False),
+             mutate(["evidence", "experiment_ok"], False), mutate(["evidence", "sources_complete"], False), mutate(["evidence", "projection_pending"], 3),
              mutate(["now"], "2026-01-01T11:00:00.000000Z"), mutate(["stored_digest"], "sha256:0"), mutate(["state", "resource_version"], 18),
              mutate(["state", "replicas"], 5), mutate(["state", "controllers"], ["hpa"]), mutate(["state", "seconds_since_last_action"], 10),
              mutate(["actions_last_hour"], 4), mutate(["approvals"], []),

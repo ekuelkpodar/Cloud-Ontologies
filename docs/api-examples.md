@@ -58,7 +58,7 @@ HTTP 200
     "state": "running",
     "zone": "us-east-1a"
    },
-   "…": "2 more keys"
+   "…": "3 more keys"
   },
   {
    "id": "r_svmexfkn3fcbhitdx7qkiapn6c3qzacs",
@@ -75,7 +75,7 @@ HTTP 200
     "state": "PowerState/running",
     "zone": "1"
    },
-   "…": "2 more keys"
+   "…": "3 more keys"
   }
  ],
  "limit": 2,
@@ -225,6 +225,7 @@ HTTP 200
   "valid_at": "2026-01-01T10:40:00.000000Z",
   "known_at": "2026-01-01T10:40:00.000000Z"
  },
+ "snapshot_id": "s_wphpswe3xgcwr5a4ro72d2vo",
  "evidence": [
   "a_4ivqj4m5bpbhrkluzjgpivef",
   "a_u3hc4zlzmr7zowew345atf7w",
@@ -266,6 +267,7 @@ HTTP 200
   "valid_at": "2026-01-01T10:40:00.000000Z",
   "known_at": "2026-01-01T10:40:00.000000Z"
  },
+ "snapshot_id": "s_wphpswe3xgcwr5a4ro72d2vo",
  "evidence": [
   "a_anh3umrdfdppw3wwzjfsy7wn"
  ],
@@ -629,7 +631,7 @@ GET /v1/resources/<id of another tenant>   → HTTP 404
  "status": 404,
  "detail": "resource not found",
  "instance": "/v1/resources/r_3w5fh2yxgtqva53q6nnl5sjnhqg6n4f4",
- "request_id": "1bb9b770f0174386b50950d2c7aa0cfb"
+ "request_id": "723209a5e46448d29478299adaa4e83d"
 }
 ```
 
@@ -641,7 +643,7 @@ GET /v1/resources   (no token)   → HTTP 401
  "status": 401,
  "detail": "missing bearer credential",
  "instance": "/v1/resources",
- "request_id": "5554933796044b4b9e4021de60c47749"
+ "request_id": "6283da8d1a7d4650b0cef052bfb43bf5"
 }
 ```
 

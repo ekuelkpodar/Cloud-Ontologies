@@ -22,13 +22,13 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 |---|---|---|---|
 | M0 | Baseline, skeleton, harness | tested locally | `make test` |
 | M1 | Ontology, shapes, mappings, fixture graph, vocabulary docs | tested locally | `make validate`, `tests/semantic` |
-| M2 | Event history, bitemporal, provider packs, projection | fixture-tested | `pytest tests -m postgres` → 46 passed on local PostgreSQL 16; SQLite in the main suite |
+| M2 | Event history, bitemporal, provider packs, projection | fixture-tested | `pytest tests -m postgres` → 48 passed on local PostgreSQL 16; SQLite in the main suite |
 | M3 | API, CLI, interactive graph | tested locally | `tests/e2e`, `apps/web` `npm run e2e` → 9 passed |
 | M4 | Twin and simulation | tested locally (synthetic) | `tests/unit/test_twin.py`, `tests/integration/test_scenarios.py`: 2,400 backlog, 9-pool bound, soft fallback, conservation, isolation (`a96dcc7`) |
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
 | M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; compose profile run by `scripts/compose-smoke.sh`; kind manifests never applied |
-| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 355 passed (SQLite) + 45 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
+| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 367 passed (SQLite) + 48 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
 
 ## Requirement ledger
 
@@ -123,3 +123,4 @@ download of the OPA binary into the git-ignored `.tools/`, reads of public vendo
 | Neo4j projection through the outbox | `packages/aci/graph/remote.py` (`RemoteProjector`, `Neo4jHttpSink`), `aci projection-remote`, compose profile `neo4j` | `tests/integration/test_remote_projection.py` (5, in-memory sink); `scripts/compose-smoke.sh neo4j` against Neo4j 5.26 (10 checks; CI job `compose`) | tested locally |
 | New SQLite store files are owner-only | `packages/aci/store/db.py` | `tests/unit/test_db_permissions.py` | tested locally |
 | Sibling contract cross-checks (opt-in, offline, on copies) | `scripts/defense-crosscheck.sh`, `scripts/aegis-crosscheck.sh` | run 2026-12-22: defense reader accepted 71 + 41 records, refused wrong tenant and extra fields; AEGIS gateway policy answers interpreted, never dispatched | tested locally (opt-in); no sibling service run, no sibling file changed |
+| Re-audit of the brief (2026-12-22): five gaps closed | stale-projection denial in both policy engines; `snapshot_id` in every answer; `scope` filter (API and explorer); ingestion idempotency key bound to the request; request quota tested | `tests/integration/test_governance.py::test_stale_projection`, `test_opa.py`, `tests/e2e/test_api_graph.py`, `apps/web/e2e/walkthrough.test.cjs` | tested locally; 21 further gaps listed in `docs/limitations.md` |

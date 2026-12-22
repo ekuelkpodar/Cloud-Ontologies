@@ -168,3 +168,33 @@ def test_request_quota_is_per_tenant_says_when_to_retry_and_forgets_old_minutes(
     clock["t"] = 185.0                                                    # the next minute
     assert client.get("/v1/me", headers=a).status_code == 200
     assert {minute for _, minute in client.app.state.aci.rate} == {3}   # earlier minutes were dropped
+
+
+def test_answers_carry_the_snapshot_id_resources_filter_by_scope_and_a_reused_key_is_refused():
+    from fastapi.testclient import TestClient
+
+    from aci.api.app import create_app
+    client = TestClient(create_app(load_demo=True))
+    a = auth("demo-freight-analyst")
+    answer = client.get("/v1/questions/1", headers=a).json()
+    recorded = client.post("/v1/snapshots", headers=auth("demo-freight-operator"), json={"name": "same times"}).json()
+    assert answer["snapshot_id"] == recorded["snapshot_id"] and answer["snapshot_id"].startswith("s_")
+    earlier = client.get("/v1/questions/1", headers=a, params={"valid_at": T("09:30")}).json()
+    assert earlier["snapshot_id"] != answer["snapshot_id"]                 # another time, another graph state
+    assert client.get("/v1/questions/1", headers=auth("demo-rival-analyst")).json()["snapshot_id"] != answer["snapshot_id"]
+    for n in range(1, 14):
+        assert "snapshot_id" in client.get(f"/v1/questions/{n}", headers=a).json(), n
+
+    everything = client.get("/v1/resources", headers=a, params={"limit": 200}).json()
+    scoped = [i for i in everything["items"] if i["scopes"]]
+    scope = scoped[0]["scopes"][0]["id"]
+    page = client.get("/v1/resources", headers=a, params={"scope": scope, "limit": 200}).json()
+    assert 0 < page["total"] < everything["total"]
+    assert {i["id"] for i in page["items"]} == {i["id"] for i in scoped if scope in {s["id"] for s in i["scopes"]}}
+    assert client.get("/v1/resources", headers=auth("demo-rival-analyst"), params={"scope": scope}).json()["total"] == 0   # a foreign scope id matches nothing
+
+    op = auth("demo-freight-operator") | {"Idempotency-Key": "ingest-once"}
+    first = client.post("/v1/ingestions", headers=op, json={"pack": "inventory"})
+    assert first.status_code == 201 and client.post("/v1/ingestions", headers=op, json={"pack": "inventory"}).json()["idempotent_replay"] is True
+    clash = client.post("/v1/ingestions", headers=op, json={"pack": "catalog"})
+    assert clash.status_code == 409 and clash.json()["title"] == "Idempotency key reused"

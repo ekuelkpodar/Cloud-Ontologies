@@ -10,4 +10,5 @@ transactional store with migrations: SQLite for the zero-credential demo, Postgr
 graph read model and RDF slice are rebuilt from it; parity is checked by digest. No dual writes.
 
 **Consequences.** Late corrections never destroy earlier beliefs. A projection can be dropped at any time. Remote
-projections (for example Neo4j) would need the outbox with checkpoints; none is implemented.
+projections use the outbox with their own checkpoint; a Neo4j projection is implemented that way
+(`packages/aci/graph/remote.py`, added 2026-12-22), filled on demand and never read by the API.

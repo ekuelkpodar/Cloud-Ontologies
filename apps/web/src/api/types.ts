@@ -36,7 +36,7 @@ export interface Resource {
   id: string; class: string; provider: string; native_kind: string; origin: string; present: boolean; label: string;
   attributes: Json; sources: SourceRef[];
 }
-export interface ResourceRow extends Resource { owner: { status: string; id: string | null; label: string | null } }
+export interface ResourceRow extends Resource { owner: { status: string; id: string | null; label: string | null }; scopes: { id: string; label: string }[] }
 export interface ResourcePage extends Page<ResourceRow> { valid_at: string; known_at: string }
 
 export interface Edge {
