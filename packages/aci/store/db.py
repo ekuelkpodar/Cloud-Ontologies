@@ -6,6 +6,7 @@ string-concatenating caller input. Transactions are explicit.
 
 from __future__ import annotations
 
+import os
 import re
 import sqlite3
 import threading
@@ -33,6 +34,9 @@ class Database:
             path = url.removeprefix("sqlite:///")
             if path != ":memory:":
                 Path(path).parent.mkdir(parents=True, exist_ok=True)
+            if path != ":memory:" and not Path(path).exists():
+                # create the file readable and writable by its owner only, whatever the umask; an existing file is left as it is
+                os.close(os.open(path, os.O_CREAT | os.O_WRONLY, 0o600))
             self._conn = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
             self._conn.row_factory = sqlite3.Row
             self._conn.execute("PRAGMA foreign_keys = ON")

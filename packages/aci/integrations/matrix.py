@@ -40,8 +40,8 @@ def matrix() -> list[dict]:
          "live_contact": False, "evidence": "tests/semantic"},
         {"integration": "PostgreSQL store", "capability": "event/assertion store with the same migrations as SQLite",
          "status": "tested locally", "live_contact": False,
-         "evidence": "ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start) pytest -m postgres (3 store tests, local throwaway server; "
-                     "scenario and governance tables are exercised on SQLite only)"},
+         "evidence": "ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start) pytest -m postgres (local throwaway server: store, governance, scenario and "
+                     "identity-merge suites, the HTTP walkthrough and the command line)"},
         {"integration": "Neo4j projection", "capability": "rebuildable graph projection via outbox", "status": "planned", "live_contact": False,
          "evidence": "none", "blocker": "no Neo4j available offline; the in-process read model is the only projection"},
         {"integration": "Compose profile", "capability": "API, OPA and optional PostgreSQL containers; API published on loopback only", "status": "tested locally",

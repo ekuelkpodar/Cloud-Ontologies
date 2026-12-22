@@ -34,8 +34,10 @@ use would need this redone.
 - Demo tokens are static strings. Anyone who can reach the port can act as any demo principal.
 - `GET /v1/assertions/{id}` and evidence bundles show native provider ids and the caller's own tenant id to that
   tenant's users. Fine locally; review before sharing bundles outside a tenant.
-- No rate limiting, no TLS, no audit of read access. SQLite file permissions are whatever the user's umask gives.
+- No rate limiting, no TLS, no audit of read access. A new SQLite store file is created readable by its owner only
+  (tested); a file that already exists keeps whatever mode it has.
 - Timing side channels between tenants are not measured.
 - Web client dev tooling has two published advisories in the Vite/esbuild development server (not part of the built
   client); the dev server must not be exposed.
-- Compose and kind manifests were never run; their hardening settings are untested.
+- The compose profile is run by `scripts/compose-smoke.sh` (unprivileged user, read-only root and no network in its
+  test mode); the kind manifests were never applied, so their hardening settings are untested.
