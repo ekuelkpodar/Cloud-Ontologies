@@ -131,7 +131,9 @@ def simulate(config: dict, *, seed: int = 0, controller=None, interventions: lis
         state_seconds[dependency_state()] += max(0.0, min(now, duration) - state_since)
         state_since = min(now, duration)
 
-    c = dict(arrivals=0, retries=0, completed=0, rejected=0, timed_out=0, failed_dependency=0, published=0, unpublished=0,
+    read_share = float(config["workload"].get("read_only_fraction") or 0.0)
+    mix_rng = random.Random(f"{seed}/mix")
+    c = dict(arrivals=0, retries=0, completed=0, rejected=0, timed_out=0, failed_dependency=0, published=0, unpublished=0, read_only_completed=0,
              confirmation_rejected=0, confirmed=0, budget_clamps=0, scale_events=0, events=0)
     latencies: list[float] = []          # ms, completed requests that arrived after warm-up
     conf_sojourn: list[float] = []       # s
@@ -180,7 +182,10 @@ def simulate(config: dict, *, seed: int = 0, controller=None, interventions: lis
         nonlocal busy
         busy += 1
         hit = cache_up and rng.random() < hit_rate
-        push(t + draw(cpu_s) + (hit_s if hit else 0.0), STAGE1_END, (arrived, attempt, hit))
+        # request mix: a read-only request (a rate lookup) does no booking write and publishes no confirmation. Its kind
+        # comes from its own stream, so a mix of zero leaves every other draw exactly as it was.
+        read_only = read_share > 0 and mix_rng.random() < read_share
+        push(t + draw(cpu_s) + (hit_s if hit else 0.0), STAGE1_END, (arrived, attempt, hit, read_only))
 
     def fill_slots(t: float):
         slots = ready * conc
@@ -193,10 +198,32 @@ def simulate(config: dict, *, seed: int = 0, controller=None, interventions: lis
                 continue
             start_service(t, arrived, attempt)
 
-    def start_db(t: float, arrived: float, attempt: int, hit: bool):
+    def start_db(t: float, arrived: float, attempt: int, hit: bool, read_only: bool = False):
         nonlocal db_busy
         db_busy += 1
-        push(t + (draw(write_s) + (0.0 if hit else draw(miss_s))) * db_slow, DB_END, (arrived, attempt))
+        push(t + ((0.0 if read_only else draw(write_s)) + (0.0 if hit else draw(miss_s))) * db_slow, DB_END, (arrived, attempt, read_only))
+
+    def complete(t: float, arrived: float, read_only: bool):
+        nonlocal busy
+        busy -= 1
+        c["completed"] += 1
+        bucket["completed"] += 1
+        ms = (t - arrived) * 1000.0
+        bucket["lat"].append(ms)
+        interval_lat.append(ms)
+        if arrived >= warmup:
+            latencies.append(ms)
+        if read_only:
+            c["read_only_completed"] += 1
+        elif not queue_up:
+            c["unpublished"] += 1
+        elif len(conf_q) >= config["confirmation_queue"]["limit"]:
+            c["confirmation_rejected"] += 1
+        else:
+            c["published"] += 1
+            conf_q.append(t)
+            start_worker(t)
+        fill_slots(t)
 
     def start_worker(t: float):
         nonlocal workers_busy
@@ -276,39 +303,25 @@ def simulate(config: dict, *, seed: int = 0, controller=None, interventions: lis
             else:
                 api_q.append((t, attempt))
         elif kind == STAGE1_END:
-            arrived, attempt, hit = payload
-            if not db_up:
+            arrived, attempt, hit, read_only = payload
+            if read_only and hit:
+                complete(t, arrived, True)          # answered from the cache: the database is not involved
+            elif not db_up:
                 busy -= 1
                 c["failed_dependency"] += 1
                 bucket["failed"] += 1
                 maybe_retry(t, attempt)
                 fill_slots(t)
             elif db_busy < db_c:
-                start_db(t, arrived, attempt, hit)
+                start_db(t, arrived, attempt, hit, read_only)
             else:
-                db_q.append((arrived, attempt, hit))
+                db_q.append((arrived, attempt, hit, read_only))
         elif kind == DB_END:
-            arrived, attempt = payload
+            arrived, attempt, read_only = payload
             db_busy -= 1
             if db_q:
                 start_db(t, *db_q.popleft())
-            busy -= 1
-            c["completed"] += 1
-            bucket["completed"] += 1
-            ms = (t - arrived) * 1000.0
-            bucket["lat"].append(ms)
-            interval_lat.append(ms)
-            if arrived >= warmup:
-                latencies.append(ms)
-            if not queue_up:
-                c["unpublished"] += 1
-            elif len(conf_q) >= config["confirmation_queue"]["limit"]:
-                c["confirmation_rejected"] += 1
-            else:
-                c["published"] += 1
-                conf_q.append(t)
-                start_worker(t)
-            fill_slots(t)
+            complete(t, arrived, read_only)
         elif kind == WORKER_END:
             workers_busy -= 1
             c["confirmed"] += 1
@@ -429,7 +442,7 @@ def simulate(config: dict, *, seed: int = 0, controller=None, interventions: lis
                          "confirmation_queue_at_end": len(conf_q), "confirmations_in_progress_at_end": workers_busy},
         "conservation": {"attempts": attempts, "accounted": accounted + pending_retries * 0, "holds": attempts - pending_retries == accounted,
                          "identity": "arrivals + retries − retries still scheduled = completed + rejected + timed_out + failed_dependency + queued + in_flight",
-                         "confirmation_holds": c["completed"] == c["published"] + c["unpublished"] + c["confirmation_rejected"]
+                         "confirmation_holds": c["completed"] == c["published"] + c["unpublished"] + c["confirmation_rejected"] + c["read_only_completed"]
                          and c["published"] == c["confirmed"] + len(conf_q) + workers_busy},
         "metrics": {
             "latency_ms": {"p50": percentile(latencies, 50), "p95": percentile(latencies, 95), "p99": percentile(latencies, 99),

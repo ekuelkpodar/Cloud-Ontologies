@@ -1,7 +1,7 @@
 # Reference workload of the freight-booking twin (brief §8.1). Every number is a SYNTHETIC
 # laboratory assumption, editable here; none is a measurement of a real system.
 # Values marked (graph) are replaced by facts from the tenant graph when a scenario is forked.
-model_version: twin-1.2.0
+model_version: twin-1.3.0
 calibration:
   status: uncalibrated-synthetic      # no real trace was used; results are exploratory
   evidence: "none (synthetic defaults)"
@@ -48,6 +48,8 @@ retries:
 workload:
   duration_s: 1500
   warmup_s: 60                        # excluded from summary statistics
+  read_only_fraction: 0.0             # request mix: share of requests that only read (no booking write, no confirmation).
+                                      # 0 = every request is a booking, the reference case. Synthetic; no trace sets it.
   segments:                           # piecewise-constant demand, requests/s
     - {start_s: 0, rate_rps: 50}
     - {start_s: 300, rate_rps: 140}

@@ -2,7 +2,7 @@
 
 - Branch: `claude/awesome-planck-usnett` (never `main`, no PR unless asked).
 - Milestones M0–M8 are implemented; honest status per item is in `docs/implementation-status.md`, gaps in `docs/limitations.md`.
-- Last passing commands (2026-12-22): `.venv/bin/python -m pytest tests` → 436 passed, 49 skipped (PostgreSQL lane);
+- Last passing commands (2026-12-22): `.venv/bin/python -m pytest tests` → 438 passed, 49 skipped (PostgreSQL lane);
   `pytest -m postgres` with `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start)` → 49 passed; `make ci` (now includes mypy);
   `make demo` (14 checks); `scripts/compose-smoke.sh [postgres|tests|neo4j]` (needs a Docker daemon: start `dockerd` by hand here,
   and set `ACI_BUILD_CA_BUNDLE=/root/.ccr/ca-bundle.crt` behind this workspace's proxy); `cd apps/web && npm run e2e` → 14 passed. Details: `docs/test-results.md`.
@@ -29,7 +29,7 @@
 
 4. Both re-audit tables in `docs/limitations.md` are worked through (second one on 2026-12-22). Still open there and
    needing no approval: declared response schemas in the OpenAPI document; web TypeScript types generated from it instead
-   of hand-written; a request mix in the simulator (one request class today); service packs for providers other than AWS.
+   of hand-written; service packs for providers other than AWS.
 5. Owner decision: the repository declares Apache-2.0 but has no `LICENSE` file.
 
 Outstanding failures: none.

@@ -248,3 +248,25 @@ def test_a_missing_price_or_currency_makes_the_cost_unknown_not_zero():
         assert result["metrics"]["capacity_seconds"] > 0, label
         assert experiments.summarize(result)["modeled_cost"] is None, label
     assert experiments.paired([None, None, None], [1.0, 2.0, 3.0])["mean"] is None          # no difference is invented from unknown costs
+
+
+def test_a_request_mix_changes_database_load_and_confirmations_and_stays_conserved():
+    base = simulate(REF, seed=3)
+    assert base["counters"]["read_only_completed"] == 0
+    mixed = simulate(C.apply_overrides(REF, {"workload.read_only_fraction": 0.5}), seed=3)
+    k = mixed["counters"]
+    assert 0.45 < k["read_only_completed"] / k["completed"] < 0.55          # the configured share, within sampling noise
+    assert mixed["conservation"]["holds"] and mixed["conservation"]["confirmation_holds"]
+    assert k["published"] + k["unpublished"] + k["confirmation_rejected"] == k["completed"] - k["read_only_completed"]   # reads confirm nothing
+    assert mixed["metrics"]["latency_ms"]["p95"] < base["metrics"]["latency_ms"]["p95"]           # reads skip the booking write
+    assert simulate(C.apply_overrides(REF, {"workload.read_only_fraction": 0.5}), seed=3)["counters"] == k   # reproducible
+    with pytest.raises(C.ConfigError):
+        C.apply_overrides(REF, {"workload.read_only_fraction": 1.5})
+
+
+def test_a_read_only_request_survives_a_database_outage_only_when_the_cache_answers_it():
+    outage = [{"kind": "database_failover", "at_s": 400}]
+    reads = simulate(C.apply_overrides(REF, {"workload.read_only_fraction": 1.0, "cache.hit_rate": 1.0, "database.standby": 0}), seed=2, interventions=outage)
+    assert reads["counters"]["failed_dependency"] == 0 and reads["counters"]["published"] == 0
+    misses = simulate(C.apply_overrides(REF, {"workload.read_only_fraction": 1.0, "cache.hit_rate": 0.0, "database.standby": 0}), seed=2, interventions=outage)
+    assert misses["counters"]["failed_dependency"] > 0                     # a miss needs the database, like any other request

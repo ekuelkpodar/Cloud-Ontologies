@@ -301,7 +301,7 @@ HTTP 201
 
 ```json
 {
- "scenario_id": "sc_mqsjz52fj5rj6adec4jqapgw",
+ "scenario_id": "sc_vkek24njwmqogalblecnciig",
  "name": "eight pods",
  "snapshot": {
   "snapshot_id": "s_wphpswe3xgcwr5a4ro72d2vo",
@@ -319,12 +319,12 @@ HTTP 201
  "effective_overrides": {
   "api.ready_pods": {
    "value": 8,
-   "set_in": "sc_mqsjz52fj5rj6adec4jqapgw"
+   "set_in": "sc_vkek24njwmqogalblecnciig"
   }
  },
  "interventions": [],
  "config": {
-  "model_version": "twin-1.2.0",
+  "model_version": "twin-1.3.0",
   "calibration": {
    "status": "uncalibrated-synthetic",
    "evidence": "none (synthetic defaults)",
@@ -374,8 +374,8 @@ HTTP 201
   "service_time_distribution": "gamma",
   "…": "7 more keys"
  },
- "config_digest": "sha256:fcd6161735c56523519442d37d6049a3dc3cd4107ec218424e1da4454aca5a0a",
- "model_version": "twin-1.2.0",
+ "config_digest": "sha256:cd82de481c03b0b59f22f3802770b6d3f0e6b1e216bf648eb232e5020731a431",
+ "model_version": "twin-1.3.0",
  "graph_inputs": {
   "api.ready_pods": {
    "value": 4,
@@ -454,7 +454,7 @@ HTTP 201
 ## Why were 10 replicas rejected?
 
 ```
-curl -s -H 'Authorization: Bearer demo-freight-analyst' 'http://127.0.0.1:8000/v1/explanations/replica-rejection?scenario_id=sc_mqsjz52fj5rj6adec4jqapgw&replicas=10'
+curl -s -H 'Authorization: Bearer demo-freight-analyst' 'http://127.0.0.1:8000/v1/explanations/replica-rejection?scenario_id=sc_vkek24njwmqogalblecnciig&replicas=10'
 ```
 
 HTTP 200
@@ -628,7 +628,7 @@ GET /v1/resources/<id of another tenant>   → HTTP 404
  "status": 404,
  "detail": "resource not found",
  "instance": "/v1/resources/r_3w5fh2yxgtqva53q6nnl5sjnhqg6n4f4",
- "request_id": "29e1a1fa7d3040faa1e845750eb654e0"
+ "request_id": "831ec6a8e8144d9884d71dabf1b2141b"
 }
 ```
 
@@ -640,7 +640,7 @@ GET /v1/resources   (no token)   → HTTP 401
  "status": 401,
  "detail": "missing bearer credential",
  "instance": "/v1/resources",
- "request_id": "b0c118d5aa424af99b625d33dd44e7d8"
+ "request_id": "9b6a308411614cdf9b1d134300999ae0"
 }
 ```
 
