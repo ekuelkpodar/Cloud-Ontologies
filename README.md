@@ -37,15 +37,15 @@ The ontology toolkit works alone — no application, simulator or dashboard need
 | Area | What exists | Status |
 |---|---|---|
 | Ontology | Turtle core + 30 domain modules (20 core depth, 10 extension depth), SHACL shapes, JSON-LD context, relationship registry, alignments, SPARQL competency queries | tested locally |
-| Provider mapping | AWS, Azure, Google Cloud, OCI and Kubernetes packs (44 native kinds), plus Terraform, OpenTelemetry, billing and catalog connectors | fixture-tested; no live connector verified |
+| Provider mapping | 12 mapping packs for AWS, Azure, Google Cloud and OCI (43 native kinds, including AWS packs for identity, monitoring, keys, DNS, analytics and AI), plus Kubernetes, Terraform, OpenTelemetry, billing and catalog connectors | fixture-tested; no live connector verified |
 | History | Append-only event/assertion store (SQLite; PostgreSQL contract lane), bitemporal queries, late corrections, rebuildable graph projection | tested locally |
 | Questions | 18 executable competency questions with time scope, evidence, uncertainty and limitations | tested locally |
-| Twin | Discrete-event queueing simulator and fluid model of the booking workload, copy-on-write scenarios, deterministic replay | tested locally (synthetic) |
+| Twin | Discrete-event queueing simulator (database failover, write quorum, dependency states) and fluid model of the booking workload, copy-on-write scenarios, deterministic replay | tested locally (synthetic) |
 | Decisions | Baseline forecasts with rolling-origin evaluation, four controllers, bounded plan comparison with infeasibility reporting | tested locally (synthetic) |
 | Governance | Proposal lifecycle, fail-closed policy (local engine and real OPA), independent approval, simulated executor, verification, compensation, safe halt, audit | tested locally (simulated only) |
 | API / CLI | FastAPI under `/v1`, `aci` and `ucio` commands | tested locally |
-| Web client | React + Cytoscape: dependency map, history, questions, twin studio, simulation lab, governance, integrations | tested locally (6 browser tests) |
-| Integrations | AEGIS-T2A, Network Dynamics Engine, Autonomous-Cyber-Defense adapters; Compose and kind manifests | proposal-only / fixture-tested / unverified — `docs/integrations/status.md` |
+| Web client | React + Cytoscape: dependency map, history, questions, twin studio, simulation lab, governance, integrations | tested locally (14 browser tests, one of them keyboard-only) |
+| Integrations | AEGIS-T2A, Network Dynamics Engine, Autonomous-Cyber-Defense adapters; sector package; de-identified experiment bundles with reviewed equation proposals; Compose and kind manifests | proposal-only / fixture-tested / unverified — `docs/integrations/status.md` |
 
 ## Where things are
 
