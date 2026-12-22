@@ -325,3 +325,27 @@ def test_repeated_and_conflicting_mutations_behave_as_documented():
     assert app.get("/v1/experiments", params={"limit": 5000}, headers=ANALYST).status_code == 422
     assert app.get("/v1/integrations/equations", params={"limit": 0}, headers=ANALYST).status_code == 422
     assert app.get("/v1/governance", headers=ANALYST).json()["executor_calls"] == calls                  # none of this dispatched anything
+
+
+def test_every_error_is_the_problem_document_the_openapi_file_declares(app):
+    import jsonschema
+    doc = app.get("/v1/openapi.json").json()
+    schema = doc["components"]["schemas"]["Problem"]
+    assert "HTTPValidationError" not in doc["components"]["schemas"]              # the generator's default did not describe this API
+    for path, operations in doc["paths"].items():
+        for method, operation in operations.items():
+            for code in ("401", "422", "default"):
+                assert operation["responses"][code]["content"]["application/problem+json"]["schema"]["$ref"].endswith("/Problem"), (path, method, code)
+    errors = [app.get("/v1/resources"),                                                           # 401
+              app.get("/v1/resources", params={"limit": 5000}, headers=ANALYST),                 # 422
+              app.get("/v1/resources/r_doesnotexist", headers=ANALYST),                          # 404
+              app.put("/v1/governance", json={"mode": "simulated"}, headers=ANALYST),            # 403
+              app.put("/v1/governance", json={"mode": "approved-lab"}, headers=OPERATOR),        # 409
+              app.get("/v1/graph/neighborhood", params={"center": "r_x", "valid_at": "yesterday"}, headers=ANALYST)]   # 400 or 404
+    assert [r.status_code for r in errors[:5]] == [401, 422, 404, 403, 409] and errors[5].status_code in (400, 404)
+    for response in errors:
+        assert response.headers["content-type"].startswith("application/problem+json")
+        body = response.json()
+        jsonschema.validate(body, schema)
+        assert body["status"] == response.status_code
+    assert errors[1].json()["errors"][0]["field"]

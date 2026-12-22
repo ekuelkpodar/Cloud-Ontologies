@@ -10,6 +10,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.openapi.utils import get_openapi
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
@@ -66,6 +67,19 @@ class SnapshotRequest(Strict):
     name: str | None = Field(default=None, max_length=80)
     as_of: str | None = None
     known_at: str | None = None
+
+
+PROBLEM_SCHEMA = {
+    "type": "object", "title": "Problem",
+    "description": "Every error response. Extra members depend on the problem (for example `errors` or `retry_after_seconds`).",
+    "required": ["type", "title", "status", "detail", "instance", "request_id"],
+    "properties": {"type": {"type": "string", "format": "uri"}, "title": {"type": "string"}, "status": {"type": "integer", "minimum": 400, "maximum": 599},
+                   "detail": {"type": "string"}, "instance": {"type": "string"}, "request_id": {"type": ["string", "null"]},
+                   "errors": {"type": "array", "items": {"type": "object", "required": ["field", "problem"],
+                                                         "properties": {"field": {"type": "string"}, "problem": {"type": "string"}}}},
+                   "retry_after_seconds": {"type": "number"}},
+    "additionalProperties": True,
+}
 
 
 class Problem(Exception):
@@ -427,6 +441,26 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
             if path and candidate.is_file() and root.resolve() in candidate.parents:
                 return FileResponse(candidate)
             return FileResponse(root / "index.html")
+    def openapi_with_errors() -> dict:
+        """The generated document, corrected to say what an error really looks like: every error, validation errors
+        included, is a problem document (the generator's default 422 schema does not describe this API)."""
+        if app.openapi_schema:
+            return app.openapi_schema
+        doc = get_openapi(title=app.title, version=app.version, description=app.description, routes=app.routes)
+        schemas = doc.setdefault("components", {}).setdefault("schemas", {})
+        schemas.pop("HTTPValidationError", None), schemas.pop("ValidationError", None)
+        schemas["Problem"] = PROBLEM_SCHEMA
+        problem = {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}
+        for operations in doc["paths"].values():
+            for operation in operations.values():
+                responses = operation.setdefault("responses", {})
+                responses["401"] = {"description": "No valid bearer token", "content": problem}
+                responses["422"] = {"description": "The request does not match the schema; `errors` lists each field", "content": problem}
+                responses["default"] = {"description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)", "content": problem}
+        app.openapi_schema = doc
+        return doc
+
+    app.openapi = openapi_with_errors  # type: ignore[method-assign]
     return app
 
 
