@@ -37,7 +37,7 @@ The ontology toolkit works alone — no application, simulator or dashboard need
 | Area | What exists | Status |
 |---|---|---|
 | Ontology | Turtle core + 30 domain modules (20 core depth, 10 extension depth), SHACL shapes, JSON-LD context, relationship registry, alignments, SPARQL competency queries | tested locally |
-| Provider mapping | 12 mapping packs for AWS, Azure, Google Cloud and OCI (43 native kinds, including AWS packs for identity, monitoring, keys, DNS, analytics and AI), plus Kubernetes, Terraform, OpenTelemetry, billing and catalog connectors | fixture-tested; no live connector verified |
+| Provider mapping | 23 mapping packs for AWS, Azure, Google Cloud and OCI (54 native kinds, including AWS, Google Cloud and Azure packs for identity, monitoring, DNS, analytics and AI, and key packs for AWS and Google Cloud), plus Kubernetes, Terraform, OpenTelemetry, billing and catalog connectors | fixture-tested; no live connector verified |
 | History | Append-only event/assertion store (SQLite; PostgreSQL contract lane), bitemporal queries, late corrections, rebuildable graph projection | tested locally |
 | Questions | 18 executable competency questions with time scope, evidence, uncertainty and limitations | tested locally |
 | Twin | Discrete-event queueing simulator (database failover, write quorum, dependency states) and fluid model of the booking workload, copy-on-write scenarios, deterministic replay | tested locally (synthetic) |

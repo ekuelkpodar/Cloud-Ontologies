@@ -1,0 +1,35 @@
+{
+ "captured_at": "2026-01-01T08:02:00Z",
+ "kinds": {
+  "dns.googleapis.com/ManagedZone": {
+   "pages": [
+    {
+     "records": [
+      {
+       "ancestors": [
+        "projects/100000000001",
+        "organizations/900000000001"
+       ],
+       "assetType": "dns.googleapis.com/ManagedZone",
+       "name": "//dns.googleapis.com/projects/freight-demo/managedZones/1000000000000000002",
+       "resource": {
+        "data": {
+         "secretLookingField": "never-mapped",
+         "synthetic": true
+        },
+        "discoveryName": "ManagedZone",
+        "location": "global",
+        "parent": "//cloudresourcemanager.googleapis.com/projects/100000000001",
+        "version": "v1"
+       },
+       "updateTime": "2026-01-01T08:02:00Z"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "gcp-dns",
+ "scope": "organization/900000000001",
+ "synthetic": true
+}

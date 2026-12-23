@@ -1,0 +1,35 @@
+{
+ "captured_at": "2026-01-01T08:02:00Z",
+ "kinds": {
+  "cloudkms.googleapis.com/CryptoKey": {
+   "pages": [
+    {
+     "records": [
+      {
+       "ancestors": [
+        "projects/100000000001",
+        "organizations/900000000001"
+       ],
+       "assetType": "cloudkms.googleapis.com/CryptoKey",
+       "name": "//cloudkms.googleapis.com/projects/freight-demo/locations/us-central1/keyRings/freight/cryptoKeys/bookings",
+       "resource": {
+        "data": {
+         "secretLookingField": "never-mapped",
+         "synthetic": true
+        },
+        "discoveryName": "CryptoKey",
+        "location": "us-central1",
+        "parent": "//cloudresourcemanager.googleapis.com/projects/100000000001",
+        "version": "v1"
+       },
+       "updateTime": "2026-01-01T08:02:00Z"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "gcp-keys",
+ "scope": "organization/900000000001",
+ "synthetic": true
+}

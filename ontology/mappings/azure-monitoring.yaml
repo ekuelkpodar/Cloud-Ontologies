@@ -1,0 +1,25 @@
+pack: azure-monitoring
+version: azure-monitoring-1.0.0
+provider: azure
+source: fixture.azure.resourcegraph.monitoring
+api: {name: "Azure Resource Graph", version: "Resources table (id, name, type, location, subscriptionId)"}
+status: provisional
+# doc check 2026-12-23 (docs/sources.md): the type below was read verbatim, in lower case, in the `resources` table of the
+# live supported-tables page. Only the top-level row keys azure.yaml already relies on are read. No path inside
+# `properties` is mapped, because none was verified for this type.
+# This type is not regional (its location is the word 'global'), so no region is derived from it.
+sources: ["https://learn.microsoft.com/en-us/azure/governance/resource-graph/reference/supported-tables-resources"]
+record: {kind_path: type, kind_transform: lower}
+defaults:
+  identity: {native_id: id}
+  links:
+    - {predicate: inScope, kind: "microsoft.resources/subscriptions", id_template: "/subscriptions/{subscriptionId}"}
+kinds:
+  - native_kind: "microsoft.insights/metricalerts"
+    status: type-verified
+    family: Monitoring
+    canonical_class: AlertRule
+    fixture: "fixtures/raw/azure/azure-monitoring-recording.json#microsoft.insights/metricalerts"
+    attributes:
+      display_name: {path: name}
+    unsupported: ["properties (no path inside it is verified for this type)", tags, "criteria, thresholds and actions"]

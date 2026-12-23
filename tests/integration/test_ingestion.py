@@ -486,6 +486,49 @@ def test_service_packs_for_identity_monitoring_keys_dns_analytics_and_ai(loader)
     assert not GraphView(loader.db, B, T("08:10")).nodes                # nothing of this reached the other tenant
 
 
+OTHER_PROVIDER_PACKS = {
+    "gcp": {"gcp-identity": {"iam.googleapis.com/ServiceAccount": "Principal"}, "gcp-monitoring": {"monitoring.googleapis.com/AlertPolicy": "AlertRule"},
+            "gcp-keys": {"cloudkms.googleapis.com/CryptoKey": "EncryptionKey"}, "gcp-dns": {"dns.googleapis.com/ManagedZone": "DNSService"},
+            "gcp-analytics": {"bigquery.googleapis.com/Dataset": "Dataset"}, "gcp-ai": {"aiplatform.googleapis.com/Endpoint": "InferenceEndpoint"}},
+    "azure": {"azure-identity": {"microsoft.managedidentity/userassignedidentities": "Principal"}, "azure-monitoring": {"microsoft.insights/metricalerts": "AlertRule"},
+              "azure-dns": {"microsoft.network/dnszones": "DNSService"}, "azure-analytics": {"microsoft.synapse/workspaces/sqlpools": "Warehouse"},
+              "azure-ai": {"microsoft.machinelearningservices/workspaces/onlineendpoints": "InferenceEndpoint"}}}
+
+
+@pytest.mark.parametrize("provider", sorted(OTHER_PROVIDER_PACKS))
+def test_service_packs_for_google_cloud_and_azure(loader, provider):
+    """The same split as the AWS packs. Each reads only fields the base pack of that provider already relies on and
+    nothing from inside the provider's free-form body, which carries a secret-looking field in every recording."""
+    from ucio.vocab import terms
+
+    packs, classes = load_packs(), {t.name for t in terms() if t.kind == "class"}
+    ctx = IngestContext(A, "tester")
+    loader.clock.set(T("08:05"))
+    wanted = OTHER_PROVIDER_PACKS[provider]
+    for name, expected in wanted.items():
+        pack = packs[name]
+        assert pack.provider == provider and {k: s["canonical_class"] for k, s in pack.kinds.items()} == expected and set(expected.values()) <= classes
+        assert all(row["status"] == "type-verified" and row["provenance"] for row in pack.coverage())
+        path = fixtures_dir() / f"raw/{provider}/{name}-recording.json"
+        result = Collector(loader.pipeline, pack, RecordedTransport.from_file(path)).collect(
+            ctx, scope=json.loads(path.read_text())["scope"], kinds=sorted(expected), scan_id=f"scan-{name}", observed_at=T("08:05"))
+        assert result.coverage == dict.fromkeys(expected, "complete"), (name, result.coverage)
+    view = GraphView(loader.db, A, T("08:10"))
+    found = sorted(n.cls for n in view.nodes.values() if n.present and n.provider == provider and n.cls not in ("Region", "Subscription", "Project"))
+    assert found == sorted(c for expected in wanted.values() for c in expected.values())
+    stored = " ".join(r["envelope"] for r in loader.db.query("SELECT envelope FROM events WHERE tenant_id = ?", (A,)))
+    assert "never-mapped" not in stored and "secretLookingField" not in stored and '"team"' not in stored
+    names = {n.cls: n.attrs.get("display_name") for n in view.nodes.values() if n.provider == provider}
+    if provider == "gcp":
+        assert names["EncryptionKey"] is None                             # no verified name field for these types: none is invented
+    else:
+        assert names["AlertRule"] == "booking-p95-latency"
+        zone = next(n for n in view.nodes.values() if n.cls == "DNSService")
+        assert not [e for e in view.edges if e["subject_id"] == zone.id and e["predicate"] == "locatedIn"]   # 'global' is not a region
+        assert "keyvault" not in " ".join(packs)                          # no Azure key type is on the documented list; no pack claims one
+    assert not GraphView(loader.db, B, T("08:10")).nodes
+
+
 def test_an_inferred_candidate_does_not_outlive_a_retracted_premise(loader, ids):
     loader.run()
     db, analytics = loader.db, ids.cat("Microservice", "analytics")

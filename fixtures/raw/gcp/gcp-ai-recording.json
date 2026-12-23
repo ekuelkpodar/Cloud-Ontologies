@@ -1,0 +1,35 @@
+{
+ "captured_at": "2026-01-01T08:02:00Z",
+ "kinds": {
+  "aiplatform.googleapis.com/Endpoint": {
+   "pages": [
+    {
+     "records": [
+      {
+       "ancestors": [
+        "projects/100000000001",
+        "organizations/900000000001"
+       ],
+       "assetType": "aiplatform.googleapis.com/Endpoint",
+       "name": "//aiplatform.googleapis.com/projects/freight-demo/locations/us-central1/endpoints/1000000000000000003",
+       "resource": {
+        "data": {
+         "secretLookingField": "never-mapped",
+         "synthetic": true
+        },
+        "discoveryName": "Endpoint",
+        "location": "us-central1",
+        "parent": "//cloudresourcemanager.googleapis.com/projects/100000000001",
+        "version": "v1"
+       },
+       "updateTime": "2026-01-01T08:02:00Z"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "gcp-ai",
+ "scope": "organization/900000000001",
+ "synthetic": true
+}

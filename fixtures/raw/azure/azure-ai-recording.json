@@ -1,0 +1,33 @@
+{
+ "captured_at": "2026-01-01T08:01:00Z",
+ "kinds": {
+  "microsoft.machinelearningservices/workspaces/onlineendpoints": {
+   "pages": [
+    {
+     "records": [
+      {
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.MachineLearningServices/workspaces/freight-ml/onlineEndpoints/eta-predictor",
+       "kind": null,
+       "location": "eastus",
+       "name": "eta-predictor",
+       "properties": {
+        "secretLookingField": "never-mapped",
+        "synthetic": true
+       },
+       "resourceGroup": "rg-freight",
+       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
+       "tags": {
+        "team": "synthetic"
+       },
+       "tenantId": "00000000-0000-0000-0000-00000000aad1",
+       "type": "Microsoft.MachineLearningServices/workspaces/onlineEndpoints"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "azure-ai",
+ "scope": "subscription/00000000-0000-0000-0000-0000000000a1",
+ "synthetic": true
+}

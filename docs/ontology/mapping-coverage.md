@@ -9,12 +9,12 @@ Status per native kind: `type-verified` — the type string was read in the prov
 | Provider | Kinds mapped | Canonical classes | Status |
 |---|---|---|---|
 | aws | 16 | 16 | type-verified (16) |
-| azure | 10 | 10 | provisional (1), type-verified (9) |
-| gcp | 7 | 7 | type-verified (7) |
+| azure | 15 | 15 | provisional (1), type-verified (14) |
+| gcp | 13 | 13 | type-verified (13) |
 | kubernetes | 8 | 8 | type-verified (8) |
 | oci | 10 | 10 | provisional (10) |
 
-Total: 51 native kinds across 5 packs.
+Total: 62 native kinds across 5 packs.
 
 ## Per native kind
 
@@ -36,8 +36,13 @@ Total: 51 native kinds across 5 packs.
 | aws aws-1.0.0 | `AWS::Lambda::Function` | type-verified | Function | `Function` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::Lambda::Function` | configuration.environment, configuration.role, configuration.codeSha256 |
 | aws aws-1.0.0 | `AWS::RDS::DBInstance` | type-verified | Relational service | `DatabaseInstance` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::RDS::DBInstance` | configuration.masterUsername, configuration.endpoint, configuration.dBParameterGroups, connection limit (engine parameter; declared in the service catalog instead) |
 | aws aws-1.0.0 | `AWS::SQS::Queue` | type-verified | Messaging (workload) | `Queue` | AWS Config configuration item | `fixtures/raw/aws/config-recording.json#AWS::SQS::Queue` | — |
+| azure-ai azure-ai-1.0.0 | `microsoft.machinelearningservices/workspaces/onlineendpoints` | type-verified | AI services | `InferenceEndpoint` | Azure Resource Graph | `fixtures/raw/azure/azure-ai-recording.json#microsoft.machinelearningservices/workspaces/onlineendpoints` | properties (no path inside it is verified for this type), tags, deployments, traffic and keys (never ingested) |
+| azure-analytics azure-analytics-1.0.0 | `microsoft.synapse/workspaces/sqlpools` | type-verified | Analytics | `Warehouse` | Azure Resource Graph | `fixtures/raw/azure/azure-analytics-recording.json#microsoft.synapse/workspaces/sqlpools` | properties (no path inside it is verified for this type), tags, sku and storage settings |
 | azure-arm azure-arm-1.0.0 | `microsoft.storage/storageaccounts/blobservices/containers` | type-verified | Object storage | `Bucket` | Azure Resource Manager list operations | `fixtures/raw/azure/arm-recording.json#microsoft.storage/storageaccounts/blobservices/containers` | properties.leaseState, properties.leaseStatus, properties.lastModifiedTime, properties.hasImmutabilityPolicy, properties.hasLegalHold, etag |
 | azure-arm azure-arm-1.0.0 | `microsoft.web/sites/functions` | provisional | Function | `Function` | Azure Resource Manager list operations | `fixtures/raw/azure/arm-recording.json#microsoft.web/sites/functions` | properties.config, properties.script_href, properties.function_app_id, properties.invoke_url_template, properties.href, properties.test_data |
+| azure-dns azure-dns-1.0.0 | `microsoft.network/dnszones` | type-verified | DNS | `DNSService` | Azure Resource Graph | `fixtures/raw/azure/azure-dns-recording.json#microsoft.network/dnszones` | properties (no path inside it is verified for this type), tags, record sets |
+| azure-identity azure-identity-1.0.0 | `microsoft.managedidentity/userassignedidentities` | type-verified | Identity | `Principal` | Azure Resource Graph | `fixtures/raw/azure/azure-identity-recording.json#microsoft.managedidentity/userassignedidentities` | properties (no path inside it is verified for this type), tags, federated credentials (never ingested) |
+| azure-monitoring azure-monitoring-1.0.0 | `microsoft.insights/metricalerts` | type-verified | Monitoring | `AlertRule` | Azure Resource Graph | `fixtures/raw/azure/azure-monitoring-recording.json#microsoft.insights/metricalerts` | properties (no path inside it is verified for this type), tags, criteria, thresholds and actions |
 | azure azure-1.0.0 | `microsoft.compute/virtualmachines` | type-verified | VM | `VirtualMachine` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.compute/virtualmachines` | properties.osProfile, properties.storageProfile, properties.networkProfile, identity |
 | azure azure-1.0.0 | `microsoft.storage/storageaccounts` | type-verified | Object storage (parent scope) | `StorageAccount` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.storage/storageaccounts` | properties.primaryEndpoints, properties.networkAcls, properties.encryption |
 | azure azure-1.0.0 | `microsoft.network/virtualnetworks` | type-verified | Network | `VirtualNetwork` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.network/virtualnetworks` | — |
@@ -46,6 +51,12 @@ Total: 51 native kinds across 5 packs.
 | azure azure-1.0.0 | `microsoft.sql/servers` | type-verified | Relational service (parent scope) | `DatabaseService` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.sql/servers` | properties.administratorLogin, properties.fullyQualifiedDomainName |
 | azure azure-1.0.0 | `microsoft.sql/servers/databases` | type-verified | Relational service | `DatabaseInstance` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.sql/servers/databases` | — |
 | azure azure-1.0.0 | `microsoft.resources/subscriptions` | type-verified | Scope | `Subscription` | Azure Resource Graph | `fixtures/raw/azure/resource-graph-recording.json#microsoft.resources/subscriptions` | — |
+| gcp-ai gcp-ai-1.0.0 | `aiplatform.googleapis.com/Endpoint` | type-verified | AI services | `InferenceEndpoint` | Cloud Asset Inventory | `fixtures/raw/gcp/gcp-ai-recording.json#aiplatform.googleapis.com/Endpoint` | resource.data (no path inside it is verified for this type), deployed models and traffic split |
+| gcp-analytics gcp-analytics-1.0.0 | `bigquery.googleapis.com/Dataset` | type-verified | Analytics | `Dataset` | Cloud Asset Inventory | `fixtures/raw/gcp/gcp-analytics-recording.json#bigquery.googleapis.com/Dataset` | resource.data (no path inside it is verified for this type), tables and access entries |
+| gcp-dns gcp-dns-1.0.0 | `dns.googleapis.com/ManagedZone` | type-verified | DNS | `DNSService` | Cloud Asset Inventory | `fixtures/raw/gcp/gcp-dns-recording.json#dns.googleapis.com/ManagedZone` | resource.data (no path inside it is verified for this type), record sets |
+| gcp-identity gcp-identity-1.0.0 | `iam.googleapis.com/ServiceAccount` | type-verified | Identity | `Principal` | Cloud Asset Inventory | `fixtures/raw/gcp/gcp-identity-recording.json#iam.googleapis.com/ServiceAccount` | resource.data (no path inside it is verified for this type), keys of the service account (never ingested) |
+| gcp-keys gcp-keys-1.0.0 | `cloudkms.googleapis.com/CryptoKey` | type-verified | Key management | `EncryptionKey` | Cloud Asset Inventory | `fixtures/raw/gcp/gcp-keys-recording.json#cloudkms.googleapis.com/CryptoKey` | resource.data (no path inside it is verified for this type), key versions and key material (never ingested) |
+| gcp-monitoring gcp-monitoring-1.0.0 | `monitoring.googleapis.com/AlertPolicy` | type-verified | Monitoring | `AlertRule` | Cloud Asset Inventory | `fixtures/raw/gcp/gcp-monitoring-recording.json#monitoring.googleapis.com/AlertPolicy` | resource.data (no path inside it is verified for this type), conditions, thresholds and notification channels |
 | gcp gcp-1.0.0 | `compute.googleapis.com/Instance` | type-verified | VM | `VirtualMachine` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#compute.googleapis.com/Instance` | resource.data.disks, resource.data.serviceAccounts, resource.data.metadata |
 | gcp gcp-1.0.0 | `storage.googleapis.com/Bucket` | type-verified | Object storage | `Bucket` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#storage.googleapis.com/Bucket` | resource.data.iamConfiguration, resource.data.acl |
 | gcp gcp-1.0.0 | `compute.googleapis.com/Network` | type-verified | Network | `VirtualNetwork` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#compute.googleapis.com/Network` | — |

@@ -98,5 +98,20 @@ verbatim, each on its own row: `AWS::IAM::Role`, `AWS::IAM::User`, `AWS::CloudWa
 `AWS::Route53::HostedZone`, `AWS::Glue::Job`, `AWS::SageMaker::Model`.
 
 Not checked: any field inside `configuration` for these types, and how `awsRegion` is filled for account-wide
-services. The packs read neither. Azure, Google Cloud and OCI have no packs for these six areas.
+services. The packs read neither. Google Cloud and Azure packs followed on 2026-12-23 (section below); OCI has none.
 
+## Type names for the Google Cloud and Azure service packs (read 2026-12-23)
+
+Both pages were downloaded and searched as text; each string below was found exactly as written here.
+
+- `https://docs.cloud.google.com/asset-inventory/docs/asset-types` (Cloud Asset Inventory, supported asset types):
+  `iam.googleapis.com/ServiceAccount`, `monitoring.googleapis.com/AlertPolicy`, `cloudkms.googleapis.com/CryptoKey`,
+  `dns.googleapis.com/ManagedZone`, `bigquery.googleapis.com/Dataset`, `aiplatform.googleapis.com/Endpoint`.
+- `https://learn.microsoft.com/en-us/azure/governance/resource-graph/reference/supported-tables-resources` (Azure Resource
+  Graph, `resources` table): `microsoft.managedidentity/userassignedidentities`, `microsoft.insights/metricalerts`,
+  `microsoft.network/dnszones`, `microsoft.synapse/workspaces/sqlpools`,
+  `microsoft.machinelearningservices/workspaces/onlineendpoints`. The same table lists `microsoft.keyvault/vaults` and
+  `microsoft.keyvault/managedhsms` but no key type, so no Azure key pack was written.
+
+Not read: any field inside `resource.data` (Google Cloud) or `properties` (Azure) for these types, and whether a real
+response for them matches the synthetic recordings. The packs map none of those fields.

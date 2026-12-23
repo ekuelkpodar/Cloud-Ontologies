@@ -1,0 +1,25 @@
+pack: gcp-identity
+version: gcp-identity-1.0.0
+provider: gcp
+source: fixture.gcp.assetinventory.identity
+api: {name: "Cloud Asset Inventory", version: "v1 Asset (name, assetType, resource.location, ancestors, updateTime)"}
+status: provisional
+# doc check 2026-12-23 (docs/sources.md): the asset type below was read verbatim on the live supported-asset-types page.
+# Only Asset fields that gcp.yaml already relies on are read. No path inside `resource.data` is mapped, because none was
+# verified for this type; that is also why the resource has no display name.
+sources: ["https://docs.cloud.google.com/asset-inventory/docs/asset-types"]
+record: {kind_path: assetType}
+defaults:
+  observed_at: updateTime
+  identity: {native_id: name}
+  links:
+    - {predicate: inScope, kind: "cloudresourcemanager.googleapis.com/Project", id_path: ancestors.0, transform: "prefix://cloudresourcemanager.googleapis.com/"}
+kinds:
+  - native_kind: "iam.googleapis.com/ServiceAccount"
+    status: type-verified
+    family: Identity
+    canonical_class: Principal
+    fixture: "fixtures/raw/gcp/gcp-identity-recording.json#iam.googleapis.com/ServiceAccount"
+    attributes:
+      location: {path: resource.location, null: unknown}
+    unsupported: ["resource.data (no path inside it is verified for this type)", "keys of the service account (never ingested)"]

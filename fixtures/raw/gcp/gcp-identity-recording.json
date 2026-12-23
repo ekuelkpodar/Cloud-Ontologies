@@ -1,0 +1,35 @@
+{
+ "captured_at": "2026-01-01T08:02:00Z",
+ "kinds": {
+  "iam.googleapis.com/ServiceAccount": {
+   "pages": [
+    {
+     "records": [
+      {
+       "ancestors": [
+        "projects/100000000001",
+        "organizations/900000000001"
+       ],
+       "assetType": "iam.googleapis.com/ServiceAccount",
+       "name": "//iam.googleapis.com/projects/freight-demo/serviceAccounts/100000000000000000001",
+       "resource": {
+        "data": {
+         "secretLookingField": "never-mapped",
+         "synthetic": true
+        },
+        "discoveryName": "ServiceAccount",
+        "location": "global",
+        "parent": "//cloudresourcemanager.googleapis.com/projects/100000000001",
+        "version": "v1"
+       },
+       "updateTime": "2026-01-01T08:02:00Z"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "gcp-identity",
+ "scope": "organization/900000000001",
+ "synthetic": true
+}

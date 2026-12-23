@@ -1,0 +1,33 @@
+{
+ "captured_at": "2026-01-01T08:01:00Z",
+ "kinds": {
+  "microsoft.network/dnszones": {
+   "pages": [
+    {
+     "records": [
+      {
+       "id": "/subscriptions/00000000-0000-0000-0000-0000000000a1/resourceGroups/rg-freight/providers/Microsoft.Network/dnszones/freight.example",
+       "kind": null,
+       "location": "global",
+       "name": "freight.example",
+       "properties": {
+        "secretLookingField": "never-mapped",
+        "synthetic": true
+       },
+       "resourceGroup": "rg-freight",
+       "subscriptionId": "00000000-0000-0000-0000-0000000000a1",
+       "tags": {
+        "team": "synthetic"
+       },
+       "tenantId": "00000000-0000-0000-0000-00000000aad1",
+       "type": "Microsoft.Network/dnszones"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "azure-dns",
+ "scope": "subscription/00000000-0000-0000-0000-0000000000a1",
+ "synthetic": true
+}

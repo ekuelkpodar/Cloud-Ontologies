@@ -1,0 +1,35 @@
+{
+ "captured_at": "2026-01-01T08:02:00Z",
+ "kinds": {
+  "monitoring.googleapis.com/AlertPolicy": {
+   "pages": [
+    {
+     "records": [
+      {
+       "ancestors": [
+        "projects/100000000001",
+        "organizations/900000000001"
+       ],
+       "assetType": "monitoring.googleapis.com/AlertPolicy",
+       "name": "//monitoring.googleapis.com/projects/freight-demo/alertPolicies/1000000000000000001",
+       "resource": {
+        "data": {
+         "secretLookingField": "never-mapped",
+         "synthetic": true
+        },
+        "discoveryName": "AlertPolicy",
+        "location": "global",
+        "parent": "//cloudresourcemanager.googleapis.com/projects/100000000001",
+        "version": "v1"
+       },
+       "updateTime": "2026-01-01T08:02:00Z"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "gcp-monitoring",
+ "scope": "organization/900000000001",
+ "synthetic": true
+}

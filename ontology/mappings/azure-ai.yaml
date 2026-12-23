@@ -1,0 +1,27 @@
+pack: azure-ai
+version: azure-ai-1.0.0
+provider: azure
+source: fixture.azure.resourcegraph.ai
+api: {name: "Azure Resource Graph", version: "Resources table (id, name, type, location, subscriptionId)"}
+status: provisional
+# doc check 2026-12-23 (docs/sources.md): the type below was read verbatim, in lower case, in the `resources` table of the
+# live supported-tables page. Only the top-level row keys azure.yaml already relies on are read. No path inside
+# `properties` is mapped, because none was verified for this type.
+sources: ["https://learn.microsoft.com/en-us/azure/governance/resource-graph/reference/supported-tables-resources"]
+record: {kind_path: type, kind_transform: lower}
+defaults:
+  identity: {native_id: id}
+  links:
+    - {predicate: inScope, kind: "microsoft.resources/subscriptions", id_template: "/subscriptions/{subscriptionId}"}
+    - {predicate: locatedIn, kind: "azure/Region", id_path: location, ensure: Region}
+derived_kinds:
+  - {native_kind: "azure/Region", attributes: [derived_from_field]}
+kinds:
+  - native_kind: "microsoft.machinelearningservices/workspaces/onlineendpoints"
+    status: type-verified
+    family: AI services
+    canonical_class: InferenceEndpoint
+    fixture: "fixtures/raw/azure/azure-ai-recording.json#microsoft.machinelearningservices/workspaces/onlineendpoints"
+    attributes:
+      display_name: {path: name}
+    unsupported: ["properties (no path inside it is verified for this type)", tags, "deployments, traffic and keys (never ingested)"]
