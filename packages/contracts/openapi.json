@@ -187,6 +187,89 @@
     "title": "ConflictDecision",
     "type": "object"
    },
+   "Edge": {
+    "additionalProperties": true,
+    "properties": {
+     "assertion_id": {
+      "type": "string"
+     },
+     "confidence": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "details": {
+      "type": "object"
+     },
+     "evidence_kind": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "object": {
+      "type": "string"
+     },
+     "object_label": {
+      "type": "string"
+     },
+     "origin": {
+      "type": "string"
+     },
+     "predicate": {
+      "type": "string"
+     },
+     "recorded_from": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "recorded_to": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "source": {
+      "type": "string"
+     },
+     "subject": {
+      "type": "string"
+     },
+     "subject_label": {
+      "type": "string"
+     },
+     "valid_from": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "valid_to": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "assertion_id",
+     "confidence",
+     "details",
+     "evidence_kind",
+     "kind",
+     "object",
+     "object_label",
+     "origin",
+     "predicate",
+     "recorded_from",
+     "recorded_to",
+     "source",
+     "subject",
+     "subject_label",
+     "valid_from",
+     "valid_to"
+    ],
+    "type": "object"
+   },
    "EquationRequest": {
     "additionalProperties": false,
     "properties": {
@@ -519,6 +602,123 @@
     "title": "InjectRequest",
     "type": "object"
    },
+   "Neighborhood": {
+    "additionalProperties": true,
+    "properties": {
+     "center": {
+      "type": "string"
+     },
+     "depth": {
+      "type": "integer"
+     },
+     "direction": {
+      "enum": [
+       "out",
+       "in",
+       "both"
+      ],
+      "type": "string"
+     },
+     "edges": {
+      "items": {
+       "$ref": "#/components/schemas/Edge"
+      },
+      "type": "array"
+     },
+     "known_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "nodes": {
+      "items": {
+       "$ref": "#/components/schemas/Resource"
+      },
+      "type": "array"
+     },
+     "owner": {
+      "$ref": "#/components/schemas/Owner"
+     },
+     "predicates": {
+      "items": {
+       "type": "string"
+      },
+      "type": [
+       "array",
+       "null"
+      ]
+     },
+     "tenant": {
+      "type": "string"
+     },
+     "truncated": {
+      "type": "boolean"
+     },
+     "unresolved": {
+      "items": {
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "valid_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     }
+    },
+    "required": [
+     "center",
+     "depth",
+     "direction",
+     "edges",
+     "known_at",
+     "nodes",
+     "owner",
+     "predicates",
+     "tenant",
+     "truncated",
+     "unresolved",
+     "valid_at"
+    ],
+    "type": "object"
+   },
+   "Owner": {
+    "additionalProperties": true,
+    "properties": {
+     "assertions": {
+      "items": {
+       "$ref": "#/components/schemas/Edge"
+      },
+      "type": "array"
+     },
+     "label": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "owner": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "status": {
+      "enum": [
+       "assigned",
+       "explicitly-unassigned",
+       "unknown",
+       "contested"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "assertions",
+     "label",
+     "owner",
+     "status"
+    ],
+    "type": "object"
+   },
    "Problem": {
     "additionalProperties": true,
     "description": "Every error response. Extra members depend on the problem (for example `errors` or `retry_after_seconds`).",
@@ -651,6 +851,420 @@
      "to"
     ],
     "title": "ProposalRequest",
+    "type": "object"
+   },
+   "QuestionAnswer": {
+    "additionalProperties": true,
+    "properties": {
+     "answer": {
+      "description": "shape depends on the question"
+     },
+     "evidence": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "question": {
+      "type": "string"
+     },
+     "question_id": {
+      "type": "string"
+     },
+     "snapshot_id": {
+      "description": "null when the answer does not rest on one stored snapshot",
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "time_scope": {
+      "description": "valid_at and known_at for a question about one moment; `from` and `to` (each with valid_at, known_at, snapshot_id) for a comparison; empty for a question about the vocabulary",
+      "type": "object"
+     },
+     "uncertainty": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "answer",
+     "evidence",
+     "limitations",
+     "question",
+     "question_id",
+     "snapshot_id",
+     "time_scope",
+     "uncertainty"
+    ],
+    "type": "object"
+   },
+   "Resource": {
+    "additionalProperties": true,
+    "properties": {
+     "attributes": {
+      "type": "object"
+     },
+     "class": {
+      "description": "canonical class (local name)",
+      "type": "string"
+     },
+     "family": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "id": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "merged_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "native_kind": {
+      "type": "string"
+     },
+     "origin": {
+      "enum": [
+       "synthetic",
+       "real"
+      ],
+      "type": "string"
+     },
+     "present": {
+      "description": "false when the resource is only referred to, or absent at this time",
+      "type": "boolean"
+     },
+     "provider": {
+      "type": "string"
+     },
+     "sources": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "assertion_id": {
+         "type": "string"
+        },
+        "evidence_kind": {
+         "type": "string"
+        },
+        "recorded_from": {
+         "description": "UTC timestamp, microsecond precision",
+         "type": "string"
+        },
+        "source": {
+         "type": "string"
+        },
+        "valid_from": {
+         "description": "UTC timestamp, microsecond precision",
+         "type": "string"
+        }
+       },
+       "required": [
+        "assertion_id",
+        "evidence_kind",
+        "recorded_from",
+        "source",
+        "valid_from"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "attributes",
+     "class",
+     "family",
+     "id",
+     "label",
+     "native_kind",
+     "origin",
+     "present",
+     "provider",
+     "sources"
+    ],
+    "type": "object"
+   },
+   "ResourceDetail": {
+    "additionalProperties": true,
+    "properties": {
+     "dependencies": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "condition": {
+         "type": "string"
+        },
+        "contested": {
+         "type": "boolean"
+        },
+        "provider": {
+         "type": "string"
+        },
+        "provider_label": {
+         "type": "string"
+        },
+        "strength": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "condition",
+        "contested",
+        "provider",
+        "provider_label",
+        "strength"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "freshness": {
+      "additionalProperties": true,
+      "properties": {
+       "as_of": {
+        "description": "UTC timestamp, microsecond precision",
+        "type": "string"
+       },
+       "note": {
+        "type": "string"
+       },
+       "sources": {
+        "items": {
+         "additionalProperties": true,
+         "properties": {
+          "age_seconds": {
+           "type": "number"
+          },
+          "last_reported_at": {
+           "description": "UTC timestamp, microsecond precision",
+           "type": "string"
+          },
+          "source": {
+           "type": "string"
+          },
+          "stale": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "age_seconds",
+          "last_reported_at",
+          "source",
+          "stale"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "stale_after_seconds": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "as_of",
+       "note",
+       "sources",
+       "stale_after_seconds"
+      ],
+      "type": "object"
+     },
+     "history": {
+      "items": {
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "known_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "merged": {
+      "additionalProperties": true,
+      "properties": {
+       "members": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "requested": {
+        "type": "string"
+       },
+       "resolved_to": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "members",
+       "requested",
+       "resolved_to"
+      ],
+      "type": "object"
+     },
+     "metric_series": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "origin": {
+         "type": "string"
+        },
+        "series_id": {
+         "type": "string"
+        },
+        "unit": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "name",
+        "origin",
+        "series_id",
+        "unit"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "owner": {
+      "$ref": "#/components/schemas/Owner"
+     },
+     "provenance": {
+      "additionalProperties": true,
+      "properties": {
+       "native_id": {
+        "description": "always withheld",
+        "type": "string"
+       },
+       "native_kind": {
+        "type": "string"
+       },
+       "origin": {
+        "type": "string"
+       },
+       "provider": {
+        "type": "string"
+       },
+       "source_scope": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "native_id",
+       "native_kind",
+       "origin",
+       "provider",
+       "source_scope"
+      ],
+      "type": "object"
+     },
+     "relationships": {
+      "additionalProperties": true,
+      "properties": {
+       "incoming": {
+        "items": {
+         "$ref": "#/components/schemas/Edge"
+        },
+        "type": "array"
+       },
+       "outgoing": {
+        "items": {
+         "$ref": "#/components/schemas/Edge"
+        },
+        "type": "array"
+       }
+      },
+      "required": [
+       "incoming",
+       "outgoing"
+      ],
+      "type": "object"
+     },
+     "resource": {
+      "$ref": "#/components/schemas/Resource"
+     },
+     "valid_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     }
+    },
+    "required": [
+     "dependencies",
+     "freshness",
+     "history",
+     "known_at",
+     "metric_series",
+     "owner",
+     "provenance",
+     "relationships",
+     "resource",
+     "valid_at"
+    ],
+    "type": "object"
+   },
+   "ResourceList": {
+    "additionalProperties": true,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Resource"
+      },
+      "type": "array"
+     },
+     "known_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "next_offset": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     },
+     "valid_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     }
+    },
+    "required": [
+     "items",
+     "known_at",
+     "limit",
+     "next_offset",
+     "offset",
+     "total",
+     "valid_at"
+    ],
     "type": "object"
    },
    "ReviewRequest": {
@@ -2726,7 +3340,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Neighborhood"
+        }
        }
       },
       "description": "Successful Response"
@@ -4684,7 +5300,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/QuestionAnswer"
+        }
        }
       },
       "description": "Successful Response"
@@ -4912,7 +5530,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResourceList"
+        }
        }
       },
       "description": "Successful Response"
@@ -5020,7 +5640,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ResourceDetail"
+        }
        }
       },
       "description": "Successful Response"

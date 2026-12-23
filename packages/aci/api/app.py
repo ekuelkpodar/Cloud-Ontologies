@@ -29,6 +29,7 @@ from ..graph.view import GraphView
 from ..ingestion.loader import FixtureLoader
 from ..store.db import Database, open_database
 from . import questions, service
+from . import responses as response_shapes
 from .auth import AuthError, Principal, require, resolve
 
 MAX_VALIDATION_BYTES = 256 * 1024
@@ -457,6 +458,9 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
                 responses["401"] = {"description": "No valid bearer token", "content": problem}
                 responses["422"] = {"description": "The request does not match the schema; `errors` lists each field", "content": problem}
                 responses["default"] = {"description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)", "content": problem}
+        schemas.update(response_shapes.SCHEMAS)
+        for (method, path), name in response_shapes.SUCCESS.items():
+            doc["paths"][path][method]["responses"]["200"]["content"] = {"application/json": {"schema": {"$ref": f"#/components/schemas/{name}"}}}
         app.openapi_schema = doc
         return doc
 

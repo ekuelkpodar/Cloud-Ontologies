@@ -9,6 +9,7 @@ from typing import Any
 
 from ucio.identity import opaque_id
 from ucio.temporal import norm_ts, parse_ts
+from ucio.vocab import family_of
 
 from ..connectors.registry import coverage as mapper_coverage
 from ..graph.projection import Projector
@@ -95,7 +96,8 @@ def resource_detail(db: Database, tenant: str, resource_id: str, valid_at: str, 
                  for source, at in sorted(reported.items())]
     return {"valid_at": view.valid_at, "known_at": view.known_at,
             **({"merged": {"requested": requested, "resolved_to": resource_id, "members": members}} if len(members) > 1 else {}),
-            "resource": node.as_dict() if node else {"id": resource_id, "class": res["canonical_class"], "provider": res["provider"],
+            "resource": node.as_dict() if node else {"id": resource_id, "class": res["canonical_class"], "family": family_of(res["canonical_class"]),
+                                                     "provider": res["provider"],
                                                      "native_kind": res["native_kind"], "origin": res["origin"], "present": False,
                                                      "label": resource_id, "attributes": {}, "sources": []},
             "provenance": {"provider": res["provider"], "native_kind": res["native_kind"], "source_scope": res["scope"],

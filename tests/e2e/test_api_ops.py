@@ -349,3 +349,31 @@ def test_every_error_is_the_problem_document_the_openapi_file_declares(app):
         jsonschema.validate(body, schema)
         assert body["status"] == response.status_code
     assert errors[1].json()["errors"][0]["field"]
+
+
+def test_real_responses_of_the_core_read_endpoints_match_their_declared_schemas(app):
+    import jsonschema
+
+    from aci.api.responses import SUCCESS
+    doc = app.get("/v1/openapi.json").json()
+
+    def check(path_template, url, **params):
+        ref = doc["paths"][path_template]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+        response = app.get(url, params=params, headers=ANALYST)
+        assert response.status_code == 200, (url, response.text[:200])
+        jsonschema.validate(response.json(), {**ref, "components": doc["components"]}, cls=jsonschema.Draft202012Validator)
+        return response.json()
+
+    assert {p for _, p in SUCCESS} <= set(doc["paths"])
+    listing = check("/v1/resources", "/v1/resources", limit=200)
+    assert listing["total"] > 50
+    for times in ({}, {"valid_at": "2026-01-01T09:00:00Z", "known_at": "2026-01-01T09:00:00Z"}):
+        for item in listing["items"][::7]:                                 # a spread of classes, at two points in time
+            check("/v1/resources/{resource_id}", f"/v1/resources/{item['id']}", **times)
+            check("/v1/graph/neighborhood", "/v1/graph/neighborhood", center=item["id"], depth=2, **times)
+    for number in range(1, 15):
+        check("/v1/questions/{number}", f"/v1/questions/{number}")
+    # the declaration is not vacuous: a response missing a promised member is rejected
+    broken = {k: v for k, v in listing.items() if k != "total"}
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(broken, {"$ref": "#/components/schemas/ResourceList", "components": doc["components"]}, cls=jsonschema.Draft202012Validator)
