@@ -172,7 +172,7 @@ export function PlanVerdict({ result }: { result: PlanResult }) {
     lines = <>The comparison ended with decision “{result.decision}”.</>;
   }
   return (
-    <p className="verdict" data-testid="verdict">
+    <p className={`verdict verdict-${result.decision}`} data-testid="verdict">
       {lines} <Synthetic label={result.data_label} />
     </p>
   );
