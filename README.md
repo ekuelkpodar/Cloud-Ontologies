@@ -9,6 +9,31 @@ verification and rollback.
 > contacted. Every latency, failure, capacity and cost figure is simulation output with uncalibrated parameters, not a
 > measurement. The only execution mode is `simulated`; the default mode is `advise`.
 
+## What it looks like
+
+All screenshots show the offline demo on synthetic data, taken from the running web client.
+
+**Start: the surge question and its answer.** The verdict is simulation output, labelled as such, with the objectives it was judged against.
+
+![Start page: the surge assessment with its verdict and the objectives table](docs/screenshots/start.png)
+
+**Dependency map.** Declared, observed and inferred relationships around one resource, at a chosen valid time and knowledge time.
+
+![Dependency map around the Booking API with the legend for edge and node styles](docs/screenshots/dependency-map.png)
+
+| Cloud explorer | Resource details |
+|---|---|
+| ![Cloud explorer: filterable inventory table](docs/screenshots/cloud-explorer.png) | ![Resource details drawer: owner, freshness, provenance and sources](docs/screenshots/resource-details.png) |
+
+| Competency questions | Governance and audit |
+|---|---|
+| ![Competency questions: list of questions and one answer](docs/screenshots/questions.png) | ![Governance: modes, policy and executor](docs/screenshots/governance.png) |
+
+<img src="docs/screenshots/phone-explorer.png" alt="Cloud explorer at phone width" width="300">
+
+The same client at phone width. To regenerate the pictures, build the client (`make setup-web`) and capture the pages
+again; the browser tests keep their own full-page screenshots under `apps/web/screenshots/`.
+
 ## Quickstart
 
 Needs Python ≥ 3.11 (3.13 used here) and, for the web client only, Node ≥ 20. No Docker, credentials or keys.
@@ -40,11 +65,11 @@ The ontology toolkit works alone — no application, simulator or dashboard need
 | Provider mapping | 23 mapping packs for AWS, Azure, Google Cloud and OCI (54 native kinds, including AWS, Google Cloud and Azure packs for identity, monitoring, DNS, analytics and AI, and key packs for AWS and Google Cloud), plus Kubernetes, Terraform, OpenTelemetry, billing and catalog connectors | fixture-tested; no live connector verified |
 | History | Append-only event/assertion store (SQLite; PostgreSQL contract lane), bitemporal queries, late corrections, rebuildable graph projection | tested locally |
 | Questions | 18 executable competency questions with time scope, evidence, uncertainty and limitations | tested locally |
-| Twin | Discrete-event queueing simulator (database failover, write quorum, dependency states) and fluid model of the booking workload, copy-on-write scenarios, deterministic replay | tested locally (synthetic) |
+| Twin | Discrete-event queueing simulator (database failover, write quorum, dependency states, request mix) and fluid model of the booking workload, copy-on-write scenarios, deterministic replay | tested locally (synthetic) |
 | Decisions | Baseline forecasts with rolling-origin evaluation, four controllers, bounded plan comparison with infeasibility reporting | tested locally (synthetic) |
 | Governance | Proposal lifecycle, fail-closed policy (local engine and real OPA), independent approval, simulated executor, verification, compensation, safe halt, audit | tested locally (simulated only) |
-| API / CLI | FastAPI under `/v1`, `aci` and `ucio` commands | tested locally |
-| Web client | React + Cytoscape: dependency map, history, questions, twin studio, simulation lab, governance, integrations | tested locally (14 browser tests, one of them keyboard-only) |
+| API / CLI | FastAPI under `/v1` with an OpenAPI document (error format declared for every operation, success schemas for four core read endpoints), `aci` and `ucio` commands | tested locally |
+| Web client | React + Cytoscape, twelve views in a grouped sidebar: start, ontology, cloud explorer, dependency map, history, twin studio, simulation lab, governance, questions, coverage and quality, integrations, capabilities; works at desktop and phone width | tested locally (14 browser tests, one of them keyboard-only) |
 | Integrations | AEGIS-T2A, Network Dynamics Engine, Autonomous-Cyber-Defense adapters; sector package; de-identified experiment bundles with reviewed equation proposals; Compose and kind manifests | proposal-only / fixture-tested / unverified — `docs/integrations/status.md` |
 
 ## Where things are
