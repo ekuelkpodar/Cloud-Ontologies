@@ -371,7 +371,15 @@ def test_real_responses_of_the_core_read_endpoints_match_their_declared_schemas(
         for item in listing["items"][::7]:                                 # a spread of classes, at two points in time
             check("/v1/resources/{resource_id}", f"/v1/resources/{item['id']}", **times)
             check("/v1/graph/neighborhood", "/v1/graph/neighborhood", center=item["id"], depth=2, **times)
-    for path_only in sorted(p for _, p in SUCCESS if "{" not in p and p not in ("/v1/resources", "/v1/graph/neighborhood")):
+    by_label = {item["label"]: item["id"] for item in listing["items"]}
+    linked = check("/v1/graph/path", "/v1/graph/path", source=by_label["Booking API"], target=by_label["booking-api-7d9f-0"])
+    assert linked["found"] and linked["hops"]
+    for item in listing["items"][::9]:                                     # found or not, the shape holds
+        check("/v1/graph/path", "/v1/graph/path", source=by_label["Booking API"], target=item["id"])
+    diff = check("/v1/snapshots/diff", "/v1/snapshots/diff", from_valid="2026-01-01T09:00:00Z", to_valid="2026-01-01T10:40:00Z")
+    assert {c["what"] for c in diff["changes"]} == {"resource", "relationship"}
+    needs_arguments = ("/v1/resources", "/v1/graph/neighborhood", "/v1/graph/path", "/v1/snapshots/diff")
+    for path_only in sorted(p for _, p in SUCCESS if "{" not in p and p not in needs_arguments):
         body = check(path_only, path_only)                                 # empty lists and filled ones alike
         if path_only == "/v1/health":
             assert body["status"]

@@ -72,6 +72,71 @@
     "title": "Bounds",
     "type": "object"
    },
+   "Capabilities": {
+    "additionalProperties": true,
+    "properties": {
+     "budget": {
+      "additionalProperties": true,
+      "properties": {
+       "calls_per_session": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "calls_per_session"
+      ],
+      "type": "object"
+     },
+     "capabilities": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "arguments": {
+         "description": "JSON Schema of the arguments",
+         "type": "object"
+        },
+        "description": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "role": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "arguments",
+        "description",
+        "name",
+        "role"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "model_required": {
+      "type": "boolean"
+     },
+     "not_available": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "note": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "budget",
+     "capabilities",
+     "model_required",
+     "not_available",
+     "note"
+    ],
+    "type": "object"
+   },
    "CapabilityCall": {
     "additionalProperties": false,
     "properties": {
@@ -211,6 +276,245 @@
      "rationale"
     ],
     "title": "ConflictDecision",
+    "type": "object"
+   },
+   "Diff": {
+    "additionalProperties": true,
+    "properties": {
+     "changes": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "change": {
+         "enum": [
+          "added",
+          "removed",
+          "updated"
+         ],
+         "type": "string"
+        },
+        "reason": {
+         "type": "string"
+        },
+        "what": {
+         "enum": [
+          "resource",
+          "relationship"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "change",
+        "reason",
+        "what"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "from": {
+      "additionalProperties": true,
+      "properties": {
+       "known_at": {
+        "description": "UTC timestamp, microsecond precision",
+        "type": "string"
+       },
+       "valid_at": {
+        "description": "UTC timestamp, microsecond precision",
+        "type": "string"
+       }
+      },
+      "required": [
+       "known_at",
+       "valid_at"
+      ],
+      "type": "object"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "summary": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object"
+     },
+     "to": {
+      "additionalProperties": true,
+      "properties": {
+       "known_at": {
+        "description": "UTC timestamp, microsecond precision",
+        "type": "string"
+       },
+       "valid_at": {
+        "description": "UTC timestamp, microsecond precision",
+        "type": "string"
+       }
+      },
+      "required": [
+       "known_at",
+       "valid_at"
+      ],
+      "type": "object"
+     }
+    },
+    "required": [
+     "changes",
+     "from",
+     "limitations",
+     "summary",
+     "to"
+    ],
+    "type": "object"
+   },
+   "Drift": {
+    "additionalProperties": true,
+    "description": "Desired configuration compared with what was observed. Never a write: nothing is reconciled.",
+    "properties": {
+     "compared_fields": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "desired_without_resource": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "items": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "address": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "desired": {
+         "type": "string"
+        },
+        "evidence": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "fields": {
+         "items": {
+          "additionalProperties": true,
+          "properties": {
+           "desired": {},
+           "field": {
+            "type": "string"
+           },
+           "observed": {},
+           "status": {
+            "enum": [
+             "match",
+             "differs",
+             "not-comparable"
+            ],
+            "type": "string"
+           }
+          },
+          "required": [
+           "desired",
+           "field",
+           "observed",
+           "status"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "plan_actions": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "present": {
+         "type": "boolean"
+        },
+        "resource": {
+         "type": "string"
+        },
+        "resource_label": {
+         "type": "string"
+        },
+        "reviewed_by": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "status": {
+         "enum": [
+          "drift",
+          "planned-change",
+          "not-comparable",
+          "in-sync"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "address",
+        "desired",
+        "evidence",
+        "fields",
+        "plan_actions",
+        "present",
+        "resource",
+        "resource_label",
+        "reviewed_by",
+        "status"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "known_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "snapshot_id": {
+      "type": "string"
+     },
+     "summary": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object"
+     },
+     "valid_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     }
+    },
+    "required": [
+     "compared_fields",
+     "desired_without_resource",
+     "items",
+     "known_at",
+     "limitations",
+     "snapshot_id",
+     "summary",
+     "valid_at"
+    ],
     "type": "object"
    },
    "Edge": {
@@ -494,6 +798,90 @@
     "title": "ExperimentRequest",
     "type": "object"
    },
+   "ForecastEvaluation": {
+    "additionalProperties": true,
+    "properties": {
+     "horizons": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "horizon_s": {
+         "type": "integer"
+        },
+        "horizon_steps": {
+         "type": "integer"
+        },
+        "label": {
+         "type": "string"
+        },
+        "models": {
+         "type": "array"
+        },
+        "selected": {
+         "type": "string"
+        },
+        "selected_on": {
+         "type": "string"
+        },
+        "strongest_on_test": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "horizon_s",
+        "horizon_steps",
+        "label",
+        "models",
+        "selected",
+        "selected_on",
+        "strongest_on_test"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "missing_points": {
+      "type": "integer"
+     },
+     "model_revision": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "origin": {
+      "type": "string"
+     },
+     "points": {
+      "type": "integer"
+     },
+     "series_id": {
+      "type": "string"
+     },
+     "step_s": {
+      "type": "number"
+     },
+     "tree_model": {
+      "type": "object"
+     },
+     "windows": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "horizons",
+     "missing_points",
+     "model_revision",
+     "note",
+     "origin",
+     "points",
+     "series_id",
+     "step_s",
+     "tree_model",
+     "windows"
+    ],
+    "type": "object"
+   },
    "ForecastRequest": {
     "additionalProperties": false,
     "properties": {
@@ -628,6 +1016,124 @@
     "title": "GovernanceUpdate",
     "type": "object"
    },
+   "GraphPath": {
+    "additionalProperties": true,
+    "properties": {
+     "evidence": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "found": {
+      "type": "boolean"
+     },
+     "hops": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "direction": {
+         "enum": [
+          "forward",
+          "reverse"
+         ],
+         "type": "string"
+        },
+        "from": {
+         "type": "string"
+        },
+        "from_label": {
+         "type": "string"
+        },
+        "statement": {
+         "$ref": "#/components/schemas/Edge"
+        },
+        "to": {
+         "type": "string"
+        },
+        "to_label": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "direction",
+        "from",
+        "from_label",
+        "statement",
+        "to",
+        "to_label"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "known_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "length": {
+      "description": "null when no chain links the two",
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "source": {
+      "additionalProperties": true,
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "label": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "label"
+      ],
+      "type": "object"
+     },
+     "target": {
+      "additionalProperties": true,
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "label": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "label"
+      ],
+      "type": "object"
+     },
+     "valid_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     }
+    },
+    "required": [
+     "evidence",
+     "found",
+     "hops",
+     "known_at",
+     "length",
+     "limitations",
+     "source",
+     "target",
+     "valid_at"
+    ],
+    "type": "object"
+   },
    "Health": {
     "additionalProperties": true,
     "properties": {
@@ -680,6 +1186,147 @@
      "kind",
      "roles",
      "tenant"
+    ],
+    "type": "object"
+   },
+   "Impact": {
+    "additionalProperties": true,
+    "properties": {
+     "capabilities": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "capability": {
+         "type": "string"
+        },
+        "label": {
+         "type": "string"
+        },
+        "state": {
+         "type": "string"
+        },
+        "supporters": {
+         "items": {
+          "additionalProperties": true,
+          "properties": {
+           "contested": {
+            "items": {
+             "additionalProperties": true,
+             "properties": {
+              "claimed_strengths": {
+               "additionalProperties": {
+                "type": "string"
+               },
+               "type": "object"
+              },
+              "provider": {
+               "type": "string"
+              }
+             },
+             "required": [
+              "claimed_strengths",
+              "provider"
+             ],
+             "type": "object"
+            },
+            "type": "array"
+           },
+           "entity": {
+            "type": "string"
+           },
+           "evidence": {
+            "items": {
+             "type": "string"
+            },
+            "type": "array"
+           },
+           "function": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "label": {
+            "type": "string"
+           },
+           "reasons": {
+            "items": {
+             "type": "string"
+            },
+            "type": "array"
+           },
+           "state": {
+            "type": "string"
+           },
+           "supports_assertion": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "contested",
+           "entity",
+           "evidence",
+           "function",
+           "label",
+           "reasons",
+           "state",
+           "supports_assertion"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "required": [
+        "capability",
+        "label",
+        "state",
+        "supporters"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "known_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "unavailable": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "label": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "label"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "valid_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     }
+    },
+    "required": [
+     "capabilities",
+     "known_at",
+     "limitations",
+     "unavailable",
+     "valid_at"
     ],
     "type": "object"
    },
@@ -754,6 +1401,54 @@
     "title": "InjectRequest",
     "type": "object"
    },
+   "Integrations": {
+    "additionalProperties": true,
+    "properties": {
+     "rows": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "blocker": {
+         "type": "string"
+        },
+        "capability": {
+         "type": "string"
+        },
+        "evidence": {
+         "type": "string"
+        },
+        "integration": {
+         "type": "string"
+        },
+        "live_contact": {
+         "type": "boolean"
+        },
+        "status": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "capability",
+        "integration",
+        "status"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "statuses": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "rows",
+     "statuses"
+    ],
+    "type": "object"
+   },
    "ItemList": {
     "additionalProperties": true,
     "description": "A list returned whole.",
@@ -767,6 +1462,178 @@
     },
     "required": [
      "items"
+    ],
+    "type": "object"
+   },
+   "Mappings": {
+    "additionalProperties": true,
+    "description": "Mapper coverage is fixture-tested; it says nothing about a live connector.",
+    "properties": {
+     "mapper_coverage": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "canonical_class": {
+         "type": "string"
+        },
+        "family": {
+         "type": "string"
+        },
+        "native_kind": {
+         "type": "string"
+        },
+        "pack": {
+         "type": "string"
+        },
+        "provider": {
+         "type": "string"
+        },
+        "status": {
+         "type": "string"
+        },
+        "version": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "canonical_class",
+        "family",
+        "native_kind",
+        "pack",
+        "provider",
+        "status",
+        "version"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "note": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "mapper_coverage",
+     "note"
+    ],
+    "type": "object"
+   },
+   "Modules": {
+    "additionalProperties": true,
+    "properties": {
+     "changes": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "date": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "entries": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "version": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "date",
+        "entries",
+        "version"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "constraint_note": {
+      "type": "string"
+     },
+     "deprecations": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "successor": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "term": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "successor",
+        "term"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "modules": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "classes": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "competency_question": {
+         "type": "string"
+        },
+        "depth": {
+         "type": "string"
+        },
+        "iri": {
+         "type": "string"
+        },
+        "number": {
+         "type": "string"
+        },
+        "relations": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "title": {
+         "type": "string"
+        },
+        "version_iri": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "classes",
+        "competency_question",
+        "depth",
+        "iri",
+        "number",
+        "relations",
+        "title",
+        "version_iri"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "version": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "changes",
+     "constraint_note",
+     "deprecations",
+     "modules",
+     "version"
     ],
     "type": "object"
    },
@@ -1734,6 +2601,47 @@
     "title": "SnapshotRequest",
     "type": "object"
    },
+   "TwinReference": {
+    "additionalProperties": true,
+    "description": "The reference configuration of the simulation model and which of its fields a scenario may override.",
+    "properties": {
+     "calibration": {},
+     "config": {
+      "type": "object"
+     },
+     "config_digest": {
+      "type": "string"
+     },
+     "data_label": {
+      "type": "string"
+     },
+     "editable": {
+      "type": "object"
+     },
+     "editable_enums": {
+      "type": "object"
+     },
+     "editable_notes": {
+      "type": "object"
+     },
+     "interventions": {},
+     "model_version": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "calibration",
+     "config",
+     "config_digest",
+     "data_label",
+     "editable",
+     "editable_enums",
+     "editable_notes",
+     "interventions",
+     "model_version"
+    ],
+    "type": "object"
+   },
    "ValidationRequest": {
     "additionalProperties": false,
     "properties": {
@@ -2023,7 +2931,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Capabilities"
+        }
        }
       },
       "description": "Successful Response"
@@ -2449,7 +3359,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Drift"
+        }
        }
       },
       "description": "Successful Response"
@@ -3190,7 +4102,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ForecastEvaluation"
+        }
        }
       },
       "description": "Successful Response"
@@ -3529,7 +4443,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Impact"
+        }
        }
       },
       "description": "Successful Response"
@@ -3819,7 +4735,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/GraphPath"
+        }
        }
       },
       "description": "Successful Response"
@@ -4033,7 +4951,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Integrations"
+        }
        }
       },
       "description": "Successful Response"
@@ -4424,7 +5344,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Mappings"
+        }
        }
       },
       "description": "Successful Response"
@@ -4491,7 +5413,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Modules"
+        }
        }
       },
       "description": "Successful Response"
@@ -6674,7 +7598,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Diff"
+        }
        }
       },
       "description": "Successful Response"
@@ -6810,7 +7736,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/TwinReference"
+        }
        }
       },
       "description": "Successful Response"

@@ -95,6 +95,66 @@ SCHEMAS.update({
          "simulated_targets": _ARR, "production_execution": {"type": "string"}}),
 })
 
+_STR = {"type": "string"}
+_STRS = {"type": "array", "items": _STR}
+_LABELLED = _obj({"id": _STR, "label": _STR})
+_COUNTS = {"type": "object", "additionalProperties": {"type": "integer"}}
+SCHEMAS.update({
+    "Capabilities": _obj(
+        {"capabilities": {"type": "array", "items": _obj({"name": _STR, "role": _STR, "description": _STR,
+                                                          "arguments": {"type": "object", "description": "JSON Schema of the arguments"}})},
+         "not_available": _STRS, "model_required": {"type": "boolean"}, "budget": _obj({"calls_per_session": {"type": "integer"}}), "note": _STR}),
+    "Drift": _obj(
+        {"valid_at": _TS, "known_at": _TS, "snapshot_id": _STR, "summary": _COUNTS, "desired_without_resource": _STRS, "compared_fields": _STRS,
+         "limitations": _STRS,
+         "items": {"type": "array", "items": _obj(
+             {"resource": _STR, "resource_label": _STR, "present": {"type": "boolean"}, "desired": _STR, "address": _NULL_STR, "plan_actions": _STRS,
+              "status": {"type": "string", "enum": ["drift", "planned-change", "not-comparable", "in-sync"]}, "evidence": _STRS, "reviewed_by": _NULL_STR,
+              "fields": {"type": "array", "items": _obj({"field": _STR, "desired": {}, "observed": {},
+                                                         "status": {"type": "string", "enum": ["match", "differs", "not-comparable"]}})}})}},
+        description="Desired configuration compared with what was observed. Never a write: nothing is reconciled."),
+    "ForecastEvaluation": _obj(
+        {"model_revision": _STR, "points": {"type": "integer"}, "step_s": {"type": "number"}, "missing_points": {"type": "integer"},
+         "windows": {"type": "object"}, "tree_model": {"type": "object"}, "note": _STR, "series_id": _STR, "origin": _STR,
+         "horizons": {"type": "array", "items": _obj({"horizon_s": {"type": "integer"}, "horizon_steps": {"type": "integer"}, "models": _ARR,
+                                                      "selected": _STR, "selected_on": _STR, "strongest_on_test": _STR, "label": _STR})}}),
+    "Impact": _obj(
+        {"valid_at": _TS, "known_at": _TS, "unavailable": {"type": "array", "items": _LABELLED}, "limitations": _STRS,
+         "capabilities": {"type": "array", "items": _obj(
+             {"capability": _STR, "label": _STR, "state": _STR,
+              "supporters": {"type": "array", "items": _obj(
+                  {"entity": _STR, "label": _STR, "function": _NULL_STR, "state": _STR, "reasons": _STRS, "evidence": _STRS, "supports_assertion": _STR,
+                   "contested": {"type": "array", "items": _obj({"provider": _STR, "claimed_strengths": {"type": "object", "additionalProperties": _STR}})}})}})}}),
+    "GraphPath": _obj(
+        {"valid_at": _TS, "known_at": _TS, "source": _LABELLED, "target": _LABELLED, "found": {"type": "boolean"},
+         "length": {"type": ["integer", "null"], "description": "null when no chain links the two"}, "evidence": _STRS, "limitations": _STRS,
+         "hops": {"type": "array", "items": _obj({"from": _STR, "from_label": _STR, "to": _STR, "to_label": _STR,
+                                                  "direction": {"type": "string", "enum": ["forward", "reverse"]}, "statement": _ref("Edge")})}}),
+    "Integrations": _obj(
+        {"statuses": _STRS,
+         "rows": {"type": "array", "items": _obj({"integration": _STR, "capability": _STR, "status": _STR},
+                                                 {"live_contact": {"type": "boolean"}, "evidence": _STR, "blocker": _STR})}}),
+    "Mappings": _obj(
+        {"note": _STR,
+         "mapper_coverage": {"type": "array", "items": _obj({"pack": _STR, "version": _STR, "provider": _STR, "native_kind": _STR, "family": _STR,
+                                                             "canonical_class": _STR, "status": _STR})}},
+        description="Mapper coverage is fixture-tested; it says nothing about a live connector."),
+    "Modules": _obj(
+        {"version": _STR, "constraint_note": _STR,
+         "modules": {"type": "array", "items": _obj({"number": _STR, "iri": _STR, "version_iri": _STR, "title": _STR, "depth": _STR,
+                                                     "competency_question": _STR, "classes": _STRS, "relations": _STRS})},
+         "deprecations": {"type": "array", "items": _obj({"term": _STR, "successor": _NULL_STR})},
+         "changes": {"type": "array", "items": _obj({"version": _STR, "date": _NULL_STR, "entries": _STRS})}}),
+    "TwinReference": _obj(
+        {"model_version": _STR, "config": {"type": "object"}, "config_digest": _STR, "editable": {"type": "object"}, "editable_notes": {"type": "object"},
+         "editable_enums": {"type": "object"}, "interventions": {}, "calibration": {}, "data_label": _STR},
+        description="The reference configuration of the simulation model and which of its fields a scenario may override."),
+    "Diff": _obj(
+        {"from": _obj({"valid_at": _TS, "known_at": _TS}), "to": _obj({"valid_at": _TS, "known_at": _TS}), "summary": _COUNTS, "limitations": _STRS,
+         "changes": {"type": "array", "items": _obj({"change": {"type": "string", "enum": ["added", "removed", "updated"]},
+                                                     "what": {"type": "string", "enum": ["resource", "relationship"]}, "reason": _STR})}}),
+})
+
 # (method, path) -> schema name
 SUCCESS: dict[tuple[str, str], str] = {
     ("get", "/v1/resources"): "ResourceList",
@@ -102,6 +162,16 @@ SUCCESS: dict[tuple[str, str], str] = {
     ("get", "/v1/graph/neighborhood"): "Neighborhood",
     ("get", "/v1/questions/{number}"): "QuestionAnswer",
     ("get", "/v1/health"): "Health",
+    ("get", "/v1/capabilities"): "Capabilities",
+    ("get", "/v1/drift"): "Drift",
+    ("get", "/v1/forecasts/evaluation"): "ForecastEvaluation",
+    ("get", "/v1/graph/impact"): "Impact",
+    ("get", "/v1/graph/path"): "GraphPath",
+    ("get", "/v1/integrations"): "Integrations",
+    ("get", "/v1/ontology/mappings"): "Mappings",
+    ("get", "/v1/ontology/modules"): "Modules",
+    ("get", "/v1/twin/reference"): "TwinReference",
+    ("get", "/v1/snapshots/diff"): "Diff",
     ("get", "/v1/me"): "Identity",
     ("get", "/v1/time"): "Clock",
     ("get", "/v1/quality"): "Quality",

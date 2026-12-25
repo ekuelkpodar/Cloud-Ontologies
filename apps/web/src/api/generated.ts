@@ -15,6 +15,22 @@ export interface Bounds {
   maximum_step: number;
 }
 
+export interface Capabilities {
+  capabilities: ({
+    name: string;
+    role: string;
+    description: string;
+    /** JSON Schema of the arguments */
+    arguments: Record<string, unknown>;
+  })[];
+  not_available: string[];
+  model_required: boolean;
+  budget: {
+    calls_per_session: number;
+  };
+  note: string;
+}
+
 export interface CapabilityCall {
   arguments?: Record<string, unknown>;
 }
@@ -39,6 +55,58 @@ export interface ConflictDecision {
   decision: "prefer" | "both-valid" | "reopen";
   rationale: string;
   preferred_assertion?: string | null;
+}
+
+export interface Diff {
+  from: {
+    /** UTC timestamp, microsecond precision */
+    valid_at: string;
+    /** UTC timestamp, microsecond precision */
+    known_at: string;
+  };
+  to: {
+    /** UTC timestamp, microsecond precision */
+    valid_at: string;
+    /** UTC timestamp, microsecond precision */
+    known_at: string;
+  };
+  summary: Record<string, number>;
+  limitations: string[];
+  changes: ({
+    change: "added" | "removed" | "updated";
+    what: "resource" | "relationship";
+    reason: string;
+  })[];
+}
+
+/** Desired configuration compared with what was observed. Never a write: nothing is reconciled. */
+export interface Drift {
+  /** UTC timestamp, microsecond precision */
+  valid_at: string;
+  /** UTC timestamp, microsecond precision */
+  known_at: string;
+  snapshot_id: string;
+  summary: Record<string, number>;
+  desired_without_resource: string[];
+  compared_fields: string[];
+  limitations: string[];
+  items: ({
+    resource: string;
+    resource_label: string;
+    present: boolean;
+    desired: string;
+    address: string | null;
+    plan_actions: string[];
+    status: "drift" | "planned-change" | "not-comparable" | "in-sync";
+    evidence: string[];
+    reviewed_by: string | null;
+    fields: ({
+      field: string;
+      desired: unknown;
+      observed: unknown;
+      status: "match" | "differs" | "not-comparable";
+    })[];
+  })[];
 }
 
 export interface Edge {
@@ -88,6 +156,27 @@ export interface ExperimentRequest {
   candidates?: (Record<string, unknown>)[] | null;
 }
 
+export interface ForecastEvaluation {
+  model_revision: string;
+  points: number;
+  step_s: number;
+  missing_points: number;
+  windows: Record<string, unknown>;
+  tree_model: Record<string, unknown>;
+  note: string;
+  series_id: string;
+  origin: string;
+  horizons: ({
+    horizon_s: number;
+    horizon_steps: number;
+    models: unknown[];
+    selected: string;
+    selected_on: string;
+    strongest_on_test: string;
+    label: string;
+  })[];
+}
+
 export interface ForecastRequest {
   horizon_s?: number;
   model?: string | null;
@@ -117,6 +206,34 @@ export interface GovernanceUpdate {
   kill_switch?: boolean | null;
 }
 
+export interface GraphPath {
+  /** UTC timestamp, microsecond precision */
+  valid_at: string;
+  /** UTC timestamp, microsecond precision */
+  known_at: string;
+  source: {
+    id: string;
+    label: string;
+  };
+  target: {
+    id: string;
+    label: string;
+  };
+  found: boolean;
+  /** null when no chain links the two */
+  length: number | null;
+  evidence: string[];
+  limitations: string[];
+  hops: ({
+    from: string;
+    from_label: string;
+    to: string;
+    to_label: string;
+    direction: "forward" | "reverse";
+    statement: Edge;
+  })[];
+}
+
 export interface Health {
   status: string;
   version: string;
@@ -132,6 +249,36 @@ export interface Identity {
   identity_note: string;
 }
 
+export interface Impact {
+  /** UTC timestamp, microsecond precision */
+  valid_at: string;
+  /** UTC timestamp, microsecond precision */
+  known_at: string;
+  unavailable: ({
+    id: string;
+    label: string;
+  })[];
+  limitations: string[];
+  capabilities: ({
+    capability: string;
+    label: string;
+    state: string;
+    supporters: ({
+      entity: string;
+      label: string;
+      function: string | null;
+      state: string;
+      reasons: string[];
+      evidence: string[];
+      supports_assertion: string;
+      contested: ({
+        provider: string;
+        claimed_strengths: Record<string, string>;
+      })[];
+    })[];
+  })[];
+}
+
 export interface IngestionRequest {
   pack: "inventory" | "catalog" | "operations" | "owner-correction" | "all";
   until?: string | null;
@@ -143,9 +290,59 @@ export interface InjectRequest {
   redeploy?: boolean;
 }
 
+export interface Integrations {
+  statuses: string[];
+  rows: ({
+    integration: string;
+    capability: string;
+    status: string;
+    live_contact?: boolean;
+    evidence?: string;
+    blocker?: string;
+  })[];
+}
+
 /** A list returned whole. */
 export interface ItemList {
   items: (Record<string, unknown>)[];
+}
+
+/** Mapper coverage is fixture-tested; it says nothing about a live connector. */
+export interface Mappings {
+  note: string;
+  mapper_coverage: ({
+    pack: string;
+    version: string;
+    provider: string;
+    native_kind: string;
+    family: string;
+    canonical_class: string;
+    status: string;
+  })[];
+}
+
+export interface Modules {
+  version: string;
+  constraint_note: string;
+  modules: ({
+    number: string;
+    iri: string;
+    version_iri: string;
+    title: string;
+    depth: string;
+    competency_question: string;
+    classes: string[];
+    relations: string[];
+  })[];
+  deprecations: ({
+    term: string;
+    successor: string | null;
+  })[];
+  changes: ({
+    version: string;
+    date: string | null;
+    entries: string[];
+  })[];
 }
 
 export interface Neighborhood {
@@ -368,6 +565,19 @@ export interface SnapshotRequest {
   known_at?: string | null;
 }
 
+/** The reference configuration of the simulation model and which of its fields a scenario may override. */
+export interface TwinReference {
+  model_version: string;
+  config: Record<string, unknown>;
+  config_digest: string;
+  editable: Record<string, unknown>;
+  editable_notes: Record<string, unknown>;
+  editable_enums: Record<string, unknown>;
+  interventions: unknown;
+  calibration: unknown;
+  data_label: string;
+}
+
 export interface ValidationRequest {
   format?: "turtle" | "json-ld";
   content: string;
@@ -375,13 +585,21 @@ export interface ValidationRequest {
 
 /** The declared success schema of each operation, keyed by method and path. */
 export interface SuccessResponse {
+  "GET /v1/capabilities": Capabilities;
+  "GET /v1/drift": Drift;
   "GET /v1/experiments": ItemList;
+  "GET /v1/forecasts/evaluation": ForecastEvaluation;
   "GET /v1/governance": Governance;
   "GET /v1/governance/audit": ItemList;
+  "GET /v1/graph/impact": Impact;
   "GET /v1/graph/neighborhood": Neighborhood;
+  "GET /v1/graph/path": GraphPath;
   "GET /v1/health": Health;
+  "GET /v1/integrations": Integrations;
   "GET /v1/integrations/equations": Page;
   "GET /v1/me": Identity;
+  "GET /v1/ontology/mappings": Mappings;
+  "GET /v1/ontology/modules": Modules;
   "GET /v1/ontology/terms": Page;
   "GET /v1/proposals": ItemList;
   "GET /v1/quality": Quality;
@@ -391,5 +609,7 @@ export interface SuccessResponse {
   "GET /v1/resources/{resource_id}": ResourceDetail;
   "GET /v1/scenarios": Page;
   "GET /v1/snapshots": Page;
+  "GET /v1/snapshots/diff": Diff;
   "GET /v1/time": Clock;
+  "GET /v1/twin/reference": TwinReference;
 }
