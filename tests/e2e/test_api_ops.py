@@ -149,6 +149,7 @@ def test_governed_walkthrough_over_http(app, sc):
     assert made.status_code == 201 and p["state"] == "pending_approval" and p["plan"]["expected_version"] == "17"
     assert app.post("/v1/proposals", json=body, headers={**OPERATOR, "Idempotency-Key": "p-1"}).json()["proposal_id"] == p["proposal_id"]
     pid = p["proposal_id"]
+    assert app.get(f"/v1/proposals/{pid}", headers=OPERATOR).json()["digest"] == p["digest"]
     assert app.post(f"/v1/proposals/{pid}/execute", headers={**OPERATOR, "Idempotency-Key": "x-0"}).status_code == 409      # not yet authorized
     assert app.post(f"/v1/proposals/{pid}/review", json={"decision": "approve", "digest": p["digest"]}, headers=OPERATOR).status_code == 403
     assert app.post(f"/v1/proposals/{pid}/review", json={"decision": "approve", "digest": p["digest"]}, headers=AGENT).status_code == 403
@@ -378,8 +379,8 @@ def test_real_responses_of_the_core_read_endpoints_match_their_declared_schemas(
         check("/v1/graph/path", "/v1/graph/path", source=by_label["Booking API"], target=item["id"])
     diff = check("/v1/snapshots/diff", "/v1/snapshots/diff", from_valid="2026-01-01T09:00:00Z", to_valid="2026-01-01T10:40:00Z")
     assert {c["what"] for c in diff["changes"]} == {"resource", "relationship"}
-    needs_arguments = ("/v1/resources", "/v1/graph/neighborhood", "/v1/graph/path", "/v1/snapshots/diff")
-    for path_only in sorted(p for _, p in SUCCESS if "{" not in p and p not in needs_arguments):
+    needs_arguments = ("/v1/resources", "/v1/graph/neighborhood", "/v1/graph/path", "/v1/snapshots/diff", "/v1/explanations/replica-rejection")
+    for path_only in sorted(p for method, p in SUCCESS if method == "get" and "{" not in p and p not in needs_arguments):
         body = check(path_only, path_only)                                 # empty lists and filled ones alike
         if path_only == "/v1/health":
             assert body["status"]

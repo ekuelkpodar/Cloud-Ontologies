@@ -127,10 +127,13 @@ def typescript_types(doc: dict) -> str:
     out.append("export interface SuccessResponse {")
     for path, operations in sorted(doc["paths"].items()):
         for method, operation in sorted(operations.items()):
+            names = []
             for code in ("200", "201", "202"):
                 schema = operation["responses"].get(code, {}).get("content", {}).get("application/json", {}).get("schema")
                 if schema and "$ref" in schema:
-                    out.append(f"  {json.dumps(method.upper() + ' ' + path)}: {schema['$ref'].rsplit('/', 1)[-1]};")
+                    names.append(schema["$ref"].rsplit("/", 1)[-1])
+            if names:                                                        # more than one when the status code decides the shape
+                out.append(f"  {json.dumps(method.upper() + ' ' + path)}: {' | '.join(names)};")
     out.append("}")
     return "\n".join(out) + "\n"
 

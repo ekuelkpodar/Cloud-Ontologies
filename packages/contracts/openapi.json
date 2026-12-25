@@ -48,6 +48,182 @@
     "title": "AliasLookup",
     "type": "object"
    },
+   "AliasLookupResult": {
+    "additionalProperties": true,
+    "properties": {
+     "alias_kind": {
+      "type": "string"
+     },
+     "ambiguous": {
+      "type": "boolean"
+     },
+     "candidates": {
+      "type": "array"
+     },
+     "distinct_resources": {
+      "type": "integer"
+     },
+     "note": {
+      "type": "string"
+     },
+     "time_scope": {
+      "additionalProperties": true,
+      "properties": {
+       "known_at": {
+        "description": "UTC timestamp, microsecond precision",
+        "type": "string"
+       },
+       "valid_at": {
+        "description": "UTC timestamp, microsecond precision",
+        "type": "string"
+       }
+      },
+      "required": [
+       "known_at",
+       "valid_at"
+      ],
+      "type": "object"
+     },
+     "withdrawn_decisions": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "alias_kind",
+     "ambiguous",
+     "candidates",
+     "distinct_resources",
+     "note",
+     "time_scope",
+     "withdrawn_decisions"
+    ],
+    "type": "object"
+   },
+   "AssertionDetail": {
+    "additionalProperties": true,
+    "properties": {
+     "assertion_id": {
+      "type": "string"
+     },
+     "claim_lineage": {
+      "type": "array"
+     },
+     "confidence": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "conflicts": {
+      "type": "array"
+     },
+     "derivation": {},
+     "details": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "evidence": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "evidence_kind": {
+      "type": "string"
+     },
+     "explanation": {
+      "type": "array"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "object": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "object_label": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "origin": {
+      "type": "string"
+     },
+     "predicate": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     },
+     "subject": {
+      "type": "string"
+     },
+     "subject_label": {
+      "type": "string"
+     },
+     "versions": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "recorded_from": {
+         "description": "UTC timestamp, microsecond precision",
+         "type": "string"
+        },
+        "recorded_to": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "valid_from": {
+         "description": "UTC timestamp, microsecond precision",
+         "type": "string"
+        },
+        "valid_to": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "recorded_from",
+        "recorded_to",
+        "valid_from",
+        "valid_to"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "assertion_id",
+     "claim_lineage",
+     "confidence",
+     "conflicts",
+     "derivation",
+     "details",
+     "evidence",
+     "evidence_kind",
+     "explanation",
+     "kind",
+     "object",
+     "object_label",
+     "origin",
+     "predicate",
+     "source",
+     "subject",
+     "subject_label",
+     "versions"
+    ],
+    "type": "object"
+   },
    "Bounds": {
     "additionalProperties": false,
     "properties": {
@@ -149,6 +325,47 @@
     "title": "CapabilityCall",
     "type": "object"
    },
+   "CapabilityResult": {
+    "additionalProperties": true,
+    "description": "Facts, inferences, forecasts and proposed actions are always kept apart.",
+    "properties": {
+     "capability": {
+      "type": "string"
+     },
+     "evidence": {
+      "type": "array"
+     },
+     "facts": {
+      "type": "array"
+     },
+     "forecasts": {
+      "type": "array"
+     },
+     "inferences": {
+      "type": "array"
+     },
+     "limitations": {
+      "type": "array"
+     },
+     "proposed_actions": {
+      "type": "array"
+     },
+     "tenant": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "capability",
+     "evidence",
+     "facts",
+     "forecasts",
+     "inferences",
+     "limitations",
+     "proposed_actions",
+     "tenant"
+    ],
+    "type": "object"
+   },
    "Clock": {
     "additionalProperties": true,
     "properties": {
@@ -240,6 +457,100 @@
     "title": "CompareRequest",
     "type": "object"
    },
+   "Conflict": {
+    "additionalProperties": true,
+    "properties": {
+     "assertion_a": {
+      "type": "string"
+     },
+     "assertion_b": {
+      "type": "string"
+     },
+     "decisions": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "decided_at": {
+         "description": "UTC timestamp, microsecond precision",
+         "type": "string"
+        },
+        "decided_by": {
+         "type": "string"
+        },
+        "decision": {
+         "type": "string"
+        },
+        "preferred_assertion": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "rationale": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "decided_at",
+        "decided_by",
+        "decision",
+        "preferred_assertion",
+        "rationale"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "detected_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "id": {
+      "type": "integer"
+     },
+     "note": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "resolution": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "resolved_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "resolved_by": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "status": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "assertion_a",
+     "assertion_b",
+     "decisions",
+     "detected_at",
+     "id",
+     "note",
+     "reason",
+     "resolution",
+     "resolved_at",
+     "resolved_by",
+     "status"
+    ],
+    "type": "object"
+   },
    "ConflictDecision": {
     "additionalProperties": false,
     "properties": {
@@ -276,6 +587,89 @@
      "rationale"
     ],
     "title": "ConflictDecision",
+    "type": "object"
+   },
+   "Decision": {
+    "additionalProperties": true,
+    "properties": {
+     "actor_kind": {
+      "type": "string"
+     },
+     "approvals": {
+      "type": "array"
+     },
+     "created_by": {
+      "type": "string"
+     },
+     "decision_id": {
+      "type": "string"
+     },
+     "digest": {
+      "type": "string"
+     },
+     "digest_valid": {
+      "type": "boolean"
+     },
+     "executions": {
+      "type": "array"
+     },
+     "experiment": {
+      "type": "object"
+     },
+     "fresh_approval_required_if": {
+      "type": "array"
+     },
+     "plan": {
+      "type": "object"
+     },
+     "policy_decisions": {
+      "type": "array"
+     },
+     "proposal_id": {
+      "type": "string"
+     },
+     "reproduce": {
+      "type": "object"
+     },
+     "snapshot": {
+      "type": "object"
+     },
+     "state": {
+      "type": "string"
+     },
+     "timeline": {
+      "type": "array"
+     },
+     "verification": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "why_denied": {
+      "type": "array"
+     }
+    },
+    "required": [
+     "actor_kind",
+     "approvals",
+     "created_by",
+     "decision_id",
+     "digest",
+     "digest_valid",
+     "executions",
+     "experiment",
+     "fresh_approval_required_if",
+     "plan",
+     "policy_decisions",
+     "proposal_id",
+     "reproduce",
+     "snapshot",
+     "state",
+     "timeline",
+     "verification",
+     "why_denied"
+    ],
     "type": "object"
    },
    "Diff": {
@@ -681,6 +1075,169 @@
     "title": "EquationReview",
     "type": "object"
    },
+   "EvidenceBundle": {
+    "additionalProperties": true,
+    "properties": {
+     "assertions": {
+      "items": {
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "bundle_digest": {
+      "type": "string"
+     },
+     "contract": {
+      "type": "string"
+     },
+     "contract_version": {
+      "type": "string"
+     },
+     "data_label": {
+      "type": "string"
+     },
+     "generated_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "manifest": {
+      "type": "array"
+     },
+     "tenant_ref": {
+      "description": "de-identified reference, never the tenant id"
+     }
+    },
+    "required": [
+     "assertions",
+     "bundle_digest",
+     "contract",
+     "contract_version",
+     "data_label",
+     "generated_at",
+     "manifest",
+     "tenant_ref"
+    ],
+    "type": "object"
+   },
+   "Experiment": {
+    "additionalProperties": true,
+    "description": "A background simulation job. `result` and `manifest` are null until it finishes.",
+    "properties": {
+     "created_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "created_by": {
+      "type": "string"
+     },
+     "error": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "experiment_id": {
+      "type": "string"
+     },
+     "finished_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "idempotent_replay": {
+      "description": "true when this answer repeats an earlier request with the same Idempotency-Key",
+      "type": "boolean"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "manifest": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "progress": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "request": {
+      "type": "object"
+     },
+     "result": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "scenario_id": {
+      "type": "string"
+     },
+     "started_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "status": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "created_at",
+     "created_by",
+     "error",
+     "experiment_id",
+     "finished_at",
+     "kind",
+     "limitations",
+     "manifest",
+     "progress",
+     "request",
+     "result",
+     "scenario_id",
+     "started_at",
+     "status"
+    ],
+    "type": "object"
+   },
+   "ExperimentReplay": {
+    "additionalProperties": true,
+    "properties": {
+     "experiment_id": {
+      "type": "string"
+     },
+     "matches": {
+      "type": "boolean"
+     },
+     "replayed_result_digest": {
+      "type": "string"
+     },
+     "stored_result_digest": {
+      "type": "string"
+     },
+     "tolerance": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "experiment_id",
+     "matches",
+     "replayed_result_digest",
+     "stored_result_digest",
+     "tolerance"
+    ],
+    "type": "object"
+   },
    "ExperimentRequest": {
     "additionalProperties": false,
     "properties": {
@@ -796,6 +1353,123 @@
      "scenario_id"
     ],
     "title": "ExperimentRequest",
+    "type": "object"
+   },
+   "Explanation": {
+    "additionalProperties": true,
+    "properties": {
+     "evidence": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "facts": {
+      "items": {
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "evidence",
+     "facts",
+     "limitations"
+    ],
+    "type": "object"
+   },
+   "Forecast": {
+    "additionalProperties": true,
+    "properties": {
+     "feature_lag_steps": {
+      "type": "integer"
+     },
+     "horizon_s": {
+      "type": "number"
+     },
+     "interval": {
+      "type": "object"
+     },
+     "label": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "model_revision": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "params": {
+      "type": "object"
+     },
+     "points": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "high": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "low": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "offset_s": {
+         "type": "number"
+        },
+        "point": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "offset_s",
+        "point"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "recent_observations": {
+      "type": "object"
+     },
+     "status": {
+      "type": "string"
+     },
+     "training_window": {
+      "type": "object"
+     },
+     "vintage": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "feature_lag_steps",
+     "horizon_s",
+     "interval",
+     "label",
+     "model",
+     "model_revision",
+     "note",
+     "params",
+     "points",
+     "recent_observations",
+     "status",
+     "training_window",
+     "vintage"
+    ],
     "type": "object"
    },
    "ForecastEvaluation": {
@@ -926,7 +1600,11 @@
       "type": "array"
      },
      "policy": {
-      "type": "object"
+      "description": "null for a tenant that has no policy",
+      "type": [
+       "object",
+       "null"
+      ]
      },
      "policy_engine": {},
      "production_execution": {
@@ -983,6 +1661,44 @@
      "production_execution",
      "settings",
      "simulated_targets"
+    ],
+    "type": "object"
+   },
+   "GovernanceSettings": {
+    "additionalProperties": true,
+    "properties": {
+     "is_default": {
+      "type": "boolean"
+     },
+     "kill_switch": {
+      "type": "boolean"
+     },
+     "mode": {
+      "type": "string"
+     },
+     "permits": {
+      "type": "string"
+     },
+     "updated_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "updated_by": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "is_default",
+     "kill_switch",
+     "mode",
+     "permits",
+     "updated_at",
+     "updated_by"
     ],
     "type": "object"
    },
@@ -1360,6 +2076,59 @@
      "pack"
     ],
     "title": "IngestionRequest",
+    "type": "object"
+   },
+   "IngestionResult": {
+    "additionalProperties": true,
+    "description": "Result of loading a named synthetic fixture pack. Only fixture packs can be ingested through the API.",
+    "properties": {
+     "idempotent_replay": {
+      "type": "boolean"
+     },
+     "inference": {
+      "type": "object"
+     },
+     "pack": {
+      "type": "string"
+     },
+     "projected_outbox_rows": {
+      "type": "integer"
+     },
+     "steps": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "at": {
+         "type": "string"
+        },
+        "file": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "at",
+        "file",
+        "kind"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "tenant": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "idempotent_replay",
+     "inference",
+     "pack",
+     "projected_outbox_rows",
+     "steps",
+     "tenant"
+    ],
     "type": "object"
    },
    "InjectRequest": {
@@ -1870,6 +2639,79 @@
     "title": "Problem",
     "type": "object"
    },
+   "Proposal": {
+    "additionalProperties": true,
+    "description": "A typed recommendation and its state. Nothing is dispatched automatically; only the simulated executor exists.",
+    "properties": {
+     "actor_kind": {
+      "type": "string"
+     },
+     "automatic_dispatch": {
+      "const": false,
+      "type": "boolean"
+     },
+     "created_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "created_by": {
+      "type": "string"
+     },
+     "decision_id": {
+      "type": "string"
+     },
+     "digest": {
+      "type": "string"
+     },
+     "executor": {
+      "type": "string"
+     },
+     "idempotent_replay": {
+      "description": "true when this answer repeats an earlier request with the same Idempotency-Key",
+      "type": "boolean"
+     },
+     "note": {
+      "type": "string"
+     },
+     "plan": {
+      "type": "object"
+     },
+     "proposal_id": {
+      "type": "string"
+     },
+     "reasons": {
+      "type": "array"
+     },
+     "state": {
+      "type": "string"
+     },
+     "terminal": {
+      "type": "boolean"
+     },
+     "verification": {
+      "type": [
+       "object",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "actor_kind",
+     "automatic_dispatch",
+     "created_at",
+     "created_by",
+     "decision_id",
+     "digest",
+     "executor",
+     "plan",
+     "proposal_id",
+     "reasons",
+     "state",
+     "terminal",
+     "verification"
+    ],
+    "type": "object"
+   },
    "ProposalRequest": {
     "additionalProperties": false,
     "description": "What a client may say. Everything else in the plan is computed by the server from trusted state.",
@@ -2124,6 +2966,43 @@
      "snapshot_id",
      "time_scope",
      "uncertainty"
+    ],
+    "type": "object"
+   },
+   "QuestionJob": {
+    "additionalProperties": true,
+    "description": "The plan comparison behind CQ15 is still running: repeat the same request to poll.",
+    "properties": {
+     "experiment_id": {
+      "type": "string"
+     },
+     "poll": {
+      "type": "string"
+     },
+     "progress": {
+      "description": "null until the first candidate is reached",
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "question_id": {
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "queued",
+       "running"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "experiment_id",
+     "poll",
+     "progress",
+     "question_id",
+     "status"
     ],
     "type": "object"
    },
@@ -2506,6 +3385,92 @@
     "title": "ReviewRequest",
     "type": "object"
    },
+   "Scenario": {
+    "additionalProperties": true,
+    "description": "A what-if on top of one snapshot. It never writes observed state.",
+    "properties": {
+     "assumptions": {
+      "type": "string"
+     },
+     "config": {
+      "type": "object"
+     },
+     "config_digest": {
+      "type": "string"
+     },
+     "connection_budget": {
+      "type": "object"
+     },
+     "created_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "created_by": {
+      "type": "string"
+     },
+     "effective_overrides": {
+      "type": "object"
+     },
+     "graph_inputs": {
+      "type": "object"
+     },
+     "interventions": {
+      "type": "array"
+     },
+     "missing_graph_inputs": {
+      "type": "array"
+     },
+     "model_version": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "overrides": {
+      "type": "object"
+     },
+     "parent_id": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "scenario_id": {
+      "type": "string"
+     },
+     "snapshot": {
+      "$ref": "#/components/schemas/Snapshot"
+     },
+     "target": {
+      "type": "object"
+     },
+     "writes_observed_state": {
+      "const": false,
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "assumptions",
+     "config",
+     "config_digest",
+     "connection_budget",
+     "created_at",
+     "created_by",
+     "effective_overrides",
+     "graph_inputs",
+     "interventions",
+     "missing_graph_inputs",
+     "model_version",
+     "name",
+     "overrides",
+     "parent_id",
+     "scenario_id",
+     "snapshot",
+     "target",
+     "writes_observed_state"
+    ],
+    "type": "object"
+   },
    "ScenarioRequest": {
     "additionalProperties": false,
     "properties": {
@@ -2558,6 +3523,49 @@
      "name"
     ],
     "title": "ScenarioRequest",
+    "type": "object"
+   },
+   "Snapshot": {
+    "additionalProperties": true,
+    "description": "A named point in valid time and knowledge time. Recording one writes no observed state.",
+    "properties": {
+     "as_of": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "created_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "digest": {
+      "type": "string"
+     },
+     "head_seq": {
+      "type": "integer"
+     },
+     "known_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "name": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "snapshot_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "as_of",
+     "created_at",
+     "digest",
+     "head_seq",
+     "known_at",
+     "name",
+     "snapshot_id"
+    ],
     "type": "object"
    },
    "SnapshotRequest": {
@@ -2642,6 +3650,96 @@
     ],
     "type": "object"
    },
+   "ValidationReport": {
+    "additionalProperties": true,
+    "properties": {
+     "conforms": {
+      "type": "boolean"
+     },
+     "inconsistencies": {
+      "type": "array"
+     },
+     "persisted": {
+      "type": "boolean"
+     },
+     "phases": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "ruleset": {
+      "type": "string"
+     },
+     "triples_checked": {
+      "type": "integer"
+     },
+     "violations": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "constraint": {
+         "type": "string"
+        },
+        "focus_node": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "message": {
+         "type": "string"
+        },
+        "path": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "phase": {
+         "type": "string"
+        },
+        "severity": {
+         "type": "string"
+        },
+        "shape": {
+         "type": "string"
+        },
+        "suggested_repair": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "value": {}
+       },
+       "required": [
+        "constraint",
+        "focus_node",
+        "message",
+        "path",
+        "phase",
+        "severity",
+        "shape",
+        "suggested_repair",
+        "value"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "conforms",
+     "inconsistencies",
+     "persisted",
+     "phases",
+     "ruleset",
+     "triples_checked",
+     "violations"
+    ],
+    "type": "object"
+   },
    "ValidationRequest": {
     "additionalProperties": false,
     "properties": {
@@ -2711,7 +3809,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AliasLookupResult"
+        }
        }
       },
       "description": "Successful Response"
@@ -2787,7 +3887,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/AssertionDetail"
+        }
        }
       },
       "description": "Successful Response"
@@ -2864,7 +3966,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/EvidenceBundle"
+        }
        }
       },
       "description": "Successful Response"
@@ -3020,7 +4124,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/CapabilityResult"
+        }
        }
       },
       "description": "Successful Response"
@@ -3096,7 +4202,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Conflict"
+        }
        }
       },
       "description": "Successful Response"
@@ -3183,7 +4291,9 @@
      "201": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Conflict"
+        }
        }
       },
       "description": "Successful Response"
@@ -3259,7 +4369,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Decision"
+        }
        }
       },
       "description": "Successful Response"
@@ -3535,7 +4647,9 @@
      "202": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Experiment"
+        }
        }
       },
       "description": "Successful Response"
@@ -3621,7 +4735,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Experiment"
+        }
        }
       },
       "description": "Successful Response"
@@ -3774,7 +4890,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Experiment"
+        }
        }
       },
       "description": "Successful Response"
@@ -3851,7 +4969,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ExperimentReplay"
+        }
        }
       },
       "description": "Successful Response"
@@ -3947,7 +5067,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Explanation"
+        }
        }
       },
       "description": "Successful Response"
@@ -4025,7 +5147,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Forecast"
+        }
        }
       },
       "description": "Successful Response"
@@ -4249,7 +5373,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/GovernanceSettings"
+        }
        }
       },
       "description": "Successful Response"
@@ -4883,7 +6009,9 @@
      "201": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/IngestionResult"
+        }
        }
       },
       "description": "Successful Response"
@@ -5645,7 +6773,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Experiment"
+        }
        }
       },
       "description": "Successful Response"
@@ -5817,7 +6947,9 @@
      "201": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Proposal"
+        }
        }
       },
       "description": "Successful Response"
@@ -5893,7 +7025,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Proposal"
+        }
        }
       },
       "description": "Successful Response"
@@ -5969,7 +7103,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Proposal"
+        }
        }
       },
       "description": "Successful Response"
@@ -6063,7 +7199,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Proposal"
+        }
        }
       },
       "description": "Successful Response"
@@ -6226,7 +7364,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Proposal"
+        }
        }
       },
       "description": "Successful Response"
@@ -6601,6 +7741,16 @@
        }
       },
       "description": "Successful Response"
+     },
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QuestionJob"
+        }
+       }
+      },
+      "description": "Accepted: the answer is not ready yet (CQ15 with `wait_seconds`)"
      },
      "401": {
       "content": {
@@ -7105,7 +8255,9 @@
      "201": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Scenario"
+        }
        }
       },
       "description": "Successful Response"
@@ -7181,7 +8333,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Scenario"
+        }
        }
       },
       "description": "Successful Response"
@@ -7435,7 +8589,9 @@
      "201": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Snapshot"
+        }
        }
       },
       "description": "Successful Response"
@@ -7816,7 +8972,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ValidationReport"
+        }
        }
       },
       "description": "Successful Response"

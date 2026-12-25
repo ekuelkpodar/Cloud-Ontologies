@@ -68,7 +68,7 @@ The ontology toolkit works alone — no application, simulator or dashboard need
 | Twin | Discrete-event queueing simulator (database failover, write quorum, dependency states, request mix) and fluid model of the booking workload, copy-on-write scenarios, deterministic replay | tested locally (synthetic) |
 | Decisions | Baseline forecasts with rolling-origin evaluation, four controllers, bounded plan comparison with infeasibility reporting | tested locally (synthetic) |
 | Governance | Proposal lifecycle, fail-closed policy (local engine and real OPA), independent approval, simulated executor, verification, compensation, safe halt, audit | tested locally (simulated only) |
-| API / CLI | FastAPI under `/v1` with an OpenAPI document (error format declared for every operation, success schemas for twenty-seven read endpoints), `aci` and `ucio` commands | tested locally |
+| API / CLI | FastAPI under `/v1` with an OpenAPI document (error format declared for every operation, success schemas for 52 of 57 operations, checked against every response the tests receive), `aci` and `ucio` commands | tested locally |
 | Web client | React + Cytoscape, twelve views in a grouped sidebar: start, ontology, cloud explorer, dependency map, history, twin studio, simulation lab, governance, questions, coverage and quality, integrations, capabilities; works at desktop and phone width | tested locally (14 browser tests, one of them keyboard-only) |
 | Integrations | AEGIS-T2A, Network Dynamics Engine, Autonomous-Cyber-Defense adapters; sector package; de-identified experiment bundles with reviewed equation proposals; Compose and kind manifests | proposal-only / fixture-tested / unverified — `docs/integrations/status.md` |
 

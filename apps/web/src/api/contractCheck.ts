@@ -17,7 +17,7 @@ export type Checks = [
   Satisfies<G.ResourceList, Omit<T.ResourcePage, "items">>,
   Satisfies<G.ResourceDetail, Omit<T.ResourceDetail, "dependencies" | "history" | "resource">>,
   Satisfies<G.Neighborhood, T.Neighborhood>,
-  Satisfies<G.SuccessResponse["GET /v1/questions/{number}"], Omit<T.QuestionAnswer<unknown>, "time_scope">>,
+  Satisfies<G.QuestionAnswer, Omit<T.QuestionAnswer<unknown>, "time_scope">>,
   Satisfies<G.Capabilities, T.Capabilities>,
   Satisfies<G.Drift, T.Drift>,
   Satisfies<G.Impact, T.Impact>,
@@ -26,4 +26,7 @@ export type Checks = [
   Satisfies<G.Mappings, { mapper_coverage: T.MapperCoverage[] }>,
   Satisfies<G.Modules, T.Modules>,
   Satisfies<G.Diff, Omit<T.Diff, "changes">>,
+  Satisfies<G.ValidationReport, T.ValidationReport>,
+  Satisfies<G.Conflict, T.Conflict>,
+  Satisfies<G.EvidenceBundle, T.EvidenceBundle>,
 ];

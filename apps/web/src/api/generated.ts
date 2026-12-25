@@ -9,6 +9,49 @@ export interface AliasLookup {
   known_at?: string | null;
 }
 
+export interface AliasLookupResult {
+  alias_kind: string;
+  time_scope: {
+    /** UTC timestamp, microsecond precision */
+    valid_at: string;
+    /** UTC timestamp, microsecond precision */
+    known_at: string;
+  };
+  candidates: unknown[];
+  distinct_resources: number;
+  ambiguous: boolean;
+  withdrawn_decisions: number;
+  note: string;
+}
+
+export interface AssertionDetail {
+  assertion_id: string;
+  kind: string;
+  predicate: string;
+  subject: string;
+  subject_label: string;
+  object: string | null;
+  object_label: string | null;
+  evidence_kind: string;
+  origin: string;
+  source: string;
+  confidence: number | null;
+  details: Record<string, unknown> | null;
+  versions: ({
+    /** UTC timestamp, microsecond precision */
+    valid_from: string;
+    valid_to: string | null;
+    /** UTC timestamp, microsecond precision */
+    recorded_from: string;
+    recorded_to: string | null;
+  })[];
+  evidence: Record<string, unknown> | null;
+  claim_lineage: unknown[];
+  conflicts: unknown[];
+  derivation: unknown;
+  explanation: unknown[];
+}
+
 export interface Bounds {
   minimum: number;
   maximum: number;
@@ -35,6 +78,18 @@ export interface CapabilityCall {
   arguments?: Record<string, unknown>;
 }
 
+/** Facts, inferences, forecasts and proposed actions are always kept apart. */
+export interface CapabilityResult {
+  capability: string;
+  tenant: string;
+  facts: unknown[];
+  inferences: unknown[];
+  forecasts: unknown[];
+  proposed_actions: unknown[];
+  evidence: unknown[];
+  limitations: unknown[];
+}
+
 export interface Clock {
   /** UTC timestamp, microsecond precision */
   now: string;
@@ -51,10 +106,53 @@ export interface CompareRequest {
   wait_seconds?: number;
 }
 
+export interface Conflict {
+  id: number;
+  assertion_a: string;
+  assertion_b: string;
+  reason: string;
+  /** UTC timestamp, microsecond precision */
+  detected_at: string;
+  resolution: string | null;
+  resolved_by: string | null;
+  resolved_at: string | null;
+  status: string;
+  note: string;
+  decisions: ({
+    decision: string;
+    preferred_assertion: string | null;
+    rationale: string;
+    decided_by: string;
+    /** UTC timestamp, microsecond precision */
+    decided_at: string;
+  })[];
+}
+
 export interface ConflictDecision {
   decision: "prefer" | "both-valid" | "reopen";
   rationale: string;
   preferred_assertion?: string | null;
+}
+
+export interface Decision {
+  decision_id: string;
+  proposal_id: string;
+  state: string;
+  plan: Record<string, unknown>;
+  digest: string;
+  digest_valid: boolean;
+  created_by: string;
+  actor_kind: string;
+  timeline: unknown[];
+  policy_decisions: unknown[];
+  approvals: unknown[];
+  executions: unknown[];
+  verification: Record<string, unknown> | null;
+  snapshot: Record<string, unknown>;
+  experiment: Record<string, unknown>;
+  why_denied: unknown[];
+  fresh_approval_required_if: unknown[];
+  reproduce: Record<string, unknown>;
 }
 
 export interface Diff {
@@ -144,6 +242,48 @@ export interface EquationReview {
   rationale: string;
 }
 
+export interface EvidenceBundle {
+  contract: string;
+  contract_version: string;
+  /** de-identified reference, never the tenant id */
+  tenant_ref: unknown;
+  /** UTC timestamp, microsecond precision */
+  generated_at: string;
+  data_label: string;
+  assertions: (Record<string, unknown>)[];
+  manifest: unknown[];
+  bundle_digest: string;
+}
+
+/** A background simulation job. `result` and `manifest` are null until it finishes. */
+export interface Experiment {
+  experiment_id: string;
+  scenario_id: string;
+  kind: string;
+  status: string;
+  request: Record<string, unknown>;
+  result: Record<string, unknown> | null;
+  manifest: Record<string, unknown> | null;
+  error: string | null;
+  created_by: string;
+  /** UTC timestamp, microsecond precision */
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  progress: Record<string, unknown> | null;
+  limitations: string[];
+  /** true when this answer repeats an earlier request with the same Idempotency-Key */
+  idempotent_replay?: boolean;
+}
+
+export interface ExperimentReplay {
+  experiment_id: string;
+  stored_result_digest: string;
+  replayed_result_digest: string;
+  matches: boolean;
+  tolerance: string;
+}
+
 export interface ExperimentRequest {
   scenario_id: string;
   kind?: string;
@@ -154,6 +294,33 @@ export interface ExperimentRequest {
   interventions?: (Record<string, unknown>)[] | null;
   weights?: Record<string, unknown> | null;
   candidates?: (Record<string, unknown>)[] | null;
+}
+
+export interface Explanation {
+  facts: (Record<string, unknown>)[];
+  evidence: string[];
+  limitations: string[];
+}
+
+export interface Forecast {
+  status: string;
+  model: string;
+  model_revision: string;
+  params: Record<string, unknown>;
+  horizon_s: number;
+  interval: Record<string, unknown>;
+  training_window: Record<string, unknown>;
+  feature_lag_steps: number;
+  label: string;
+  vintage: Record<string, unknown>;
+  recent_observations: Record<string, unknown>;
+  note: string;
+  points: ({
+    offset_s: number;
+    point: number;
+    low?: number | null;
+    high?: number | null;
+  })[];
 }
 
 export interface ForecastEvaluation {
@@ -193,12 +360,22 @@ export interface Governance {
     updated_at: string | null;
   };
   modes: unknown[];
-  policy: Record<string, unknown>;
+  /** null for a tenant that has no policy */
+  policy: Record<string, unknown> | null;
   policy_engine: unknown;
   executor: unknown;
   executor_calls: number;
   simulated_targets: unknown[];
   production_execution: string;
+}
+
+export interface GovernanceSettings {
+  mode: string;
+  kill_switch: boolean;
+  updated_by: string | null;
+  updated_at: string | null;
+  permits: string;
+  is_default: boolean;
 }
 
 export interface GovernanceUpdate {
@@ -282,6 +459,20 @@ export interface Impact {
 export interface IngestionRequest {
   pack: "inventory" | "catalog" | "operations" | "owner-correction" | "all";
   until?: string | null;
+}
+
+/** Result of loading a named synthetic fixture pack. Only fixture packs can be ingested through the API. */
+export interface IngestionResult {
+  pack: string;
+  tenant: string;
+  inference: Record<string, unknown>;
+  projected_outbox_rows: number;
+  idempotent_replay: boolean;
+  steps: ({
+    at: string;
+    kind: string;
+    file: string;
+  })[];
 }
 
 export interface InjectRequest {
@@ -399,6 +590,27 @@ export interface Problem {
   retry_after_seconds?: number;
 }
 
+/** A typed recommendation and its state. Nothing is dispatched automatically; only the simulated executor exists. */
+export interface Proposal {
+  proposal_id: string;
+  state: string;
+  terminal: boolean;
+  plan: Record<string, unknown>;
+  digest: string;
+  created_by: string;
+  actor_kind: string;
+  /** UTC timestamp, microsecond precision */
+  created_at: string;
+  reasons: unknown[];
+  verification: Record<string, unknown> | null;
+  decision_id: string;
+  automatic_dispatch: false;
+  executor: string;
+  /** true when this answer repeats an earlier request with the same Idempotency-Key */
+  idempotent_replay?: boolean;
+  note?: string;
+}
+
 /** What a client may say. Everything else in the plan is computed by the server from trusted state. */
 export interface ProposalRequest {
   scenario_id: string;
@@ -454,6 +666,16 @@ export interface QuestionAnswer {
   evidence: string[];
   uncertainty: string;
   limitations: string[];
+}
+
+/** The plan comparison behind CQ15 is still running: repeat the same request to poll. */
+export interface QuestionJob {
+  question_id: string;
+  status: "queued" | "running";
+  experiment_id: string;
+  /** null until the first candidate is reached */
+  progress: Record<string, unknown> | null;
+  poll: string;
 }
 
 export interface Resource {
@@ -551,12 +773,49 @@ export interface ReviewRequest {
   digest: string;
 }
 
+/** A what-if on top of one snapshot. It never writes observed state. */
+export interface Scenario {
+  scenario_id: string;
+  name: string;
+  snapshot: Snapshot;
+  parent_id: string | null;
+  overrides: Record<string, unknown>;
+  effective_overrides: Record<string, unknown>;
+  interventions: unknown[];
+  config: Record<string, unknown>;
+  config_digest: string;
+  model_version: string;
+  graph_inputs: Record<string, unknown>;
+  missing_graph_inputs: unknown[];
+  target: Record<string, unknown>;
+  assumptions: string;
+  connection_budget: Record<string, unknown>;
+  created_by: string;
+  /** UTC timestamp, microsecond precision */
+  created_at: string;
+  writes_observed_state: false;
+}
+
 export interface ScenarioRequest {
   name: string;
   snapshot_id?: string | null;
   parent_id?: string | null;
   overrides?: Record<string, unknown>;
   interventions?: (Record<string, unknown>)[];
+}
+
+/** A named point in valid time and knowledge time. Recording one writes no observed state. */
+export interface Snapshot {
+  snapshot_id: string;
+  name: string | null;
+  /** UTC timestamp, microsecond precision */
+  as_of: string;
+  /** UTC timestamp, microsecond precision */
+  known_at: string;
+  head_seq: number;
+  digest: string;
+  /** UTC timestamp, microsecond precision */
+  created_at: string;
 }
 
 export interface SnapshotRequest {
@@ -578,6 +837,26 @@ export interface TwinReference {
   data_label: string;
 }
 
+export interface ValidationReport {
+  conforms: boolean;
+  phases: string[];
+  ruleset: string;
+  triples_checked: number;
+  inconsistencies: unknown[];
+  persisted: boolean;
+  violations: ({
+    focus_node: string | null;
+    path: string | null;
+    severity: string;
+    message: string;
+    shape: string;
+    constraint: string;
+    value: unknown;
+    suggested_repair: string | null;
+    phase: string;
+  })[];
+}
+
 export interface ValidationRequest {
   format?: "turtle" | "json-ld";
   content: string;
@@ -585,31 +864,56 @@ export interface ValidationRequest {
 
 /** The declared success schema of each operation, keyed by method and path. */
 export interface SuccessResponse {
+  "POST /v1/aliases/lookup": AliasLookupResult;
+  "GET /v1/assertions/{assertion_id}": AssertionDetail;
+  "GET /v1/assertions/{assertion_id}/evidence": EvidenceBundle;
   "GET /v1/capabilities": Capabilities;
+  "POST /v1/capabilities/{name}": CapabilityResult;
+  "GET /v1/conflicts/{conflict_id}": Conflict;
+  "POST /v1/conflicts/{conflict_id}/decisions": Conflict;
+  "GET /v1/decisions/{decision_id}": Decision;
   "GET /v1/drift": Drift;
   "GET /v1/experiments": ItemList;
+  "POST /v1/experiments": Experiment;
+  "GET /v1/experiments/{experiment_id}": Experiment;
+  "POST /v1/experiments/{experiment_id}/cancel": Experiment;
+  "POST /v1/experiments/{experiment_id}/replay": ExperimentReplay;
+  "GET /v1/explanations/replica-rejection": Explanation;
+  "POST /v1/forecasts": Forecast;
   "GET /v1/forecasts/evaluation": ForecastEvaluation;
   "GET /v1/governance": Governance;
+  "PUT /v1/governance": GovernanceSettings;
   "GET /v1/governance/audit": ItemList;
   "GET /v1/graph/impact": Impact;
   "GET /v1/graph/neighborhood": Neighborhood;
   "GET /v1/graph/path": GraphPath;
   "GET /v1/health": Health;
+  "POST /v1/ingestions": IngestionResult;
   "GET /v1/integrations": Integrations;
   "GET /v1/integrations/equations": Page;
   "GET /v1/me": Identity;
   "GET /v1/ontology/mappings": Mappings;
   "GET /v1/ontology/modules": Modules;
   "GET /v1/ontology/terms": Page;
+  "POST /v1/plans/compare": Experiment;
   "GET /v1/proposals": ItemList;
+  "POST /v1/proposals": Proposal;
+  "GET /v1/proposals/{proposal_id}": Proposal;
+  "POST /v1/proposals/{proposal_id}/cancel": Proposal;
+  "POST /v1/proposals/{proposal_id}/execute": Proposal;
+  "POST /v1/proposals/{proposal_id}/review": Proposal;
   "GET /v1/quality": Quality;
   "GET /v1/questions": ItemList;
-  "GET /v1/questions/{number}": QuestionAnswer;
+  "GET /v1/questions/{number}": QuestionAnswer | QuestionJob;
   "GET /v1/resources": ResourceList;
   "GET /v1/resources/{resource_id}": ResourceDetail;
   "GET /v1/scenarios": Page;
+  "POST /v1/scenarios": Scenario;
+  "GET /v1/scenarios/{scenario_id}": Scenario;
   "GET /v1/snapshots": Page;
+  "POST /v1/snapshots": Snapshot;
   "GET /v1/snapshots/diff": Diff;
   "GET /v1/time": Clock;
   "GET /v1/twin/reference": TwinReference;
+  "POST /v1/validation": ValidationReport;
 }

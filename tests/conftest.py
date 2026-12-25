@@ -92,3 +92,41 @@ def api():
 
     from aci.api.app import create_app
     return TestClient(create_app(load_demo=True))
+
+
+@pytest.fixture(scope="session", autouse=True)
+def every_success_response_matches_its_declared_schema():
+    """Check each successful JSON response any test receives against the schema the OpenAPI document declares for that
+    operation. A response that breaks its declaration fails the test that made the request."""
+    import re
+
+    import jsonschema
+    from starlette.testclient import TestClient
+
+    from aci.contracts import openapi_document
+    from tests.schema_seen import VALIDATED_OPERATIONS
+    doc = openapi_document()
+    declared = {}
+    for path, operations in doc["paths"].items():
+        for method, operation in operations.items():
+            for code, response in operation["responses"].items():
+                schema = response.get("content", {}).get("application/json", {}).get("schema")
+                if code.startswith("2") and schema:
+                    pattern = re.compile("^" + re.sub(r"\\\{[^}]+\\\}", "[^/]+", re.escape(path)) + "$")
+                    declared[(method, path, int(code))] = (pattern, jsonschema.Draft202012Validator({**schema, "components": doc["components"]}))
+    original = TestClient.request
+
+    def request(self, method, url, **kwargs):
+        response = original(self, method, url, **kwargs)
+        if 200 <= response.status_code < 300 and response.headers.get("content-type", "").startswith("application/json"):
+            verb, path, code = method.lower(), str(url).split("?")[0], response.status_code
+            hit = (verb, path, code) if (verb, path, code) in declared else next(
+                (key for key, (pattern, _) in declared.items() if key[0] == verb and key[2] == code and "{" in key[1] and pattern.match(path)), None)
+            if hit:
+                declared[hit][1].validate(response.json())
+                VALIDATED_OPERATIONS.add(hit)
+        return response
+
+    TestClient.request = request
+    yield
+    TestClient.request = original

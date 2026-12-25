@@ -91,9 +91,12 @@ sends). Success responses are declared for four core read endpoints since 2026-1
 neighbourhood, competency-question answer; `packages/aci/api/responses.py`), written by hand and checked against real
 responses across classes and two points in time. That check found one inconsistency, fixed: a resource absent at the
 requested time was returned without its `family` member. Thirteen more read endpoints followed on 2026-12-25 (health, identity, clock, quality, governance, and the list
-endpoints, whose rows are declared only as objects). Ten more followed on 2026-12-26 (capabilities, drift, forecast evaluation, impact, path, integrations, mappings,
-modules, the simulation reference and the snapshot diff). Still open: the other 30 operations declare no success schema;
-21 of them are writes and the other nine are reads of something a write creates first.
+endpoints, whose rows are declared only as objects). Ten more followed on 2026-12-26, then 25 writes and by-id reads the same day, so 52 of 57 operations declare one.
+Since then `tests/conftest.py` checks every successful JSON response any test receives against its declared schema, and a
+test fails if a declared schema was never exercised. That check found two gaps: `policy` in the governance answer can be
+null, and the `202` answer of CQ15 was missing from the document (now declared). Still open: five operations declare no
+success schema because no test calls them over HTTP (resume a proposal, inject into the simulated environment, the
+experiment bundle, submit and review an equation). Members typed only as object or array are not described further.
 The web client's types for the declared schemas are generated (`apps/web/src/api/generated.ts`, drift-checked) since
 2026-12-25, and `contractCheck.ts` makes the build fail when a hand-written type reads something the API does not
 declare. Its first run found one real mismatch (a resource's source scope can be null; the client assumed text) and

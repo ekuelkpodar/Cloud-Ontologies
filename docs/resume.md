@@ -2,7 +2,7 @@
 
 - Branch: `claude/awesome-planck-usnett` (never `main`, no PR unless asked).
 - Milestones M0–M8 are implemented; honest status per item is in `docs/implementation-status.md`, gaps in `docs/limitations.md`.
-- Last passing commands (2026-12-22): `.venv/bin/python -m pytest tests` → 442 passed, 49 skipped (PostgreSQL lane);
+- Last passing commands (2026-12-22): `.venv/bin/python -m pytest tests` → 443 passed, 49 skipped (PostgreSQL lane);
   `pytest -m postgres` with `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start)` → 49 passed; `make ci` (now includes mypy);
   `make demo` (14 checks); `scripts/compose-smoke.sh [postgres|tests|neo4j]` (needs a Docker daemon: start `dockerd` by hand here,
   and set `ACI_BUILD_CA_BUNDLE=/root/.ccr/ca-bundle.crt` behind this workspace's proxy); `cd apps/web && npm run e2e` → 14 passed. Details: `docs/test-results.md`.
@@ -28,8 +28,8 @@
    policy host; in compose the OPA container stays unused by the API.
 
 4. Both re-audit tables in `docs/limitations.md` are worked through (second one on 2026-12-22). Still open there and
-   needing no approval: declared success schemas for the remaining 30 operations of the OpenAPI document (errors, and twenty-seven
-   read endpoints, are declared). The web client's generated types cover only the
+   needing no approval: declared success schemas for the last five operations of the OpenAPI document (52 of 57 are declared; the five
+   are not called over HTTP by any test, and a schema may only be declared once a test exercises it). The web client's generated types cover only the
    declared schemas; each newly declared one should get a line in `apps/web/src/api/contractCheck.ts`.
 5. Owner decision: the repository declares Apache-2.0 but has no `LICENSE` file.
 

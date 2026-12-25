@@ -460,7 +460,12 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
                 responses["default"] = {"description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)", "content": problem}
         schemas.update(response_shapes.SCHEMAS)
         for (method, path), name in response_shapes.SUCCESS.items():
-            doc["paths"][path][method]["responses"]["200"]["content"] = {"application/json": {"schema": {"$ref": f"#/components/schemas/{name}"}}}
+            responses = doc["paths"][path][method]["responses"]
+            code = next(c for c in sorted(responses) if c.startswith("2"))     # 200, or 201/202 where the route says so
+            responses[code]["content"] = {"application/json": {"schema": {"$ref": f"#/components/schemas/{name}"}}}
+        for (method, path, code), (name, description) in response_shapes.ALSO.items():
+            doc["paths"][path][method]["responses"][code] = {
+                "description": description, "content": {"application/json": {"schema": {"$ref": f"#/components/schemas/{name}"}}}}
         app.openapi_schema = doc
         return doc
 
