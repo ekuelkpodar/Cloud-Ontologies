@@ -3,7 +3,7 @@
 These are written by hand from the code that builds each response and checked against real responses:
 `tests/conftest.py` validates every successful JSON response any test receives against the schema declared for its
 operation. Objects allow further members, so a response may gain a field without breaking the declaration; the listed
-members are the ones a client may rely on. Operations not named in SUCCESS declare no success schema. `Page` and
+members are the ones a client may rely on. Every operation is named in SUCCESS. `Page` and
 `ItemList` describe the envelope only, not the rows inside it; members typed only as object or array are not described
 further.
 """
@@ -221,6 +221,22 @@ SCHEMAS.update({
                                                         "constraint": _STR, "value": {}, "suggested_repair": _NULL_STR, "phase": _STR})}}),
 })
 
+SCHEMAS.update({
+    "ExperimentBundle": _obj({"bundle": _OBJ, "bundle_digest": _STR, "experiment_id": _STR, "de_identified": {"type": "boolean", "const": True},
+                              "excluded": _ARR},
+                             description="De-identified export of one finished experiment. Nothing is sent anywhere."),
+    "EquationProposal": _obj(
+        {"proposal_id": _STR, "experiment_id": _STR, "bundle_digest": _STR, "target": _STR, "expression": _STR, "claimed_fit": _NULL_OBJ, "tool": _STR,
+         "status": {"type": "string", "enum": ["proposed", "accepted", "rejected"]}, "submitted_by": _STR, "submitted_at": _TS,
+         "reviewed_by": _NULL_STR, "reviewed_at": _NULL_TS, "rationale": _NULL_STR,
+         "claimed_fit_verified": {"type": "boolean", "const": False}, "in_use": {"type": "boolean", "const": False}, "note": _STR},
+        description="An equation a discovery tool proposes. It is data: no expression is evaluated and no model reads it."),
+    "SimulatedTarget": _obj(
+        {"target_uid": _STR, "cluster_scope": _STR, "namespace": _STR, "replicas": _INT, "resource_version": _INT, "generation": _INT,
+         "controllers": _ARR, "last_action_at": _NULL_TS, "last_change_id": _NULL_STR, "fault": _NULL_OBJ, "seeded_from": _STR, "kind": _STR},
+        description="State of the isolated synthetic target after an injection. No cluster exists behind it."),
+})
+
 SCHEMAS["QuestionJob"] = _obj(
     {"question_id": _STR, "status": {"type": "string", "enum": ["queued", "running"]}, "experiment_id": _STR,
      "progress": {"type": ["object", "null"], "description": "null until the first candidate is reached"}, "poll": _STR},
@@ -251,6 +267,11 @@ SUCCESS: dict[tuple[str, str], str] = {
     ("post", "/v1/proposals/{proposal_id}/review"): "Proposal",
     ("post", "/v1/proposals/{proposal_id}/execute"): "Proposal",
     ("post", "/v1/proposals/{proposal_id}/cancel"): "Proposal",
+    ("post", "/v1/proposals/{proposal_id}/resume"): "Proposal",
+    ("post", "/v1/simulated-environment/{target_uid}/inject"): "SimulatedTarget",
+    ("get", "/v1/experiments/{experiment_id}/bundle"): "ExperimentBundle",
+    ("post", "/v1/integrations/equations"): "EquationProposal",
+    ("post", "/v1/integrations/equations/{proposal_id}/review"): "EquationProposal",
     ("get", "/v1/decisions/{decision_id}"): "Decision",
     ("put", "/v1/governance"): "GovernanceSettings",
     ("get", "/v1/conflicts/{conflict_id}"): "Conflict",

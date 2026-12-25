@@ -228,6 +228,27 @@ export interface Edge {
   details: Record<string, unknown>;
 }
 
+/** An equation a discovery tool proposes. It is data: no expression is evaluated and no model reads it. */
+export interface EquationProposal {
+  proposal_id: string;
+  experiment_id: string;
+  bundle_digest: string;
+  target: string;
+  expression: string;
+  claimed_fit: Record<string, unknown> | null;
+  tool: string;
+  status: "proposed" | "accepted" | "rejected";
+  submitted_by: string;
+  /** UTC timestamp, microsecond precision */
+  submitted_at: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  rationale: string | null;
+  claimed_fit_verified: false;
+  in_use: false;
+  note: string;
+}
+
 export interface EquationRequest {
   experiment_id: string;
   bundle_digest: string;
@@ -274,6 +295,15 @@ export interface Experiment {
   limitations: string[];
   /** true when this answer repeats an earlier request with the same Idempotency-Key */
   idempotent_replay?: boolean;
+}
+
+/** De-identified export of one finished experiment. Nothing is sent anywhere. */
+export interface ExperimentBundle {
+  bundle: Record<string, unknown>;
+  bundle_digest: string;
+  experiment_id: string;
+  de_identified: true;
+  excluded: unknown[];
 }
 
 export interface ExperimentReplay {
@@ -804,6 +834,22 @@ export interface ScenarioRequest {
   interventions?: (Record<string, unknown>)[];
 }
 
+/** State of the isolated synthetic target after an injection. No cluster exists behind it. */
+export interface SimulatedTarget {
+  target_uid: string;
+  cluster_scope: string;
+  namespace: string;
+  replicas: number;
+  resource_version: number;
+  generation: number;
+  controllers: unknown[];
+  last_action_at: string | null;
+  last_change_id: string | null;
+  fault: Record<string, unknown> | null;
+  seeded_from: string;
+  kind: string;
+}
+
 /** A named point in valid time and knowledge time. Recording one writes no observed state. */
 export interface Snapshot {
   snapshot_id: string;
@@ -876,6 +922,7 @@ export interface SuccessResponse {
   "GET /v1/experiments": ItemList;
   "POST /v1/experiments": Experiment;
   "GET /v1/experiments/{experiment_id}": Experiment;
+  "GET /v1/experiments/{experiment_id}/bundle": ExperimentBundle;
   "POST /v1/experiments/{experiment_id}/cancel": Experiment;
   "POST /v1/experiments/{experiment_id}/replay": ExperimentReplay;
   "GET /v1/explanations/replica-rejection": Explanation;
@@ -891,6 +938,8 @@ export interface SuccessResponse {
   "POST /v1/ingestions": IngestionResult;
   "GET /v1/integrations": Integrations;
   "GET /v1/integrations/equations": Page;
+  "POST /v1/integrations/equations": EquationProposal;
+  "POST /v1/integrations/equations/{proposal_id}/review": EquationProposal;
   "GET /v1/me": Identity;
   "GET /v1/ontology/mappings": Mappings;
   "GET /v1/ontology/modules": Modules;
@@ -901,6 +950,7 @@ export interface SuccessResponse {
   "GET /v1/proposals/{proposal_id}": Proposal;
   "POST /v1/proposals/{proposal_id}/cancel": Proposal;
   "POST /v1/proposals/{proposal_id}/execute": Proposal;
+  "POST /v1/proposals/{proposal_id}/resume": Proposal;
   "POST /v1/proposals/{proposal_id}/review": Proposal;
   "GET /v1/quality": Quality;
   "GET /v1/questions": ItemList;
@@ -910,6 +960,7 @@ export interface SuccessResponse {
   "GET /v1/scenarios": Page;
   "POST /v1/scenarios": Scenario;
   "GET /v1/scenarios/{scenario_id}": Scenario;
+  "POST /v1/simulated-environment/{target_uid}/inject": SimulatedTarget;
   "GET /v1/snapshots": Page;
   "POST /v1/snapshots": Snapshot;
   "GET /v1/snapshots/diff": Diff;
