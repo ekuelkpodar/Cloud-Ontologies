@@ -9,7 +9,7 @@ Read `docs/resume.md` first, then `docs/implementation-status.md`. The full spec
 - `make demo` — deterministic offline walkthrough · `make benchmark` · `make export` · `make clean-demo`
 - `.venv/bin/ucio codegen` after ANY change under `ontology/` (CI fails on drift).
 - `make docs` after ANY change to an API route, request model or the ingestion envelope (regenerates
-  `packages/contracts/openapi.json` and the JSON Schemas; CI fails on drift).
+  `packages/contracts/openapi.json`, the JSON Schemas and `apps/web/src/api/generated.ts`; CI fails on drift).
 
 ## Invariants (do not break)
 - Turtle under `ontology/` is authoritative. `ontology/contexts/*.jsonld`, `packages/contracts/*`,

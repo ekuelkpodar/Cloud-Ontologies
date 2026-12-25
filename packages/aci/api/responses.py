@@ -23,7 +23,7 @@ def _ref(name: str) -> dict:
 
 SCHEMAS: dict[str, dict] = {
     "Resource": _obj(
-        {"id": {"type": "string"}, "class": {"type": "string", "description": "canonical class (local name)"}, "family": _NULL_STR,
+        {"id": {"type": "string"}, "class": {"type": "string", "description": "canonical class (local name)"}, "family": {"type": "string", "description": "domain module of the class, or Unclassified"},
          "provider": {"type": "string"}, "native_kind": {"type": "string"}, "origin": {"type": "string", "enum": ["synthetic", "real"]},
          "present": {"type": "boolean", "description": "false when the resource is only referred to, or absent at this time"},
          "label": {"type": "string"}, "attributes": {"type": "object"},
@@ -50,14 +50,16 @@ SCHEMAS: dict[str, dict] = {
          "freshness": _obj({"as_of": _TS, "stale_after_seconds": {"type": "number"}, "note": {"type": "string"},
                             "sources": {"type": "array", "items": _obj({"source": {"type": "string"}, "last_reported_at": _TS,
                                                                         "age_seconds": {"type": "number"}, "stale": {"type": "boolean"}})}}),
-         "metric_series": {"type": "array", "items": _obj({"series_id": {"type": "string"}, "name": {"type": "string"}, "unit": _NULL_STR, "origin": {"type": "string"}})},
+         "metric_series": {"type": "array", "items": _obj({"series_id": {"type": "string"}, "name": {"type": "string"}, "unit": {"type": "string"}, "origin": {"type": "string"}})},
          "history": {"type": "array", "items": {"type": "object"}}},
         {"merged": _obj({"requested": {"type": "string"}, "resolved_to": {"type": "string"}, "members": {"type": "array", "items": {"type": "string"}}})}),
     "Neighborhood": _obj(
         {"tenant": {"type": "string"}, "valid_at": _TS, "known_at": _TS, "center": {"type": "string"}, "depth": {"type": "integer"},
          "direction": {"type": "string", "enum": ["out", "in", "both"]}, "truncated": {"type": "boolean"},
          "predicates": {"type": ["array", "null"], "items": {"type": "string"}}, "nodes": {"type": "array", "items": _ref("Resource")},
-         "edges": {"type": "array", "items": _ref("Edge")}, "unresolved": {"type": "array", "items": {"type": "object"}}, "owner": _ref("Owner")}),
+         "edges": {"type": "array", "items": _ref("Edge")}, "unresolved": {"type": "array", "items": _obj({"assertion_id": {"type": "string"}, "predicate": {"type": "string"},
+                                                                 "missing": {"type": "string", "description": "id of the endpoint that is not in this view"}})},
+         "owner": _ref("Owner")}),
     "QuestionAnswer": _obj(
         {"question_id": {"type": "string"}, "question": {"type": "string"}, "answer": {"description": "shape depends on the question"},
          "time_scope": {"type": "object", "description": "valid_at and known_at for a question about one moment; `from` and `to` (each with "

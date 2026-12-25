@@ -68,7 +68,7 @@ export interface ResourceDetail {
   valid_at: string; known_at: string; resource: Resource & { merged_ids?: string[] };
   /** Present only when identity records were merged into this one. */
   merged?: { requested: string; resolved_to: string; members: string[] };
-  provenance: { provider: string; native_kind: string; source_scope: string; origin: string; native_id: string };
+  provenance: { provider: string; native_kind: string; source_scope: string | null; origin: string; native_id: string };
   owner: Owner; relationships: { outgoing: Edge[]; incoming: Edge[] }; dependencies: Dependency[];
   freshness: { as_of: string; stale_after_seconds: number; note: string; sources: { source: string; last_reported_at: string; age_seconds: number; stale: boolean }[] };
   metric_series: MetricSeries[]; history: HistoryRow[];

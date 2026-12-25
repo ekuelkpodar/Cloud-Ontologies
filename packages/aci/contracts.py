@@ -70,6 +70,71 @@ def openapi_document() -> dict:
     return create_app(load_demo=False).openapi()
 
 
+def _ts(schema: dict | bool, depth: int = 1) -> str:
+    """One JSON Schema node as a TypeScript type. Members a schema does not list are not typed: objects here allow
+    further members, and a client must not rely on them."""
+    if schema is True or schema == {} or not isinstance(schema, dict):
+        return "unknown"
+    if "$ref" in schema:
+        return schema["$ref"].rsplit("/", 1)[-1]
+    if "const" in schema:
+        return json.dumps(schema["const"])
+    if "enum" in schema:
+        return " | ".join(json.dumps(v) for v in schema["enum"])
+    for key in ("anyOf", "oneOf"):
+        if key in schema:
+            return " | ".join(dict.fromkeys(_ts(option, depth) for option in schema[key]))
+    if "allOf" in schema:
+        return " & ".join(_ts(option, depth) for option in schema["allOf"])
+    kind = schema.get("type")
+    if isinstance(kind, list):
+        return " | ".join(dict.fromkeys(_ts({**schema, "type": k}, depth) for k in kind))
+    if kind in ("integer", "number"):
+        return "number"
+    if kind in ("string", "boolean", "null"):
+        return kind
+    if kind == "array":
+        inner = _ts(schema.get("items", {}), depth)
+        return f"({inner})[]" if " " in inner else f"{inner}[]"
+    if kind == "object" or "properties" in schema:
+        props = schema.get("properties")
+        if not props:
+            extra = schema.get("additionalProperties")
+            return f"Record<string, {_ts(extra, depth) if isinstance(extra, dict) else 'unknown'}>"
+        required, pad = set(schema.get("required", [])), "  " * depth
+        lines = []
+        for name, sub in props.items():
+            if sub.get("description") if isinstance(sub, dict) else None:
+                lines.append(f"{pad}/** {sub['description'].replace('*/', '* /')} */")
+            key = name if name.isidentifier() else json.dumps(name)
+            lines.append(f"{pad}{key}{'' if name in required else '?'}: {_ts(sub, depth + 1)};")
+        return "{\n" + "\n".join(lines) + "\n" + "  " * (depth - 1) + "}"
+    return "unknown"
+
+
+def typescript_types(doc: dict) -> str:
+    """TypeScript declarations for every schema of the OpenAPI document, plus which schema each operation returns."""
+    out = ["// GENERATED from packages/contracts/openapi.json by `make docs`. Do not edit: CI fails on drift.",
+           "// Request bodies, the problem document and the success responses that declare a schema. An operation that is",
+           "// not in SuccessResponse declares no success schema yet; its shape is hand-written in types.ts.", ""]
+    for name, schema in sorted(doc["components"]["schemas"].items()):
+        if schema.get("description"):
+            out.append(f"/** {schema['description'].replace('*/', '* /')} */")
+        body = _ts(schema)
+        out.append(f"export interface {name} {body}" if body.startswith("{") else f"export type {name} = {body};")
+        out.append("")
+    out.append("/** The declared success schema of each operation, keyed by method and path. */")
+    out.append("export interface SuccessResponse {")
+    for path, operations in sorted(doc["paths"].items()):
+        for method, operation in sorted(operations.items()):
+            for code in ("200", "201", "202"):
+                schema = operation["responses"].get(code, {}).get("content", {}).get("application/json", {}).get("schema")
+                if schema and "$ref" in schema:
+                    out.append(f"  {json.dumps(method.upper() + ' ' + path)}: {schema['$ref'].rsplit('/', 1)[-1]};")
+    out.append("}")
+    return "\n".join(out) + "\n"
+
+
 def outputs(root: Path) -> dict[Path, str]:
     def dump(doc: dict) -> str:
         return json.dumps(doc, indent=1, sort_keys=True) + "\n"
@@ -82,4 +147,5 @@ def outputs(root: Path) -> dict[Path, str]:
            base / "openapi.json": dump(openapi_document())}
     generated = {str(path.relative_to(root)): text for path, text in out.items()}
     out[base / "sector-package.json"] = dump(sector.package(root, generated))
+    out[root / "apps" / "web" / "src" / "api" / "generated.ts"] = typescript_types(openapi_document())
     return out

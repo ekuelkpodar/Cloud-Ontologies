@@ -100,7 +100,7 @@ export function ResourcePanel({ id }: { id: string }) {
               </ul>
             )}
             <h4>Provenance</h4>
-            <KeyValues rows={[["Provider", d.provenance.provider], ["Native kind", d.provenance.native_kind], ["Source scope", d.provenance.source_scope], ["Origin", d.provenance.origin], ["Native id", d.provenance.native_id]]} />
+            <KeyValues rows={[["Provider", d.provenance.provider], ["Native kind", d.provenance.native_kind], ["Source scope", d.provenance.source_scope ?? "not recorded"], ["Origin", d.provenance.origin], ["Native id", d.provenance.native_id]]} />
           </section>
 
           <section>

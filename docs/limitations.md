@@ -91,7 +91,11 @@ sends). Success responses are declared for four core read endpoints since 2026-1
 neighbourhood, competency-question answer; `packages/aci/api/responses.py`), written by hand and checked against real
 responses across classes and two points in time. That check found one inconsistency, fixed: a resource absent at the
 requested time was returned without its `family` member. Thirteen more read endpoints followed on 2026-12-25 (health, identity, clock, quality, governance, and the list
-endpoints, whose rows are declared only as objects). Still open: the other 40 operations declare no success schema. Keyboard use is now tested end to end (`apps/web/e2e/keyboard.test.cjs`, 2026-12-22): skip link, opening a
+endpoints, whose rows are declared only as objects). Still open: the other 40 operations declare no success schema.
+The web client's types for the declared schemas are generated (`apps/web/src/api/generated.ts`, drift-checked) since
+2026-12-25, and `contractCheck.ts` makes the build fail when a hand-written type reads something the API does not
+declare. Its first run found one real mismatch (a resource's source scope can be null; the client assumed text) and
+three places where the declared schema was looser than the code. Views still use the hand-written types. Keyboard use is now tested end to end (`apps/web/e2e/keyboard.test.cjs`, 2026-12-22): skip link, opening a
 drawer with Enter, focus kept inside it in both directions, stacked drawers, focus returned to the opener, and a visible
 focus indicator and an accessible name on every control of every page reachable from the navigation (as first rendered;
 controls that appear only after an action are covered on the explorer page alone).

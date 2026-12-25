@@ -823,6 +823,24 @@
      },
      "unresolved": {
       "items": {
+       "additionalProperties": true,
+       "properties": {
+        "assertion_id": {
+         "type": "string"
+        },
+        "missing": {
+         "description": "id of the endpoint that is not in this view",
+         "type": "string"
+        },
+        "predicate": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "assertion_id",
+        "missing",
+        "predicate"
+       ],
        "type": "object"
       },
       "type": "array"
@@ -1253,10 +1271,8 @@
       "type": "string"
      },
      "family": {
-      "type": [
-       "string",
-       "null"
-      ]
+      "description": "domain module of the class, or Unclassified",
+      "type": "string"
      },
      "id": {
       "type": "string"
@@ -1466,10 +1482,7 @@
          "type": "string"
         },
         "unit": {
-         "type": [
-          "string",
-          "null"
-         ]
+         "type": "string"
         }
        },
        "required": [

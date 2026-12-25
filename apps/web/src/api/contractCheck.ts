@@ -1,0 +1,21 @@
+// Compile-time agreement between the hand-written types the views use (types.ts) and the types generated from the
+// API's OpenAPI document (generated.ts). Each line fails `tsc` when the client reads a member that the API does not
+// declare, or expects a narrower value than the API promises. Only responses with a declared schema can be checked.
+import type * as G from "./generated";
+import type * as T from "./types";
+
+/** `Declared` (what the API promises) must satisfy `Used` (what the client reads). */
+type Satisfies<Declared extends Used, Used> = Declared;
+
+export type Checks = [
+  Satisfies<G.Health, T.Health>,
+  Satisfies<G.Identity, T.Me>,
+  Satisfies<G.Clock, T.TimeInfo>,
+  Satisfies<G.Resource, T.Resource>,
+  Satisfies<G.Edge, T.Edge>,
+  Satisfies<G.Owner, T.Owner>,
+  Satisfies<G.ResourceList, Omit<T.ResourcePage, "items">>,
+  Satisfies<G.ResourceDetail, Omit<T.ResourceDetail, "dependencies" | "history" | "resource">>,
+  Satisfies<G.Neighborhood, T.Neighborhood>,
+  Satisfies<G.SuccessResponse["GET /v1/questions/{number}"], Omit<T.QuestionAnswer<unknown>, "time_scope">>,
+];

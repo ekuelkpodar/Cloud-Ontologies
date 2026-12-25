@@ -29,7 +29,8 @@
 
 4. Both re-audit tables in `docs/limitations.md` are worked through (second one on 2026-12-22). Still open there and
    needing no approval: declared success schemas for the remaining 40 operations of the OpenAPI document (errors, and seventeen
-   read endpoints, are declared); web TypeScript types generated from it instead of hand-written.
+   read endpoints, are declared). The web client's generated types cover only the
+   declared schemas; each newly declared one should get a line in `apps/web/src/api/contractCheck.ts`.
 5. Owner decision: the repository declares Apache-2.0 but has no `LICENSE` file.
 
 Outstanding failures: none.
