@@ -14,6 +14,8 @@ def published(name: str) -> dict:
 
 def test_published_files_match_the_code():
     for path, text in contracts.outputs(ROOT).items():
+        if "apps" in path.relative_to(ROOT).parts and not path.parent.exists():
+            continue        # an image without the web client's source (the compose test image) has nothing to compare there
         assert path.read_text() == text, f"{path.name} is stale: run `make docs`"
 
 
