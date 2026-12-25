@@ -371,6 +371,12 @@ def test_real_responses_of_the_core_read_endpoints_match_their_declared_schemas(
         for item in listing["items"][::7]:                                 # a spread of classes, at two points in time
             check("/v1/resources/{resource_id}", f"/v1/resources/{item['id']}", **times)
             check("/v1/graph/neighborhood", "/v1/graph/neighborhood", center=item["id"], depth=2, **times)
+    for path_only in sorted(p for _, p in SUCCESS if "{" not in p and p not in ("/v1/resources", "/v1/graph/neighborhood")):
+        body = check(path_only, path_only)                                 # empty lists and filled ones alike
+        if path_only == "/v1/health":
+            assert body["status"]
+    assert check("/v1/snapshots", "/v1/snapshots")["total"] >= 1 or app.post("/v1/snapshots", json={}, headers=ANALYST).status_code < 300
+    assert check("/v1/snapshots", "/v1/snapshots")["total"] >= 1           # a list with a row in it still matches
     for number in range(1, 15):
         check("/v1/questions/{number}", f"/v1/questions/{number}")
     # the declaration is not vacuous: a response missing a promised member is rejected

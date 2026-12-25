@@ -84,6 +84,32 @@
     "title": "CapabilityCall",
     "type": "object"
    },
+   "Clock": {
+    "additionalProperties": true,
+    "properties": {
+     "clock": {
+      "description": "says in words whether the clock is fixed or live",
+      "type": "string"
+     },
+     "now": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "timeline_marks": {
+      "items": {
+       "description": "UTC timestamp, microsecond precision",
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "clock",
+     "now",
+     "timeline_marks"
+    ],
+    "type": "object"
+   },
    "CompareRequest": {
     "additionalProperties": false,
     "properties": {
@@ -501,6 +527,77 @@
     "title": "ForecastRequest",
     "type": "object"
    },
+   "Governance": {
+    "additionalProperties": true,
+    "properties": {
+     "executor": {},
+     "executor_calls": {
+      "type": "integer"
+     },
+     "modes": {
+      "type": "array"
+     },
+     "policy": {
+      "type": "object"
+     },
+     "policy_engine": {},
+     "production_execution": {
+      "type": "string"
+     },
+     "settings": {
+      "additionalProperties": true,
+      "properties": {
+       "is_default": {
+        "type": "boolean"
+       },
+       "kill_switch": {
+        "type": "boolean"
+       },
+       "mode": {
+        "type": "string"
+       },
+       "permits": {
+        "type": "string"
+       },
+       "updated_at": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "updated_by": {
+        "type": [
+         "string",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "is_default",
+       "kill_switch",
+       "mode",
+       "permits",
+       "updated_at",
+       "updated_by"
+      ],
+      "type": "object"
+     },
+     "simulated_targets": {
+      "type": "array"
+     }
+    },
+    "required": [
+     "executor",
+     "executor_calls",
+     "modes",
+     "policy",
+     "policy_engine",
+     "production_execution",
+     "settings",
+     "simulated_targets"
+    ],
+    "type": "object"
+   },
    "GovernanceUpdate": {
     "additionalProperties": false,
     "properties": {
@@ -529,6 +626,61 @@
      }
     },
     "title": "GovernanceUpdate",
+    "type": "object"
+   },
+   "Health": {
+    "additionalProperties": true,
+    "properties": {
+     "live_connectors": {
+      "type": "string"
+     },
+     "mode_default": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "version": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "live_connectors",
+     "mode_default",
+     "status",
+     "version"
+    ],
+    "type": "object"
+   },
+   "Identity": {
+    "additionalProperties": true,
+    "properties": {
+     "actor": {
+      "type": "string"
+     },
+     "identity_note": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "roles": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "tenant": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "actor",
+     "identity_note",
+     "kind",
+     "roles",
+     "tenant"
+    ],
     "type": "object"
    },
    "IngestionRequest": {
@@ -600,6 +752,22 @@
      }
     },
     "title": "InjectRequest",
+    "type": "object"
+   },
+   "ItemList": {
+    "additionalProperties": true,
+    "description": "A list returned whole.",
+    "properties": {
+     "items": {
+      "items": {
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
     "type": "object"
    },
    "Neighborhood": {
@@ -716,6 +884,43 @@
      "label",
      "owner",
      "status"
+    ],
+    "type": "object"
+   },
+   "Page": {
+    "additionalProperties": true,
+    "description": "One page of a list; `total` counts all matching rows.",
+    "properties": {
+     "items": {
+      "items": {
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "next_offset": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "note": {
+      "type": "string"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "limit",
+     "offset",
+     "total"
     ],
     "type": "object"
    },
@@ -851,6 +1056,139 @@
      "to"
     ],
     "title": "ProposalRequest",
+    "type": "object"
+   },
+   "Quality": {
+    "additionalProperties": true,
+    "properties": {
+     "as_of": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "conflicts": {
+      "type": "array"
+     },
+     "counts": {
+      "type": "object"
+     },
+     "event_id_conflicts": {
+      "type": "integer"
+     },
+     "events_by_source": {
+      "type": "array"
+     },
+     "live_connectors": {
+      "type": "object"
+     },
+     "mapper_coverage": {
+      "type": "array"
+     },
+     "metric_freshness": {
+      "type": "array"
+     },
+     "model_validation": {
+      "type": "object"
+     },
+     "name_reuse": {
+      "type": "array"
+     },
+     "projection": {
+      "type": "object"
+     },
+     "quarantine": {
+      "type": "array"
+     },
+     "source_stale_after_seconds": {
+      "type": "number"
+     },
+     "source_summary": {
+      "type": "object"
+     },
+     "sources": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "age_seconds": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "last_complete_at": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "native_kind": {
+         "type": "string"
+        },
+        "records": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "scope": {
+         "type": "string"
+        },
+        "source": {
+         "type": "string"
+        },
+        "stale": {
+         "type": "boolean"
+        },
+        "status": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "age_seconds",
+        "last_complete_at",
+        "native_kind",
+        "records",
+        "scope",
+        "source",
+        "stale",
+        "status"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "stale_sources": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "unmapped_kinds": {
+      "type": "array"
+     },
+     "unresolved_references": {
+      "type": "array"
+     }
+    },
+    "required": [
+     "as_of",
+     "conflicts",
+     "counts",
+     "event_id_conflicts",
+     "events_by_source",
+     "live_connectors",
+     "mapper_coverage",
+     "metric_freshness",
+     "model_validation",
+     "name_reuse",
+     "projection",
+     "quarantine",
+     "source_stale_after_seconds",
+     "source_summary",
+     "sources",
+     "stale_sources",
+     "unmapped_kinds",
+     "unresolved_references"
+    ],
     "type": "object"
    },
    "QuestionAnswer": {
@@ -2177,7 +2515,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ItemList"
+        }
        }
       },
       "description": "Successful Response"
@@ -2904,7 +3244,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Governance"
+        }
        }
       },
       "description": "Successful Response"
@@ -3058,7 +3400,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ItemList"
+        }
        }
       },
       "description": "Successful Response"
@@ -3511,7 +3855,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
        }
       },
       "description": "Successful Response"
@@ -3764,7 +4110,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Page"
+        }
        }
       },
       "description": "Successful Response"
@@ -3994,7 +4342,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Identity"
+        }
        }
       },
       "description": "Successful Response"
@@ -4261,7 +4611,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Page"
+        }
        }
       },
       "description": "Successful Response"
@@ -4433,7 +4785,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ItemList"
+        }
        }
       },
       "description": "Successful Response"
@@ -5002,7 +5356,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Quality"
+        }
        }
       },
       "description": "Successful Response"
@@ -5069,7 +5425,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/ItemList"
+        }
        }
       },
       "description": "Successful Response"
@@ -5732,7 +6090,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Page"
+        }
        }
       },
       "description": "Successful Response"
@@ -6061,7 +6421,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Page"
+        }
        }
       },
       "description": "Successful Response"
@@ -6366,7 +6728,9 @@
      "200": {
       "content": {
        "application/json": {
-        "schema": {}
+        "schema": {
+         "$ref": "#/components/schemas/Clock"
+        }
        }
       },
       "description": "Successful Response"

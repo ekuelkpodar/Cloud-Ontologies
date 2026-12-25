@@ -3,7 +3,7 @@
 These are written by hand from the code that builds each response and checked against real responses in
 `tests/e2e/test_api_ops.py`. Objects allow further members, so a response may gain a field without breaking the
 declaration; the listed members are the ones a client may rely on. Endpoints not named in SUCCESS have no declared
-success schema yet.
+success schema yet. `Page` and `ItemList` describe the envelope only, not the rows inside it.
 """
 from __future__ import annotations
 
@@ -66,10 +66,50 @@ SCHEMAS: dict[str, dict] = {
          "evidence": {"type": "array", "items": {"type": "string"}}, "uncertainty": {"type": "string"}, "limitations": {"type": "array", "items": {"type": "string"}}}),
 }
 
+_ARR = {"type": "array"}
+SCHEMAS.update({
+    "Health": _obj({"status": {"type": "string"}, "version": {"type": "string"}, "mode_default": {"type": "string"}, "live_connectors": {"type": "string"}}),
+    "Identity": _obj({"tenant": {"type": "string"}, "actor": {"type": "string"}, "roles": {"type": "array", "items": {"type": "string"}},
+                      "kind": {"type": "string"}, "identity_note": {"type": "string"}}),
+    "Clock": _obj({"now": _TS, "clock": {"type": "string", "description": "says in words whether the clock is fixed or live"},
+                   "timeline_marks": {"type": "array", "items": _TS}}),
+    "Page": _obj({"items": {"type": "array", "items": {"type": "object"}}, "total": {"type": "integer"}, "limit": {"type": "integer"},
+                  "offset": {"type": "integer"}}, {"next_offset": {"type": ["integer", "null"]}, "note": {"type": "string"}},
+                 "One page of a list; `total` counts all matching rows."),
+    "ItemList": _obj({"items": {"type": "array", "items": {"type": "object"}}}, description="A list returned whole."),
+    "Quality": _obj(
+        {"as_of": _TS, "source_stale_after_seconds": {"type": "number"}, "stale_sources": {"type": "array", "items": {"type": "string"}},
+         "sources": {"type": "array", "items": _obj({"source": {"type": "string"}, "scope": {"type": "string"}, "native_kind": {"type": "string"},
+                                                     "status": {"type": "string"}, "records": {"type": ["integer", "null"]},
+                                                     "last_complete_at": _NULL_TS, "age_seconds": {"type": ["number", "null"]}, "stale": {"type": "boolean"}})},
+         "source_summary": {"type": "object"}, "unmapped_kinds": _ARR, "quarantine": _ARR, "conflicts": _ARR, "event_id_conflicts": {"type": "integer"},
+         "unresolved_references": _ARR, "name_reuse": _ARR, "metric_freshness": _ARR, "projection": {"type": "object"},
+         "model_validation": {"type": "object"}, "mapper_coverage": _ARR, "live_connectors": {"type": "object"}, "counts": {"type": "object"},
+         "events_by_source": _ARR}),
+    "Governance": _obj(
+        {"settings": _obj({"mode": {"type": "string"}, "kill_switch": {"type": "boolean"}, "permits": {"type": "string"}, "is_default": {"type": "boolean"},
+                           "updated_by": _NULL_STR, "updated_at": _NULL_TS}),
+         "modes": _ARR, "policy": {"type": "object"}, "policy_engine": {}, "executor": {}, "executor_calls": {"type": "integer"},
+         "simulated_targets": _ARR, "production_execution": {"type": "string"}}),
+})
+
 # (method, path) -> schema name
 SUCCESS: dict[tuple[str, str], str] = {
     ("get", "/v1/resources"): "ResourceList",
     ("get", "/v1/resources/{resource_id}"): "ResourceDetail",
     ("get", "/v1/graph/neighborhood"): "Neighborhood",
     ("get", "/v1/questions/{number}"): "QuestionAnswer",
+    ("get", "/v1/health"): "Health",
+    ("get", "/v1/me"): "Identity",
+    ("get", "/v1/time"): "Clock",
+    ("get", "/v1/quality"): "Quality",
+    ("get", "/v1/governance"): "Governance",
+    ("get", "/v1/ontology/terms"): "Page",
+    ("get", "/v1/snapshots"): "Page",
+    ("get", "/v1/scenarios"): "Page",
+    ("get", "/v1/integrations/equations"): "Page",
+    ("get", "/v1/questions"): "ItemList",
+    ("get", "/v1/experiments"): "ItemList",
+    ("get", "/v1/proposals"): "ItemList",
+    ("get", "/v1/governance/audit"): "ItemList",
 }

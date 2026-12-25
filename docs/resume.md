@@ -28,7 +28,7 @@
    policy host; in compose the OPA container stays unused by the API.
 
 4. Both re-audit tables in `docs/limitations.md` are worked through (second one on 2026-12-22). Still open there and
-   needing no approval: declared success schemas for the remaining 53 operations of the OpenAPI document (errors, and four core
+   needing no approval: declared success schemas for the remaining 40 operations of the OpenAPI document (errors, and seventeen
    read endpoints, are declared); web TypeScript types generated from it instead of hand-written.
 5. Owner decision: the repository declares Apache-2.0 but has no `LICENSE` file.
 
