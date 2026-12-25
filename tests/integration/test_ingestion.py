@@ -492,11 +492,13 @@ OTHER_PROVIDER_PACKS = {
             "gcp-analytics": {"bigquery.googleapis.com/Dataset": "Dataset"}, "gcp-ai": {"aiplatform.googleapis.com/Endpoint": "InferenceEndpoint"}},
     "azure": {"azure-identity": {"microsoft.managedidentity/userassignedidentities": "Principal"}, "azure-monitoring": {"microsoft.insights/metricalerts": "AlertRule"},
               "azure-dns": {"microsoft.network/dnszones": "DNSService"}, "azure-analytics": {"microsoft.synapse/workspaces/sqlpools": "Warehouse"},
-              "azure-ai": {"microsoft.machinelearningservices/workspaces/onlineendpoints": "InferenceEndpoint"}}}
+              "azure-ai": {"microsoft.machinelearningservices/workspaces/onlineendpoints": "InferenceEndpoint"}},
+    "oci": {"oci-identity": {"user": "Principal"}, "oci-monitoring": {"alarm": "AlertRule"}, "oci-keys": {"key": "EncryptionKey"},
+            "oci-analytics": {"application": "Job"}, "oci-ai": {"datasciencemodeldeployment": "InferenceEndpoint"}}}
 
 
 @pytest.mark.parametrize("provider", sorted(OTHER_PROVIDER_PACKS))
-def test_service_packs_for_google_cloud_and_azure(loader, provider):
+def test_service_packs_for_google_cloud_azure_and_oci(loader, provider):
     """The same split as the AWS packs. Each reads only fields the base pack of that provider already relies on and
     nothing from inside the provider's free-form body, which carries a secret-looking field in every recording."""
     from ucio.vocab import terms
@@ -508,19 +510,23 @@ def test_service_packs_for_google_cloud_and_azure(loader, provider):
     for name, expected in wanted.items():
         pack = packs[name]
         assert pack.provider == provider and {k: s["canonical_class"] for k, s in pack.kinds.items()} == expected and set(expected.values()) <= classes
-        assert all(row["status"] == "type-verified" and row["provenance"] for row in pack.coverage())
+        assert all(row["status"] == ("provisional" if provider == "oci" else "type-verified") and row["provenance"] for row in pack.coverage())
         path = fixtures_dir() / f"raw/{provider}/{name}-recording.json"
         result = Collector(loader.pipeline, pack, RecordedTransport.from_file(path)).collect(
             ctx, scope=json.loads(path.read_text())["scope"], kinds=sorted(expected), scan_id=f"scan-{name}", observed_at=T("08:05"))
         assert result.coverage == dict.fromkeys(expected, "complete"), (name, result.coverage)
     view = GraphView(loader.db, A, T("08:10"))
-    found = sorted(n.cls for n in view.nodes.values() if n.present and n.provider == provider and n.cls not in ("Region", "Subscription", "Project"))
+    found = sorted(n.cls for n in view.nodes.values() if n.present and n.provider == provider and n.cls not in ("Region", "Subscription", "Project", "Compartment", "Tenancy"))
     assert found == sorted(c for expected in wanted.values() for c in expected.values())
     stored = " ".join(r["envelope"] for r in loader.db.query("SELECT envelope FROM events WHERE tenant_id = ?", (A,)))
     assert "never-mapped" not in stored and "secretLookingField" not in stored and '"team"' not in stored
     names = {n.cls: n.attrs.get("display_name") for n in view.nodes.values() if n.provider == provider}
     if provider == "gcp":
         assert names["EncryptionKey"] is None                             # no verified name field for these types: none is invented
+    elif provider == "oci":
+        assert names["EncryptionKey"] == "bookings-key" and names["AlertRule"] == "booking-p95-latency"
+        assert not [n for n in packs if n.startswith("oci-dns")]           # no DNS type is on the documented list; no pack claims one
+        assert "vaultsecret" not in {k.lower() for p in packs.values() for k in p.kinds}   # secrets are never an inventory kind
     else:
         assert names["AlertRule"] == "booking-p95-latency"
         zone = next(n for n in view.nodes.values() if n.cls == "DNSService")

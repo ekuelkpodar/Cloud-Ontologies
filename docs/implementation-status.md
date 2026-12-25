@@ -28,7 +28,7 @@ synthetic fixtures only) · **implemented, unverified** · **blocked** · **plan
 | M5 | Forecasts and optimization | tested locally (synthetic) | `make benchmark` → `experiments/benchmarks/report.md`; uncertainty, no-feasible-plan, honest baseline tests (`a96dcc7`, `02eee6e`) |
 | M6 | Governance boundary, simulated execution | tested locally (simulated only) | `tests/integration/test_governance.py` (41), `test_opa.py` (3, real OPA): allowed, pending, denied, interrupted, compensated (`8459b7b`) |
 | M7 | Optional integrations | fixture-tested / implemented but unverified | `tests/contract/test_integrations.py` (10); matrix in `docs/integrations/status.md`; compose profile run by `scripts/compose-smoke.sh`; kind manifests never applied |
-| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 441 passed (SQLite) + 49 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
+| M8 | Release hardening | tested locally and on hosted CI | `docs/test-results.md`: 442 passed (SQLite) + 49 (PostgreSQL); mypy clean; `make ci`, `make demo` pass; GitHub Actions `ci` green on `8c8e6b2` |
 
 ## Requirement ledger
 
@@ -141,7 +141,7 @@ download of the OPA binary into the git-ignored `.tools/`, reads of public vendo
 | Twin studio: demand scale and unsaved-changes indicator | `workload.rate_scale` override; unsaved state, leave warning and discard in the fork form | `tests/integration/test_scenarios.py`, `apps/web/e2e/ops.test.cjs` | tested locally |
 | Source timestamp precision | `observed_at_source` in the stored envelope (server-derived, outside the content hash) | `tests/integration/test_ingestion.py`, `tests/contract/test_schemas.py` | tested locally |
 | AWS service packs (identity, monitoring, keys, DNS, analytics, AI); `u:AlertRule`, `u:EncryptionKey` | six packs under `ontology/mappings/`, synthetic recordings under `fixtures/raw/aws/` | `tests/integration/test_ingestion.py` | fixture-tested |
-| Google Cloud and Azure service packs | six `gcp-*` and five `azure-*` packs under `ontology/mappings/`, one synthetic recording each; no Azure key pack (no key type on the documented list) | fixture-tested (`tests/integration/test_ingestion.py`); never run against a real response |
+| Google Cloud, Azure and OCI service packs | six `gcp-*`, five `azure-*` and five `oci-*` packs under `ontology/mappings/`, one synthetic recording each; no Azure key pack and no OCI DNS pack (no such type on the documented lists) | fixture-tested (`tests/integration/test_ingestion.py`); never run against a real response |
 | Web client visual redesign (2026-12-23) | grouped left sidebar with icons instead of a wrapped tab row, compact top bar with a section/page crumb, new type scale, cards, tables, buttons and coloured verdict; same routes, labels and behaviour (`apps/web/src/App.tsx`, `styles.css`) | tested locally: 14 browser tests at desktop and phone width, including keyboard focus; screenshots regenerated. No user testing; no dark theme |
 | Simulator failover, write quorum, dependency states (twin-1.2.0) | interventions `database_failover`, `database_member_down/up`; `dependencies` section of a run; panel in the simulation laboratory | `tests/unit/test_twin.py`, `apps/web/e2e/ops.test.cjs` | tested locally (synthetic) |
 | Simulator request mix (twin-1.3.0) | `workload.read_only_fraction`: reads skip the booking write and the confirmation; conservation holds for both classes | tested locally (`tests/unit/test_twin.py`); synthetic assumption, uncalibrated |

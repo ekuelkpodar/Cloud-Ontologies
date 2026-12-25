@@ -1,0 +1,33 @@
+{
+ "captured_at": "2026-01-01T08:03:00Z",
+ "kinds": {
+  "datasciencemodeldeployment": {
+   "pages": [
+    {
+     "records": [
+      {
+       "additionalDetails": {
+        "secretLookingField": "never-mapped",
+        "synthetic": true
+       },
+       "availabilityDomain": null,
+       "compartmentId": "ocid1.compartment.oc1..synthetic0000000000000000000000000000000000000002",
+       "definedTags": {},
+       "displayName": "eta-predictor",
+       "freeformTags": {
+        "team": "synthetic"
+       },
+       "identifier": "ocid1.datasciencemodeldeployment.oc1.iad.synthetic000000000000000000000000000000000000ai",
+       "lifecycleState": "ACTIVE",
+       "resourceType": "DataScienceModelDeployment",
+       "timeCreated": "2025-06-01T00:00:00Z"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "oci-ai",
+ "scope": "tenancy/demo",
+ "synthetic": true
+}

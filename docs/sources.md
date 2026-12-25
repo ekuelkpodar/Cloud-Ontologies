@@ -115,3 +115,14 @@ Both pages were downloaded and searched as text; each string below was found exa
 
 Not read: any field inside `resource.data` (Google Cloud) or `properties` (Azure) for these types, and whether a real
 response for them matches the synthetic recordings. The packs map none of those fields.
+
+## Type names for the OCI service packs (read 2026-12-25)
+
+Page downloaded and searched as text: `https://docs.oracle.com/en-us/iaas/Content/Search/Concepts/queryoverview.htm`
+(Overview of Search, supported-resources table, 260 rows). Found exactly as written, each in the row of the service
+named: `user` (IAM), `alarm` (Monitoring), `key` (Vault), `application` (Data Flow), `datasciencemodeldeployment`
+(Data Science). The table has no DNS row, so no OCI DNS pack was written. It also lists `vaultsecret`, which is
+deliberately not mapped.
+
+Not read: any key inside `additionalDetails` for these types, and the letter case a real response uses for
+`resourceType` (the table is lower case; the packs match without regard to case), which is why these kinds are marked provisional like the rest of the OCI pack.

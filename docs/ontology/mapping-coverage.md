@@ -12,9 +12,9 @@ Status per native kind: `type-verified` — the type string was read in the prov
 | azure | 15 | 15 | provisional (1), type-verified (14) |
 | gcp | 13 | 13 | type-verified (13) |
 | kubernetes | 8 | 8 | type-verified (8) |
-| oci | 10 | 10 | provisional (10) |
+| oci | 15 | 15 | provisional (15) |
 
-Total: 62 native kinds across 5 packs.
+Total: 67 native kinds across 5 packs.
 
 ## Per native kind
 
@@ -64,6 +64,11 @@ Total: 62 native kinds across 5 packs.
 | gcp gcp-1.0.0 | `cloudfunctions.googleapis.com/Function` | type-verified | Function | `Function` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#cloudfunctions.googleapis.com/Function` | resource.data.serviceConfig.environmentVariables, resource.data.serviceConfig.secretEnvironmentVariables |
 | gcp gcp-1.0.0 | `sqladmin.googleapis.com/Instance` | type-verified | Relational service | `DatabaseInstance` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#sqladmin.googleapis.com/Instance` | resource.data.ipAddresses, resource.data.serverCaCert, resource.data.settings.databaseFlags |
 | gcp gcp-1.0.0 | `cloudresourcemanager.googleapis.com/Project` | type-verified | Scope | `Project` | Cloud Asset Inventory | `fixtures/raw/gcp/asset-inventory-recording.json#cloudresourcemanager.googleapis.com/Project` | — |
+| oci-ai oci-ai-1.0.0 | `datasciencemodeldeployment` | provisional | AI services | `InferenceEndpoint` | OCI Resource Search | `fixtures/raw/oci/oci-ai-recording.json#datasciencemodeldeployment` | additionalDetails (no key inside it is verified for this type), definedTags, freeformTags, deployed model, instance shape and endpoint address |
+| oci-analytics oci-analytics-1.0.0 | `application` | provisional | Analytics | `Job` | OCI Resource Search | `fixtures/raw/oci/oci-analytics-recording.json#application` | additionalDetails (no key inside it is verified for this type), definedTags, freeformTags, Spark configuration, arguments and file locations |
+| oci-identity oci-identity-1.0.0 | `user` | provisional | Identity | `Principal` | OCI Resource Search | `fixtures/raw/oci/oci-identity-recording.json#user` | additionalDetails (no key inside it is verified for this type), definedTags, freeformTags, credentials, API keys and group memberships (never ingested) |
+| oci-keys oci-keys-1.0.0 | `key` | provisional | Key management | `EncryptionKey` | OCI Resource Search | `fixtures/raw/oci/oci-keys-recording.json#key` | additionalDetails (no key inside it is verified for this type), definedTags, freeformTags, key versions and key material (never ingested); the documented type `vaultsecret` is deliberately not mapped |
+| oci-monitoring oci-monitoring-1.0.0 | `alarm` | provisional | Monitoring | `AlertRule` | OCI Resource Search | `fixtures/raw/oci/oci-monitoring-recording.json#alarm` | additionalDetails (no key inside it is verified for this type), definedTags, freeformTags, query, threshold and destinations |
 | oci oci-1.0.0 | `Instance` | provisional | VM | `VirtualMachine` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Instance` | — |
 | oci oci-1.0.0 | `Bucket` | provisional | Object storage | `Bucket` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Bucket` | — |
 | oci oci-1.0.0 | `Vcn` | provisional | Network | `VirtualNetwork` | OCI Resource Search | `fixtures/raw/oci/resource-search-recording.json#Vcn` | — |

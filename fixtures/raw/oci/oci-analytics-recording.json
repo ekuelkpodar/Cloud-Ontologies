@@ -1,0 +1,33 @@
+{
+ "captured_at": "2026-01-01T08:03:00Z",
+ "kinds": {
+  "application": {
+   "pages": [
+    {
+     "records": [
+      {
+       "additionalDetails": {
+        "secretLookingField": "never-mapped",
+        "synthetic": true
+       },
+       "availabilityDomain": null,
+       "compartmentId": "ocid1.compartment.oc1..synthetic0000000000000000000000000000000000000002",
+       "definedTags": {},
+       "displayName": "shipment-rollup",
+       "freeformTags": {
+        "team": "synthetic"
+       },
+       "identifier": "ocid1.dataflowapplication.oc1.iad.synthetic000000000000000000000000000000000000an",
+       "lifecycleState": "ACTIVE",
+       "resourceType": "Application",
+       "timeCreated": "2025-06-01T00:00:00Z"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "oci-analytics",
+ "scope": "tenancy/demo",
+ "synthetic": true
+}

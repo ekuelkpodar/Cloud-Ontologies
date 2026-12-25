@@ -1,0 +1,33 @@
+{
+ "captured_at": "2026-01-01T08:03:00Z",
+ "kinds": {
+  "user": {
+   "pages": [
+    {
+     "records": [
+      {
+       "additionalDetails": {
+        "secretLookingField": "never-mapped",
+        "synthetic": true
+       },
+       "availabilityDomain": null,
+       "compartmentId": "ocid1.compartment.oc1..synthetic0000000000000000000000000000000000000002",
+       "definedTags": {},
+       "displayName": "analyst-synthetic",
+       "freeformTags": {
+        "team": "synthetic"
+       },
+       "identifier": "ocid1.user.oc1.iad.synthetic000000000000000000000000000000000000id",
+       "lifecycleState": "ACTIVE",
+       "resourceType": "User",
+       "timeCreated": "2025-06-01T00:00:00Z"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recording": "oci-identity",
+ "scope": "tenancy/demo",
+ "synthetic": true
+}

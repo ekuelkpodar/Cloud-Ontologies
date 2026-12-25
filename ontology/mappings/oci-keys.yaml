@@ -1,0 +1,26 @@
+pack: oci-keys
+version: oci-keys-1.0.0
+provider: oci
+source: fixture.oci.search.keys
+api: {name: "OCI Resource Search", version: "ResourceSummary (resourceType, identifier, compartmentId, displayName, lifecycleState)"}
+status: provisional
+# doc check 2026-12-25 (docs/sources.md): the type below was read verbatim, in lower case, in the supported-resources table
+# of the Search overview. Only ResourceSummary fields oci.yaml already relies on are read. No key inside `additionalDetails`
+# is mapped, because none was verified for this type. The casing a real response uses is not documented, so the type is
+# matched without regard to case; the synthetic recording returns it capitalised to exercise that.
+sources: ["https://docs.oracle.com/en-us/iaas/Content/Search/Concepts/queryoverview.htm"]
+record: {kind_path: resourceType, kind_match: case-insensitive}
+defaults:
+  identity: {native_id: identifier}
+  links:
+    - {predicate: inScope, kind: "Compartment", id_path: compartmentId, kind_by_prefix: {"ocid1.tenancy.": "Tenancy"}}
+kinds:
+  - native_kind: "key"
+    status: provisional     # name read on the documented list; the casing a real response uses is not documented
+    family: Key management
+    canonical_class: EncryptionKey
+    fixture: "fixtures/raw/oci/oci-keys-recording.json#key"
+    attributes:
+      state: {path: lifecycleState, null: unknown}
+      display_name: {path: displayName}
+    unsupported: ["additionalDetails (no key inside it is verified for this type)", definedTags, freeformTags, "key versions and key material (never ingested); the documented type `vaultsecret` is deliberately not mapped"]
