@@ -1613,6 +1613,54 @@
    },
    "Experiment": {
     "additionalProperties": true,
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "run"
+        },
+        "result": {
+         "type": "object"
+        }
+       },
+       "required": [
+        "kind",
+        "result"
+       ]
+      },
+      "then": {
+       "properties": {
+        "result": {
+         "$ref": "#/components/schemas/RunResult"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "plan-comparison"
+        },
+        "result": {
+         "type": "object"
+        }
+       },
+       "required": [
+        "kind",
+        "result"
+       ]
+      },
+      "then": {
+       "properties": {
+        "result": {
+         "$ref": "#/components/schemas/PlanResult"
+        }
+       }
+      }
+     }
+    ],
     "description": "A background simulation job. `result` and `manifest` are null until it finishes.",
     "properties": {
      "created_at": {
@@ -1656,9 +1704,13 @@
       "type": "array"
      },
      "manifest": {
-      "type": [
-       "object",
-       "null"
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "$ref": "#/components/schemas/ExperimentManifest"
+       }
       ]
      },
      "progress": {
@@ -1692,10 +1744,22 @@
       "type": "object"
      },
      "result": {
-      "type": [
-       "object",
-       "null"
-      ]
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "$ref": "#/components/schemas/RunResult"
+       },
+       {
+        "$ref": "#/components/schemas/PlanResult"
+       },
+       {
+        "description": "a benchmark result (not described)",
+        "type": "object"
+       }
+      ],
+      "description": "null until the job succeeds; then a RunResult for kind `run`, a PlanResult for `plan-comparison`"
      },
      "scenario_id": {
       "type": "string"
@@ -1829,6 +1893,206 @@
     },
     "required": [
      "items"
+    ],
+    "type": "object"
+   },
+   "ExperimentManifest": {
+    "additionalProperties": true,
+    "description": "Everything needed to recompute the result: inputs, configuration and digests.",
+    "properties": {
+     "config": {
+      "additionalProperties": true,
+      "description": "The simulation model's configuration; sections not listed here are open objects.",
+      "properties": {
+       "api": {
+        "additionalProperties": true,
+        "properties": {
+         "ready_pods": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ready_pods"
+        ],
+        "type": "object"
+       },
+       "calibration": {
+        "additionalProperties": true,
+        "properties": {
+         "evidence": {
+          "type": "string"
+         },
+         "status": {
+          "type": "string"
+         },
+         "valid_api_pods": {
+          "items": {
+           "type": "number"
+          },
+          "type": "array"
+         },
+         "valid_arrival_rate_rps": {
+          "items": {
+           "type": "number"
+          },
+          "type": "array"
+         }
+        },
+        "required": [
+         "evidence",
+         "status",
+         "valid_api_pods",
+         "valid_arrival_rate_rps"
+        ],
+        "type": "object"
+       },
+       "model_version": {
+        "type": "string"
+       },
+       "price_table": {
+        "additionalProperties": true,
+        "properties": {
+         "api_pod_hour": {
+          "type": "number"
+         },
+         "currency": {
+          "type": "string"
+         },
+         "version": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "api_pod_hour",
+         "currency",
+         "version"
+        ],
+        "type": "object"
+       },
+       "slo": {
+        "additionalProperties": true,
+        "properties": {
+         "accept_p95_ms": {
+          "type": "number"
+         },
+         "confirmation_queue_age_s": {
+          "type": "number"
+         },
+         "max_time_outside_fraction": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "accept_p95_ms",
+         "confirmation_queue_age_s",
+         "max_time_outside_fraction"
+        ],
+        "type": "object"
+       }
+      },
+      "required": [
+       "api",
+       "calibration",
+       "model_version",
+       "price_table",
+       "slo"
+      ],
+      "type": "object"
+     },
+     "config_digest": {
+      "type": "string"
+     },
+     "demand_history": {
+      "additionalProperties": true,
+      "properties": {
+       "available": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "available"
+      ],
+      "type": "object"
+     },
+     "experiment_id": {
+      "type": "string"
+     },
+     "forecast_revision": {
+      "type": "string"
+     },
+     "graph_inputs": {
+      "additionalProperties": {
+       "additionalProperties": true,
+       "properties": {
+        "evidence": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "value": {},
+        "what": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "evidence",
+        "value",
+        "what"
+       ],
+       "type": "object"
+      },
+      "type": "object"
+     },
+     "interventions": {
+      "type": "array"
+     },
+     "kind": {
+      "enum": [
+       "run",
+       "benchmark",
+       "plan-comparison"
+      ],
+      "type": "string"
+     },
+     "model_version": {
+      "type": "string"
+     },
+     "replay": {
+      "type": "string"
+     },
+     "request": {
+      "type": "object"
+     },
+     "result_digest": {
+      "type": "string"
+     },
+     "scenario_id": {
+      "type": "string"
+     },
+     "snapshot": {
+      "$ref": "#/components/schemas/Snapshot"
+     },
+     "tenant_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "config",
+     "config_digest",
+     "demand_history",
+     "experiment_id",
+     "forecast_revision",
+     "graph_inputs",
+     "interventions",
+     "kind",
+     "model_version",
+     "replay",
+     "request",
+     "result_digest",
+     "scenario_id",
+     "snapshot",
+     "tenant_id"
     ],
     "type": "object"
    },
@@ -3423,6 +3687,463 @@
     ],
     "type": "object"
    },
+   "PlanResult": {
+    "additionalProperties": true,
+    "description": "Comparison of candidate plans on the simulation model. It recommends at most one governed first step and dispatches nothing.",
+    "properties": {
+     "bounds": {
+      "additionalProperties": true,
+      "properties": {
+       "maximum": {
+        "type": "integer"
+       },
+       "maximum_step": {
+        "type": "integer"
+       },
+       "minimum": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "maximum",
+       "maximum_step",
+       "minimum"
+      ],
+      "type": "object"
+     },
+     "candidates": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "candidate": {
+         "type": "string"
+        },
+        "cost": {
+         "type": "number"
+        },
+        "evaluated": {
+         "type": "boolean"
+        },
+        "executable_as_proposal": {
+         "type": "boolean"
+        },
+        "is_no_op": {
+         "type": "boolean"
+        },
+        "metrics": {
+         "additionalProperties": true,
+         "properties": {
+          "capacity_seconds": {
+           "type": "number"
+          },
+          "modeled_cost": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "nominal_p95_ms": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "runs": {
+           "type": "integer"
+          },
+          "scenarios_completed": {
+           "type": "integer"
+          },
+          "worst_confirmation_queue_age_s": {
+           "type": "number"
+          },
+          "worst_failed_request_fraction": {
+           "type": "number"
+          },
+          "worst_p95_ms": {
+           "type": [
+            "number",
+            "null"
+           ]
+          }
+         },
+         "required": [
+          "capacity_seconds",
+          "modeled_cost",
+          "nominal_p95_ms",
+          "runs",
+          "scenarios_completed",
+          "worst_confirmation_queue_age_s",
+          "worst_failed_request_fraction",
+          "worst_p95_ms"
+         ],
+         "type": "object"
+        },
+        "note": {
+         "type": "string"
+        },
+        "pareto_efficient": {
+         "type": "boolean"
+        },
+        "rank": {
+         "type": "integer"
+        },
+        "reasons": {
+         "items": {
+          "additionalProperties": true,
+          "properties": {
+           "arithmetic": {
+            "items": {
+             "type": "string"
+            },
+            "type": "array"
+           },
+           "detail": {
+            "type": "string"
+           },
+           "gate": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "detail",
+           "gate"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "replicas": {
+         "type": "integer"
+        },
+        "status": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "candidate",
+        "executable_as_proposal",
+        "is_no_op",
+        "reasons",
+        "status"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "current_replicas": {
+      "type": "integer"
+     },
+     "data_label": {
+      "type": "string"
+     },
+     "decision": {
+      "description": "recommend, no-action or infeasible",
+      "type": "string"
+     },
+     "feasible": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "hard_gates": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "infeasibility_report": {},
+     "kind": {
+      "type": "string"
+     },
+     "no_action_baseline": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "additionalProperties": true,
+        "properties": {
+         "candidate": {
+          "type": "string"
+         },
+         "meets_objectives": {
+          "type": "boolean"
+         },
+         "metrics": {
+          "additionalProperties": true,
+          "properties": {
+           "capacity_seconds": {
+            "type": "number"
+           },
+           "modeled_cost": {
+            "type": [
+             "number",
+             "null"
+            ]
+           },
+           "nominal_p95_ms": {
+            "type": [
+             "number",
+             "null"
+            ]
+           },
+           "runs": {
+            "type": "integer"
+           },
+           "scenarios_completed": {
+            "type": "integer"
+           },
+           "worst_confirmation_queue_age_s": {
+            "type": "number"
+           },
+           "worst_failed_request_fraction": {
+            "type": "number"
+           },
+           "worst_p95_ms": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "capacity_seconds",
+           "modeled_cost",
+           "nominal_p95_ms",
+           "runs",
+           "scenarios_completed",
+           "worst_confirmation_queue_age_s",
+           "worst_failed_request_fraction",
+           "worst_p95_ms"
+          ],
+          "type": "object"
+         },
+         "reasons": {
+          "items": {
+           "additionalProperties": true,
+           "properties": {
+            "arithmetic": {
+             "items": {
+              "type": "string"
+             },
+             "type": "array"
+            },
+            "detail": {
+             "type": "string"
+            },
+            "gate": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "detail",
+            "gate"
+           ],
+           "type": "object"
+          },
+          "type": "array"
+         },
+         "status": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "candidate",
+         "meets_objectives",
+         "reasons",
+         "status"
+        ],
+        "type": "object"
+       }
+      ]
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "pareto_frontier": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "recommendation": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "additionalProperties": true,
+        "properties": {
+         "candidate": {
+          "type": "string"
+         },
+         "cost": {
+          "type": "number"
+         },
+         "first_step": {
+          "additionalProperties": true,
+          "properties": {
+           "from": {
+            "type": "integer"
+           },
+           "operation": {
+            "type": "string"
+           },
+           "to": {
+            "type": "integer"
+           }
+          },
+          "required": [
+           "from",
+           "to"
+          ],
+          "type": "object"
+         },
+         "note": {
+          "type": "string"
+         },
+         "steps_required": {
+          "type": "integer"
+         },
+         "target_replicas": {
+          "type": "integer"
+         },
+         "why": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "candidate",
+         "first_step",
+         "target_replicas",
+         "why"
+        ],
+        "type": "object"
+       }
+      ]
+     },
+     "rejected": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "candidate": {
+         "type": "string"
+        },
+        "reasons": {
+         "items": {
+          "additionalProperties": true,
+          "properties": {
+           "arithmetic": {
+            "items": {
+             "type": "string"
+            },
+            "type": "array"
+           },
+           "detail": {
+            "type": "string"
+           },
+           "gate": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "detail",
+           "gate"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "required": [
+        "candidate",
+        "reasons"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "seeds": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "sensitivity": {
+      "additionalProperties": {
+       "additionalProperties": true,
+       "properties": {
+        "best": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "changes_recommendation": {
+         "type": "boolean"
+        },
+        "weights": {
+         "additionalProperties": {
+          "type": "number"
+         },
+         "type": "object"
+        }
+       },
+       "required": [
+        "best",
+        "changes_recommendation",
+        "weights"
+       ],
+       "type": "object"
+      },
+      "type": "object"
+     },
+     "uncertainty_scenarios": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "weight_units": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object"
+     },
+     "weights": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object"
+     }
+    },
+    "required": [
+     "bounds",
+     "candidates",
+     "current_replicas",
+     "data_label",
+     "decision",
+     "feasible",
+     "hard_gates",
+     "kind",
+     "no_action_baseline",
+     "notes",
+     "pareto_frontier",
+     "recommendation",
+     "rejected",
+     "seeds",
+     "sensitivity",
+     "uncertainty_scenarios",
+     "weight_units",
+     "weights"
+    ],
+    "type": "object"
+   },
    "Problem": {
     "additionalProperties": true,
     "description": "Every error response. Extra members depend on the problem (for example `errors` or `retry_after_seconds`).",
@@ -4434,6 +5155,382 @@
      "digest"
     ],
     "title": "ReviewRequest",
+    "type": "object"
+   },
+   "RunResult": {
+    "additionalProperties": true,
+    "description": "Result of one simulated run. Synthetic model output, never a measurement.",
+    "properties": {
+     "bucket_s": {
+      "type": "number"
+     },
+     "config_digest": {
+      "type": "string"
+     },
+     "conservation": {
+      "additionalProperties": true,
+      "properties": {
+       "confirmation_holds": {
+        "type": "boolean"
+       },
+       "holds": {
+        "type": "boolean"
+       },
+       "identity": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "confirmation_holds",
+       "holds",
+       "identity"
+      ],
+      "type": "object"
+     },
+     "controller": {
+      "type": "object"
+     },
+     "counters": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object"
+     },
+     "data_label": {
+      "type": "string"
+     },
+     "dependencies": {
+      "additionalProperties": true,
+      "properties": {
+       "database": {
+        "additionalProperties": true,
+        "properties": {
+         "failover_time_s": {
+          "type": "number"
+         },
+         "members": {
+          "type": "integer"
+         },
+         "members_up_at_end": {
+          "type": "integer"
+         },
+         "standby": {
+          "type": "boolean"
+         },
+         "write_quorum": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "failover_time_s",
+         "members",
+         "members_up_at_end",
+         "standby",
+         "write_quorum"
+        ],
+        "type": "object"
+       },
+       "definitions": {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       "failovers": {
+        "items": {
+         "additionalProperties": true,
+         "properties": {
+          "at_s": {
+           "type": "number"
+          },
+          "failed_requests_during": {
+           "type": "integer"
+          },
+          "outage_s": {
+           "type": "number"
+          },
+          "restored_at_s": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "restored_within_run": {
+           "type": "boolean"
+          },
+          "standby": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "at_s",
+          "failed_requests_during",
+          "outage_s",
+          "restored_at_s",
+          "restored_within_run",
+          "standby"
+         ],
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "state_seconds": {
+        "additionalProperties": true,
+        "properties": {
+         "available": {
+          "type": "number"
+         },
+         "degraded": {
+          "type": "number"
+         },
+         "unavailable": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "available",
+         "degraded",
+         "unavailable"
+        ],
+        "type": "object"
+       },
+       "unknown_seconds": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "database",
+       "definitions",
+       "failovers",
+       "state_seconds",
+       "unknown_seconds"
+      ],
+      "type": "object"
+     },
+     "duration_s": {
+      "type": "number"
+     },
+     "interventions": {
+      "type": "array"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "metrics": {
+      "additionalProperties": true,
+      "properties": {
+       "measured_window_s": {
+        "type": "number"
+       },
+       "modeled_cost": {
+        "additionalProperties": true,
+        "properties": {
+         "amount": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "currency": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "kind": {
+          "type": "string"
+         },
+         "price_table_version": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "reason": {
+          "type": "string"
+         },
+         "status": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "amount",
+         "currency",
+         "kind",
+         "price_table_version"
+        ],
+        "type": "object"
+       }
+      },
+      "required": [
+       "measured_window_s",
+       "modeled_cost"
+      ],
+      "type": "object"
+     },
+     "model": {
+      "type": "string"
+     },
+     "model_version": {
+      "type": "string"
+     },
+     "outside_calibrated_range": {
+      "type": "array"
+     },
+     "scale_log": {
+      "items": {
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "seed": {
+      "type": "integer"
+     },
+     "series": {
+      "description": "left out when the request says `series=false`",
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "arrival_rps": {
+         "type": "number"
+        },
+        "confirmation_age_s": {
+         "type": "number"
+        },
+        "db_in_use": {
+         "type": "number"
+        },
+        "desired_pods": {
+         "type": "number"
+        },
+        "p95_ms": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "queue": {
+         "type": "number"
+        },
+        "ready_pods": {
+         "type": "number"
+        },
+        "t": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "arrival_rps",
+        "confirmation_age_s",
+        "db_in_use",
+        "desired_pods",
+        "p95_ms",
+        "queue",
+        "ready_pods",
+        "t"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "summary": {
+      "additionalProperties": true,
+      "properties": {
+       "accept_slo_met": {
+        "type": "boolean"
+       },
+       "capacity_seconds": {
+        "type": "number"
+       },
+       "confirmation_slo_met": {
+        "type": "boolean"
+       },
+       "failed_request_fraction": {
+        "type": "number"
+       },
+       "max_confirmation_queue_age_s": {
+        "type": "number"
+       },
+       "modeled_cost": {
+        "description": "null when the price table has no usable price",
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "p50_ms": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "p95_ms": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "p99_ms": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "scale_events": {
+        "type": "integer"
+       },
+       "time_outside_slo_s": {
+        "type": "number"
+       },
+       "time_to_recover_s": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "accept_slo_met",
+       "capacity_seconds",
+       "confirmation_slo_met",
+       "failed_request_fraction",
+       "max_confirmation_queue_age_s",
+       "modeled_cost",
+       "p50_ms",
+       "p95_ms",
+       "p99_ms",
+       "scale_events",
+       "time_outside_slo_s",
+       "time_to_recover_s"
+      ],
+      "type": "object"
+     },
+     "warmup_s": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "bucket_s",
+     "config_digest",
+     "conservation",
+     "controller",
+     "counters",
+     "data_label",
+     "duration_s",
+     "interventions",
+     "limitations",
+     "metrics",
+     "model",
+     "model_version",
+     "outside_calibrated_range",
+     "scale_log",
+     "seed",
+     "summary",
+     "warmup_s"
+    ],
     "type": "object"
    },
    "Scenario": {

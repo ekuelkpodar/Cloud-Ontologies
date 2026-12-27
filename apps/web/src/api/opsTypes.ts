@@ -62,7 +62,7 @@ export interface JobRow { experiment_id: string; scenario_id: string; kind: Job[
 
 export interface RunSummary {
   p50_ms: number | null; p95_ms: number | null; p99_ms: number | null; failed_request_fraction: number; time_outside_slo_s: number;
-  max_confirmation_queue_age_s: number; time_to_recover_s: number | null; capacity_seconds: number; modeled_cost: number; scale_events: number;
+  max_confirmation_queue_age_s: number; time_to_recover_s: number | null; capacity_seconds: number; modeled_cost: number | null; scale_events: number;
   accept_slo_met: boolean; confirmation_slo_met: boolean;
 }
 export interface SeriesPoint {
@@ -72,7 +72,7 @@ export interface SeriesPoint {
 export interface RunResult {
   summary: RunSummary; series?: SeriesPoint[]; scale_log: Json[]; controller: Json; limitations: string[]; outside_calibrated_range: unknown[];
   data_label: string; seed: number; duration_s: number; warmup_s: number; bucket_s: number; config_digest: string;
-  metrics: { modeled_cost: { amount: number; currency: string; kind: string; price_table_version: string }; measured_window_s: number };
+  metrics: { modeled_cost: { amount: number | null; currency: string | null; kind: string; price_table_version: string | null; reason?: string }; measured_window_s: number };
   dependencies?: {
     state_seconds: { available: number; degraded: number; unavailable: number }; unknown_seconds: number; definitions: Record<string, string>;
     database: { members: number; write_quorum: number; members_up_at_end: number; standby: boolean; failover_time_s: number };
@@ -97,7 +97,7 @@ export interface Spread { mean: number; min: number; max: number }
 export interface TimelinePoint { t: number; seeds: number; p95_ms: Spread | null; confirmation_queue: Spread | null; ready_pods: Spread | null; arrival_rps: Spread | null }
 export interface Reason { gate: string; detail: string; arithmetic?: string[] }
 export interface CandidateMetrics {
-  capacity_seconds: number; modeled_cost: number; nominal_p95_ms: number | null; worst_p95_ms: number | null;
+  capacity_seconds: number; modeled_cost: number | null; nominal_p95_ms: number | null; worst_p95_ms: number | null;
   worst_failed_request_fraction: number; worst_confirmation_queue_age_s: number; runs: number; scenarios_completed: number;
 }
 export interface Candidate {

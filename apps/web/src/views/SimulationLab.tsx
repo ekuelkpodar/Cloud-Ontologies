@@ -59,7 +59,7 @@ function RunResultView({ result, sc, experimentId }: { result: RunResult; sc: Sc
         ["Max confirmation queue age", secs(s.max_confirmation_queue_age_s, 2)],
         ["Time to recover", secs(s.time_to_recover_s, 0)],
         ["Capacity used", podSeconds(s.capacity_seconds)],
-        ["Modelled cost", `${num(cost.amount, 3)} ${cost.currency} — ${cost.kind}`],
+        ["Modelled cost", cost.amount === null ? `not known (${cost.reason ?? "the price table has no usable price"})` : `${num(cost.amount, 3)} ${cost.currency} — ${cost.kind}`],
         ["Scale events", String(s.scale_events)],
         ["Run length", `${result.duration_s} s, first ${result.warmup_s} s is warm-up; measured window ${result.metrics.measured_window_s} s`],
       ]} />

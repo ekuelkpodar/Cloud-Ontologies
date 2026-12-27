@@ -376,8 +376,9 @@ export interface Experiment {
   kind: "run" | "benchmark" | "plan-comparison";
   status: "queued" | "running" | "succeeded" | "failed" | "canceled" | "timed_out";
   request: Record<string, unknown>;
-  result: Record<string, unknown> | null;
-  manifest: Record<string, unknown> | null;
+  /** null until the job succeeds; then a RunResult for kind `run`, a PlanResult for `plan-comparison` */
+  result: null | RunResult | PlanResult | Record<string, unknown>;
+  manifest: null | ExperimentManifest;
   error: string | null;
   created_by: string;
   /** UTC timestamp, microsecond precision */
@@ -415,6 +416,53 @@ export interface ExperimentList {
     created_at: string;
     finished_at: string | null;
   })[];
+}
+
+/** Everything needed to recompute the result: inputs, configuration and digests. */
+export interface ExperimentManifest {
+  experiment_id: string;
+  scenario_id: string;
+  kind: "run" | "benchmark" | "plan-comparison";
+  request: Record<string, unknown>;
+  /** The simulation model's configuration; sections not listed here are open objects. */
+  config: {
+    model_version: string;
+    calibration: {
+      status: string;
+      evidence: string;
+      valid_arrival_rate_rps: number[];
+      valid_api_pods: number[];
+    };
+    api: {
+      ready_pods: number;
+    };
+    slo: {
+      accept_p95_ms: number;
+      confirmation_queue_age_s: number;
+      max_time_outside_fraction: number;
+    };
+    price_table: {
+      version: string;
+      currency: string;
+      api_pod_hour: number;
+    };
+  };
+  config_digest: string;
+  result_digest: string;
+  model_version: string;
+  forecast_revision: string;
+  graph_inputs: Record<string, {
+    value: unknown;
+    what: string;
+    evidence: string[];
+  }>;
+  interventions: unknown[];
+  snapshot: Snapshot;
+  demand_history: {
+    available: boolean;
+  };
+  replay: string;
+  tenant_id: string;
 }
 
 export interface ExperimentReplay {
@@ -766,6 +814,102 @@ export interface Owner {
   assertions: Edge[];
 }
 
+/** Comparison of candidate plans on the simulation model. It recommends at most one governed first step and dispatches nothing. */
+export interface PlanResult {
+  /** recommend, no-action or infeasible */
+  decision: string;
+  recommendation: null | {
+    candidate: string;
+    target_replicas: number;
+    first_step: {
+      from: number;
+      to: number;
+      operation?: string;
+    };
+    why: string;
+    note?: string;
+    steps_required?: number;
+    cost?: number;
+  };
+  candidates: ({
+    candidate: string;
+    status: string;
+    reasons: ({
+      gate: string;
+      detail: string;
+      arithmetic?: string[];
+    })[];
+    executable_as_proposal: boolean;
+    is_no_op: boolean;
+    metrics?: {
+      capacity_seconds: number;
+      modeled_cost: number | null;
+      nominal_p95_ms: number | null;
+      worst_p95_ms: number | null;
+      worst_failed_request_fraction: number;
+      worst_confirmation_queue_age_s: number;
+      runs: number;
+      scenarios_completed: number;
+    };
+    cost?: number;
+    rank?: number;
+    pareto_efficient?: boolean;
+    note?: string;
+    replicas?: number;
+    evaluated?: boolean;
+  })[];
+  rejected: ({
+    candidate: string;
+    reasons: ({
+      gate: string;
+      detail: string;
+      arithmetic?: string[];
+    })[];
+  })[];
+  pareto_frontier: string[];
+  sensitivity: Record<string, {
+    best: string | null;
+    changes_recommendation: boolean;
+    weights: Record<string, number>;
+  }>;
+  no_action_baseline: null | {
+    candidate: string;
+    meets_objectives: boolean;
+    reasons: ({
+      gate: string;
+      detail: string;
+      arithmetic?: string[];
+    })[];
+    status: string;
+    metrics?: {
+      capacity_seconds: number;
+      modeled_cost: number | null;
+      nominal_p95_ms: number | null;
+      worst_p95_ms: number | null;
+      worst_failed_request_fraction: number;
+      worst_confirmation_queue_age_s: number;
+      runs: number;
+      scenarios_completed: number;
+    };
+  };
+  weights: Record<string, number>;
+  weight_units: Record<string, string>;
+  hard_gates: string[];
+  notes: string[];
+  current_replicas: number;
+  bounds: {
+    minimum: number;
+    maximum: number;
+    maximum_step: number;
+  };
+  seeds: number[];
+  uncertainty_scenarios: string[];
+  data_label: string;
+  feasible: string[];
+  kind: string;
+  infeasibility_report?: unknown;
+}
+
 /** Every error response. Extra members depend on the problem (for example `errors` or `retry_after_seconds`). */
 export interface Problem {
   type: string;
@@ -1016,6 +1160,90 @@ export interface ResourceList {
 export interface ReviewRequest {
   decision: string;
   digest: string;
+}
+
+/** Result of one simulated run. Synthetic model output, never a measurement. */
+export interface RunResult {
+  summary: {
+    p50_ms: number | null;
+    p95_ms: number | null;
+    p99_ms: number | null;
+    failed_request_fraction: number;
+    time_outside_slo_s: number;
+    max_confirmation_queue_age_s: number;
+    time_to_recover_s: number | null;
+    capacity_seconds: number;
+    /** null when the price table has no usable price */
+    modeled_cost: number | null;
+    scale_events: number;
+    accept_slo_met: boolean;
+    confirmation_slo_met: boolean;
+  };
+  metrics: {
+    measured_window_s: number;
+    modeled_cost: {
+      amount: number | null;
+      currency: string | null;
+      kind: string;
+      price_table_version: string | null;
+      status?: string;
+      reason?: string;
+    };
+  };
+  scale_log: (Record<string, unknown>)[];
+  controller: Record<string, unknown>;
+  counters: Record<string, number>;
+  conservation: {
+    holds: boolean;
+    confirmation_holds: boolean;
+    identity: string;
+  };
+  limitations: string[];
+  outside_calibrated_range: unknown[];
+  interventions: unknown[];
+  data_label: string;
+  seed: number;
+  duration_s: number;
+  warmup_s: number;
+  bucket_s: number;
+  config_digest: string;
+  model: string;
+  model_version: string;
+  /** left out when the request says `series=false` */
+  series?: ({
+    t: number;
+    arrival_rps: number;
+    p95_ms: number | null;
+    queue: number;
+    ready_pods: number;
+    desired_pods: number;
+    confirmation_age_s: number;
+    db_in_use: number;
+  })[];
+  dependencies?: {
+    state_seconds: {
+      available: number;
+      degraded: number;
+      unavailable: number;
+    };
+    unknown_seconds: number;
+    definitions: Record<string, string>;
+    database: {
+      members: number;
+      write_quorum: number;
+      members_up_at_end: number;
+      standby: boolean;
+      failover_time_s: number;
+    };
+    failovers: ({
+      at_s: number;
+      standby: boolean;
+      restored_at_s: number | null;
+      outage_s: number;
+      restored_within_run: boolean;
+      failed_requests_during: number;
+    })[];
+  };
 }
 
 /** A what-if on top of one snapshot. It never writes observed state. */

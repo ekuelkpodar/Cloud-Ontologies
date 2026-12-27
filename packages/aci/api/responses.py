@@ -309,6 +309,67 @@ SCHEMAS["ForecastEvaluation"] = _obj(
     "Backtest of the forecast models. With no demand history only `status` (`unknown`) and `reason` are present.")
 
 
+_BOUNDS = _obj({"minimum": _INT, "maximum": _INT, "maximum_step": _INT})
+_NUMS = {"type": "object", "additionalProperties": _NUM}
+_GATE_REASONS = {"type": "array", "items": _obj({"gate": _STR, "detail": _STR}, {"arithmetic": _STRS})}
+_CANDIDATE_METRICS = _obj({"capacity_seconds": _NUM, "modeled_cost": _NULL_NUM, "nominal_p95_ms": _NULL_NUM, "worst_p95_ms": _NULL_NUM,
+                           "worst_failed_request_fraction": _NUM, "worst_confirmation_queue_age_s": _NUM, "runs": _INT, "scenarios_completed": _INT})
+SCHEMAS.update({
+    "RunResult": _obj(
+        {"summary": _obj({"p50_ms": _NULL_NUM, "p95_ms": _NULL_NUM, "p99_ms": _NULL_NUM, "failed_request_fraction": _NUM, "time_outside_slo_s": _NUM,
+                          "max_confirmation_queue_age_s": _NUM, "time_to_recover_s": _NULL_NUM, "capacity_seconds": _NUM,
+                          "modeled_cost": {"type": ["number", "null"], "description": "null when the price table has no usable price"},
+                          "scale_events": _INT, "accept_slo_met": _BOOL, "confirmation_slo_met": _BOOL}),
+         "metrics": _obj({"measured_window_s": _NUM,
+                          "modeled_cost": _obj({"amount": _NULL_NUM, "currency": _NULL_STR, "kind": _STR, "price_table_version": _NULL_STR},
+                                               {"status": _STR, "reason": _STR})}),
+         "scale_log": {"type": "array", "items": _OBJ}, "controller": _OBJ, "counters": {"type": "object", "additionalProperties": _INT},
+         "conservation": _obj({"holds": _BOOL, "confirmation_holds": _BOOL, "identity": _STR}),
+         "limitations": _STRS, "outside_calibrated_range": _ARR, "interventions": _ARR, "data_label": _STR, "seed": _INT, "duration_s": _NUM,
+         "warmup_s": _NUM, "bucket_s": _NUM, "config_digest": _STR, "model": _STR, "model_version": _STR},
+        {"series": {"type": "array", "items": _obj({"t": _NUM, "arrival_rps": _NUM, "p95_ms": _NULL_NUM, "queue": _NUM, "ready_pods": _NUM,
+                                                    "desired_pods": _NUM, "confirmation_age_s": _NUM, "db_in_use": _NUM}),
+                    "description": "left out when the request says `series=false`"},
+         "dependencies": _obj(
+             {"state_seconds": _obj({"available": _NUM, "degraded": _NUM, "unavailable": _NUM}), "unknown_seconds": _NUM,
+              "definitions": {"type": "object", "additionalProperties": _STR},
+              "database": _obj({"members": _INT, "write_quorum": _INT, "members_up_at_end": _INT, "standby": _BOOL, "failover_time_s": _NUM}),
+              "failovers": {"type": "array", "items": _obj({"at_s": _NUM, "standby": _BOOL, "restored_at_s": _NULL_NUM, "outage_s": _NUM,
+                                                            "restored_within_run": _BOOL, "failed_requests_during": _INT})}})},
+        "Result of one simulated run. Synthetic model output, never a measurement."),
+    "PlanResult": _obj(
+        {"decision": {"type": "string", "description": "recommend, no-action or infeasible"},
+         "recommendation": {"anyOf": [{"type": "null"}, _obj(
+             {"candidate": _STR, "target_replicas": _INT, "first_step": _obj({"from": _INT, "to": _INT}, {"operation": _STR}), "why": _STR},
+             {"note": _STR, "steps_required": _INT, "cost": _NUM})]},
+         "candidates": {"type": "array", "items": _obj(
+             {"candidate": _STR, "status": _STR, "reasons": _GATE_REASONS, "executable_as_proposal": _BOOL, "is_no_op": _BOOL},
+             {"metrics": _CANDIDATE_METRICS, "cost": _NUM, "rank": _INT, "pareto_efficient": _BOOL, "note": _STR, "replicas": _INT, "evaluated": _BOOL})},
+         "rejected": {"type": "array", "items": _obj({"candidate": _STR, "reasons": _GATE_REASONS})}, "pareto_frontier": _STRS,
+         "sensitivity": {"type": "object", "additionalProperties": _obj({"best": _NULL_STR, "changes_recommendation": _BOOL, "weights": _NUMS})},
+         "no_action_baseline": {"anyOf": [{"type": "null"}, _obj({"candidate": _STR, "meets_objectives": _BOOL, "reasons": _GATE_REASONS, "status": _STR},
+                                                                  {"metrics": _CANDIDATE_METRICS})]},
+         "weights": _NUMS, "weight_units": {"type": "object", "additionalProperties": _STR}, "hard_gates": _STRS, "notes": _STRS,
+         "current_replicas": _INT, "bounds": _BOUNDS, "seeds": {"type": "array", "items": _INT}, "uncertainty_scenarios": _STRS, "data_label": _STR,
+         "feasible": _STRS, "kind": _STR},
+        {"infeasibility_report": {}},
+        "Comparison of candidate plans on the simulation model. It recommends at most one governed first step and dispatches nothing."),
+    "ExperimentManifest": _obj(
+        {"experiment_id": _STR, "scenario_id": _STR, "kind": _JOB_KIND, "request": _OBJ, "config": _TWIN_CONFIG, "config_digest": _STR,
+         "result_digest": _STR, "model_version": _STR, "forecast_revision": _STR, "graph_inputs": _GRAPH_INPUTS, "interventions": _ARR,
+         "snapshot": _ref("Snapshot"), "demand_history": _obj({"available": _BOOL}), "replay": _STR, "tenant_id": _STR},
+        description="Everything needed to recompute the result: inputs, configuration and digests."),
+})
+SCHEMAS["Experiment"]["properties"]["result"] = {
+    "anyOf": [{"type": "null"}, _ref("RunResult"), _ref("PlanResult"), {"type": "object", "description": "a benchmark result (not described)"}],
+    "description": "null until the job succeeds; then a RunResult for kind `run`, a PlanResult for `plan-comparison`"}
+SCHEMAS["Experiment"]["properties"]["manifest"] = {"anyOf": [{"type": "null"}, _ref("ExperimentManifest")]}
+SCHEMAS["Experiment"]["allOf"] = [
+    {"if": {"properties": {"kind": {"const": kind}, "result": {"type": "object"}}, "required": ["kind", "result"]},
+     "then": {"properties": {"result": _ref(name)}}}
+    for kind, name in (("run", "RunResult"), ("plan-comparison", "PlanResult"))]
+
+
 def _page(row: dict, optional: dict | None = None) -> dict:
     return _obj({"items": {"type": "array", "items": row}, "total": _INT, "limit": _INT, "offset": _INT},
                 {"next_offset": {"type": ["integer", "null"]}, **(optional or {})}, "One page of a list; `total` counts all matching rows.")

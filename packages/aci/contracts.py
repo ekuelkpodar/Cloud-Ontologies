@@ -84,7 +84,7 @@ def _ts(schema: dict | bool, depth: int = 1) -> str:
     for key in ("anyOf", "oneOf"):
         if key in schema:
             return " | ".join(dict.fromkeys(_ts(option, depth) for option in schema[key]))
-    if "allOf" in schema:
+    if "allOf" in schema and "properties" not in schema:
         return " & ".join(_ts(option, depth) for option in schema["allOf"])
     kind = schema.get("type")
     if isinstance(kind, list):
