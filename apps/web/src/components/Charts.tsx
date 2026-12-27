@@ -134,7 +134,7 @@ export function LineChart({ title, unit, xLabel, xFormat, yFormat, series, band,
           {refLines.map((r) => (
             <li key={r.label}>
               <svg width="28" height="8" aria-hidden="true" focusable="false">
-                <line x1="1" y1="4" x2="27" y2="4" stroke="#1c2430" strokeWidth="1.5" strokeDasharray="2 3" />
+                <line x1="1" y1="4" x2="27" y2="4" style={{ stroke: "var(--ink)" }} strokeWidth="1.5" strokeDasharray="2 3" />
               </svg>
               {r.label} (dotted)
             </li>
@@ -150,26 +150,26 @@ export function LineChart({ title, unit, xLabel, xFormat, yFormat, series, band,
             onTouchStart={(e) => onMove(e.touches[0].clientX, e.currentTarget)} onTouchMove={(e) => onMove(e.touches[0].clientX, e.currentTarget)}>
             {yTicks.map((t) => (
               <g key={t}>
-                <line x1={m.l} x2={m.l + pw} y1={sy(t)} y2={sy(t)} stroke="#d9dde3" strokeWidth="1" />
-                <text x={m.l - 6} y={sy(t) + 4} textAnchor="end" fontSize="11" fill="#4a5565">{fy(t)}</text>
+                <line x1={m.l} x2={m.l + pw} y1={sy(t)} y2={sy(t)} style={{ stroke: "var(--grid)" }} strokeWidth="1" />
+                <text x={m.l - 6} y={sy(t) + 4} textAnchor="end" fontSize="11" style={{ fill: "var(--muted)" }}>{fy(t)}</text>
               </g>
             ))}
             {xTicks.map((t, i) => (
-              <text key={i} x={sx(t)} y={m.t + ph + 15} textAnchor={i === 0 ? "start" : i === xTicks.length - 1 ? "end" : "middle"} fontSize="11" fill="#4a5565">{xFormat(t)}</text>
+              <text key={i} x={sx(t)} y={m.t + ph + 15} textAnchor={i === 0 ? "start" : i === xTicks.length - 1 ? "end" : "middle"} fontSize="11" style={{ fill: "var(--muted)" }}>{xFormat(t)}</text>
             ))}
-            <text x={m.l + pw / 2} y={height - 3} textAnchor="middle" fontSize="11" fill="#4a5565">{xLabel}</text>
-            <line x1={m.l} x2={m.l + pw} y1={sy(0)} y2={sy(0)} stroke="#6b7584" strokeWidth="1" />
+            <text x={m.l + pw / 2} y={height - 3} textAnchor="middle" fontSize="11" style={{ fill: "var(--muted)" }}>{xLabel}</text>
+            <line x1={m.l} x2={m.l + pw} y1={sy(0)} y2={sy(0)} style={{ stroke: "var(--axis)" }} strokeWidth="1" />
             {bandPath ? <path d={bandPath} fill={SERIES_COLOURS[band?.colour ?? 0]} opacity="0.18" /> : null}
             {refLines.map((r) => (
               <g key={r.label}>
-                <line x1={m.l} x2={m.l + pw} y1={sy(r.y)} y2={sy(r.y)} stroke="#1c2430" strokeWidth="1.5" strokeDasharray="2 3" />
-                <text x={m.l + pw - 2} y={sy(r.y) - 4} textAnchor="end" fontSize="11" fill="#1c2430">{r.label}</text>
+                <line x1={m.l} x2={m.l + pw} y1={sy(r.y)} y2={sy(r.y)} style={{ stroke: "var(--ink)" }} strokeWidth="1.5" strokeDasharray="2 3" />
+                <text x={m.l + pw - 2} y={sy(r.y) - 4} textAnchor="end" fontSize="11" style={{ fill: "var(--ink)" }}>{r.label}</text>
               </g>
             ))}
             {vLine && vLine.x >= model.x0 && vLine.x <= model.x1 ? (
               <g>
-                <line x1={sx(vLine.x)} x2={sx(vLine.x)} y1={m.t} y2={m.t + ph} stroke="#6b7584" strokeWidth="1" />
-                <text x={sx(vLine.x) + 4} y={m.t + 10} fontSize="11" fill="#1c2430">{vLine.label}</text>
+                <line x1={sx(vLine.x)} x2={sx(vLine.x)} y1={m.t} y2={m.t + ph} style={{ stroke: "var(--axis)" }} strokeWidth="1" />
+                <text x={sx(vLine.x) + 4} y={m.t + 10} fontSize="11" style={{ fill: "var(--ink)" }}>{vLine.label}</text>
               </g>
             ) : null}
             {series.map((s) => (
@@ -177,7 +177,7 @@ export function LineChart({ title, unit, xLabel, xFormat, yFormat, series, band,
             ))}
             {hx !== null ? (
               <g>
-                <line x1={sx(hx)} x2={sx(hx)} y1={m.t} y2={m.t + ph} stroke="#1c2430" strokeWidth="1" />
+                <line x1={sx(hx)} x2={sx(hx)} y1={m.t} y2={m.t + ph} style={{ stroke: "var(--ink)" }} strokeWidth="1" />
                 {series.map((s) => {
                   const v = valueAt(s, hx);
                   return v === null ? null : <circle key={s.name} cx={sx(hx)} cy={sy(v)} r="4" fill={SERIES_COLOURS[s.colour ?? 0]} stroke="#fff" strokeWidth="2" />;

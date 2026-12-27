@@ -1,3 +1,4 @@
+import { setTheme, useTheme } from "./theme";
 import { useEffect, useState, type ReactNode } from "react";
 import { InspectorProvider } from "./components/Inspector";
 import { ProblemBanner } from "./components/ProblemBanner";
@@ -108,6 +109,7 @@ function Sidebar({ current }: { current: Route | undefined }) {
 function TopBar({ current }: { current: Route | undefined }) {
   const s = useSession();
   const path = usePath();
+  const theme = useTheme();
   return (
     <header className="topbar">
       <div className="topbar-row">
@@ -121,6 +123,9 @@ function TopBar({ current }: { current: Route | undefined }) {
           ) : null}
         </p>
         <ClockIndicator />
+        <button type="button" className="btn small theme-toggle" aria-pressed={theme === "dark"} onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+          Dark theme
+        </button>
         <div className="identity">
           <label htmlFor="identity">Demo identity</label>
           <select id="identity" value={s.token} onChange={(e) => {

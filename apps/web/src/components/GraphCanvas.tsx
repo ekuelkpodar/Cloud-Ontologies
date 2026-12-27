@@ -1,5 +1,6 @@
 import cytoscape, { type Core, type ElementDefinition } from "cytoscape";
 import { useEffect, useRef } from "react";
+import { token, useTheme } from "../theme";
 import type { Edge, Resource } from "../api/types";
 import { edgeQualifier } from "./ResourcePanel";
 
@@ -40,6 +41,7 @@ export function GraphCanvas({ nodes, edges, center, onNodeTap, onEdgeTap }: {
   const cyRef = useRef<Core | null>(null);
   const handlers = useRef({ onNodeTap, onEdgeTap });
   handlers.current = { onNodeTap, onEdgeTap };
+  const theme = useTheme(); // the canvas is redrawn when the theme changes: it cannot read CSS variables itself
 
   useEffect(() => {
     if (!host.current) return;
@@ -58,6 +60,10 @@ export function GraphCanvas({ nodes, edges, center, onNodeTap, onEdgeTap }: {
         };
       }),
     ];
+    const ink = token("--ink", "#1c2430");
+    const edgeInk = token("--edge", "#3b4656");
+    const paper = token("--surface", "#ffffff");
+    host.current.dataset.ink = ink; // which theme this drawing was made for (read by the browser test)
     const cy = cytoscape({
       container: host.current,
       elements,
@@ -65,10 +71,10 @@ export function GraphCanvas({ nodes, edges, center, onNodeTap, onEdgeTap }: {
       maxZoom: 3,
       layout: { name: "concentric", concentric: (n) => n.data("level") as number, levelWidth: () => 1, minNodeSpacing: nodes.length > 30 ? 30 : 95, padding: 24, animate: false },
       style: [
-        { selector: "node", style: { "background-color": "data(colour)", "border-width": 1.5, "border-color": "#1c2430", width: 22, height: 22, label: "data(label)", "font-size": 10, color: "#1c2430", "text-wrap": "wrap", "text-valign": "bottom", "text-margin-y": 4, "text-background-color": "#ffffff", "text-background-opacity": 0.85, "text-background-padding": "2px", "font-family": "system-ui, sans-serif" } },
+        { selector: "node", style: { "background-color": "data(colour)", "border-width": 1.5, "border-color": ink, width: 22, height: 22, label: "data(label)", "font-size": 10, color: ink, "text-wrap": "wrap", "text-valign": "bottom", "text-margin-y": 4, "text-background-color": paper, "text-background-opacity": 0.85, "text-background-padding": "2px", "font-family": "system-ui, sans-serif" } },
         { selector: "node.center", style: { width: 34, height: 34, "border-width": 4, "font-weight": "bold", "font-size": 12 } },
         { selector: "node.absent", style: { "border-style": "dashed", "background-opacity": 0.35 } },
-        { selector: "edge", style: { width: 1.8, "line-color": "#3b4656", "target-arrow-color": "#3b4656", "target-arrow-shape": "triangle", "arrow-scale": 1.2, "curve-style": "bezier", "control-point-step-size": 46, "line-style": "data(line)" as never, label: "data(label)", "font-size": 8, color: "#1c2430", "text-rotation": "autorotate", "text-background-color": "#ffffff", "text-background-opacity": 0.9, "text-background-padding": "1px", "font-family": "system-ui, sans-serif" } },
+        { selector: "edge", style: { width: 1.8, "line-color": edgeInk, "target-arrow-color": edgeInk, "target-arrow-shape": "triangle", "arrow-scale": 1.2, "curve-style": "bezier", "control-point-step-size": 46, "line-style": "data(line)" as never, label: "data(label)", "font-size": 8, color: ink, "text-rotation": "autorotate", "text-background-color": paper, "text-background-opacity": 0.9, "text-background-padding": "1px", "font-family": "system-ui, sans-serif" } },
         { selector: "edge:active, node:active", style: { "overlay-opacity": 0.15 } },
       ],
     });
@@ -79,7 +85,7 @@ export function GraphCanvas({ nodes, edges, center, onNodeTap, onEdgeTap }: {
       cy.destroy();
       cyRef.current = null;
     };
-  }, [nodes, edges, center]);
+  }, [nodes, edges, center, theme]);
 
   return (
     <div className="graph-frame">
@@ -102,8 +108,8 @@ export function GraphLegend({ families }: { families: string[] }) {
           {(["declared", "observed", "inferred"] as const).map((k) => (
             <li key={k}>
               <svg width="44" height="10" aria-hidden="true" focusable="false">
-                <line x1="2" y1="5" x2="34" y2="5" stroke="#3b4656" strokeWidth="2" strokeDasharray={k === "declared" ? undefined : k === "observed" ? "6 4" : "1.5 3"} />
-                <path d="M34 1 L42 5 L34 9 Z" fill="#3b4656" />
+                <line x1="2" y1="5" x2="34" y2="5" style={{ stroke: "var(--edge)" }} strokeWidth="2" strokeDasharray={k === "declared" ? undefined : k === "observed" ? "6 4" : "1.5 3"} />
+                <path d="M34 1 L42 5 L34 9 Z" style={{ fill: "var(--edge)" }} />
               </svg>
               {k} = {LINE_STYLE[k]} line
             </li>
