@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from aci.api.app import create_app
 from tests.conftest import Ids, auth
-from tests.e2e.test_api_ops import ANALYST, APPROVER, OPERATOR, QUIET, run
+from tests.e2e.test_api_ops import ANALYST, APPROVER, OPERATOR, QUIET, run, wait
 
 
 @pytest.fixture(scope="module")
@@ -79,3 +79,15 @@ def test_a_tenant_without_demand_history_gets_an_unknown_forecast_not_an_invente
     assert out.status_code == 200 and out.json()["status"] == "unknown" and out.json()["points"] == [] and out.json()["reason"]
     evaluation = app.get("/v1/forecasts/evaluation", headers=rival)
     assert evaluation.status_code == 200 and evaluation.json() == {"status": "unknown", "reason": "no demand history"}
+
+
+def test_a_finished_benchmark_compares_every_controller_on_the_same_seeds(app, sc):
+    out = app.post("/v1/experiments", json={"scenario_id": sc["scenario_id"], "kind": "benchmark", "seeds": [1, 2], "overrides": QUIET}, headers=ANALYST)
+    assert out.status_code == 202, out.text
+    job = wait(app, out.json()["experiment_id"])
+    assert job["status"] == "succeeded" and job["progress"] == {"done": 10, "total": 10, "unit": "simulation runs"}
+    result = job["result"]
+    arms = {row["controller"] for row in result["summary"]}
+    assert arms == {"fixed", "fixed-peak", "reactive", "forecast", "mpc"} and all(row["runs"] == 2 for row in result["summary"])
+    assert set(result["paired_differences"]) == {"vs_fixed", "vs_fixed-peak"} and result["seeds"] == [1, 2]
+    assert any("not measured savings" in note for note in result["notes"])

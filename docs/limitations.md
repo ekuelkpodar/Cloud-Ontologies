@@ -98,8 +98,10 @@ document (now declared). Five operations had no HTTP test at all and got one (`t
 On 2026-12-27 list rows and the nested members the web client reads were described too (plans, policy, scenario
 inputs, decision timeline, forecast). Comparing the client's types found the forecast schemas wrong for a tenant with no
 demand history (they promised members that answer does not have); corrected and tested. Run results, plan comparisons and the experiment manifest followed on 2026-12-27; that comparison showed the client
-assumed a modelled cost is always a number, while it is null when no price is known (client fixed). Still open:
-benchmark results and the per-question answers stay typed only as object or array.
+assumed a modelled cost is always a number, while it is null when no price is known (client fixed). Benchmark results followed the same day, with an API test that
+fetches a finished benchmark; the client assumed per-controller statistics and the price table are never null (fixed).
+The displays for an unknown price are not reachable in this build, because a scenario cannot change the price table, so
+they are untested. Still open: the per-question answers stay typed only as an open value.
 The web client's types for the declared schemas are generated (`apps/web/src/api/generated.ts`, drift-checked) since
 2026-12-25, and `contractCheck.ts` makes the build fail when a hand-written type reads something the API does not
 declare. Its first run found one real mismatch (a resource's source scope can be null; the client assumed text) and

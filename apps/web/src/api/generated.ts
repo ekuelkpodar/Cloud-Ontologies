@@ -68,6 +68,123 @@ export interface AuditTrail {
   })[];
 }
 
+/** Every controller on the same workload and seeds. Differences are properties of the model, not measured savings. */
+export interface BenchmarkResult {
+  kind: "benchmark";
+  seeds: number[];
+  controllers: Record<string, Record<string, unknown>>;
+  summary: ({
+    controller: string;
+    runs: number;
+    meets_all_objectives: boolean;
+    accept_slo_met_runs: number;
+    confirmation_slo_met_runs: number;
+    /** over the seeds that have a value; mean, min and max are null when none has */
+    capacity_seconds: {
+      mean: number | null;
+      min: number | null;
+      max: number | null;
+      n: number;
+    };
+    /** over the seeds that have a value; mean, min and max are null when none has */
+    p95_ms: {
+      mean: number | null;
+      min: number | null;
+      max: number | null;
+      n: number;
+    };
+    /** over the seeds that have a value; mean, min and max are null when none has */
+    failed_request_fraction: {
+      mean: number | null;
+      min: number | null;
+      max: number | null;
+      n: number;
+    };
+    /** over the seeds that have a value; mean, min and max are null when none has */
+    time_outside_slo_s: {
+      mean: number | null;
+      min: number | null;
+      max: number | null;
+      n: number;
+    };
+    /** over the seeds that have a value; mean, min and max are null when none has */
+    modeled_cost: {
+      mean: number | null;
+      min: number | null;
+      max: number | null;
+      n: number;
+    };
+    /** over the seeds that have a value; mean, min and max are null when none has */
+    scale_events: {
+      mean: number | null;
+      min: number | null;
+      max: number | null;
+      n: number;
+    };
+    /** over the seeds that have a value; mean, min and max are null when none has */
+    max_confirmation_queue_age_s: {
+      mean: number | null;
+      min: number | null;
+      max: number | null;
+      n: number;
+    };
+  })[];
+  runs: Record<string, ({
+    seed: number;
+    accept_slo_met: boolean;
+    confirmation_slo_met: boolean;
+  })[]>;
+  paired_differences: Record<string, Record<string, Record<string, {
+    mean: number | null;
+    ci95: null | [number, number];
+    n: number;
+    method?: string;
+    note?: string;
+  }>>>;
+  timelines: Record<string, ({
+    t: number;
+    seeds: number;
+    p95_ms: null | {
+      mean: number;
+      min: number;
+      max: number;
+    };
+    confirmation_queue: null | {
+      mean: number;
+      min: number;
+      max: number;
+    };
+    ready_pods: null | {
+      mean: number;
+      min: number;
+      max: number;
+    };
+    arrival_rps: null | {
+      mean: number;
+      min: number;
+      max: number;
+    };
+  })[]>;
+  timeline_note: string;
+  refusals: Record<string, {
+    arrivals_per_run: number;
+    reasons: Record<string, {
+      label: string;
+      mean_per_run: number;
+      share_of_arrivals: number | null;
+    }>;
+  }>;
+  baselines: Record<string, string>;
+  finding: string;
+  cheapest_feasible: string | null;
+  price_table: null | {
+    currency: string;
+    version: string;
+    api_pod_hour: number;
+  };
+  notes: string[];
+}
+
 export interface Bounds {
   minimum: number;
   maximum: number;
@@ -376,8 +493,8 @@ export interface Experiment {
   kind: "run" | "benchmark" | "plan-comparison";
   status: "queued" | "running" | "succeeded" | "failed" | "canceled" | "timed_out";
   request: Record<string, unknown>;
-  /** null until the job succeeds; then a RunResult for kind `run`, a PlanResult for `plan-comparison` */
-  result: null | RunResult | PlanResult | Record<string, unknown>;
+  /** null until the job succeeds; then the result type that matches `kind` */
+  result: null | RunResult | PlanResult | BenchmarkResult;
   manifest: null | ExperimentManifest;
   error: string | null;
   created_by: string;
@@ -550,7 +667,7 @@ export interface ForecastEvaluation {
   step_s?: number;
   period_steps?: number;
   missing_points?: number;
-  windows?: Record<string, number[]>;
+  windows?: Record<string, [number, number]>;
   note?: string;
   series_id?: string;
   origin?: string;

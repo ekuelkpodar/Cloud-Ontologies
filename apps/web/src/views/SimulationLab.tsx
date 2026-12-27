@@ -183,7 +183,9 @@ function RunPanel({ sc, scopeKey }: { sc: Scenario; scopeKey: string }) {
   );
 }
 
-const range = (s: Stat, f: (v: number) => string) => `${f(s.mean)} (min ${f(s.min)}, max ${f(s.max)})`;
+// A statistic has no value when no seed produced one (for example a cost without a usable price).
+const range = (s: Stat, f: (v: number) => string) =>
+  s.mean === null || s.min === null || s.max === null ? "not available" : `${f(s.mean)} (min ${f(s.min)}, max ${f(s.max)})`;
 const METRIC_UNITS: Record<string, { label: string; f: (v: number) => string }> = {
   capacity_seconds: { label: "Capacity", f: (v) => podSeconds(v) },
   failed_request_fraction: { label: "Failed requests", f: (v) => `${num(v * 100, 2)} pct. points` },
@@ -243,7 +245,7 @@ function ControllerTimelines({ r }: { r: BenchmarkResult }) {
 }
 
 function BenchmarkView({ r }: { r: BenchmarkResult }) {
-  const cur = r.price_table.currency;
+  const cur = r.price_table?.currency ?? "no price table";
   return (
     <div data-testid="benchmark-result">
       <p className="verdict">{r.finding}. <Synthetic /></p>

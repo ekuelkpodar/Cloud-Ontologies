@@ -288,6 +288,624 @@
     ],
     "type": "object"
    },
+   "BenchmarkResult": {
+    "additionalProperties": true,
+    "description": "Every controller on the same workload and seeds. Differences are properties of the model, not measured savings.",
+    "properties": {
+     "baselines": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object"
+     },
+     "cheapest_feasible": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "controllers": {
+      "additionalProperties": {
+       "type": "object"
+      },
+      "type": "object"
+     },
+     "finding": {
+      "type": "string"
+     },
+     "kind": {
+      "const": "benchmark",
+      "type": "string"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "paired_differences": {
+      "additionalProperties": {
+       "additionalProperties": {
+        "additionalProperties": {
+         "additionalProperties": true,
+         "properties": {
+          "ci95": {
+           "anyOf": [
+            {
+             "type": "null"
+            },
+            {
+             "items": {
+              "type": "number"
+             },
+             "maxItems": 2,
+             "minItems": 2,
+             "type": "array"
+            }
+           ]
+          },
+          "mean": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "method": {
+           "type": "string"
+          },
+          "n": {
+           "type": "integer"
+          },
+          "note": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "ci95",
+          "mean",
+          "n"
+         ],
+         "type": "object"
+        },
+        "type": "object"
+       },
+       "type": "object"
+      },
+      "type": "object"
+     },
+     "price_table": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "additionalProperties": true,
+        "properties": {
+         "api_pod_hour": {
+          "type": "number"
+         },
+         "currency": {
+          "type": "string"
+         },
+         "version": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "api_pod_hour",
+         "currency",
+         "version"
+        ],
+        "type": "object"
+       }
+      ]
+     },
+     "refusals": {
+      "additionalProperties": {
+       "additionalProperties": true,
+       "properties": {
+        "arrivals_per_run": {
+         "type": "number"
+        },
+        "reasons": {
+         "additionalProperties": {
+          "additionalProperties": true,
+          "properties": {
+           "label": {
+            "type": "string"
+           },
+           "mean_per_run": {
+            "type": "number"
+           },
+           "share_of_arrivals": {
+            "type": [
+             "number",
+             "null"
+            ]
+           }
+          },
+          "required": [
+           "label",
+           "mean_per_run",
+           "share_of_arrivals"
+          ],
+          "type": "object"
+         },
+         "type": "object"
+        }
+       },
+       "required": [
+        "arrivals_per_run",
+        "reasons"
+       ],
+       "type": "object"
+      },
+      "type": "object"
+     },
+     "runs": {
+      "additionalProperties": {
+       "items": {
+        "additionalProperties": true,
+        "properties": {
+         "accept_slo_met": {
+          "type": "boolean"
+         },
+         "confirmation_slo_met": {
+          "type": "boolean"
+         },
+         "seed": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "accept_slo_met",
+         "confirmation_slo_met",
+         "seed"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "type": "object"
+     },
+     "seeds": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "summary": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "accept_slo_met_runs": {
+         "type": "integer"
+        },
+        "capacity_seconds": {
+         "additionalProperties": true,
+         "description": "over the seeds that have a value; mean, min and max are null when none has",
+         "properties": {
+          "max": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "mean": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "min": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "n": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "max",
+          "mean",
+          "min",
+          "n"
+         ],
+         "type": "object"
+        },
+        "confirmation_slo_met_runs": {
+         "type": "integer"
+        },
+        "controller": {
+         "type": "string"
+        },
+        "failed_request_fraction": {
+         "additionalProperties": true,
+         "description": "over the seeds that have a value; mean, min and max are null when none has",
+         "properties": {
+          "max": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "mean": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "min": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "n": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "max",
+          "mean",
+          "min",
+          "n"
+         ],
+         "type": "object"
+        },
+        "max_confirmation_queue_age_s": {
+         "additionalProperties": true,
+         "description": "over the seeds that have a value; mean, min and max are null when none has",
+         "properties": {
+          "max": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "mean": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "min": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "n": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "max",
+          "mean",
+          "min",
+          "n"
+         ],
+         "type": "object"
+        },
+        "meets_all_objectives": {
+         "type": "boolean"
+        },
+        "modeled_cost": {
+         "additionalProperties": true,
+         "description": "over the seeds that have a value; mean, min and max are null when none has",
+         "properties": {
+          "max": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "mean": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "min": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "n": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "max",
+          "mean",
+          "min",
+          "n"
+         ],
+         "type": "object"
+        },
+        "p95_ms": {
+         "additionalProperties": true,
+         "description": "over the seeds that have a value; mean, min and max are null when none has",
+         "properties": {
+          "max": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "mean": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "min": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "n": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "max",
+          "mean",
+          "min",
+          "n"
+         ],
+         "type": "object"
+        },
+        "runs": {
+         "type": "integer"
+        },
+        "scale_events": {
+         "additionalProperties": true,
+         "description": "over the seeds that have a value; mean, min and max are null when none has",
+         "properties": {
+          "max": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "mean": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "min": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "n": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "max",
+          "mean",
+          "min",
+          "n"
+         ],
+         "type": "object"
+        },
+        "time_outside_slo_s": {
+         "additionalProperties": true,
+         "description": "over the seeds that have a value; mean, min and max are null when none has",
+         "properties": {
+          "max": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "mean": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "min": {
+           "type": [
+            "number",
+            "null"
+           ]
+          },
+          "n": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "max",
+          "mean",
+          "min",
+          "n"
+         ],
+         "type": "object"
+        }
+       },
+       "required": [
+        "accept_slo_met_runs",
+        "capacity_seconds",
+        "confirmation_slo_met_runs",
+        "controller",
+        "failed_request_fraction",
+        "max_confirmation_queue_age_s",
+        "meets_all_objectives",
+        "modeled_cost",
+        "p95_ms",
+        "runs",
+        "scale_events",
+        "time_outside_slo_s"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "timeline_note": {
+      "type": "string"
+     },
+     "timelines": {
+      "additionalProperties": {
+       "items": {
+        "additionalProperties": true,
+        "properties": {
+         "arrival_rps": {
+          "anyOf": [
+           {
+            "type": "null"
+           },
+           {
+            "additionalProperties": true,
+            "properties": {
+             "max": {
+              "type": "number"
+             },
+             "mean": {
+              "type": "number"
+             },
+             "min": {
+              "type": "number"
+             }
+            },
+            "required": [
+             "max",
+             "mean",
+             "min"
+            ],
+            "type": "object"
+           }
+          ]
+         },
+         "confirmation_queue": {
+          "anyOf": [
+           {
+            "type": "null"
+           },
+           {
+            "additionalProperties": true,
+            "properties": {
+             "max": {
+              "type": "number"
+             },
+             "mean": {
+              "type": "number"
+             },
+             "min": {
+              "type": "number"
+             }
+            },
+            "required": [
+             "max",
+             "mean",
+             "min"
+            ],
+            "type": "object"
+           }
+          ]
+         },
+         "p95_ms": {
+          "anyOf": [
+           {
+            "type": "null"
+           },
+           {
+            "additionalProperties": true,
+            "properties": {
+             "max": {
+              "type": "number"
+             },
+             "mean": {
+              "type": "number"
+             },
+             "min": {
+              "type": "number"
+             }
+            },
+            "required": [
+             "max",
+             "mean",
+             "min"
+            ],
+            "type": "object"
+           }
+          ]
+         },
+         "ready_pods": {
+          "anyOf": [
+           {
+            "type": "null"
+           },
+           {
+            "additionalProperties": true,
+            "properties": {
+             "max": {
+              "type": "number"
+             },
+             "mean": {
+              "type": "number"
+             },
+             "min": {
+              "type": "number"
+             }
+            },
+            "required": [
+             "max",
+             "mean",
+             "min"
+            ],
+            "type": "object"
+           }
+          ]
+         },
+         "seeds": {
+          "type": "integer"
+         },
+         "t": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "arrival_rps",
+         "confirmation_queue",
+         "p95_ms",
+         "ready_pods",
+         "seeds",
+         "t"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "type": "object"
+     }
+    },
+    "required": [
+     "baselines",
+     "cheapest_feasible",
+     "controllers",
+     "finding",
+     "kind",
+     "notes",
+     "paired_differences",
+     "price_table",
+     "refusals",
+     "runs",
+     "seeds",
+     "summary",
+     "timeline_note",
+     "timelines"
+    ],
+    "type": "object"
+   },
    "Bounds": {
     "additionalProperties": false,
     "properties": {
@@ -1659,6 +2277,29 @@
         }
        }
       }
+     },
+     {
+      "if": {
+       "properties": {
+        "kind": {
+         "const": "benchmark"
+        },
+        "result": {
+         "type": "object"
+        }
+       },
+       "required": [
+        "kind",
+        "result"
+       ]
+      },
+      "then": {
+       "properties": {
+        "result": {
+         "$ref": "#/components/schemas/BenchmarkResult"
+        }
+       }
+      }
      }
     ],
     "description": "A background simulation job. `result` and `manifest` are null until it finishes.",
@@ -1755,11 +2396,10 @@
         "$ref": "#/components/schemas/PlanResult"
        },
        {
-        "description": "a benchmark result (not described)",
-        "type": "object"
+        "$ref": "#/components/schemas/BenchmarkResult"
        }
       ],
-      "description": "null until the job succeeds; then a RunResult for kind `run`, a PlanResult for `plan-comparison`"
+      "description": "null until the job succeeds; then the result type that matches `kind`"
      },
      "scenario_id": {
       "type": "string"

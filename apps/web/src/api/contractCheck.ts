@@ -47,9 +47,10 @@ export type Checks = [
   Satisfies<G.Governance, O.Governance>,
   Satisfies<G.Forecast, O.Forecast>,
   Satisfies<G.TwinReference, O.TwinReference>,
-  Satisfies<G.ForecastEvaluation, Omit<O.ForecastEvaluation, "windows">>,   // pairs are generated as number[]
+  Satisfies<G.ForecastEvaluation, O.ForecastEvaluation>,
   Satisfies<G.Explanation, O.ReplicaExplanation>,
   Satisfies<G.RunResult, O.RunResult>,
   Satisfies<G.PlanResult, O.PlanResult>,
   Satisfies<NonNullable<G.Experiment["manifest"]>, NonNullable<O.Job["manifest"]>>,
+  Satisfies<G.BenchmarkResult, O.BenchmarkResult>,
 ];

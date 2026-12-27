@@ -360,14 +360,38 @@ SCHEMAS.update({
          "snapshot": _ref("Snapshot"), "demand_history": _obj({"available": _BOOL}), "replay": _STR, "tenant_id": _STR},
         description="Everything needed to recompute the result: inputs, configuration and digests."),
 })
+_STAT = _obj({"mean": _NULL_NUM, "min": _NULL_NUM, "max": _NULL_NUM, "n": _INT},
+             description="over the seeds that have a value; mean, min and max are null when none has")
+_SPREAD = {"anyOf": [{"type": "null"}, _obj({"mean": _NUM, "min": _NUM, "max": _NUM})]}
+_PAIRED = _obj({"mean": _NULL_NUM, "ci95": {"anyOf": [{"type": "null"}, {"type": "array", "items": _NUM, "minItems": 2, "maxItems": 2}]}, "n": _INT}, {"method": _STR, "note": _STR})
+SCHEMAS["BenchmarkResult"] = _obj(
+    {"kind": {"type": "string", "const": "benchmark"}, "seeds": {"type": "array", "items": _INT},
+     "controllers": {"type": "object", "additionalProperties": _OBJ},
+     "summary": {"type": "array", "items": _obj(
+         {"controller": _STR, "runs": _INT, "meets_all_objectives": _BOOL, "accept_slo_met_runs": _INT, "confirmation_slo_met_runs": _INT,
+          "capacity_seconds": _STAT, "p95_ms": _STAT, "failed_request_fraction": _STAT, "time_outside_slo_s": _STAT, "modeled_cost": _STAT,
+          "scale_events": _STAT, "max_confirmation_queue_age_s": _STAT})},
+     "runs": {"type": "object", "additionalProperties": {"type": "array", "items": _obj({"seed": _INT, "accept_slo_met": _BOOL,
+                                                                                         "confirmation_slo_met": _BOOL})}},
+     "paired_differences": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": {
+         "type": "object", "additionalProperties": _PAIRED}}},
+     "timelines": {"type": "object", "additionalProperties": {"type": "array", "items": _obj(
+         {"t": _NUM, "seeds": _INT, "p95_ms": _SPREAD, "confirmation_queue": _SPREAD, "ready_pods": _SPREAD, "arrival_rps": _SPREAD})}},
+     "timeline_note": _STR,
+     "refusals": {"type": "object", "additionalProperties": _obj(
+         {"arrivals_per_run": _NUM, "reasons": {"type": "object", "additionalProperties": _obj(
+             {"label": _STR, "mean_per_run": _NUM, "share_of_arrivals": _NULL_NUM})}})},
+     "baselines": {"type": "object", "additionalProperties": _STR}, "finding": _STR, "cheapest_feasible": _NULL_STR,
+     "price_table": {"anyOf": [{"type": "null"}, _obj({"currency": _STR, "version": _STR, "api_pod_hour": _NUM})]}, "notes": _STRS},
+    description="Every controller on the same workload and seeds. Differences are properties of the model, not measured savings.")
 SCHEMAS["Experiment"]["properties"]["result"] = {
-    "anyOf": [{"type": "null"}, _ref("RunResult"), _ref("PlanResult"), {"type": "object", "description": "a benchmark result (not described)"}],
-    "description": "null until the job succeeds; then a RunResult for kind `run`, a PlanResult for `plan-comparison`"}
+    "anyOf": [{"type": "null"}, _ref("RunResult"), _ref("PlanResult"), _ref("BenchmarkResult")],
+    "description": "null until the job succeeds; then the result type that matches `kind`"}
 SCHEMAS["Experiment"]["properties"]["manifest"] = {"anyOf": [{"type": "null"}, _ref("ExperimentManifest")]}
 SCHEMAS["Experiment"]["allOf"] = [
     {"if": {"properties": {"kind": {"const": kind}, "result": {"type": "object"}}, "required": ["kind", "result"]},
      "then": {"properties": {"result": _ref(name)}}}
-    for kind, name in (("run", "RunResult"), ("plan-comparison", "PlanResult"))]
+    for kind, name in (("run", "RunResult"), ("plan-comparison", "PlanResult"), ("benchmark", "BenchmarkResult"))]
 
 
 def _page(row: dict, optional: dict | None = None) -> dict:

@@ -79,7 +79,7 @@ export interface RunResult {
     failovers: { at_s: number; standby: boolean; restored_at_s: number | null; outage_s: number; restored_within_run: boolean; failed_requests_during: number }[];
   };
 }
-export interface Stat { mean: number; min: number; max: number; n: number }
+export interface Stat { mean: number | null; min: number | null; max: number | null; n: number }
 export interface BenchmarkArm {
   controller: string; runs: number; meets_all_objectives: boolean; accept_slo_met_runs: number; confirmation_slo_met_runs: number;
   capacity_seconds: Stat; p95_ms: Stat; failed_request_fraction: Stat; time_outside_slo_s: Stat; modeled_cost: Stat; scale_events: Stat;
@@ -89,7 +89,7 @@ export interface Paired { mean: number | null; ci95: [number, number] | null; n:
 export interface BenchmarkResult {
   summary: BenchmarkArm[]; paired_differences: Record<string, Record<string, Record<string, Paired>>>; baselines: Record<string, string>;
   finding: string; cheapest_feasible: string | null; controllers: Record<string, Json>; notes: string[]; seeds: number[];
-  price_table: { currency: string; version: string; api_pod_hour: number };
+  price_table: { currency: string; version: string; api_pod_hour: number } | null;
   timelines: Record<string, TimelinePoint[]>; timeline_note: string;
   refusals: Record<string, { arrivals_per_run: number; reasons: Record<string, { label: string; mean_per_run: number; share_of_arrivals: number | null }> }>;
 }

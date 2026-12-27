@@ -95,6 +95,8 @@ def _ts(schema: dict | bool, depth: int = 1) -> str:
         return kind
     if kind == "array":
         inner = _ts(schema.get("items", {}), depth)
+        if schema.get("minItems") and schema.get("minItems") == schema.get("maxItems") and schema["minItems"] <= 4:
+            return "[" + ", ".join([inner] * schema["minItems"]) + "]"     # fixed length: a tuple
         return f"({inner})[]" if " " in inner else f"{inner}[]"
     if kind == "object" or "properties" in schema:
         props = schema.get("properties")
