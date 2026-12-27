@@ -95,7 +95,10 @@ endpoints, whose rows are declared only as objects). The rest followed on 2026-1
 response any test receives against its declared schema, and a test fails if a declared schema was never exercised. That
 check found two gaps: `policy` in the governance answer can be null, and the `202` answer of CQ15 was missing from the
 document (now declared). Five operations had no HTTP test at all and got one (`tests/e2e/test_api_remaining_ops.py`).
-Still open: members typed only as object or array are not described further, and list rows are declared only as objects.
+On 2026-12-27 list rows and the nested members the web client reads were described too (plans, policy, scenario
+inputs, decision timeline, forecast). Comparing the client's types found the forecast schemas wrong for a tenant with no
+demand history (they promised members that answer does not have); corrected and tested. Still open: members the client
+does not read (experiment results, manifests, question answers) stay typed only as object or array.
 The web client's types for the declared schemas are generated (`apps/web/src/api/generated.ts`, drift-checked) since
 2026-12-25, and `contractCheck.ts` makes the build fail when a hand-written type reads something the API does not
 declare. Its first run found one real mismatch (a resource's source scope can be null; the client assumed text) and

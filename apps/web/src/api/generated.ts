@@ -52,6 +52,22 @@ export interface AssertionDetail {
   explanation: unknown[];
 }
 
+/** A list returned whole. */
+export interface AuditTrail {
+  items: ({
+    id: number;
+    /** UTC timestamp, microsecond precision */
+    at: string;
+    actor: string;
+    actor_kind: string;
+    action: string;
+    outcome: string;
+    code: string | null;
+    subject: string | null;
+    detail: Record<string, unknown>;
+  })[];
+}
+
 export interface Bounds {
   minimum: number;
   maximum: number;
@@ -138,21 +154,88 @@ export interface Decision {
   decision_id: string;
   proposal_id: string;
   state: string;
-  plan: Record<string, unknown>;
+  /** The typed change a proposal asks for. The digest binds approvals to exactly this plan. */
+  plan: {
+    from: number;
+    to: number;
+    operation: string;
+    bounds: {
+      minimum: number;
+      maximum: number;
+      maximum_step: number;
+    };
+    expected_version: string;
+    /** UTC timestamp, microsecond precision */
+    expires_at: string;
+    /** UTC timestamp, microsecond precision */
+    issued_at: string;
+    policy_version: string;
+    mode: string;
+    target_uid: string;
+    scenario_id: string;
+    experiment_id: string;
+    snapshot_id: string;
+    verification: {
+      p95_limit_ms: number;
+      window_seconds: number;
+    };
+    compensation: {
+      operation: string;
+      to: number;
+    };
+  };
   digest: string;
   digest_valid: boolean;
   created_by: string;
   actor_kind: string;
-  timeline: unknown[];
-  policy_decisions: unknown[];
-  approvals: unknown[];
-  executions: unknown[];
+  timeline: ({
+    seq: number;
+    from_state: string | null;
+    to_state: string;
+    actor: string;
+    /** UTC timestamp, microsecond precision */
+    at: string;
+    detail: Record<string, unknown>;
+  })[];
+  policy_decisions: ({
+    seq: number;
+    step: string;
+    engine: string;
+    policy_version: string;
+    decision: string;
+    reasons: ({
+      code: string;
+      detail: string;
+    })[];
+    input_digest: string;
+    /** UTC timestamp, microsecond precision */
+    at: string;
+  })[];
+  approvals: ({
+    approver: string;
+    decision: string;
+    digest: string;
+    /** UTC timestamp, microsecond precision */
+    at: string;
+  })[];
+  executions: ({
+    step: string;
+    status: string;
+    idempotency_key: string;
+    /** UTC timestamp, microsecond precision */
+    at: string;
+    before_state: null | SimulatedTarget;
+    after_state: null | SimulatedTarget;
+  })[];
   verification: Record<string, unknown> | null;
   snapshot: Record<string, unknown>;
   experiment: Record<string, unknown>;
-  why_denied: unknown[];
-  fresh_approval_required_if: unknown[];
-  reproduce: Record<string, unknown>;
+  why_denied: ({
+    code: string;
+    detail: string;
+  })[];
+  fresh_approval_required_if: string[];
+  reproduce: Record<string, string>;
 }
 
 export interface Diff {
@@ -228,6 +311,16 @@ export interface Edge {
   details: Record<string, unknown>;
 }
 
+/** One page of a list; `total` counts all matching rows. */
+export interface EquationPage {
+  items: EquationProposal[];
+  total: number;
+  limit: number;
+  offset: number;
+  next_offset?: number | null;
+  note?: string;
+}
+
 /** An equation a discovery tool proposes. It is data: no expression is evaluated and no model reads it. */
 export interface EquationProposal {
   proposal_id: string;
@@ -280,8 +373,8 @@ export interface EvidenceBundle {
 export interface Experiment {
   experiment_id: string;
   scenario_id: string;
-  kind: string;
-  status: string;
+  kind: "run" | "benchmark" | "plan-comparison";
+  status: "queued" | "running" | "succeeded" | "failed" | "canceled" | "timed_out";
   request: Record<string, unknown>;
   result: Record<string, unknown> | null;
   manifest: Record<string, unknown> | null;
@@ -291,7 +384,11 @@ export interface Experiment {
   created_at: string;
   started_at: string | null;
   finished_at: string | null;
-  progress: Record<string, unknown> | null;
+  progress: null | {
+    done: number;
+    total: number;
+    unit: string;
+  };
   limitations: string[];
   /** true when this answer repeats an earlier request with the same Idempotency-Key */
   idempotent_replay?: boolean;
@@ -304,6 +401,20 @@ export interface ExperimentBundle {
   experiment_id: string;
   de_identified: true;
   excluded: unknown[];
+}
+
+/** A list returned whole. */
+export interface ExperimentList {
+  items: ({
+    experiment_id: string;
+    scenario_id: string;
+    kind: "run" | "benchmark" | "plan-comparison";
+    status: "queued" | "running" | "succeeded" | "failed" | "canceled" | "timed_out";
+    created_by: string;
+    /** UTC timestamp, microsecond precision */
+    created_at: string;
+    finished_at: string | null;
+  })[];
 }
 
 export interface ExperimentReplay {
@@ -327,50 +438,109 @@ export interface ExperimentRequest {
 }
 
 export interface Explanation {
-  facts: (Record<string, unknown>)[];
+  facts: ({
+    question: string;
+    answer: string[];
+    bound: number | null;
+    bound_kind: string;
+    within_budget: boolean;
+    sources: Record<string, {
+      value: unknown;
+      what: string;
+      evidence: string[];
+    }>;
+  })[];
   evidence: string[];
   limitations: string[];
 }
 
+/** A forecast of demand only. Nothing is stored. */
 export interface Forecast {
+  /** `ok`, or `unknown` with a `reason` and no points when there is nothing to forecast from */
   status: string;
-  model: string;
-  model_revision: string;
-  params: Record<string, unknown>;
-  horizon_s: number;
-  interval: Record<string, unknown>;
-  training_window: Record<string, unknown>;
-  feature_lag_steps: number;
-  label: string;
-  vintage: Record<string, unknown>;
-  recent_observations: Record<string, unknown>;
-  note: string;
   points: ({
     offset_s: number;
     point: number;
-    low?: number | null;
-    high?: number | null;
+    low: number;
+    high: number;
   })[];
+  reason?: string;
+  model?: string;
+  model_revision?: string;
+  params?: Record<string, unknown>;
+  horizon_s?: number;
+  training_window?: Record<string, unknown>;
+  feature_lag_steps?: number;
+  label?: string;
+  note?: string;
+  interval?: {
+    nominal: number;
+    basis: string;
+    available: boolean;
+  };
+  vintage?: {
+    /** UTC timestamp, microsecond precision */
+    created_at: string;
+    last_observation_at: string;
+    series_id: string;
+    unit: string;
+    origin: string;
+  };
+  recent_observations?: {
+    step_s: number;
+    ends_at: string;
+    values: number[];
+  };
 }
 
+/** Backtest of the forecast models. With no demand history only `status` (`unknown`) and `reason` are present. */
 export interface ForecastEvaluation {
-  model_revision: string;
-  points: number;
-  step_s: number;
-  missing_points: number;
-  windows: Record<string, unknown>;
-  tree_model: Record<string, unknown>;
-  note: string;
-  series_id: string;
-  origin: string;
-  horizons: ({
+  status?: string;
+  reason?: string;
+  model_revision?: string;
+  points?: number;
+  step_s?: number;
+  period_steps?: number;
+  missing_points?: number;
+  windows?: Record<string, number[]>;
+  note?: string;
+  series_id?: string;
+  origin?: string;
+  tree_model?: {
+    trained: boolean;
+    model?: string;
+    status?: string;
+    reason?: string;
+  };
+  horizons?: ({
     horizon_s: number;
-    horizon_steps: number;
-    models: unknown[];
-    selected: string;
-    selected_on: string;
-    strongest_on_test: string;
-    label: string;
+    selected: string | null;
+    models: ({
+      model: string;
+      validation?: {
+        wape: number | null;
+        mae: number | null;
+        bias: number | null;
+        n: number;
+        defined?: boolean;
+      };
+      test?: {
+        wape: number | null;
+        mae: number | null;
+        bias: number | null;
+        n: number;
+        defined?: boolean;
+      };
+      interval?: {
+        nominal: number;
+        test_coverage: number | null;
+        n?: number;
+      };
+    })[];
+    horizon_steps?: number;
+    selected_on?: string;
+    strongest_on_test?: string | null;
+    label?: string;
   })[];
 }
 
@@ -381,28 +551,34 @@ export interface ForecastRequest {
 }
 
 export interface Governance {
-  settings: {
+  settings: GovernanceSettings;
+  modes: ({
     mode: string;
-    kill_switch: boolean;
     permits: string;
-    is_default: boolean;
-    updated_by: string | null;
-    updated_at: string | null;
+  })[];
+  policy: null | {
+    policy_version: string;
+    allowed_operations: string[];
+    required_approvals: number;
+    proposal_ttl_seconds: number;
+    cooldown_seconds: number;
+    max_actions_per_hour: number;
+    max_snapshot_age_seconds: number;
+    max_metric_age_seconds: number;
+    lab_profile_enabled: boolean;
   };
-  modes: unknown[];
-  /** null for a tenant that has no policy */
-  policy: Record<string, unknown> | null;
-  policy_engine: unknown;
-  executor: unknown;
+  policy_engine: string;
+  executor: string;
   executor_calls: number;
-  simulated_targets: unknown[];
+  simulated_targets: SimulatedTarget[];
   production_execution: string;
 }
 
 export interface GovernanceSettings {
   mode: string;
   kill_switch: boolean;
-  updated_by: string | null;
+  /** `default` until someone changes the settings */
+  updated_by: string;
   updated_at: string | null;
   permits: string;
   is_default: boolean;
@@ -523,11 +699,6 @@ export interface Integrations {
   })[];
 }
 
-/** A list returned whole. */
-export interface ItemList {
-  items: (Record<string, unknown>)[];
-}
-
 /** Mapper coverage is fixture-tested; it says nothing about a live connector. */
 export interface Mappings {
   note: string;
@@ -595,16 +766,6 @@ export interface Owner {
   assertions: Edge[];
 }
 
-/** One page of a list; `total` counts all matching rows. */
-export interface Page {
-  items: (Record<string, unknown>)[];
-  total: number;
-  limit: number;
-  offset: number;
-  next_offset?: number | null;
-  note?: string;
-}
-
 /** Every error response. Extra members depend on the problem (for example `errors` or `retry_after_seconds`). */
 export interface Problem {
   type: string;
@@ -625,13 +786,45 @@ export interface Proposal {
   proposal_id: string;
   state: string;
   terminal: boolean;
-  plan: Record<string, unknown>;
+  /** The typed change a proposal asks for. The digest binds approvals to exactly this plan. */
+  plan: {
+    from: number;
+    to: number;
+    operation: string;
+    bounds: {
+      minimum: number;
+      maximum: number;
+      maximum_step: number;
+    };
+    expected_version: string;
+    /** UTC timestamp, microsecond precision */
+    expires_at: string;
+    /** UTC timestamp, microsecond precision */
+    issued_at: string;
+    policy_version: string;
+    mode: string;
+    target_uid: string;
+    scenario_id: string;
+    experiment_id: string;
+    snapshot_id: string;
+    verification: {
+      p95_limit_ms: number;
+      window_seconds: number;
+    };
+    compensation: {
+      operation: string;
+      to: number;
+    };
+  };
   digest: string;
   created_by: string;
   actor_kind: string;
   /** UTC timestamp, microsecond precision */
   created_at: string;
-  reasons: unknown[];
+  reasons: ({
+    code: string;
+    detail: string;
+  })[];
   verification: Record<string, unknown> | null;
   decision_id: string;
   automatic_dispatch: false;
@@ -639,6 +832,20 @@ export interface Proposal {
   /** true when this answer repeats an earlier request with the same Idempotency-Key */
   idempotent_replay?: boolean;
   note?: string;
+}
+
+/** A list returned whole. */
+export interface ProposalList {
+  items: ({
+    proposal_id: string;
+    state: string;
+    created_by: string;
+    /** UTC timestamp, microsecond precision */
+    created_at: string;
+    from: number;
+    to: number;
+    mode: string;
+  })[];
 }
 
 /** What a client may say. Everything else in the plan is computed by the server from trusted state. */
@@ -706,6 +913,14 @@ export interface QuestionJob {
   /** null until the first candidate is reached */
   progress: Record<string, unknown> | null;
   poll: string;
+}
+
+/** A list returned whole. */
+export interface QuestionList {
+  items: ({
+    id: number;
+    question: string;
+  })[];
 }
 
 export interface Resource {
@@ -810,20 +1025,91 @@ export interface Scenario {
   snapshot: Snapshot;
   parent_id: string | null;
   overrides: Record<string, unknown>;
-  effective_overrides: Record<string, unknown>;
-  interventions: unknown[];
-  config: Record<string, unknown>;
+  effective_overrides: Record<string, {
+    value: unknown;
+    set_in: string;
+  }>;
+  interventions: ({
+    kind: string;
+    at_s: number;
+    factor?: number;
+    value?: number;
+  })[];
+  /** The simulation model's configuration; sections not listed here are open objects. */
+  config: {
+    model_version: string;
+    calibration: {
+      status: string;
+      evidence: string;
+      valid_arrival_rate_rps: number[];
+      valid_api_pods: number[];
+    };
+    api: {
+      ready_pods: number;
+    };
+    slo: {
+      accept_p95_ms: number;
+      confirmation_queue_age_s: number;
+      max_time_outside_fraction: number;
+    };
+    price_table: {
+      version: string;
+      currency: string;
+      api_pod_hour: number;
+    };
+  };
   config_digest: string;
   model_version: string;
-  graph_inputs: Record<string, unknown>;
+  graph_inputs: Record<string, {
+    value: unknown;
+    what: string;
+    evidence: string[];
+  }>;
   missing_graph_inputs: unknown[];
-  target: Record<string, unknown>;
+  target: null | {
+    deployment_id: string;
+    resource_version: string;
+    generation: number;
+    spec_replicas: number;
+    ready_replicas: number;
+    managed_by: unknown[];
+  };
   assumptions: string;
-  connection_budget: Record<string, unknown>;
+  connection_budget: {
+    limit: number;
+    reserved: number;
+    available: number;
+    api_pool: number;
+    worker_pools: number | null;
+    api_pods: number;
+    used: number;
+    max_api_pods_api_only: number;
+    max_api_pods: number | null;
+    within_budget: boolean;
+    explanation: string[];
+  };
   created_by: string;
   /** UTC timestamp, microsecond precision */
   created_at: string;
   writes_observed_state: false;
+}
+
+/** One page of a list; `total` counts all matching rows. */
+export interface ScenarioPage {
+  items: ({
+    scenario_id: string;
+    name: string;
+    snapshot_id: string;
+    parent_id: string | null;
+    config_digest: string;
+    created_by: string;
+    /** UTC timestamp, microsecond precision */
+    created_at: string;
+  })[];
+  total: number;
+  limit: number;
+  offset: number;
+  next_offset?: number | null;
 }
 
 export interface ScenarioRequest {
@@ -842,7 +1128,7 @@ export interface SimulatedTarget {
   replicas: number;
   resource_version: number;
   generation: number;
-  controllers: unknown[];
+  controllers: string[];
   last_action_at: string | null;
   last_change_id: string | null;
   fault: Record<string, unknown> | null;
@@ -864,22 +1150,97 @@ export interface Snapshot {
   created_at: string;
 }
 
+/** One page of a list; `total` counts all matching rows. */
+export interface SnapshotPage {
+  items: Snapshot[];
+  total: number;
+  limit: number;
+  offset: number;
+  next_offset?: number | null;
+}
+
 export interface SnapshotRequest {
   name?: string | null;
   as_of?: string | null;
   known_at?: string | null;
 }
 
+export interface Term {
+  iri: string;
+  name: string;
+  kind: "class" | "relation" | "property" | "individual";
+  label: string;
+  definition: string;
+  domain_number: string | null;
+  parents: string[];
+  deprecated: boolean;
+  successor: string | null;
+  examples: string[];
+  registry: Record<string, string>;
+  provider_mappings: ({
+    provider: string;
+    native_kind: string;
+    status: string;
+  })[];
+  constraints: (Record<string, unknown>)[];
+  constrained_on: string[];
+  query_examples: ({
+    file: string;
+    description: string;
+    text: string;
+  })[];
+}
+
+/** One page of a list; `total` counts all matching rows. */
+export interface TermPage {
+  items: Term[];
+  total: number;
+  limit: number;
+  offset: number;
+  next_offset?: number | null;
+}
+
 /** The reference configuration of the simulation model and which of its fields a scenario may override. */
 export interface TwinReference {
   model_version: string;
-  config: Record<string, unknown>;
+  /** The simulation model's configuration; sections not listed here are open objects. */
+  config: {
+    model_version: string;
+    calibration: {
+      status: string;
+      evidence: string;
+      valid_arrival_rate_rps: number[];
+      valid_api_pods: number[];
+    };
+    api: {
+      ready_pods: number;
+    };
+    slo: {
+      accept_p95_ms: number;
+      confirmation_queue_age_s: number;
+      max_time_outside_fraction: number;
+    };
+    price_table: {
+      version: string;
+      currency: string;
+      api_pod_hour: number;
+    };
+  };
   config_digest: string;
-  editable: Record<string, unknown>;
-  editable_notes: Record<string, unknown>;
-  editable_enums: Record<string, unknown>;
-  interventions: unknown;
-  calibration: unknown;
+  editable: Record<string, {
+    type: string;
+    minimum: number;
+    maximum: number;
+  }>;
+  editable_notes: Record<string, string>;
+  editable_enums: Record<string, string[]>;
+  interventions: string[];
+  calibration: {
+    status: string;
+    evidence: string;
+    valid_arrival_rate_rps: number[];
+    valid_api_pods: number[];
+  };
   data_label: string;
 }
 
@@ -919,7 +1280,7 @@ export interface SuccessResponse {
   "POST /v1/conflicts/{conflict_id}/decisions": Conflict;
   "GET /v1/decisions/{decision_id}": Decision;
   "GET /v1/drift": Drift;
-  "GET /v1/experiments": ItemList;
+  "GET /v1/experiments": ExperimentList;
   "POST /v1/experiments": Experiment;
   "GET /v1/experiments/{experiment_id}": Experiment;
   "GET /v1/experiments/{experiment_id}/bundle": ExperimentBundle;
@@ -930,22 +1291,22 @@ export interface SuccessResponse {
   "GET /v1/forecasts/evaluation": ForecastEvaluation;
   "GET /v1/governance": Governance;
   "PUT /v1/governance": GovernanceSettings;
-  "GET /v1/governance/audit": ItemList;
+  "GET /v1/governance/audit": AuditTrail;
   "GET /v1/graph/impact": Impact;
   "GET /v1/graph/neighborhood": Neighborhood;
   "GET /v1/graph/path": GraphPath;
   "GET /v1/health": Health;
   "POST /v1/ingestions": IngestionResult;
   "GET /v1/integrations": Integrations;
-  "GET /v1/integrations/equations": Page;
+  "GET /v1/integrations/equations": EquationPage;
   "POST /v1/integrations/equations": EquationProposal;
   "POST /v1/integrations/equations/{proposal_id}/review": EquationProposal;
   "GET /v1/me": Identity;
   "GET /v1/ontology/mappings": Mappings;
   "GET /v1/ontology/modules": Modules;
-  "GET /v1/ontology/terms": Page;
+  "GET /v1/ontology/terms": TermPage;
   "POST /v1/plans/compare": Experiment;
-  "GET /v1/proposals": ItemList;
+  "GET /v1/proposals": ProposalList;
   "POST /v1/proposals": Proposal;
   "GET /v1/proposals/{proposal_id}": Proposal;
   "POST /v1/proposals/{proposal_id}/cancel": Proposal;
@@ -953,15 +1314,15 @@ export interface SuccessResponse {
   "POST /v1/proposals/{proposal_id}/resume": Proposal;
   "POST /v1/proposals/{proposal_id}/review": Proposal;
   "GET /v1/quality": Quality;
-  "GET /v1/questions": ItemList;
+  "GET /v1/questions": QuestionList;
   "GET /v1/questions/{number}": QuestionAnswer | QuestionJob;
   "GET /v1/resources": ResourceList;
   "GET /v1/resources/{resource_id}": ResourceDetail;
-  "GET /v1/scenarios": Page;
+  "GET /v1/scenarios": ScenarioPage;
   "POST /v1/scenarios": Scenario;
   "GET /v1/scenarios/{scenario_id}": Scenario;
   "POST /v1/simulated-environment/{target_uid}/inject": SimulatedTarget;
-  "GET /v1/snapshots": Page;
+  "GET /v1/snapshots": SnapshotPage;
   "POST /v1/snapshots": Snapshot;
   "GET /v1/snapshots/diff": Diff;
   "GET /v1/time": Clock;

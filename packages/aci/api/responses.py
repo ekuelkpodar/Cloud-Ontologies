@@ -3,9 +3,8 @@
 These are written by hand from the code that builds each response and checked against real responses:
 `tests/conftest.py` validates every successful JSON response any test receives against the schema declared for its
 operation. Objects allow further members, so a response may gain a field without breaking the declaration; the listed
-members are the ones a client may rely on. Every operation is named in SUCCESS. `Page` and
-`ItemList` describe the envelope only, not the rows inside it; members typed only as object or array are not described
-further.
+members are the ones a client may rely on. Every operation is named in SUCCESS. Members typed only
+as object or array are not described further.
 """
 from __future__ import annotations
 
@@ -77,10 +76,6 @@ SCHEMAS.update({
                       "kind": {"type": "string"}, "identity_note": {"type": "string"}}),
     "Clock": _obj({"now": _TS, "clock": {"type": "string", "description": "says in words whether the clock is fixed or live"},
                    "timeline_marks": {"type": "array", "items": _TS}}),
-    "Page": _obj({"items": {"type": "array", "items": {"type": "object"}}, "total": {"type": "integer"}, "limit": {"type": "integer"},
-                  "offset": {"type": "integer"}}, {"next_offset": {"type": ["integer", "null"]}, "note": {"type": "string"}},
-                 "One page of a list; `total` counts all matching rows."),
-    "ItemList": _obj({"items": {"type": "array", "items": {"type": "object"}}}, description="A list returned whole."),
     "Quality": _obj(
         {"as_of": _TS, "source_stale_after_seconds": {"type": "number"}, "stale_sources": {"type": "array", "items": {"type": "string"}},
          "sources": {"type": "array", "items": _obj({"source": {"type": "string"}, "scope": {"type": "string"}, "native_kind": {"type": "string"},
@@ -237,6 +232,114 @@ SCHEMAS.update({
         description="State of the isolated synthetic target after an injection. No cluster exists behind it."),
 })
 
+_NUM = {"type": "number"}
+_NULL_NUM = {"type": ["number", "null"]}
+_JOB_KIND = {"type": "string", "enum": ["run", "benchmark", "plan-comparison"]}
+_JOB_STATUS = {"type": "string", "enum": ["queued", "running", "succeeded", "failed", "canceled", "timed_out"]}
+_REASONS = {"type": "array", "items": _obj({"code": _STR, "detail": _STR})}
+_GRAPH_INPUTS = {"type": "object", "additionalProperties": _obj({"value": {}, "what": _STR, "evidence": _STRS})}
+_CALIBRATION = _obj({"status": _STR, "evidence": _STR, "valid_arrival_rate_rps": {"type": "array", "items": _NUM},
+                     "valid_api_pods": {"type": "array", "items": _NUM}})
+_TWIN_CONFIG = _obj({"model_version": _STR, "calibration": _CALIBRATION, "api": _obj({"ready_pods": _INT}),
+                     "slo": _obj({"accept_p95_ms": _NUM, "confirmation_queue_age_s": _NUM, "max_time_outside_fraction": _NUM}),
+                     "price_table": _obj({"version": _STR, "currency": _STR, "api_pod_hour": _NUM})},
+                    description="The simulation model's configuration; sections not listed here are open objects.")
+_PLAN = _obj({"from": _INT, "to": _INT, "operation": _STR, "bounds": _obj({"minimum": _INT, "maximum": _INT, "maximum_step": _INT}),
+              "expected_version": _STR, "expires_at": _TS, "issued_at": _TS, "policy_version": _STR, "mode": _STR, "target_uid": _STR,
+              "scenario_id": _STR, "experiment_id": _STR, "snapshot_id": _STR, "verification": _obj({"p95_limit_ms": _NUM, "window_seconds": _NUM}),
+              "compensation": _obj({"operation": _STR, "to": _INT})},
+             description="The typed change a proposal asks for. The digest binds approvals to exactly this plan.")
+SCHEMAS["SimulatedTarget"]["properties"]["controllers"] = _STRS
+SCHEMAS["GovernanceSettings"]["properties"]["updated_by"] = {"type": "string", "description": "`default` until someone changes the settings"}
+SCHEMAS["Governance"]["properties"]["settings"] = _ref("GovernanceSettings")
+SCHEMAS["Governance"]["properties"]["simulated_targets"] = {"type": "array", "items": _ref("SimulatedTarget")}
+SCHEMAS["Governance"]["properties"]["modes"] = {"type": "array", "items": _obj({"mode": _STR, "permits": _STR})}
+SCHEMAS["Governance"]["properties"]["policy_engine"] = _STR
+SCHEMAS["Governance"]["properties"]["policy"] = {"anyOf": [
+    {"type": "null", "description": "a tenant without a policy"},
+    _obj({"policy_version": _STR, "allowed_operations": _STRS, "required_approvals": _INT, "proposal_ttl_seconds": _NUM, "cooldown_seconds": _NUM,
+          "max_actions_per_hour": _NUM, "max_snapshot_age_seconds": _NUM, "max_metric_age_seconds": _NUM, "lab_profile_enabled": _BOOL})]}
+SCHEMAS["Governance"]["properties"]["executor"] = _STR
+SCHEMAS["Experiment"]["properties"].update({"kind": _JOB_KIND, "status": _JOB_STATUS})
+SCHEMAS["Experiment"]["properties"]["progress"] = {"anyOf": [{"type": "null"}, _obj({"done": _INT, "total": _INT, "unit": _STR})]}
+SCHEMAS["Scenario"]["properties"].update({
+    "effective_overrides": {"type": "object", "additionalProperties": _obj({"value": {}, "set_in": _STR})},
+    "interventions": {"type": "array", "items": _obj({"kind": _STR, "at_s": _NUM}, {"factor": _NUM, "value": _NUM})},
+    "config": _TWIN_CONFIG, "graph_inputs": _GRAPH_INPUTS,
+    "target": {"anyOf": [{"type": "null"}, _obj({"deployment_id": _STR, "resource_version": _STR, "generation": _INT, "spec_replicas": _INT,
+                                                  "ready_replicas": _INT, "managed_by": _ARR})]},
+    "connection_budget": _obj({"limit": _INT, "reserved": _INT, "available": _INT, "api_pool": _INT, "worker_pools": {"type": ["integer", "null"]},
+                               "api_pods": _INT, "used": _INT, "max_api_pods_api_only": _INT, "max_api_pods": {"type": ["integer", "null"]},
+                               "within_budget": _BOOL, "explanation": _STRS})})
+SCHEMAS["Proposal"]["properties"].update({"plan": _PLAN, "reasons": _REASONS})
+SCHEMAS["Decision"]["properties"].update({
+    "plan": _PLAN, "why_denied": _REASONS, "fresh_approval_required_if": _STRS, "reproduce": {"type": "object", "additionalProperties": _STR},
+    "timeline": {"type": "array", "items": _obj({"seq": _INT, "from_state": _NULL_STR, "to_state": _STR, "actor": _STR, "at": _TS, "detail": _OBJ})},
+    "policy_decisions": {"type": "array", "items": _obj({"seq": _INT, "step": _STR, "engine": _STR, "policy_version": _STR, "decision": _STR,
+                                                         "reasons": _REASONS, "input_digest": _STR, "at": _TS})},
+    "approvals": {"type": "array", "items": _obj({"approver": _STR, "decision": _STR, "digest": _STR, "at": _TS})},
+    "executions": {"type": "array", "items": _obj({"step": _STR, "status": _STR, "idempotency_key": _STR, "at": _TS,
+                                                   "before_state": {"anyOf": [{"type": "null"}, _ref("SimulatedTarget")]},
+                                                   "after_state": {"anyOf": [{"type": "null"}, _ref("SimulatedTarget")]}})}})
+SCHEMAS["Explanation"]["properties"]["facts"] = {"type": "array", "items": _obj(
+    {"question": _STR, "answer": _STRS, "bound": {"type": ["integer", "null"]}, "bound_kind": _STR, "within_budget": _BOOL, "sources": _GRAPH_INPUTS})}
+SCHEMAS["TwinReference"]["properties"].update({
+    "config": _TWIN_CONFIG, "calibration": _CALIBRATION, "interventions": _STRS, "editable_notes": {"type": "object", "additionalProperties": _STR},
+    "editable": {"type": "object", "additionalProperties": _obj({"type": _STR, "minimum": _NUM, "maximum": _NUM})},
+    "editable_enums": {"type": "object", "additionalProperties": _STRS}})
+_SCORE = _obj({"wape": _NULL_NUM, "mae": _NULL_NUM, "bias": _NULL_NUM, "n": _INT}, {"defined": _BOOL})
+SCHEMAS["Forecast"] = _obj(
+    {"status": {"type": "string", "description": "`ok`, or `unknown` with a `reason` and no points when there is nothing to forecast from"},
+     "points": {"type": "array", "items": _obj({"offset_s": _NUM, "point": _NUM, "low": _NUM, "high": _NUM})}},
+    {"reason": _STR, "model": _STR, "model_revision": _STR, "params": _OBJ, "horizon_s": _NUM, "training_window": _OBJ, "feature_lag_steps": _INT,
+     "label": _STR, "note": _STR, "interval": _obj({"nominal": _NUM, "basis": _STR, "available": _BOOL}),
+     "vintage": _obj({"created_at": _TS, "last_observation_at": _STR, "series_id": _STR, "unit": _STR, "origin": _STR}),
+     "recent_observations": _obj({"step_s": _NUM, "ends_at": _STR, "values": {"type": "array", "items": _NUM}})},
+    "A forecast of demand only. Nothing is stored.")
+SCHEMAS["ForecastEvaluation"] = _obj(
+    {}, {"status": _STR, "reason": _STR, "model_revision": _STR, "points": _INT, "step_s": _NUM, "period_steps": _INT, "missing_points": _INT,
+         "windows": {"type": "object", "additionalProperties": {"type": "array", "items": _INT, "minItems": 2, "maxItems": 2}},
+         "note": _STR, "series_id": _STR, "origin": _STR,
+         "tree_model": _obj({"trained": _BOOL}, {"model": _STR, "status": _STR, "reason": _STR}),
+         "horizons": {"type": "array", "items": _obj(
+             {"horizon_s": _NUM, "selected": _NULL_STR,
+              "models": {"type": "array", "items": _obj({"model": _STR}, {"validation": _SCORE, "test": _SCORE,
+                                                                          "interval": _obj({"nominal": _NUM, "test_coverage": _NULL_NUM}, {"n": _INT})})}},
+             {"horizon_steps": _INT, "selected_on": _STR, "strongest_on_test": _NULL_STR, "label": _STR})}},
+    "Backtest of the forecast models. With no demand history only `status` (`unknown`) and `reason` are present.")
+
+
+def _page(row: dict, optional: dict | None = None) -> dict:
+    return _obj({"items": {"type": "array", "items": row}, "total": _INT, "limit": _INT, "offset": _INT},
+                {"next_offset": {"type": ["integer", "null"]}, **(optional or {})}, "One page of a list; `total` counts all matching rows.")
+
+
+def _whole(row: dict) -> dict:
+    return _obj({"items": {"type": "array", "items": row}}, description="A list returned whole.")
+
+
+SCHEMAS.update({
+    "Term": _obj(
+        {"iri": _STR, "name": _STR, "kind": {"type": "string", "enum": ["class", "relation", "property", "individual"]}, "label": _STR,
+         "definition": _STR, "domain_number": _NULL_STR, "parents": _STRS, "deprecated": _BOOL, "successor": _NULL_STR, "examples": _STRS,
+         "registry": {"type": "object", "additionalProperties": _STR},
+         "provider_mappings": {"type": "array", "items": _obj({"provider": _STR, "native_kind": _STR, "status": _STR})},
+         "constraints": {"type": "array", "items": _OBJ}, "constrained_on": _STRS,
+         "query_examples": {"type": "array", "items": _obj({"file": _STR, "description": _STR, "text": _STR})}}),
+    "TermPage": _page(_ref("Term")),
+    "SnapshotPage": _page(_ref("Snapshot")),
+    "ScenarioPage": _page(_obj({"scenario_id": _STR, "name": _STR, "snapshot_id": _STR, "parent_id": _NULL_STR, "config_digest": _STR,
+                                "created_by": _STR, "created_at": _TS})),
+    "EquationPage": _page(_ref("EquationProposal"), {"note": _STR}),
+    "QuestionList": _whole(_obj({"id": _INT, "question": _STR})),
+    "ExperimentList": _whole(_obj({"experiment_id": _STR, "scenario_id": _STR, "kind": _STR, "status": _STR, "created_by": _STR, "created_at": _TS,
+                                   "finished_at": _NULL_TS})),
+    "ProposalList": _whole(_obj({"proposal_id": _STR, "state": _STR, "created_by": _STR, "created_at": _TS, "from": _INT, "to": _INT, "mode": _STR})),
+    "AuditTrail": _whole(_obj({"id": _INT, "at": _TS, "actor": _STR, "actor_kind": _STR, "action": _STR, "outcome": _STR, "code": _NULL_STR,
+                               "subject": _NULL_STR, "detail": _OBJ})),
+})
+
+SCHEMAS["ExperimentList"]["properties"]["items"]["items"]["properties"].update({"kind": _JOB_KIND, "status": _JOB_STATUS})
 SCHEMAS["QuestionJob"] = _obj(
     {"question_id": _STR, "status": {"type": "string", "enum": ["queued", "running"]}, "experiment_id": _STR,
      "progress": {"type": ["object", "null"], "description": "null until the first candidate is reached"}, "poll": _STR},
@@ -298,12 +401,12 @@ SUCCESS: dict[tuple[str, str], str] = {
     ("get", "/v1/time"): "Clock",
     ("get", "/v1/quality"): "Quality",
     ("get", "/v1/governance"): "Governance",
-    ("get", "/v1/ontology/terms"): "Page",
-    ("get", "/v1/snapshots"): "Page",
-    ("get", "/v1/scenarios"): "Page",
-    ("get", "/v1/integrations/equations"): "Page",
-    ("get", "/v1/questions"): "ItemList",
-    ("get", "/v1/experiments"): "ItemList",
-    ("get", "/v1/proposals"): "ItemList",
-    ("get", "/v1/governance/audit"): "ItemList",
+    ("get", "/v1/ontology/terms"): "TermPage",
+    ("get", "/v1/snapshots"): "SnapshotPage",
+    ("get", "/v1/scenarios"): "ScenarioPage",
+    ("get", "/v1/integrations/equations"): "EquationPage",
+    ("get", "/v1/questions"): "QuestionList",
+    ("get", "/v1/experiments"): "ExperimentList",
+    ("get", "/v1/proposals"): "ProposalList",
+    ("get", "/v1/governance/audit"): "AuditTrail",
 }

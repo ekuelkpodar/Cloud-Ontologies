@@ -224,6 +224,70 @@
     ],
     "type": "object"
    },
+   "AuditTrail": {
+    "additionalProperties": true,
+    "description": "A list returned whole.",
+    "properties": {
+     "items": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "action": {
+         "type": "string"
+        },
+        "actor": {
+         "type": "string"
+        },
+        "actor_kind": {
+         "type": "string"
+        },
+        "at": {
+         "description": "UTC timestamp, microsecond precision",
+         "type": "string"
+        },
+        "code": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "detail": {
+         "type": "object"
+        },
+        "id": {
+         "type": "integer"
+        },
+        "outcome": {
+         "type": "string"
+        },
+        "subject": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "action",
+        "actor",
+        "actor_kind",
+        "at",
+        "code",
+        "detail",
+        "id",
+        "outcome",
+        "subject"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "type": "object"
+   },
    "Bounds": {
     "additionalProperties": false,
     "properties": {
@@ -596,6 +660,31 @@
       "type": "string"
      },
      "approvals": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "approver": {
+         "type": "string"
+        },
+        "at": {
+         "description": "UTC timestamp, microsecond precision",
+         "type": "string"
+        },
+        "decision": {
+         "type": "string"
+        },
+        "digest": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "approver",
+        "at",
+        "decision",
+        "digest"
+       ],
+       "type": "object"
+      },
       "type": "array"
      },
      "created_by": {
@@ -611,24 +700,245 @@
       "type": "boolean"
      },
      "executions": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "after_state": {
+         "anyOf": [
+          {
+           "type": "null"
+          },
+          {
+           "$ref": "#/components/schemas/SimulatedTarget"
+          }
+         ]
+        },
+        "at": {
+         "description": "UTC timestamp, microsecond precision",
+         "type": "string"
+        },
+        "before_state": {
+         "anyOf": [
+          {
+           "type": "null"
+          },
+          {
+           "$ref": "#/components/schemas/SimulatedTarget"
+          }
+         ]
+        },
+        "idempotency_key": {
+         "type": "string"
+        },
+        "status": {
+         "type": "string"
+        },
+        "step": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "after_state",
+        "at",
+        "before_state",
+        "idempotency_key",
+        "status",
+        "step"
+       ],
+       "type": "object"
+      },
       "type": "array"
      },
      "experiment": {
       "type": "object"
      },
      "fresh_approval_required_if": {
+      "items": {
+       "type": "string"
+      },
       "type": "array"
      },
      "plan": {
+      "additionalProperties": true,
+      "description": "The typed change a proposal asks for. The digest binds approvals to exactly this plan.",
+      "properties": {
+       "bounds": {
+        "additionalProperties": true,
+        "properties": {
+         "maximum": {
+          "type": "integer"
+         },
+         "maximum_step": {
+          "type": "integer"
+         },
+         "minimum": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "maximum",
+         "maximum_step",
+         "minimum"
+        ],
+        "type": "object"
+       },
+       "compensation": {
+        "additionalProperties": true,
+        "properties": {
+         "operation": {
+          "type": "string"
+         },
+         "to": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "operation",
+         "to"
+        ],
+        "type": "object"
+       },
+       "expected_version": {
+        "type": "string"
+       },
+       "experiment_id": {
+        "type": "string"
+       },
+       "expires_at": {
+        "description": "UTC timestamp, microsecond precision",
+        "type": "string"
+       },
+       "from": {
+        "type": "integer"
+       },
+       "issued_at": {
+        "description": "UTC timestamp, microsecond precision",
+        "type": "string"
+       },
+       "mode": {
+        "type": "string"
+       },
+       "operation": {
+        "type": "string"
+       },
+       "policy_version": {
+        "type": "string"
+       },
+       "scenario_id": {
+        "type": "string"
+       },
+       "snapshot_id": {
+        "type": "string"
+       },
+       "target_uid": {
+        "type": "string"
+       },
+       "to": {
+        "type": "integer"
+       },
+       "verification": {
+        "additionalProperties": true,
+        "properties": {
+         "p95_limit_ms": {
+          "type": "number"
+         },
+         "window_seconds": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "p95_limit_ms",
+         "window_seconds"
+        ],
+        "type": "object"
+       }
+      },
+      "required": [
+       "bounds",
+       "compensation",
+       "expected_version",
+       "experiment_id",
+       "expires_at",
+       "from",
+       "issued_at",
+       "mode",
+       "operation",
+       "policy_version",
+       "scenario_id",
+       "snapshot_id",
+       "target_uid",
+       "to",
+       "verification"
+      ],
       "type": "object"
      },
      "policy_decisions": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "at": {
+         "description": "UTC timestamp, microsecond precision",
+         "type": "string"
+        },
+        "decision": {
+         "type": "string"
+        },
+        "engine": {
+         "type": "string"
+        },
+        "input_digest": {
+         "type": "string"
+        },
+        "policy_version": {
+         "type": "string"
+        },
+        "reasons": {
+         "items": {
+          "additionalProperties": true,
+          "properties": {
+           "code": {
+            "type": "string"
+           },
+           "detail": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "code",
+           "detail"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "seq": {
+         "type": "integer"
+        },
+        "step": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "at",
+        "decision",
+        "engine",
+        "input_digest",
+        "policy_version",
+        "reasons",
+        "seq",
+        "step"
+       ],
+       "type": "object"
+      },
       "type": "array"
      },
      "proposal_id": {
       "type": "string"
      },
      "reproduce": {
+      "additionalProperties": {
+       "type": "string"
+      },
       "type": "object"
      },
      "snapshot": {
@@ -638,6 +948,42 @@
       "type": "string"
      },
      "timeline": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "actor": {
+         "type": "string"
+        },
+        "at": {
+         "description": "UTC timestamp, microsecond precision",
+         "type": "string"
+        },
+        "detail": {
+         "type": "object"
+        },
+        "from_state": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "seq": {
+         "type": "integer"
+        },
+        "to_state": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "actor",
+        "at",
+        "detail",
+        "from_state",
+        "seq",
+        "to_state"
+       ],
+       "type": "object"
+      },
       "type": "array"
      },
      "verification": {
@@ -647,6 +993,22 @@
       ]
      },
      "why_denied": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "code": {
+         "type": "string"
+        },
+        "detail": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "detail"
+       ],
+       "type": "object"
+      },
       "type": "array"
      }
     },
@@ -994,6 +1356,43 @@
     ],
     "type": "object"
    },
+   "EquationPage": {
+    "additionalProperties": true,
+    "description": "One page of a list; `total` counts all matching rows.",
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/EquationProposal"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "next_offset": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "note": {
+      "type": "string"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "limit",
+     "offset",
+     "total"
+    ],
+    "type": "object"
+   },
    "EquationProposal": {
     "additionalProperties": true,
     "description": "An equation a discovery tool proposes. It is data: no expression is evaluated and no model reads it.",
@@ -1243,6 +1642,11 @@
       "type": "boolean"
      },
      "kind": {
+      "enum": [
+       "run",
+       "benchmark",
+       "plan-comparison"
+      ],
       "type": "string"
      },
      "limitations": {
@@ -1258,9 +1662,30 @@
       ]
      },
      "progress": {
-      "type": [
-       "object",
-       "null"
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "additionalProperties": true,
+        "properties": {
+         "done": {
+          "type": "integer"
+         },
+         "total": {
+          "type": "integer"
+         },
+         "unit": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "done",
+         "total",
+         "unit"
+        ],
+        "type": "object"
+       }
       ]
      },
      "request": {
@@ -1282,6 +1707,14 @@
       ]
      },
      "status": {
+      "enum": [
+       "queued",
+       "running",
+       "succeeded",
+       "failed",
+       "canceled",
+       "timed_out"
+      ],
       "type": "string"
      }
     },
@@ -1330,6 +1763,72 @@
      "de_identified",
      "excluded",
      "experiment_id"
+    ],
+    "type": "object"
+   },
+   "ExperimentList": {
+    "additionalProperties": true,
+    "description": "A list returned whole.",
+    "properties": {
+     "items": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "created_at": {
+         "description": "UTC timestamp, microsecond precision",
+         "type": "string"
+        },
+        "created_by": {
+         "type": "string"
+        },
+        "experiment_id": {
+         "type": "string"
+        },
+        "finished_at": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "kind": {
+         "enum": [
+          "run",
+          "benchmark",
+          "plan-comparison"
+         ],
+         "type": "string"
+        },
+        "scenario_id": {
+         "type": "string"
+        },
+        "status": {
+         "enum": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed",
+          "canceled",
+          "timed_out"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "created_at",
+        "created_by",
+        "experiment_id",
+        "finished_at",
+        "kind",
+        "scenario_id",
+        "status"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
     ],
     "type": "object"
    },
@@ -1489,6 +1988,62 @@
      },
      "facts": {
       "items": {
+       "additionalProperties": true,
+       "properties": {
+        "answer": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "bound": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "bound_kind": {
+         "type": "string"
+        },
+        "question": {
+         "type": "string"
+        },
+        "sources": {
+         "additionalProperties": {
+          "additionalProperties": true,
+          "properties": {
+           "evidence": {
+            "items": {
+             "type": "string"
+            },
+            "type": "array"
+           },
+           "value": {},
+           "what": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "evidence",
+           "value",
+           "what"
+          ],
+          "type": "object"
+         },
+         "type": "object"
+        },
+        "within_budget": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "answer",
+        "bound",
+        "bound_kind",
+        "question",
+        "sources",
+        "within_budget"
+       ],
        "type": "object"
       },
       "type": "array"
@@ -1509,6 +2064,7 @@
    },
    "Forecast": {
     "additionalProperties": true,
+    "description": "A forecast of demand only. Nothing is stored.",
     "properties": {
      "feature_lag_steps": {
       "type": "integer"
@@ -1517,6 +2073,23 @@
       "type": "number"
      },
      "interval": {
+      "additionalProperties": true,
+      "properties": {
+       "available": {
+        "type": "boolean"
+       },
+       "basis": {
+        "type": "string"
+       },
+       "nominal": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "available",
+       "basis",
+       "nominal"
+      ],
       "type": "object"
      },
      "label": {
@@ -1539,16 +2112,10 @@
        "additionalProperties": true,
        "properties": {
         "high": {
-         "type": [
-          "number",
-          "null"
-         ]
+         "type": "number"
         },
         "low": {
-         "type": [
-          "number",
-          "null"
-         ]
+         "type": "number"
         },
         "offset_s": {
          "type": "number"
@@ -1558,6 +2125,8 @@
         }
        },
        "required": [
+        "high",
+        "low",
         "offset_s",
         "point"
        ],
@@ -1565,45 +2134,85 @@
       },
       "type": "array"
      },
+     "reason": {
+      "type": "string"
+     },
      "recent_observations": {
+      "additionalProperties": true,
+      "properties": {
+       "ends_at": {
+        "type": "string"
+       },
+       "step_s": {
+        "type": "number"
+       },
+       "values": {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       }
+      },
+      "required": [
+       "ends_at",
+       "step_s",
+       "values"
+      ],
       "type": "object"
      },
      "status": {
+      "description": "`ok`, or `unknown` with a `reason` and no points when there is nothing to forecast from",
       "type": "string"
      },
      "training_window": {
       "type": "object"
      },
      "vintage": {
+      "additionalProperties": true,
+      "properties": {
+       "created_at": {
+        "description": "UTC timestamp, microsecond precision",
+        "type": "string"
+       },
+       "last_observation_at": {
+        "type": "string"
+       },
+       "origin": {
+        "type": "string"
+       },
+       "series_id": {
+        "type": "string"
+       },
+       "unit": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "created_at",
+       "last_observation_at",
+       "origin",
+       "series_id",
+       "unit"
+      ],
       "type": "object"
      }
     },
     "required": [
-     "feature_lag_steps",
-     "horizon_s",
-     "interval",
-     "label",
-     "model",
-     "model_revision",
-     "note",
-     "params",
      "points",
-     "recent_observations",
-     "status",
-     "training_window",
-     "vintage"
+     "status"
     ],
     "type": "object"
    },
    "ForecastEvaluation": {
     "additionalProperties": true,
+    "description": "Backtest of the forecast models. With no demand history only `status` (`unknown`) and `reason` are present.",
     "properties": {
      "horizons": {
       "items": {
        "additionalProperties": true,
        "properties": {
         "horizon_s": {
-         "type": "integer"
+         "type": "number"
         },
         "horizon_steps": {
          "type": "integer"
@@ -1612,26 +2221,134 @@
          "type": "string"
         },
         "models": {
+         "items": {
+          "additionalProperties": true,
+          "properties": {
+           "interval": {
+            "additionalProperties": true,
+            "properties": {
+             "n": {
+              "type": "integer"
+             },
+             "nominal": {
+              "type": "number"
+             },
+             "test_coverage": {
+              "type": [
+               "number",
+               "null"
+              ]
+             }
+            },
+            "required": [
+             "nominal",
+             "test_coverage"
+            ],
+            "type": "object"
+           },
+           "model": {
+            "type": "string"
+           },
+           "test": {
+            "additionalProperties": true,
+            "properties": {
+             "bias": {
+              "type": [
+               "number",
+               "null"
+              ]
+             },
+             "defined": {
+              "type": "boolean"
+             },
+             "mae": {
+              "type": [
+               "number",
+               "null"
+              ]
+             },
+             "n": {
+              "type": "integer"
+             },
+             "wape": {
+              "type": [
+               "number",
+               "null"
+              ]
+             }
+            },
+            "required": [
+             "bias",
+             "mae",
+             "n",
+             "wape"
+            ],
+            "type": "object"
+           },
+           "validation": {
+            "additionalProperties": true,
+            "properties": {
+             "bias": {
+              "type": [
+               "number",
+               "null"
+              ]
+             },
+             "defined": {
+              "type": "boolean"
+             },
+             "mae": {
+              "type": [
+               "number",
+               "null"
+              ]
+             },
+             "n": {
+              "type": "integer"
+             },
+             "wape": {
+              "type": [
+               "number",
+               "null"
+              ]
+             }
+            },
+            "required": [
+             "bias",
+             "mae",
+             "n",
+             "wape"
+            ],
+            "type": "object"
+           }
+          },
+          "required": [
+           "model"
+          ],
+          "type": "object"
+         },
          "type": "array"
         },
         "selected": {
-         "type": "string"
+         "type": [
+          "string",
+          "null"
+         ]
         },
         "selected_on": {
          "type": "string"
         },
         "strongest_on_test": {
-         "type": "string"
+         "type": [
+          "string",
+          "null"
+         ]
         }
        },
        "required": [
         "horizon_s",
-        "horizon_steps",
-        "label",
         "models",
-        "selected",
-        "selected_on",
-        "strongest_on_test"
+        "selected"
        ],
        "type": "object"
       },
@@ -1649,34 +2366,58 @@
      "origin": {
       "type": "string"
      },
+     "period_steps": {
+      "type": "integer"
+     },
      "points": {
       "type": "integer"
      },
+     "reason": {
+      "type": "string"
+     },
      "series_id": {
+      "type": "string"
+     },
+     "status": {
       "type": "string"
      },
      "step_s": {
       "type": "number"
      },
      "tree_model": {
+      "additionalProperties": true,
+      "properties": {
+       "model": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string"
+       },
+       "trained": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "trained"
+      ],
       "type": "object"
      },
      "windows": {
+      "additionalProperties": {
+       "items": {
+        "type": "integer"
+       },
+       "maxItems": 2,
+       "minItems": 2,
+       "type": "array"
+      },
       "type": "object"
      }
     },
-    "required": [
-     "horizons",
-     "missing_points",
-     "model_revision",
-     "note",
-     "origin",
-     "points",
-     "series_id",
-     "step_s",
-     "tree_model",
-     "windows"
-    ],
+    "required": [],
     "type": "object"
    },
    "ForecastRequest": {
@@ -1715,63 +2456,99 @@
    "Governance": {
     "additionalProperties": true,
     "properties": {
-     "executor": {},
+     "executor": {
+      "type": "string"
+     },
      "executor_calls": {
       "type": "integer"
      },
      "modes": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "mode": {
+         "type": "string"
+        },
+        "permits": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "mode",
+        "permits"
+       ],
+       "type": "object"
+      },
       "type": "array"
      },
      "policy": {
-      "description": "null for a tenant that has no policy",
-      "type": [
-       "object",
-       "null"
+      "anyOf": [
+       {
+        "description": "a tenant without a policy",
+        "type": "null"
+       },
+       {
+        "additionalProperties": true,
+        "properties": {
+         "allowed_operations": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "cooldown_seconds": {
+          "type": "number"
+         },
+         "lab_profile_enabled": {
+          "type": "boolean"
+         },
+         "max_actions_per_hour": {
+          "type": "number"
+         },
+         "max_metric_age_seconds": {
+          "type": "number"
+         },
+         "max_snapshot_age_seconds": {
+          "type": "number"
+         },
+         "policy_version": {
+          "type": "string"
+         },
+         "proposal_ttl_seconds": {
+          "type": "number"
+         },
+         "required_approvals": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "allowed_operations",
+         "cooldown_seconds",
+         "lab_profile_enabled",
+         "max_actions_per_hour",
+         "max_metric_age_seconds",
+         "max_snapshot_age_seconds",
+         "policy_version",
+         "proposal_ttl_seconds",
+         "required_approvals"
+        ],
+        "type": "object"
+       }
       ]
      },
-     "policy_engine": {},
+     "policy_engine": {
+      "type": "string"
+     },
      "production_execution": {
       "type": "string"
      },
      "settings": {
-      "additionalProperties": true,
-      "properties": {
-       "is_default": {
-        "type": "boolean"
-       },
-       "kill_switch": {
-        "type": "boolean"
-       },
-       "mode": {
-        "type": "string"
-       },
-       "permits": {
-        "type": "string"
-       },
-       "updated_at": {
-        "type": [
-         "string",
-         "null"
-        ]
-       },
-       "updated_by": {
-        "type": [
-         "string",
-         "null"
-        ]
-       }
-      },
-      "required": [
-       "is_default",
-       "kill_switch",
-       "mode",
-       "permits",
-       "updated_at",
-       "updated_by"
-      ],
-      "type": "object"
+      "$ref": "#/components/schemas/GovernanceSettings"
      },
      "simulated_targets": {
+      "items": {
+       "$ref": "#/components/schemas/SimulatedTarget"
+      },
       "type": "array"
      }
     },
@@ -1809,10 +2586,8 @@
       ]
      },
      "updated_by": {
-      "type": [
-       "string",
-       "null"
-      ]
+      "description": "`default` until someone changes the settings",
+      "type": "string"
      }
     },
     "required": [
@@ -2341,22 +3116,6 @@
     ],
     "type": "object"
    },
-   "ItemList": {
-    "additionalProperties": true,
-    "description": "A list returned whole.",
-    "properties": {
-     "items": {
-      "items": {
-       "type": "object"
-      },
-      "type": "array"
-     }
-    },
-    "required": [
-     "items"
-    ],
-    "type": "object"
-   },
    "Mappings": {
     "additionalProperties": true,
     "description": "Mapper coverage is fixture-tested; it says nothing about a live connector.",
@@ -2664,43 +3423,6 @@
     ],
     "type": "object"
    },
-   "Page": {
-    "additionalProperties": true,
-    "description": "One page of a list; `total` counts all matching rows.",
-    "properties": {
-     "items": {
-      "items": {
-       "type": "object"
-      },
-      "type": "array"
-     },
-     "limit": {
-      "type": "integer"
-     },
-     "next_offset": {
-      "type": [
-       "integer",
-       "null"
-      ]
-     },
-     "note": {
-      "type": "string"
-     },
-     "offset": {
-      "type": "integer"
-     },
-     "total": {
-      "type": "integer"
-     }
-    },
-    "required": [
-     "items",
-     "limit",
-     "offset",
-     "total"
-    ],
-    "type": "object"
-   },
    "Problem": {
     "additionalProperties": true,
     "description": "Every error response. Extra members depend on the problem (for example `errors` or `retry_after_seconds`).",
@@ -2797,12 +3519,139 @@
       "type": "string"
      },
      "plan": {
+      "additionalProperties": true,
+      "description": "The typed change a proposal asks for. The digest binds approvals to exactly this plan.",
+      "properties": {
+       "bounds": {
+        "additionalProperties": true,
+        "properties": {
+         "maximum": {
+          "type": "integer"
+         },
+         "maximum_step": {
+          "type": "integer"
+         },
+         "minimum": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "maximum",
+         "maximum_step",
+         "minimum"
+        ],
+        "type": "object"
+       },
+       "compensation": {
+        "additionalProperties": true,
+        "properties": {
+         "operation": {
+          "type": "string"
+         },
+         "to": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "operation",
+         "to"
+        ],
+        "type": "object"
+       },
+       "expected_version": {
+        "type": "string"
+       },
+       "experiment_id": {
+        "type": "string"
+       },
+       "expires_at": {
+        "description": "UTC timestamp, microsecond precision",
+        "type": "string"
+       },
+       "from": {
+        "type": "integer"
+       },
+       "issued_at": {
+        "description": "UTC timestamp, microsecond precision",
+        "type": "string"
+       },
+       "mode": {
+        "type": "string"
+       },
+       "operation": {
+        "type": "string"
+       },
+       "policy_version": {
+        "type": "string"
+       },
+       "scenario_id": {
+        "type": "string"
+       },
+       "snapshot_id": {
+        "type": "string"
+       },
+       "target_uid": {
+        "type": "string"
+       },
+       "to": {
+        "type": "integer"
+       },
+       "verification": {
+        "additionalProperties": true,
+        "properties": {
+         "p95_limit_ms": {
+          "type": "number"
+         },
+         "window_seconds": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "p95_limit_ms",
+         "window_seconds"
+        ],
+        "type": "object"
+       }
+      },
+      "required": [
+       "bounds",
+       "compensation",
+       "expected_version",
+       "experiment_id",
+       "expires_at",
+       "from",
+       "issued_at",
+       "mode",
+       "operation",
+       "policy_version",
+       "scenario_id",
+       "snapshot_id",
+       "target_uid",
+       "to",
+       "verification"
+      ],
       "type": "object"
      },
      "proposal_id": {
       "type": "string"
      },
      "reasons": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "code": {
+         "type": "string"
+        },
+        "detail": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "detail"
+       ],
+       "type": "object"
+      },
       "type": "array"
      },
      "state": {
@@ -2832,6 +3681,56 @@
      "state",
      "terminal",
      "verification"
+    ],
+    "type": "object"
+   },
+   "ProposalList": {
+    "additionalProperties": true,
+    "description": "A list returned whole.",
+    "properties": {
+     "items": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "created_at": {
+         "description": "UTC timestamp, microsecond precision",
+         "type": "string"
+        },
+        "created_by": {
+         "type": "string"
+        },
+        "from": {
+         "type": "integer"
+        },
+        "mode": {
+         "type": "string"
+        },
+        "proposal_id": {
+         "type": "string"
+        },
+        "state": {
+         "type": "string"
+        },
+        "to": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "created_at",
+        "created_by",
+        "from",
+        "mode",
+        "proposal_id",
+        "state",
+        "to"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
     ],
     "type": "object"
    },
@@ -3126,6 +4025,35 @@
      "progress",
      "question_id",
      "status"
+    ],
+    "type": "object"
+   },
+   "QuestionList": {
+    "additionalProperties": true,
+    "description": "A list returned whole.",
+    "properties": {
+     "items": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "id": {
+         "type": "integer"
+        },
+        "question": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "id",
+        "question"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
     ],
     "type": "object"
    },
@@ -3516,12 +4444,166 @@
       "type": "string"
      },
      "config": {
+      "additionalProperties": true,
+      "description": "The simulation model's configuration; sections not listed here are open objects.",
+      "properties": {
+       "api": {
+        "additionalProperties": true,
+        "properties": {
+         "ready_pods": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ready_pods"
+        ],
+        "type": "object"
+       },
+       "calibration": {
+        "additionalProperties": true,
+        "properties": {
+         "evidence": {
+          "type": "string"
+         },
+         "status": {
+          "type": "string"
+         },
+         "valid_api_pods": {
+          "items": {
+           "type": "number"
+          },
+          "type": "array"
+         },
+         "valid_arrival_rate_rps": {
+          "items": {
+           "type": "number"
+          },
+          "type": "array"
+         }
+        },
+        "required": [
+         "evidence",
+         "status",
+         "valid_api_pods",
+         "valid_arrival_rate_rps"
+        ],
+        "type": "object"
+       },
+       "model_version": {
+        "type": "string"
+       },
+       "price_table": {
+        "additionalProperties": true,
+        "properties": {
+         "api_pod_hour": {
+          "type": "number"
+         },
+         "currency": {
+          "type": "string"
+         },
+         "version": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "api_pod_hour",
+         "currency",
+         "version"
+        ],
+        "type": "object"
+       },
+       "slo": {
+        "additionalProperties": true,
+        "properties": {
+         "accept_p95_ms": {
+          "type": "number"
+         },
+         "confirmation_queue_age_s": {
+          "type": "number"
+         },
+         "max_time_outside_fraction": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "accept_p95_ms",
+         "confirmation_queue_age_s",
+         "max_time_outside_fraction"
+        ],
+        "type": "object"
+       }
+      },
+      "required": [
+       "api",
+       "calibration",
+       "model_version",
+       "price_table",
+       "slo"
+      ],
       "type": "object"
      },
      "config_digest": {
       "type": "string"
      },
      "connection_budget": {
+      "additionalProperties": true,
+      "properties": {
+       "api_pods": {
+        "type": "integer"
+       },
+       "api_pool": {
+        "type": "integer"
+       },
+       "available": {
+        "type": "integer"
+       },
+       "explanation": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "limit": {
+        "type": "integer"
+       },
+       "max_api_pods": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "max_api_pods_api_only": {
+        "type": "integer"
+       },
+       "reserved": {
+        "type": "integer"
+       },
+       "used": {
+        "type": "integer"
+       },
+       "within_budget": {
+        "type": "boolean"
+       },
+       "worker_pools": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "api_pods",
+       "api_pool",
+       "available",
+       "explanation",
+       "limit",
+       "max_api_pods",
+       "max_api_pods_api_only",
+       "reserved",
+       "used",
+       "within_budget",
+       "worker_pools"
+      ],
       "type": "object"
      },
      "created_at": {
@@ -3532,12 +4614,69 @@
       "type": "string"
      },
      "effective_overrides": {
+      "additionalProperties": {
+       "additionalProperties": true,
+       "properties": {
+        "set_in": {
+         "type": "string"
+        },
+        "value": {}
+       },
+       "required": [
+        "set_in",
+        "value"
+       ],
+       "type": "object"
+      },
       "type": "object"
      },
      "graph_inputs": {
+      "additionalProperties": {
+       "additionalProperties": true,
+       "properties": {
+        "evidence": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "value": {},
+        "what": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "evidence",
+        "value",
+        "what"
+       ],
+       "type": "object"
+      },
       "type": "object"
      },
      "interventions": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "at_s": {
+         "type": "number"
+        },
+        "factor": {
+         "type": "number"
+        },
+        "kind": {
+         "type": "string"
+        },
+        "value": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "at_s",
+        "kind"
+       ],
+       "type": "object"
+      },
       "type": "array"
      },
      "missing_graph_inputs": {
@@ -3565,7 +4704,43 @@
       "$ref": "#/components/schemas/Snapshot"
      },
      "target": {
-      "type": "object"
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "additionalProperties": true,
+        "properties": {
+         "deployment_id": {
+          "type": "string"
+         },
+         "generation": {
+          "type": "integer"
+         },
+         "managed_by": {
+          "type": "array"
+         },
+         "ready_replicas": {
+          "type": "integer"
+         },
+         "resource_version": {
+          "type": "string"
+         },
+         "spec_replicas": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "deployment_id",
+         "generation",
+         "managed_by",
+         "ready_replicas",
+         "resource_version",
+         "spec_replicas"
+        ],
+        "type": "object"
+       }
+      ]
      },
      "writes_observed_state": {
       "const": false,
@@ -3591,6 +4766,77 @@
      "snapshot",
      "target",
      "writes_observed_state"
+    ],
+    "type": "object"
+   },
+   "ScenarioPage": {
+    "additionalProperties": true,
+    "description": "One page of a list; `total` counts all matching rows.",
+    "properties": {
+     "items": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "config_digest": {
+         "type": "string"
+        },
+        "created_at": {
+         "description": "UTC timestamp, microsecond precision",
+         "type": "string"
+        },
+        "created_by": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "parent_id": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "scenario_id": {
+         "type": "string"
+        },
+        "snapshot_id": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "config_digest",
+        "created_at",
+        "created_by",
+        "name",
+        "parent_id",
+        "scenario_id",
+        "snapshot_id"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "next_offset": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "limit",
+     "offset",
+     "total"
     ],
     "type": "object"
    },
@@ -3656,6 +4902,9 @@
       "type": "string"
      },
      "controllers": {
+      "items": {
+       "type": "string"
+      },
       "type": "array"
      },
      "fault": {
@@ -3757,6 +5006,40 @@
     ],
     "type": "object"
    },
+   "SnapshotPage": {
+    "additionalProperties": true,
+    "description": "One page of a list; `total` counts all matching rows.",
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Snapshot"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "next_offset": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "limit",
+     "offset",
+     "total"
+    ],
+    "type": "object"
+   },
    "SnapshotRequest": {
     "additionalProperties": false,
     "properties": {
@@ -3798,12 +5081,306 @@
     "title": "SnapshotRequest",
     "type": "object"
    },
+   "Term": {
+    "additionalProperties": true,
+    "properties": {
+     "constrained_on": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "constraints": {
+      "items": {
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "definition": {
+      "type": "string"
+     },
+     "deprecated": {
+      "type": "boolean"
+     },
+     "domain_number": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "examples": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "iri": {
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "class",
+       "relation",
+       "property",
+       "individual"
+      ],
+      "type": "string"
+     },
+     "label": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "parents": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "provider_mappings": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "native_kind": {
+         "type": "string"
+        },
+        "provider": {
+         "type": "string"
+        },
+        "status": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "native_kind",
+        "provider",
+        "status"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "query_examples": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "description": {
+         "type": "string"
+        },
+        "file": {
+         "type": "string"
+        },
+        "text": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "description",
+        "file",
+        "text"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "registry": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object"
+     },
+     "successor": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "constrained_on",
+     "constraints",
+     "definition",
+     "deprecated",
+     "domain_number",
+     "examples",
+     "iri",
+     "kind",
+     "label",
+     "name",
+     "parents",
+     "provider_mappings",
+     "query_examples",
+     "registry",
+     "successor"
+    ],
+    "type": "object"
+   },
+   "TermPage": {
+    "additionalProperties": true,
+    "description": "One page of a list; `total` counts all matching rows.",
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/Term"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "next_offset": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "limit",
+     "offset",
+     "total"
+    ],
+    "type": "object"
+   },
    "TwinReference": {
     "additionalProperties": true,
     "description": "The reference configuration of the simulation model and which of its fields a scenario may override.",
     "properties": {
-     "calibration": {},
+     "calibration": {
+      "additionalProperties": true,
+      "properties": {
+       "evidence": {
+        "type": "string"
+       },
+       "status": {
+        "type": "string"
+       },
+       "valid_api_pods": {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       "valid_arrival_rate_rps": {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       }
+      },
+      "required": [
+       "evidence",
+       "status",
+       "valid_api_pods",
+       "valid_arrival_rate_rps"
+      ],
+      "type": "object"
+     },
      "config": {
+      "additionalProperties": true,
+      "description": "The simulation model's configuration; sections not listed here are open objects.",
+      "properties": {
+       "api": {
+        "additionalProperties": true,
+        "properties": {
+         "ready_pods": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ready_pods"
+        ],
+        "type": "object"
+       },
+       "calibration": {
+        "additionalProperties": true,
+        "properties": {
+         "evidence": {
+          "type": "string"
+         },
+         "status": {
+          "type": "string"
+         },
+         "valid_api_pods": {
+          "items": {
+           "type": "number"
+          },
+          "type": "array"
+         },
+         "valid_arrival_rate_rps": {
+          "items": {
+           "type": "number"
+          },
+          "type": "array"
+         }
+        },
+        "required": [
+         "evidence",
+         "status",
+         "valid_api_pods",
+         "valid_arrival_rate_rps"
+        ],
+        "type": "object"
+       },
+       "model_version": {
+        "type": "string"
+       },
+       "price_table": {
+        "additionalProperties": true,
+        "properties": {
+         "api_pod_hour": {
+          "type": "number"
+         },
+         "currency": {
+          "type": "string"
+         },
+         "version": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "api_pod_hour",
+         "currency",
+         "version"
+        ],
+        "type": "object"
+       },
+       "slo": {
+        "additionalProperties": true,
+        "properties": {
+         "accept_p95_ms": {
+          "type": "number"
+         },
+         "confirmation_queue_age_s": {
+          "type": "number"
+         },
+         "max_time_outside_fraction": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "accept_p95_ms",
+         "confirmation_queue_age_s",
+         "max_time_outside_fraction"
+        ],
+        "type": "object"
+       }
+      },
+      "required": [
+       "api",
+       "calibration",
+       "model_version",
+       "price_table",
+       "slo"
+      ],
       "type": "object"
      },
      "config_digest": {
@@ -3813,15 +5390,49 @@
       "type": "string"
      },
      "editable": {
+      "additionalProperties": {
+       "additionalProperties": true,
+       "properties": {
+        "maximum": {
+         "type": "number"
+        },
+        "minimum": {
+         "type": "number"
+        },
+        "type": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "maximum",
+        "minimum",
+        "type"
+       ],
+       "type": "object"
+      },
       "type": "object"
      },
      "editable_enums": {
+      "additionalProperties": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
       "type": "object"
      },
      "editable_notes": {
+      "additionalProperties": {
+       "type": "string"
+      },
       "type": "object"
      },
-     "interventions": {},
+     "interventions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
      "model_version": {
       "type": "string"
      }
@@ -4742,7 +6353,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ItemList"
+         "$ref": "#/components/schemas/ExperimentList"
         }
        }
       },
@@ -5645,7 +7256,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ItemList"
+         "$ref": "#/components/schemas/AuditTrail"
         }
        }
       },
@@ -6363,7 +7974,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Page"
+         "$ref": "#/components/schemas/EquationPage"
         }
        }
       },
@@ -6872,7 +8483,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Page"
+         "$ref": "#/components/schemas/TermPage"
         }
        }
       },
@@ -7048,7 +8659,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ItemList"
+         "$ref": "#/components/schemas/ProposalList"
         }
        }
       },
@@ -7700,7 +9311,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/ItemList"
+         "$ref": "#/components/schemas/QuestionList"
         }
        }
       },
@@ -8375,7 +9986,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Page"
+         "$ref": "#/components/schemas/ScenarioPage"
         }
        }
       },
@@ -8712,7 +10323,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Page"
+         "$ref": "#/components/schemas/SnapshotPage"
         }
        }
       },

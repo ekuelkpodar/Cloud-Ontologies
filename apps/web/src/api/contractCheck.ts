@@ -2,6 +2,7 @@
 // API's OpenAPI document (generated.ts). Each line fails `tsc` when the client reads a member that the API does not
 // declare, or expects a narrower value than the API promises. Only responses with a declared schema can be checked.
 import type * as G from "./generated";
+import type * as O from "./opsTypes";
 import type * as T from "./types";
 
 /** `Declared` (what the API promises) must satisfy `Used` (what the client reads). */
@@ -29,4 +30,23 @@ export type Checks = [
   Satisfies<G.ValidationReport, T.ValidationReport>,
   Satisfies<G.Conflict, T.Conflict>,
   Satisfies<G.EvidenceBundle, T.EvidenceBundle>,
+  Satisfies<G.Term, Omit<T.Term, "constraints">>,
+  Satisfies<G.TermPage, Omit<T.Page<unknown>, "next_offset">>,
+  Satisfies<G.Snapshot, O.Snapshot>,
+  Satisfies<G.SnapshotPage["items"][number], O.Snapshot>,
+  Satisfies<G.ScenarioPage["items"][number], O.ScenarioRow>,
+  Satisfies<G.ExperimentList["items"][number], O.JobRow>,
+  Satisfies<G.ProposalList["items"][number], O.ProposalRow>,
+  Satisfies<G.ExperimentReplay, O.Replay>,
+  Satisfies<G.GovernanceSettings, O.GovSettings>,
+  Satisfies<G.SimulatedTarget, O.SimTarget>,
+  Satisfies<G.Scenario, O.Scenario>,
+  Satisfies<G.Experiment, O.Job>,
+  Satisfies<G.Proposal, O.Proposal>,
+  Satisfies<G.Decision, O.Decision>,
+  Satisfies<G.Governance, O.Governance>,
+  Satisfies<G.Forecast, O.Forecast>,
+  Satisfies<G.TwinReference, O.TwinReference>,
+  Satisfies<G.ForecastEvaluation, Omit<O.ForecastEvaluation, "windows">>,   // pairs are generated as number[]
+  Satisfies<G.Explanation, O.ReplicaExplanation>,
 ];

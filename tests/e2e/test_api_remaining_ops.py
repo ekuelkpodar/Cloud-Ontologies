@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from aci.api.app import create_app
-from tests.conftest import Ids
+from tests.conftest import Ids, auth
 from tests.e2e.test_api_ops import ANALYST, APPROVER, OPERATOR, QUIET, run
 
 
@@ -63,3 +63,19 @@ def test_injection_and_resume_after_a_lost_acknowledgement(app, sc, evidence):
     injected = app.post(f"/v1/simulated-environment/{target}/inject", json={"redeploy": True}, headers=OPERATOR)
     assert injected.status_code == 200, injected.text
     assert app.post(f"/v1/simulated-environment/{target}/inject", json={"redeploy": True}, headers=ANALYST).status_code == 403
+
+
+def test_every_list_has_rows_that_match_the_declared_row_schema(app, sc, evidence):
+    """Runs after the two tests above, so each list holds something; the response check in tests/conftest.py validates the rows."""
+    for path in ("/v1/ontology/terms", "/v1/snapshots", "/v1/scenarios", "/v1/integrations/equations", "/v1/questions", "/v1/experiments",
+                 "/v1/proposals", "/v1/governance/audit"):
+        out = app.get(path, headers=OPERATOR)
+        assert out.status_code == 200 and out.json()["items"], path
+
+
+def test_a_tenant_without_demand_history_gets_an_unknown_forecast_not_an_invented_one(app):
+    rival = auth("demo-rival-operator")
+    out = app.post("/v1/forecasts", json={"horizon_s": 900}, headers=rival)
+    assert out.status_code == 200 and out.json()["status"] == "unknown" and out.json()["points"] == [] and out.json()["reason"]
+    evaluation = app.get("/v1/forecasts/evaluation", headers=rival)
+    assert evaluation.status_code == 200 and evaluation.json() == {"status": "unknown", "reason": "no demand history"}
