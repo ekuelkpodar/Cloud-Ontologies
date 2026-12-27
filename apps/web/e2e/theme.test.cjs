@@ -34,6 +34,16 @@ const WORST_CONTRAST = () => {
   return worst;
 };
 
+// Controls fade between colours for a moment after a theme switch or a load; measure once the page has settled.
+async function settledContrast(page) {
+  let worst = await page.evaluate(WORST_CONTRAST);
+  for (let attempt = 0; attempt < 15 && worst.ratio < 4.5; attempt += 1) {
+    await page.waitForTimeout(200);
+    worst = await page.evaluate(WORST_CONTRAST);
+  }
+  return worst;
+}
+
 test("dark theme: system setting, manual switch, contrast and graph", { timeout: 200000 }, async () => {
   const server = await startServer();
   const browser = await chromium.launch();
@@ -50,7 +60,7 @@ test("dark theme: system setting, manual switch, contrast and graph", { timeout:
       await page.getByRole("heading", { level: 1 }).waitFor();
       await page.waitForLoadState("networkidle");
       assert.equal(await theme(), "dark");
-      const worst = await page.evaluate(WORST_CONTRAST);
+      const worst = await settledContrast(page);
       assert.ok(worst.ratio >= 4.5, `${path} in dark: contrast ${worst.ratio.toFixed(2)} on "${worst.text}"`);
     }
     const dark = await background();
@@ -68,7 +78,7 @@ test("dark theme: system setting, manual switch, contrast and graph", { timeout:
     assert.equal(await toggle.getAttribute("aria-pressed"), "false");
     assert.notEqual(await background(), dark);
     await page.waitForFunction(() => document.querySelector("[data-ink]").dataset.ink.toLowerCase() === "#1c2430");   // redrawn for the light theme
-    const worstLight = await page.evaluate(WORST_CONTRAST);
+    const worstLight = await settledContrast(page);
     assert.ok(worstLight.ratio >= 4.5, `/map in light: contrast ${worstLight.ratio.toFixed(2)} on "${worstLight.text}"`);
     await page.reload();
     await page.getByRole("heading", { level: 1 }).waitFor();
