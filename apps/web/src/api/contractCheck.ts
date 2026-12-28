@@ -53,4 +53,6 @@ export type Checks = [
   Satisfies<G.PlanResult, O.PlanResult>,
   Satisfies<NonNullable<G.Experiment["manifest"]>, NonNullable<O.Job["manifest"]>>,
   Satisfies<G.BenchmarkResult, O.BenchmarkResult>,
+  Satisfies<G.CQ5Answer[number], T.CacheAnswer>,
+  Satisfies<G.CQ8Answer, T.FreshnessAnswer>,
 ];

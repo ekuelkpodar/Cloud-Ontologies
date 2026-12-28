@@ -155,7 +155,7 @@ export interface CacheAnswer {
 }
 export interface FreshnessAnswer {
   decision_scope: string; stale_after_seconds: number;
-  lacking: { resource: string; id: string; problem: string; last_point_at: string | null; age_seconds: number | null }[];
+  lacking: { resource: string; id: string; problem: string; last_point_at?: string | null; age_seconds: number | null }[];
 }
 
 export interface IntegrationRow { integration: string; capability: string; status: string; live_contact?: boolean; evidence?: string; blocker?: string }

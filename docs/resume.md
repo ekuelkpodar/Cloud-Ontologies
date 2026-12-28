@@ -29,8 +29,8 @@
 
 4. Both re-audit tables in `docs/limitations.md` are worked through (second one on 2026-12-22). Still open there and
    needing no approval: finer response schemas. All 57 operations declare a success schema and every test response is
-   checked against it; list rows, experiment results and what the web client reads are described; only the per-question
-   answers stay an open value.
+   checked against it; list rows, experiment results, what the web client reads and the top level of sixteen question
+   answers are described; CQ16's answer and the nested parts of the others stay open.
    The web client's views still import the hand-written types; `apps/web/src/api/contractCheck.ts` compares them
    with the generated ones and should get a line for each type a view starts to read.
 5. Owner decision: the repository declares Apache-2.0 but has no `LICENSE` file.

@@ -930,6 +930,783 @@
     "title": "Bounds",
     "type": "object"
    },
+   "CQ10Answer": {
+    "items": {
+     "additionalProperties": true,
+     "properties": {
+      "assumptions": {
+       "type": "array"
+      },
+      "comparable_to": {
+       "type": "string"
+      },
+      "other_assumptions": {
+       "type": "array"
+      },
+      "product": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "assumptions",
+      "comparable_to",
+      "other_assumptions",
+      "product"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "CQ11Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "allocated_once": {
+      "type": "array"
+     },
+     "service": {
+      "type": "string"
+     },
+     "shared_not_allocated": {
+      "type": "array"
+     },
+     "totals_by_currency": {
+      "additionalProperties": true,
+      "properties": {
+       "allocated_to_service": {
+        "type": "object"
+       },
+       "shared_not_allocated": {
+        "type": "object"
+       },
+       "unallocated": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "allocated_to_service",
+       "shared_not_allocated",
+       "unallocated"
+      ],
+      "type": "object"
+     },
+     "unallocated": {
+      "type": "array"
+     }
+    },
+    "required": [
+     "allocated_once",
+     "service",
+     "shared_not_allocated",
+     "totals_by_currency",
+     "unallocated"
+    ],
+    "type": "object"
+   },
+   "CQ12Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "max_age_days": {
+      "type": "number"
+     },
+     "restore_tested": {
+      "type": "array"
+     },
+     "targets": {
+      "type": "array"
+     }
+    },
+    "required": [
+     "max_age_days",
+     "restore_tested",
+     "targets"
+    ],
+    "type": "object"
+   },
+   "CQ13Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "assessments": {
+      "type": "array"
+     },
+     "requirements_awaiting_review": {
+      "type": "array"
+     }
+    },
+    "required": [
+     "assessments",
+     "requirements_awaiting_review"
+    ],
+    "type": "object"
+   },
+   "CQ14Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "burst_rps": {
+      "type": "number"
+     },
+     "burst_seconds": {
+      "type": "number"
+     },
+     "data_label": {
+      "type": "string"
+     },
+     "estimate": {
+      "additionalProperties": true,
+      "properties": {
+       "burst": {
+        "type": "object"
+       },
+       "no_burst": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "burst",
+       "no_burst"
+      ],
+      "type": "object"
+     },
+     "graph_inputs": {
+      "additionalProperties": true,
+      "properties": {
+       "api.max_replicas": {
+        "type": "number"
+       },
+       "api.max_step": {
+        "type": "number"
+       },
+       "api.min_replicas": {
+        "type": "number"
+       },
+       "api.pool_size_per_pod": {
+        "type": "number"
+       },
+       "api.ready_pods": {
+        "type": "number"
+       },
+       "database.connection_limit": {
+        "type": "number"
+       },
+       "database.reserved_connections": {
+        "type": "number"
+       },
+       "slo.accept_p95_ms": {
+        "type": "number"
+       },
+       "slo.confirmation_queue_age_s": {
+        "type": "number"
+       },
+       "workers.count": {
+        "type": "number"
+       },
+       "workers.pool_size_per_pod": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "api.max_replicas",
+       "api.max_step",
+       "api.min_replicas",
+       "api.pool_size_per_pod",
+       "api.ready_pods",
+       "database.connection_limit",
+       "database.reserved_connections",
+       "slo.accept_p95_ms",
+       "slo.confirmation_queue_age_s",
+       "workers.count",
+       "workers.pool_size_per_pod"
+      ],
+      "type": "object"
+     },
+     "missing_graph_inputs": {
+      "type": "array"
+     },
+     "ready_pods": {
+      "type": "number"
+     },
+     "seed": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "burst_rps",
+     "burst_seconds",
+     "data_label",
+     "estimate",
+     "graph_inputs",
+     "missing_graph_inputs",
+     "ready_pods",
+     "seed"
+    ],
+    "type": "object"
+   },
+   "CQ15Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "data_label": {
+      "type": "string"
+     },
+     "decision": {
+      "type": "string"
+     },
+     "feasible": {
+      "type": "array"
+     },
+     "hard_gates": {
+      "type": "array"
+     },
+     "no_action_baseline": {
+      "additionalProperties": true,
+      "properties": {
+       "candidate": {
+        "type": "string"
+       },
+       "meets_objectives": {
+        "type": "boolean"
+       },
+       "metrics": {
+        "type": "object"
+       },
+       "reasons": {
+        "type": "array"
+       },
+       "status": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "candidate",
+       "meets_objectives",
+       "metrics",
+       "reasons",
+       "status"
+      ],
+      "type": "object"
+     },
+     "pareto_frontier": {
+      "type": "array"
+     },
+     "recommendation": {
+      "additionalProperties": true,
+      "properties": {
+       "candidate": {
+        "type": "string"
+       },
+       "cost": {
+        "type": "number"
+       },
+       "first_step": {
+        "type": "object"
+       },
+       "note": {
+        "type": "string"
+       },
+       "steps_required": {
+        "type": "number"
+       },
+       "target_replicas": {
+        "type": "number"
+       },
+       "why": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "candidate",
+       "cost",
+       "first_step",
+       "note",
+       "steps_required",
+       "target_replicas",
+       "why"
+      ],
+      "type": "object"
+     },
+     "rejected": {
+      "type": "array"
+     },
+     "scenario_id": {
+      "type": "string"
+     },
+     "seeds": {
+      "type": "array"
+     },
+     "uncertainty_scenarios": {
+      "type": "array"
+     }
+    },
+    "required": [
+     "data_label",
+     "decision",
+     "feasible",
+     "hard_gates",
+     "no_action_baseline",
+     "pareto_frontier",
+     "recommendation",
+     "rejected",
+     "scenario_id",
+     "seeds",
+     "uncertainty_scenarios"
+    ],
+    "type": "object"
+   },
+   "CQ17Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "checks": {
+      "additionalProperties": true,
+      "properties": {
+       "authorization_recorded": {
+        "type": "boolean"
+       },
+       "observation_recomputed": {
+        "type": "boolean"
+       },
+       "plan_digest_matches": {
+        "type": "boolean"
+       },
+       "policy_inputs_recorded": {
+        "type": "boolean"
+       },
+       "simulation_replay_matches": {
+        "type": "boolean"
+       },
+       "snapshot_available": {
+        "type": "boolean"
+       },
+       "verification_recorded": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "authorization_recorded",
+       "observation_recomputed",
+       "plan_digest_matches",
+       "policy_inputs_recorded",
+       "simulation_replay_matches",
+       "snapshot_available",
+       "verification_recorded"
+      ],
+      "type": "object"
+     },
+     "decision_id": {
+      "type": "string"
+     },
+     "forecast": {
+      "type": "string"
+     },
+     "reproducible": {
+      "type": "boolean"
+     },
+     "simulation_result_digest": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "verification": {
+      "additionalProperties": true,
+      "properties": {
+       "baseline_p95_ms_before_change": {
+        "type": "number"
+       },
+       "data_label": {
+        "type": "string"
+       },
+       "demand_point_at": {
+        "type": "string"
+       },
+       "demand_rps": {
+        "type": "number"
+       },
+       "failed_request_fraction": {
+        "type": "number"
+       },
+       "injected_fault": {},
+       "max_confirmation_queue_age_s": {
+        "type": "number"
+       },
+       "p95_limit_ms": {
+        "type": "number"
+       },
+       "p95_ms": {
+        "type": "number"
+       },
+       "passed": {
+        "type": "boolean"
+       },
+       "replicas": {
+        "type": "number"
+       },
+       "seed": {
+        "type": "number"
+       },
+       "status": {
+        "type": "string"
+       },
+       "window_seconds": {
+        "type": "number"
+       }
+      },
+      "required": [
+       "baseline_p95_ms_before_change",
+       "data_label",
+       "demand_point_at",
+       "demand_rps",
+       "failed_request_fraction",
+       "injected_fault",
+       "max_confirmation_queue_age_s",
+       "p95_limit_ms",
+       "p95_ms",
+       "passed",
+       "replicas",
+       "seed",
+       "status",
+       "window_seconds"
+      ],
+      "type": "object"
+     }
+    },
+    "required": [
+     "checks",
+     "decision_id",
+     "forecast",
+     "reproducible",
+     "simulation_result_digest",
+     "state",
+     "verification"
+    ],
+    "type": "object"
+   },
+   "CQ1Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "by_provider": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object"
+     },
+     "count": {
+      "type": "number"
+     },
+     "virtual_machines": {
+      "type": "array"
+     }
+    },
+    "required": [
+     "by_provider",
+     "count",
+     "virtual_machines"
+    ],
+    "type": "object"
+   },
+   "CQ2Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "capabilities": {
+      "type": "array"
+     },
+     "learned_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "learned_late": {
+      "type": "boolean"
+     },
+     "owner": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "owner_effective_from": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "owner_status": {
+      "type": "string"
+     },
+     "service": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "capabilities",
+     "learned_at",
+     "learned_late",
+     "owner",
+     "owner_effective_from",
+     "owner_status",
+     "service"
+    ],
+    "type": "object"
+   },
+   "CQ3Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "declared_consumers": {
+      "type": "array"
+     },
+     "observed_callers": {
+      "type": "array"
+     },
+     "target": {
+      "type": "string"
+     },
+     "trace_coverage_until": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "window": {
+      "additionalProperties": true,
+      "properties": {
+       "end": {
+        "type": "string"
+       },
+       "start": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "end",
+       "start"
+      ],
+      "type": "object"
+     }
+    },
+    "required": [
+     "declared_consumers",
+     "observed_callers",
+     "target",
+     "trace_coverage_until",
+     "window"
+    ],
+    "type": "object"
+   },
+   "CQ4Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "explicitly_unassigned": {
+      "type": "array"
+     },
+     "no_owner_record": {
+      "type": "array"
+     }
+    },
+    "required": [
+     "explicitly_unassigned",
+     "no_owner_record"
+    ],
+    "type": "object"
+   },
+   "CQ5Answer": {
+    "items": {
+     "additionalProperties": true,
+     "properties": {
+      "booking_state_if_unavailable": {
+       "type": "string"
+      },
+      "cache": {
+       "type": "string"
+      },
+      "can_fail_without_stopping": {
+       "type": "boolean"
+      },
+      "capacity_condition": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "capacity_condition_verified": {
+       "type": "boolean"
+      },
+      "fallback": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "id": {
+       "type": "string"
+      },
+      "strength": {
+       "type": "string"
+      },
+      "why": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "booking_state_if_unavailable",
+      "cache",
+      "can_fail_without_stopping",
+      "capacity_condition",
+      "capacity_condition_verified",
+      "fallback",
+      "id",
+      "strength",
+      "why"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "CQ6Answer": {
+    "items": {
+     "additionalProperties": true,
+     "properties": {
+      "consumer": {
+       "type": "string"
+      },
+      "explanation": {
+       "type": "string"
+      },
+      "group": {
+       "type": "string"
+      },
+      "members": {
+       "type": "array"
+      },
+      "members_share_a_failure_domain": {
+       "type": "boolean"
+      },
+      "mode": {
+       "type": "string"
+      },
+      "state_if_a_shared_domain_fails": {
+       "type": "string"
+      },
+      "state_with_one_member_unavailable": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "consumer",
+      "explanation",
+      "group",
+      "members",
+      "members_share_a_failure_domain",
+      "mode",
+      "state_if_a_shared_domain_fails",
+      "state_with_one_member_unavailable"
+     ],
+     "type": "object"
+    },
+    "type": "array"
+   },
+   "CQ7Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "declared-change": {
+      "type": "array"
+     },
+     "deployment": {
+      "type": "array"
+     },
+     "late-correction": {
+      "type": "array"
+     },
+     "other": {
+      "type": "array"
+     },
+     "summary": {
+      "type": "object"
+     },
+     "telemetry": {
+      "type": "array"
+     }
+    },
+    "required": [
+     "declared-change",
+     "deployment",
+     "late-correction",
+     "other",
+     "summary",
+     "telemetry"
+    ],
+    "type": "object"
+   },
+   "CQ8Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "decision_scope": {
+      "type": "string"
+     },
+     "lacking": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "age_seconds": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "id": {
+         "type": "string"
+        },
+        "last_point_at": {
+         "description": "absent when the series has no point at all",
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "problem": {
+         "type": "string"
+        },
+        "resource": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "age_seconds",
+        "id",
+        "problem",
+        "resource"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "stale_after_seconds": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "decision_scope",
+     "lacking",
+     "stale_after_seconds"
+    ],
+    "type": "object"
+   },
+   "CQ9Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "would_disappear": {
+      "type": "array"
+     }
+    },
+    "required": [
+     "source",
+     "would_disappear"
+    ],
+    "type": "object"
+   },
    "Capabilities": {
     "additionalProperties": true,
     "properties": {
@@ -5303,6 +6080,312 @@
    },
    "QuestionAnswer": {
     "additionalProperties": true,
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ1"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ1Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ2"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ2Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ3"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ3Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ4"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ4Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ5"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ5Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ6"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ6Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ7"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ7Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ8"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ8Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ9"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ9Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ10"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ10Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ11"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ11Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ12"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ12Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ13"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ13Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ14"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ14Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ15"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ15Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ17"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ17Answer"
+        }
+       }
+      }
+     }
+    ],
     "properties": {
      "answer": {
       "description": "shape depends on the question"

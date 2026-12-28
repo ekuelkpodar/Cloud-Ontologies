@@ -425,6 +425,53 @@ SCHEMAS.update({
 })
 
 SCHEMAS["ExperimentList"]["properties"]["items"]["items"]["properties"].update({"kind": _JOB_KIND, "status": _JOB_STATUS})
+# Answers of the competency questions: the members every answer the tests produce carries. Nested values are open.
+_ANSWERS = {
+    "CQ1": _obj({"count": _NUM, "by_provider": _COUNTS, "virtual_machines": _ARR}),
+    "CQ2": _obj({"service": _STR, "capabilities": _ARR, "owner_status": _STR, "owner": _NULL_STR, "owner_effective_from": _NULL_STR, "learned_at":
+             _NULL_STR, "learned_late": _BOOL}),
+    "CQ3": _obj({"target": _STR, "window": _obj({"start": _STR, "end": _STR}), "observed_callers": _ARR, "declared_consumers": _ARR,
+             "trace_coverage_until": _NULL_STR}),
+    "CQ4": _obj({"no_owner_record": _ARR, "explicitly_unassigned": _ARR}),
+    "CQ5": {"type": "array", "items": _obj({"cache": _STR, "id": _STR, "strength": _STR, "booking_state_if_unavailable": _STR,
+             "can_fail_without_stopping": _BOOL, "fallback": _NULL_STR, "capacity_condition": _NULL_STR, "capacity_condition_verified": _BOOL, "why":
+             _ARR})},
+    "CQ6": {"type": "array", "items": _obj({"consumer": _STR, "group": _STR, "mode": _STR, "members": _ARR, "state_with_one_member_unavailable": _STR,
+             "members_share_a_failure_domain": _BOOL, "state_if_a_shared_domain_fails": _STR, "explanation": _STR})},
+    "CQ7": _obj({"summary": _OBJ, "deployment": _ARR, "telemetry": _ARR, "late-correction": _ARR, "declared-change": _ARR, "other": _ARR}),
+    "CQ8": _obj({"decision_scope": _STR, "stale_after_seconds": _NUM, "lacking": _ARR}),
+    "CQ9": _obj({"source": _STR, "would_disappear": _ARR}),
+    "CQ10": {"type": "array", "items": _obj({"product": _STR, "comparable_to": _STR, "assumptions": _ARR, "other_assumptions": _ARR})},
+    "CQ11": _obj({"service": _STR, "allocated_once": _ARR, "shared_not_allocated": _ARR, "unallocated": _ARR, "totals_by_currency":
+             _obj({"allocated_to_service": _OBJ, "shared_not_allocated": _OBJ, "unallocated": _OBJ})}),
+    "CQ12": _obj({"max_age_days": _NUM, "targets": _ARR, "restore_tested": _ARR}),
+    "CQ13": _obj({"assessments": _ARR, "requirements_awaiting_review": _ARR}),
+    "CQ14": _obj({"ready_pods": _NUM, "burst_rps": _NUM, "burst_seconds": _NUM, "seed": _NUM, "estimate": _obj({"no_burst": _OBJ, "burst": _OBJ}),
+             "graph_inputs": _obj({"api.ready_pods": _NUM, "workers.count": _NUM, "api.pool_size_per_pod": _NUM, "workers.pool_size_per_pod": _NUM,
+             "database.connection_limit": _NUM, "database.reserved_connections": _NUM, "slo.accept_p95_ms": _NUM, "slo.confirmation_queue_age_s":
+             _NUM, "api.min_replicas": _NUM, "api.max_replicas": _NUM, "api.max_step": _NUM}), "missing_graph_inputs": _ARR, "data_label": _STR}),
+    "CQ15": _obj({"decision": _STR, "recommendation": _obj({"candidate": _STR, "cost": _NUM, "first_step": _OBJ, "note": _STR, "steps_required": _NUM,
+             "target_replicas": _NUM, "why": _STR}), "feasible": _ARR, "rejected": _ARR, "pareto_frontier": _ARR, "uncertainty_scenarios": _ARR,
+             "hard_gates": _ARR, "no_action_baseline": _obj({"candidate": _STR, "meets_objectives": _BOOL, "metrics": _OBJ, "reasons": _ARR, "status":
+             _STR}), "seeds": _ARR, "data_label": _STR, "scenario_id": _STR}),
+    "CQ17": _obj({"decision_id": _STR, "state": _STR, "checks": _obj({"plan_digest_matches": _BOOL, "snapshot_available": _BOOL,
+             "observation_recomputed": _BOOL, "simulation_replay_matches": _BOOL, "authorization_recorded": _BOOL, "policy_inputs_recorded": _BOOL,
+             "verification_recorded": _BOOL}), "reproducible": _BOOL, "simulation_result_digest": _STR, "verification":
+             _obj({"baseline_p95_ms_before_change": _NUM, "data_label": _STR, "demand_point_at": _STR, "demand_rps": _NUM, "failed_request_fraction":
+             _NUM, "injected_fault": {}, "max_confirmation_queue_age_s": _NUM, "p95_limit_ms": _NUM, "p95_ms": _NUM, "passed": _BOOL, "replicas":
+             _NUM, "seed": _NUM, "status": _STR, "window_seconds": _NUM}), "forecast": _STR}),
+}
+_ANSWERS["CQ5"]["items"]["properties"]["why"] = _STRS
+_ANSWERS["CQ8"]["properties"]["lacking"] = {"type": "array", "items": _obj(
+    {"resource": _STR, "id": _STR, "problem": _STR, "age_seconds": _NULL_NUM},
+    {"last_point_at": {"type": ["string", "null"], "description": "absent when the series has no point at all"}})}
+for _question, _answer in _ANSWERS.items():
+    SCHEMAS[f"{_question}Answer"] = _answer
+SCHEMAS["QuestionAnswer"]["allOf"] = [
+    {"if": {"properties": {"question_id": {"const": _question}}, "required": ["question_id"]},
+     "then": {"properties": {"answer": _ref(f"{_question}Answer")}}}
+    for _question in _ANSWERS]
+
 SCHEMAS["QuestionJob"] = _obj(
     {"question_id": _STR, "status": {"type": "string", "enum": ["queued", "running"]}, "experiment_id": _STR,
      "progress": {"type": ["object", "null"], "description": "null until the first candidate is reached"}, "poll": _STR},

@@ -191,6 +191,205 @@ export interface Bounds {
   maximum_step: number;
 }
 
+export type CQ10Answer = ({
+  product: string;
+  comparable_to: string;
+  assumptions: unknown[];
+  other_assumptions: unknown[];
+})[];
+
+export interface CQ11Answer {
+  service: string;
+  allocated_once: unknown[];
+  shared_not_allocated: unknown[];
+  unallocated: unknown[];
+  totals_by_currency: {
+    allocated_to_service: Record<string, unknown>;
+    shared_not_allocated: Record<string, unknown>;
+    unallocated: Record<string, unknown>;
+  };
+}
+
+export interface CQ12Answer {
+  max_age_days: number;
+  targets: unknown[];
+  restore_tested: unknown[];
+}
+
+export interface CQ13Answer {
+  assessments: unknown[];
+  requirements_awaiting_review: unknown[];
+}
+
+export interface CQ14Answer {
+  ready_pods: number;
+  burst_rps: number;
+  burst_seconds: number;
+  seed: number;
+  estimate: {
+    no_burst: Record<string, unknown>;
+    burst: Record<string, unknown>;
+  };
+  graph_inputs: {
+    "api.ready_pods": number;
+    "workers.count": number;
+    "api.pool_size_per_pod": number;
+    "workers.pool_size_per_pod": number;
+    "database.connection_limit": number;
+    "database.reserved_connections": number;
+    "slo.accept_p95_ms": number;
+    "slo.confirmation_queue_age_s": number;
+    "api.min_replicas": number;
+    "api.max_replicas": number;
+    "api.max_step": number;
+  };
+  missing_graph_inputs: unknown[];
+  data_label: string;
+}
+
+export interface CQ15Answer {
+  decision: string;
+  recommendation: {
+    candidate: string;
+    cost: number;
+    first_step: Record<string, unknown>;
+    note: string;
+    steps_required: number;
+    target_replicas: number;
+    why: string;
+  };
+  feasible: unknown[];
+  rejected: unknown[];
+  pareto_frontier: unknown[];
+  uncertainty_scenarios: unknown[];
+  hard_gates: unknown[];
+  no_action_baseline: {
+    candidate: string;
+    meets_objectives: boolean;
+    metrics: Record<string, unknown>;
+    reasons: unknown[];
+    status: string;
+  };
+  seeds: unknown[];
+  data_label: string;
+  scenario_id: string;
+}
+
+export interface CQ17Answer {
+  decision_id: string;
+  state: string;
+  checks: {
+    plan_digest_matches: boolean;
+    snapshot_available: boolean;
+    observation_recomputed: boolean;
+    simulation_replay_matches: boolean;
+    authorization_recorded: boolean;
+    policy_inputs_recorded: boolean;
+    verification_recorded: boolean;
+  };
+  reproducible: boolean;
+  simulation_result_digest: string;
+  verification: {
+    baseline_p95_ms_before_change: number;
+    data_label: string;
+    demand_point_at: string;
+    demand_rps: number;
+    failed_request_fraction: number;
+    injected_fault: unknown;
+    max_confirmation_queue_age_s: number;
+    p95_limit_ms: number;
+    p95_ms: number;
+    passed: boolean;
+    replicas: number;
+    seed: number;
+    status: string;
+    window_seconds: number;
+  };
+  forecast: string;
+}
+
+export interface CQ1Answer {
+  count: number;
+  by_provider: Record<string, number>;
+  virtual_machines: unknown[];
+}
+
+export interface CQ2Answer {
+  service: string;
+  capabilities: unknown[];
+  owner_status: string;
+  owner: string | null;
+  owner_effective_from: string | null;
+  learned_at: string | null;
+  learned_late: boolean;
+}
+
+export interface CQ3Answer {
+  target: string;
+  window: {
+    start: string;
+    end: string;
+  };
+  observed_callers: unknown[];
+  declared_consumers: unknown[];
+  trace_coverage_until: string | null;
+}
+
+export interface CQ4Answer {
+  no_owner_record: unknown[];
+  explicitly_unassigned: unknown[];
+}
+
+export type CQ5Answer = ({
+  cache: string;
+  id: string;
+  strength: string;
+  booking_state_if_unavailable: string;
+  can_fail_without_stopping: boolean;
+  fallback: string | null;
+  capacity_condition: string | null;
+  capacity_condition_verified: boolean;
+  why: string[];
+})[];
+
+export type CQ6Answer = ({
+  consumer: string;
+  group: string;
+  mode: string;
+  members: unknown[];
+  state_with_one_member_unavailable: string;
+  members_share_a_failure_domain: boolean;
+  state_if_a_shared_domain_fails: string;
+  explanation: string;
+})[];
+
+export interface CQ7Answer {
+  summary: Record<string, unknown>;
+  deployment: unknown[];
+  telemetry: unknown[];
+  "late-correction": unknown[];
+  "declared-change": unknown[];
+  other: unknown[];
+}
+
+export interface CQ8Answer {
+  decision_scope: string;
+  stale_after_seconds: number;
+  lacking: ({
+    resource: string;
+    id: string;
+    problem: string;
+    age_seconds: number | null;
+    /** absent when the series has no point at all */
+    last_point_at?: string | null;
+  })[];
+}
+
+export interface CQ9Answer {
+  source: string;
+  would_disappear: unknown[];
+}
+
 export interface Capabilities {
   capabilities: ({
     name: string;
