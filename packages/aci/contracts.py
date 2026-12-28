@@ -70,6 +70,11 @@ def openapi_document() -> dict:
     return create_app(load_demo=False).openapi()
 
 
+def _comment(text: str) -> str:
+    """One line that cannot end the comment it is written into."""
+    return " ".join(text.split()).replace("*/", "* /")
+
+
 def _ts(schema: dict | bool, depth: int = 1) -> str:
     """One JSON Schema node as a TypeScript type. Members a schema does not list are not typed: objects here allow
     further members, and a client must not rely on them."""
@@ -107,7 +112,7 @@ def _ts(schema: dict | bool, depth: int = 1) -> str:
         lines = []
         for name, sub in props.items():
             if sub.get("description") if isinstance(sub, dict) else None:
-                lines.append(f"{pad}/** {sub['description'].replace('*/', '* /')} */")
+                lines.append(f"{pad}/** {_comment(sub['description'])} */")
             key = name if name.isidentifier() else json.dumps(name)
             lines.append(f"{pad}{key}{'' if name in required else '?'}: {_ts(sub, depth + 1)};")
         return "{\n" + "\n".join(lines) + "\n" + "  " * (depth - 1) + "}"
@@ -121,7 +126,7 @@ def typescript_types(doc: dict) -> str:
            "// not in SuccessResponse declares no success schema yet; its shape is hand-written in types.ts.", ""]
     for name, schema in sorted(doc["components"]["schemas"].items()):
         if schema.get("description"):
-            out.append(f"/** {schema['description'].replace('*/', '* /')} */")
+            out.append(f"/** {_comment(schema['description'])} */")
         body = _ts(schema)
         out.append(f"export interface {name} {body}" if body.startswith("{") else f"export type {name} = {body};")
         out.append("")
