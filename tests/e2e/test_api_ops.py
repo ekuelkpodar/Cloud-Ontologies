@@ -166,6 +166,14 @@ def test_governed_walkthrough_over_http(app, sc):
     decision = app.get(f"/v1/decisions/{pid}", headers=ANALYST).json()
     assert [t["to_state"] for t in decision["timeline"]][-1] == "succeeded" and decision["experiment"]["result_digest"]
     assert app.get("/v1/questions/17", params={"decision_id": pid}, headers=ANALYST).json()["answer"]["reproducible"] is True
+    why = app.get("/v1/questions/16", params={"decision_id": pid}, headers=ANALYST)
+    assert why.status_code == 200, why.text
+    record = why.json()["answer"]
+    assert record["decision_id"] == pid and record["why_denied"] == [] and record["failed_closed"] is False
+    assert [a["decision"] for a in record["approvals"]] == ["approve"] and record["approvals"][0]["bound_to_digest"] == p["digest"]
+    assert record["policy_version"] in record["policy_versions_evaluated"]
+    advised = app.get("/v1/questions/16", params={"decision_id": advice.json()["proposal_id"]}, headers=ANALYST).json()["answer"]
+    assert advised["state"] == "evaluated" and advised["approvals"] == [] and advised["fresh_approval_required_if"]   # advice: never approved
     # the observed graph did not change
     assert app.get("/v1/quality", headers=ANALYST).json()["counts"] == before
     live = app.get(f"/v1/resources/{Ids().booking_deploy}", headers=ANALYST).json()

@@ -461,6 +461,11 @@ _ANSWERS = {
              _NUM, "injected_fault": {}, "max_confirmation_queue_age_s": _NUM, "p95_limit_ms": _NUM, "p95_ms": _NUM, "passed": _BOOL, "replicas":
              _NUM, "seed": _NUM, "status": _STR, "window_seconds": _NUM}), "forecast": _STR}),
 }
+# Written from `questions.cq16`, which builds this answer from the stored decision record.
+_ANSWERS["CQ16"] = _obj(
+    {"decision_id": _STR, "state": _STR, "why_denied": _REASONS, "policy_version": _STR, "policy_versions_evaluated": _STRS, "failed_closed": _BOOL,
+     "fresh_approval_required_if": _STRS,
+     "approvals": {"type": "array", "items": _obj({"approver": _STR, "decision": _STR, "bound_to_digest": _STR})}})
 _ANSWERS["CQ5"]["items"]["properties"]["why"] = _STRS
 _ANSWERS["CQ8"]["properties"]["lacking"] = {"type": "array", "items": _obj(
     {"resource": _STR, "id": _STR, "problem": _STR, "age_seconds": _NULL_NUM},

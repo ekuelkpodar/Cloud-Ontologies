@@ -275,6 +275,24 @@ export interface CQ15Answer {
   scenario_id: string;
 }
 
+export interface CQ16Answer {
+  decision_id: string;
+  state: string;
+  why_denied: ({
+    code: string;
+    detail: string;
+  })[];
+  policy_version: string;
+  policy_versions_evaluated: string[];
+  failed_closed: boolean;
+  fresh_approval_required_if: string[];
+  approvals: ({
+    approver: string;
+    decision: string;
+    bound_to_digest: string;
+  })[];
+}
+
 export interface CQ17Answer {
   decision_id: string;
   state: string;

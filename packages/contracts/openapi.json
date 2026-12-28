@@ -1250,6 +1250,88 @@
     ],
     "type": "object"
    },
+   "CQ16Answer": {
+    "additionalProperties": true,
+    "properties": {
+     "approvals": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "approver": {
+         "type": "string"
+        },
+        "bound_to_digest": {
+         "type": "string"
+        },
+        "decision": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "approver",
+        "bound_to_digest",
+        "decision"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "decision_id": {
+      "type": "string"
+     },
+     "failed_closed": {
+      "type": "boolean"
+     },
+     "fresh_approval_required_if": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "policy_version": {
+      "type": "string"
+     },
+     "policy_versions_evaluated": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "state": {
+      "type": "string"
+     },
+     "why_denied": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "code": {
+         "type": "string"
+        },
+        "detail": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "detail"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "approvals",
+     "decision_id",
+     "failed_closed",
+     "fresh_approval_required_if",
+     "policy_version",
+     "policy_versions_evaluated",
+     "state",
+     "why_denied"
+    ],
+    "type": "object"
+   },
    "CQ17Answer": {
     "additionalProperties": true,
     "properties": {
@@ -6381,6 +6463,25 @@
        "properties": {
         "answer": {
          "$ref": "#/components/schemas/CQ17Answer"
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "question_id": {
+         "const": "CQ16"
+        }
+       },
+       "required": [
+        "question_id"
+       ]
+      },
+      "then": {
+       "properties": {
+        "answer": {
+         "$ref": "#/components/schemas/CQ16Answer"
         }
        }
       }

@@ -101,10 +101,10 @@ demand history (they promised members that answer does not have); corrected and 
 assumed a modelled cost is always a number, while it is null when no price is known (client fixed). Benchmark results followed the same day, with an API test that
 fetches a finished benchmark; the client assumed per-controller statistics and the price table are never null (fixed).
 The displays for an unknown price are not reachable in this build, because a scenario cannot change the price table, so
-they are untested. On 2026-12-28 the answers of sixteen competency questions got a schema each, chosen by `question_id`: the top-level
+they are untested. On 2026-12-28 the answers of the seventeen numbered competency questions got a schema each, chosen by `question_id`: the top-level
 members every answer in the API tests carries, with nested values left open. They are derived from those answers, not
 from a reading of each question's code, so a member that is optional in data the tests never produce could be declared
-required. CQ16 has none: no API test receives a successful answer for it.
+required. CQ16 followed, written from its code and tested over HTTP for an executed and an advice-only decision.
 The web client's types for the declared schemas are generated (`apps/web/src/api/generated.ts`, drift-checked) since
 2026-12-25, and `contractCheck.ts` makes the build fail when a hand-written type reads something the API does not
 declare. Its first run found one real mismatch (a resource's source scope can be null; the client assumed text) and
