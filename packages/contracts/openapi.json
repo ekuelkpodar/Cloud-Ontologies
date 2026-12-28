@@ -1187,40 +1187,50 @@
       "type": "array"
      },
      "recommendation": {
-      "additionalProperties": true,
-      "properties": {
-       "candidate": {
-        "type": "string"
+      "anyOf": [
+       {
+        "type": "null"
        },
-       "cost": {
-        "type": "number"
-       },
-       "first_step": {
+       {
+        "additionalProperties": true,
+        "properties": {
+         "candidate": {
+          "type": "string"
+         },
+         "cost": {
+          "type": "number"
+         },
+         "first_step": {
+          "type": [
+           "object",
+           "null"
+          ]
+         },
+         "note": {
+          "type": "string"
+         },
+         "steps_required": {
+          "type": "number"
+         },
+         "target_replicas": {
+          "type": "number"
+         },
+         "why": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "candidate",
+         "cost",
+         "first_step",
+         "note",
+         "steps_required",
+         "target_replicas",
+         "why"
+        ],
         "type": "object"
-       },
-       "note": {
-        "type": "string"
-       },
-       "steps_required": {
-        "type": "number"
-       },
-       "target_replicas": {
-        "type": "number"
-       },
-       "why": {
-        "type": "string"
        }
-      },
-      "required": [
-       "candidate",
-       "cost",
-       "first_step",
-       "note",
-       "steps_required",
-       "target_replicas",
-       "why"
-      ],
-      "type": "object"
+      ]
      },
      "rejected": {
       "type": "array"
@@ -5485,23 +5495,31 @@
           "type": "number"
          },
          "first_step": {
-          "additionalProperties": true,
-          "properties": {
-           "from": {
-            "type": "integer"
+          "anyOf": [
+           {
+            "type": "null"
            },
-           "operation": {
-            "type": "string"
-           },
-           "to": {
-            "type": "integer"
+           {
+            "additionalProperties": true,
+            "properties": {
+             "from": {
+              "type": "integer"
+             },
+             "operation": {
+              "type": "string"
+             },
+             "to": {
+              "type": "integer"
+             }
+            },
+            "required": [
+             "from",
+             "to"
+            ],
+            "type": "object"
            }
-          },
-          "required": [
-           "from",
-           "to"
           ],
-          "type": "object"
+          "description": "null when the recommendation is to take no action"
          },
          "note": {
           "type": "string"

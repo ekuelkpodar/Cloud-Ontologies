@@ -100,8 +100,11 @@ inputs, decision timeline, forecast). Comparing the client's types found the for
 demand history (they promised members that answer does not have); corrected and tested. Run results, plan comparisons and the experiment manifest followed on 2026-12-27; that comparison showed the client
 assumed a modelled cost is always a number, while it is null when no price is known (client fixed). Benchmark results followed the same day, with an API test that
 fetches a finished benchmark; the client assumed per-controller statistics and the price table are never null (fixed).
-The displays for an unknown price are not reachable in this build, because a scenario cannot change the price table, so
-they are untested. On 2026-12-28 the answers of the seventeen numbered competency questions got a schema each, chosen by `question_id`: the top-level
+The client's displays for an unknown price are not reachable in this build, because a scenario cannot change the price
+table, so they are untested; what the simulation returns without a price is checked against the declared schemas in a
+unit test (2026-12-28). That test also found that a recommendation to keep the current replicas has no first step: the
+schema and the client type now allow it, and the benchmark report no longer fails on it (the web client already
+showed that case separately). On 2026-12-28 the answers of the seventeen numbered competency questions got a schema each, chosen by `question_id`: the top-level
 members every answer in the API tests carries, with nested values left open. They are derived from those answers, not
 from a reading of each question's code, so a member that is optional in data the tests never produce could be declared
 required. CQ16 followed, written from its code and tested over HTTP for an executed and an advice-only decision.

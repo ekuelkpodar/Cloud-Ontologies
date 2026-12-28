@@ -106,7 +106,7 @@ export interface Candidate {
 }
 export interface PlanResult {
   decision: "recommend" | "no-action" | "infeasible" | (string & {});
-  recommendation: { candidate: string; target_replicas: number; first_step: { from: number; to: number; operation?: string }; why: string; note?: string; steps_required?: number; cost?: number } | null;
+  recommendation: { candidate: string; target_replicas: number; first_step: { from: number; to: number; operation?: string } | null; why: string; note?: string; steps_required?: number; cost?: number } | null;
   candidates: Candidate[]; rejected: { candidate: string; reasons: Reason[] }[]; pareto_frontier: string[];
   sensitivity: Record<string, { best: string | null; changes_recommendation: boolean; weights: Record<string, number> }>;
   no_action_baseline: { candidate: string; meets_objectives: boolean; metrics?: CandidateMetrics; reasons: Reason[]; status: string } | null;

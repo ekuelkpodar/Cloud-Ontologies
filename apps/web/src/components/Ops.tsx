@@ -148,7 +148,7 @@ export function PlanVerdict({ result }: { result: PlanResult }) {
   const base = result.no_action_baseline;
   const rec = result.recommendation;
   let lines: ReactNode;
-  if (result.decision === "recommend" && rec) {
+  if (result.decision === "recommend" && rec && rec.first_step) {
     lines = (
       <>
         <strong>Not with {result.current_replicas} replicas</strong>

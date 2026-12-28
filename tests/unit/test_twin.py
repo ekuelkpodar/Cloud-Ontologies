@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 
 import pytest
 from hypothesis import given, settings
@@ -270,3 +271,48 @@ def test_a_read_only_request_survives_a_database_outage_only_when_the_cache_answ
     assert reads["counters"]["failed_dependency"] == 0 and reads["counters"]["published"] == 0
     misses = simulate(C.apply_overrides(REF, {"workload.read_only_fraction": 1.0, "cache.hit_rate": 0.0, "database.standby": 0}), seed=2, interventions=outage)
     assert misses["counters"]["failed_dependency"] > 0                     # a miss needs the database, like any other request
+
+
+def test_results_without_a_usable_price_still_match_the_schemas_the_api_declares():
+    # The API cannot produce this case (a scenario cannot change the price table), so the declared schemas are
+    # checked here against what the simulation returns when the price is unknown.
+    import jsonschema
+
+    from aci.api.responses import SCHEMAS
+    from aci.twin import experiments, plans
+
+    def check(name, value):
+        jsonschema.Draft202012Validator({"$ref": f"#/components/schemas/{name}", "components": {"schemas": SCHEMAS}}).validate(value)
+
+    config = copy.deepcopy(_short())
+    config.pop("price_table")
+    run = experiments.run_once(config, seed=1)
+    assert run["metrics"]["modeled_cost"]["amount"] is None and experiments.summarize(run)["modeled_cost"] is None
+    check("RunResult", json.loads(json.dumps(run | {"summary": experiments.summarize(run)})))
+
+    bench = experiments.benchmark(config, history=None, seeds=[1, 2])
+    assert bench["price_table"] is None
+    for row in bench["summary"]:
+        assert row["modeled_cost"] == {"mean": None, "min": None, "max": None, "n": 0} and row["capacity_seconds"]["n"] == 2
+    check("BenchmarkResult", json.loads(json.dumps(bench)))
+
+    plan = plans.compare(config, seeds=[1])
+    assert all(c["metrics"]["modeled_cost"] is None for c in plan["candidates"] if c.get("metrics"))
+    check("PlanResult", json.loads(json.dumps(plan)))
+
+
+def test_a_recommendation_to_keep_the_current_replicas_has_no_first_step():
+    import jsonschema
+
+    from aci.api.responses import SCHEMAS
+    from aci.cli.ops import recommendation_text
+    from aci.twin import plans
+
+    plan = plans.compare(copy.deepcopy(_short()), seeds=[1])
+    rec = plan["recommendation"]
+    assert plan["decision"] == "no-action" and "no action" in rec["candidate"] and rec["first_step"] is None and rec["steps_required"] == 0
+    jsonschema.Draft202012Validator({"$ref": "#/components/schemas/PlanResult", "components": {"schemas": SCHEMAS}}).validate(json.loads(json.dumps(plan)))
+    assert recommendation_text(plan) == f" — {rec['candidate']}; no step is needed."          # the report used to read first_step['from']
+    stepped = plan | {"recommendation": rec | {"first_step": {"operation": "set_replicas", "from": 4, "to": 5}}}
+    assert recommendation_text(stepped).endswith("only the first step 4→5 may be proposed.")
+    assert recommendation_text(plan | {"recommendation": None}) == ""

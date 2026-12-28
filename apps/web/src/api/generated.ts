@@ -249,10 +249,10 @@ export interface CQ14Answer {
 
 export interface CQ15Answer {
   decision: string;
-  recommendation: {
+  recommendation: null | {
     candidate: string;
     cost: number;
-    first_step: Record<string, unknown>;
+    first_step: Record<string, unknown> | null;
     note: string;
     steps_required: number;
     target_replicas: number;
@@ -1155,7 +1155,8 @@ export interface PlanResult {
   recommendation: null | {
     candidate: string;
     target_replicas: number;
-    first_step: {
+    /** null when the recommendation is to take no action */
+    first_step: null | {
       from: number;
       to: number;
       operation?: string;

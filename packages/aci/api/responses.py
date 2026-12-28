@@ -340,7 +340,9 @@ SCHEMAS.update({
     "PlanResult": _obj(
         {"decision": {"type": "string", "description": "recommend, no-action or infeasible"},
          "recommendation": {"anyOf": [{"type": "null"}, _obj(
-             {"candidate": _STR, "target_replicas": _INT, "first_step": _obj({"from": _INT, "to": _INT}, {"operation": _STR}), "why": _STR},
+             {"candidate": _STR, "target_replicas": _INT, "first_step": {"anyOf": [{"type": "null"}, _obj({"from": _INT, "to": _INT}, {"operation": _STR})],
+                                                                     "description": "null when the recommendation is to take no action"},
+              "why": _STR},
              {"note": _STR, "steps_required": _INT, "cost": _NUM})]},
          "candidates": {"type": "array", "items": _obj(
              {"candidate": _STR, "status": _STR, "reasons": _GATE_REASONS, "executable_as_proposal": _BOOL, "is_no_op": _BOOL},
@@ -450,8 +452,8 @@ _ANSWERS = {
              "graph_inputs": _obj({"api.ready_pods": _NUM, "workers.count": _NUM, "api.pool_size_per_pod": _NUM, "workers.pool_size_per_pod": _NUM,
              "database.connection_limit": _NUM, "database.reserved_connections": _NUM, "slo.accept_p95_ms": _NUM, "slo.confirmation_queue_age_s":
              _NUM, "api.min_replicas": _NUM, "api.max_replicas": _NUM, "api.max_step": _NUM}), "missing_graph_inputs": _ARR, "data_label": _STR}),
-    "CQ15": _obj({"decision": _STR, "recommendation": _obj({"candidate": _STR, "cost": _NUM, "first_step": _OBJ, "note": _STR, "steps_required": _NUM,
-             "target_replicas": _NUM, "why": _STR}), "feasible": _ARR, "rejected": _ARR, "pareto_frontier": _ARR, "uncertainty_scenarios": _ARR,
+    "CQ15": _obj({"decision": _STR, "recommendation": {"anyOf": [{"type": "null"}, _obj({"candidate": _STR, "cost": _NUM, "first_step": _NULL_OBJ, "note": _STR, "steps_required": _NUM,
+             "target_replicas": _NUM, "why": _STR})]}, "feasible": _ARR, "rejected": _ARR, "pareto_frontier": _ARR, "uncertainty_scenarios": _ARR,
              "hard_gates": _ARR, "no_action_baseline": _obj({"candidate": _STR, "meets_objectives": _BOOL, "metrics": _OBJ, "reasons": _ARR, "status":
              _STR}), "seeds": _ARR, "data_label": _STR, "scenario_id": _STR}),
     "CQ17": _obj({"decision_id": _STR, "state": _STR, "checks": _obj({"plan_digest_matches": _BOOL, "snapshot_available": _BOOL,
