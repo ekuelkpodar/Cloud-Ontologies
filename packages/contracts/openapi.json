@@ -7821,6 +7821,144 @@
     ],
     "type": "object"
    },
+   "ResourcePlan": {
+    "additionalProperties": true,
+    "description": "A plan over several resources, or an abstention with its reason. Advice only: no constraint was relaxed and nothing was changed.",
+    "properties": {
+     "abstention": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "baselines": {
+      "type": "object"
+     },
+     "cheapest_feasible": {
+      "type": "object"
+     },
+     "creates_proposal": {
+      "const": false
+     },
+     "decision_record": {
+      "type": "object"
+     },
+     "executes_nothing": {
+      "const": true
+     },
+     "feasible_candidates": {
+      "type": "integer"
+     },
+     "frontier": {
+      "type": "array"
+     },
+     "frontier_size": {
+      "type": "integer"
+     },
+     "hard_constraints_relaxed": {
+      "const": false
+     },
+     "infeasibility": {
+      "type": "object"
+     },
+     "model_gate_source": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "recommended": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "rejected": {
+      "type": "array"
+     },
+     "rejected_by_constraint": {
+      "type": "object"
+     },
+     "schema": {
+      "type": "string"
+     },
+     "sensitivity": {
+      "type": "object"
+     },
+     "solver": {
+      "type": "object"
+     },
+     "status": {
+      "enum": [
+       "plan",
+       "abstain"
+      ],
+      "type": "string"
+     },
+     "target": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "abstention",
+     "creates_proposal",
+     "executes_nothing",
+     "hard_constraints_relaxed",
+     "model_gate_source",
+     "recommended",
+     "schema",
+     "status"
+    ],
+    "type": "object"
+   },
+   "ResourcePlanRequest": {
+    "additionalProperties": false,
+    "description": "A planning problem over several resources. With `twin_model_id`, the server takes the model gate from the\ncaller's own calibration registry for the stated load; a gate written into the problem is then ignored.",
+    "properties": {
+     "gate_api_pods": {
+      "anyOf": [
+       {
+        "maximum": 50.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gate Api Pods"
+     },
+     "problem": {
+      "additionalProperties": true,
+      "title": "Problem",
+      "type": "object"
+     },
+     "time_budget_s": {
+      "default": 10.0,
+      "exclusiveMinimum": 0.0,
+      "maximum": 20.0,
+      "title": "Time Budget S",
+      "type": "number"
+     },
+     "twin_model_id": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Twin Model Id"
+     }
+    },
+    "required": [
+     "problem"
+    ],
+    "title": "ResourcePlanRequest",
+    "type": "object"
+   },
    "ReviewRequest": {
     "additionalProperties": false,
     "properties": {
@@ -13759,6 +13897,86 @@
     "summary": "Plans Compare",
     "tags": [
      "optimizer"
+    ]
+   }
+  },
+  "/v1/plans/resources": {
+   "post": {
+    "description": "Plan over several resources at once, or abstain with the reason. Hard constraints are never relaxed. The\nanswer is advice: it creates no proposal, approves nothing and changes nothing.",
+    "operationId": "resource_plan_v1_plans_resources_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResourcePlanRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResourcePlan"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Resource Plan",
+    "tags": [
+     "twin"
     ]
    }
   },

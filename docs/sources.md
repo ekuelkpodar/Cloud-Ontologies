@@ -151,3 +151,8 @@ as not verified in `docs/enterprise/live-collection.md`.
   `ThrottlingException`.
   https://docs.aws.amazon.com/config/latest/APIReference/API_ListDiscoveredResources.html ·
   https://docs.aws.amazon.com/config/latest/APIReference/API_BatchGetResourceConfig.html
+- Mixed-integer solver for the multi-resource planner (read 2026-12-29): `scipy.optimize.milp` "is a wrapper of the
+  HiGHS linear optimization software" (SciPy 1.18 reference); HiGHS's `LICENSE.txt` reads "MIT License". SciPy is
+  already a dependency, so no package was added. The installed wheel carries no bundled-licence text to compare with.
+  https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html ·
+  https://raw.githubusercontent.com/ERGO-Code/HiGHS/master/LICENSE.txt

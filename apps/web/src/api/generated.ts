@@ -1664,6 +1664,38 @@ export interface ResourceList {
   items: Resource[];
 }
 
+/** A plan over several resources, or an abstention with its reason. Advice only: no constraint was relaxed and nothing was changed. */
+export interface ResourcePlan {
+  schema: string;
+  status: "plan" | "abstain";
+  abstention: Record<string, unknown> | null;
+  recommended: Record<string, unknown> | null;
+  hard_constraints_relaxed: false;
+  executes_nothing: true;
+  creates_proposal: false;
+  model_gate_source: string | null;
+  solver?: Record<string, unknown>;
+  baselines?: Record<string, unknown>;
+  rejected?: unknown[];
+  rejected_by_constraint?: Record<string, unknown>;
+  decision_record?: Record<string, unknown>;
+  frontier?: unknown[];
+  frontier_size?: number;
+  feasible_candidates?: number;
+  cheapest_feasible?: Record<string, unknown>;
+  sensitivity?: Record<string, unknown>;
+  infeasibility?: Record<string, unknown>;
+  target?: Record<string, unknown>;
+}
+
+/** A planning problem over several resources. With `twin_model_id`, the server takes the model gate from the caller's own calibration registry for the stated load; a gate written into the problem is then ignored. */
+export interface ResourcePlanRequest {
+  problem: Record<string, unknown>;
+  time_budget_s?: number;
+  twin_model_id?: string | null;
+  gate_api_pods?: number | null;
+}
+
 export interface ReviewRequest {
   decision: string;
   digest: string;
@@ -2162,6 +2194,7 @@ export interface SuccessResponse {
   "GET /v1/ontology/modules": Modules;
   "GET /v1/ontology/terms": TermPage;
   "POST /v1/plans/compare": Experiment;
+  "POST /v1/plans/resources": ResourcePlan;
   "GET /v1/proposals": ProposalList;
   "POST /v1/proposals": Proposal;
   "GET /v1/proposals/{proposal_id}": Proposal;

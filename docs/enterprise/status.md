@@ -3,6 +3,20 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — M4 / W09 multi-resource planner (first slice)
+
+- `twin/optimize.py` plans over several typed variables at once, or abstains with a reason. Hard constraints are
+  checked, counted and reported; none is ever traded against cost or relaxed, and every result says so.
+- The hand-solved case (API replicas in front of a database tier with a connection limit) is matched by full
+  enumeration and by the mixed-integer solve: 9 replicas and the larger tier at 2.10 per hour. With 60
+  connections per replica the same problem has no feasible plan, and the solver proves it.
+- Step ordering found a real gap while it was written: the first version allowed a step that made an already
+  broken limit worse. It now refuses that, and the test checks every step.
+- `POST /v1/plans/resources` is advice: it creates no proposal. With a model id it takes the gate from the
+  caller's calibration registry, so a caller cannot declare its own model validated.
+- Not done: coupling to the calibrated twin for latency, robust and receding-horizon methods, carbon, turning a
+  plan into governed proposals.
+
 ## 2026-12-29 — M4 / W08 cascading failure simulation (first slice)
 
 - `twin/cascade.py`: a scenario engine over a typed model (`cascade-model/1`). Mechanisms are selected per

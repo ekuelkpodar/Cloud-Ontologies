@@ -235,6 +235,12 @@ SCHEMAS.update({
          "report": _OBJ, "heldout": {"type": ["object", "null"]}},
         {"gate": _obj({"high_risk_recommendations_allowed": _BOOL, "reasons": _STRS})},
         description="One calibration run of the twin: parameters with intervals, data provenance and split, validation, validity envelope and state."),
+    "ResourcePlan": _obj(
+        {"schema": _STR, "status": {"type": "string", "enum": ["plan", "abstain"]}, "abstention": {"type": ["object", "null"]}, "recommended": {"type": ["object", "null"]},
+         "hard_constraints_relaxed": {"const": False}, "executes_nothing": {"const": True}, "creates_proposal": {"const": False}, "model_gate_source": _NULL_STR},
+        {"solver": _OBJ, "baselines": _OBJ, "rejected": _ARR, "rejected_by_constraint": _OBJ, "decision_record": _OBJ, "frontier": _ARR, "frontier_size": _INT,
+         "feasible_candidates": _INT, "cheapest_feasible": _OBJ, "sensitivity": _OBJ, "infeasibility": _OBJ, "target": _OBJ},
+        description="A plan over several resources, or an abstention with its reason. Advice only: no constraint was relaxed and nothing was changed."),
     "CascadeSimulation": _obj(
         {"model": _obj({"from": {"type": "string", "enum": ["request", "graph"]}, "nodes": _INT, "groups": _INT, "dependencies": _INT, "unreviewed_inferred": _INT}),
          "result": _obj({"schema": _STR, "conditional_on_scenario": {"const": True}, "mechanisms": _STRS, "horizon_s": {"type": "number"}, "stochastic": _BOOL, "runs": _INT,
@@ -583,6 +589,7 @@ SUCCESS: dict[tuple[str, str], str] = {
     ("get", "/v1/twin/models/{model_id}"): "TwinModel",
     ("post", "/v1/graph/analytics"): "GraphAnalytics",
     ("post", "/v1/cascades/simulations"): "CascadeSimulation",
+    ("post", "/v1/plans/resources"): "ResourcePlan",
     ("post", "/v1/findings/structural/scans"): "StructuralScan",
     ("get", "/v1/findings/structural"): "StructuralFindings",
     ("get", "/v1/findings/structural/suppressions"): "StructuralSuppressions",

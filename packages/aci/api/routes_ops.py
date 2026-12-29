@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from ..agent import capabilities
 from ..governance import policy as pol
 from ..governance import service as gov
-from ..twin import calibrate, experiments, plans, scenario
+from ..twin import calibrate, experiments, optimize, plans, scenario
 from ..twin import config as twin_config
 from ..twin import forecast as fc
 from ..twin.des import INTERVENTIONS
@@ -32,6 +32,15 @@ class CalibrationRequest(_Body):
     dataset: dict
     evaluate_heldout: bool = True
     seeds: int = Field(default=9, ge=3, le=15)
+
+
+class ResourcePlanRequest(_Body):
+    """A planning problem over several resources. With `twin_model_id`, the server takes the model gate from the
+    caller's own calibration registry for the stated load; a gate written into the problem is then ignored."""
+    problem: dict
+    time_budget_s: float = Field(default=10.0, gt=0, le=20.0)
+    twin_model_id: str | None = Field(default=None, max_length=80)
+    gate_api_pods: int | None = Field(default=None, ge=1, le=50)
 
 
 class ScenarioRequest(_Body):
@@ -160,6 +169,36 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
                 stored = calibrate.record_heldout(state.db, who.tenant_id, model["model_id"], calibrate.evaluate_heldout(model, body.dataset, seeds=body.seeds))
             return stored
         return guarded(run)
+
+    @app.post("/v1/plans/resources", tags=["twin"])
+    def resource_plan(body: ResourcePlanRequest, who: Who):
+        """Plan over several resources at once, or abstain with the reason. Hard constraints are never relaxed. The
+        answer is advice: it creates no proposal, approves nothing and changes nothing."""
+        permit(who, "scenarios.run")
+        problem = dict(body.problem)
+        gate_source = "problem" if isinstance((problem.get("evidence") or {}).get("model_gate"), dict) else None
+        if body.twin_model_id is not None:
+            found = calibrate.get(state.db, who.tenant_id, body.twin_model_id)
+            if found is None:
+                raise service.NotFound("model not found")
+            if body.gate_api_pods is None:
+                raise Problem(422, "Invalid request", "gate_api_pods is needed with twin_model_id")
+            demand: dict = problem["demand"] if isinstance(problem.get("demand"), dict) else {}
+            evidence: dict = problem["evidence"] if isinstance(problem.get("evidence"), dict) else {}
+            try:
+                worst = float(demand.get("rate", 0)) * max([float(s.get("factor", 1.0)) for s in demand.get("scenarios") or [{}]])
+            except (TypeError, ValueError, AttributeError):
+                raise Problem(422, "Invalid planning problem", "demand is malformed") from None
+            gate = calibrate.gate(found["report"], arrival_rate_rps=worst, api_pods=body.gate_api_pods, heldout=found["heldout"])
+            problem["evidence"] = {**evidence, "model_gate": gate}
+            gate_source = f"registry:{body.twin_model_id}"
+        try:
+            result = optimize.plan(problem, time_budget_s=body.time_budget_s)
+        except optimize.Invalid as exc:
+            raise Problem(422, "Invalid planning problem", str(exc)[:300]) from None
+        except (TypeError, ValueError, KeyError, AttributeError) as exc:
+            raise Problem(422, "Invalid planning problem", f"malformed value: {type(exc).__name__}") from None
+        return result | {"model_gate_source": gate_source, "executes_nothing": True, "creates_proposal": False}
 
     @app.get("/v1/twin/models", tags=["twin"])
     def twin_models(who: Who, limit: int = Query(100, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0, le=10_000_000)):

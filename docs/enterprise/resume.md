@@ -22,5 +22,6 @@ continue in `docs/enterprise/requirements-matrix.md`. The plan and its milestone
 - Done too: M3/W06 first slice (`graph/anomaly.py`, scored on held-out generated cases).
 - Done too: W06 second slice (stored findings, suppression, triage, routes under `/v1/findings/structural`).
 - Done too: M4/W08 first slice (`twin/cascade.py`, `POST /v1/cascades/simulations`).
-- Next: W09 multi-resource, multi-objective planner (typed decision variables, hard constraints never relaxed, Pareto frontier, abstention; evaluate candidates with `twin/cascade.py` and the calibrated twin gate), then M5. Rest of M4 — W08 cascading failure simulation on sparse snapshots, W09 multi-objective optimization. W03 remainder (all routes name permissions) is still open.
+- Done too: M4/W09 first slice (`twin/optimize.py`, `POST /v1/plans/resources`).
+- Next: M5 — W11 posture rules (pass / fail / unknown / not applicable / stale, exceptions with expiry, no certification claims), then W10 runbook catalog and incident-to-proposal flow. Earlier note, now done: W09 multi-resource, multi-objective planner (typed decision variables, hard constraints never relaxed, Pareto frontier, abstention; evaluate candidates with `twin/cascade.py` and the calibrated twin gate), then M5. Rest of M4 — W08 cascading failure simulation on sparse snapshots, W09 multi-objective optimization. W03 remainder (all routes name permissions) is still open.
 - Failing tests: none.
