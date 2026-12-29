@@ -3,6 +3,17 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — Ontology crosswalk, CLI commands, and a stricter incident rule
+
+- `ontology-crosswalk.md`: each new contract object against the existing UCIO terms, with a test that the
+  mapped terms exist and the six proposed ones do not. No term was minted; that is a vocabulary release.
+- CLI: `aci posture`, `drift`, `runbooks`, `incident`, `cascade`. All read the local store and print advice;
+  a test compares row counts before and after to show nothing is written.
+- Correction to W10: a runbook was being recommended when only the caller's stated symptom pointed to the
+  hypothesis. A stated symptom is not recorded evidence, so that case is now an abstention. On the demo estate
+  (no replica shortfall recorded) a saturation incident therefore abstains; a recommendation from recorded
+  evidence is covered by the unit tests. Step 11 of the walk is now "partly done" and says so.
+
 ## 2026-12-29 — Web views for posture, incidents and drift (brief §4, items 4, 9, 10)
 
 - Two views in the existing React client: "Security posture" (answers with unknown and stale kept apart from
@@ -20,8 +31,8 @@ The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 ## 2026-12-29 — End-to-end walk (brief §8)
 
 - `make enterprise-scenario` (`scripts/enterprise_scenario.py`) walks the fifteen steps on the synthetic freight
-  estate in one process and writes a report to `.demo/enterprise-scenario/` (not in git). Ten steps are done and
-  five are partly done; each partly done step states what is missing. `tests/e2e/test_enterprise_scenario.py`
+  estate in one process and writes a report to `.demo/enterprise-scenario/` (not in git). Nine steps are done and
+  six are partly done (ten and five before the incident rule below was tightened); each partly done step states what is missing. `tests/e2e/test_enterprise_scenario.py`
   runs the walk.
 - Partly done: benign deployment changes and a removed dependency are not injected (scenarios never write
   observed state), spectral analysis is one spectrum with no before/after, compensation is shown in the

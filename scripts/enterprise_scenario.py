@@ -113,8 +113,11 @@ def walk() -> dict:
                                                   "baseline_valid_at": BASELINE}, headers=operator))
     step(10, "Evaluate posture rules and correlate findings with incident evidence", "done",
          {"posture": posture["summary"]["totals"], "note": posture["summary"]["note"], "hypotheses": [(h["kind"], h["share"]) for h in incident["correlation"]["hypotheses"]]})
-    step(11, "A bounded recommendation from the runbook catalog", "done",
-         {"outcome": incident["outcome"], "runbook": incident["runbook_id"], "is_authorization": (incident["recommendation"].get("is_authorization")), "executes_nothing": incident["executes_nothing"]})
+    recommended = incident["outcome"] == "recommend"
+    step(11, "A bounded recommendation from the runbook catalog", "done" if recommended else "partly",
+         {"outcome": incident["outcome"], "runbook": incident["runbook_id"], "reason": incident["recommendation"]["reason"], "executes_nothing": incident["executes_nothing"]},
+         missing=None if recommended else "the fixtures record no replica shortfall, so the stated symptom alone leads to an abstention; a recommendation from recorded "
+                                          "evidence is shown in tests/unit/test_runbooks.py; the proposal in step 12 is made by the operator, not from this incident")
 
     job = api.post("/v1/experiments", json={"scenario_id": scenario["scenario_id"], "controller": "fixed", "seed": 1, "overrides": QUIET | {"api.ready_pods": 5}}, headers=analyst)
     evidence = wait(ok(job)["experiment_id"])

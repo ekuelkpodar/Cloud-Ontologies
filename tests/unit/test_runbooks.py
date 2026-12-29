@@ -50,6 +50,8 @@ def test_close_hypotheses_ask_for_review_and_no_evidence_abstains():
     assert out["outcome"] == "review" and out["runbook"] is None and "a person decides" in out["reason"]
     correlation, out = decide()
     assert correlation["hypotheses"] == [] and correlation["resources_with_unknown_health"] >= 1 and out["outcome"] == "abstain"
+    stated, out = decide(symptoms=("saturation",))
+    assert stated["leading"] == "insufficient_ready_capacity" and out["outcome"] == "abstain" and "only the stated symptom" in out["reason"]     # what the caller says is not a record
     weak, out = decide(posture_failures=[{"rule_id": "database.multi-zone", "resource_id": "db"}])
     assert weak["leading"] is None and out["outcome"] == "abstain"                    # a standing weakness is context, not a cause
 

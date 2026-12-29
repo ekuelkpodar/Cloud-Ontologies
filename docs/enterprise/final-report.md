@@ -12,11 +12,11 @@ Nothing here was verified against a real cloud, cluster, identity provider or co
 
 | Suite | Command | Baseline (`ba9fb79`) | Now |
 |---|---|---|---|
-| Lint, types, tests on SQLite, generated-docs check | `make ci` | 478 tests, exit 0 | 615 tests, exit 0 |
+| Lint, types, tests on SQLite, generated-docs check | `make ci` | 478 tests, exit 0 | 618 tests, exit 0 |
 | PostgreSQL lane (throwaway local server) | `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start \| tail -1) pytest tests -m postgres` | 49 passed | 51 passed (last run after migration 0012) |
 | Browser tests | `cd apps/web && npm run build && npm run e2e` | 15 passed | 17 passed |
 | Original offline demo | `make demo` | all checks passed | all checks passed, unchanged |
-| End-to-end walk | `make enterprise-scenario` | did not exist | 15 steps: 10 done, 5 partly done, 0 not done |
+| End-to-end walk | `make enterprise-scenario` | did not exist | 15 steps: 9 done, 6 partly done, 0 not done |
 | Benchmark roll-up | `make enterprise-benchmarks` | did not exist | 60 synthetic measurements; 9 of 9 targets NOT EVALUATED |
 
 Known skips: the OPA tests are skipped where the pinned binary from `make opa` is absent and are reported as
@@ -66,9 +66,10 @@ for triage, suppression, exceptions and incident reports. Those are reachable th
 
 ## Not done against the brief's definition of done
 
-- No ontology terms were added for the new concepts (findings, posture, incidents, runbooks, cascade and plan
-  objects); they are API contracts with JSON Schemas, not UCIO classes with shapes and competency queries.
-- No CLI commands were added for the new capabilities beyond the two scripts.
+- No ontology term was added. `ontology-crosswalk.md` maps the new contract objects to existing UCIO terms
+  (checked by a test) and names six objects with no term; they are API contracts with JSON Schemas, not RDF
+  with shapes and competency queries.
+- CLI: `aci posture`, `aci drift`, `aci runbooks`, `aci incident` and `aci cascade` exist and are read-only; planning, calibration and triage have no command.
 - No architecture diagram, policy reference or independent-label methodology document was written for the extension.
 - The remainders listed per row above and in `requirements-matrix.md`.
 

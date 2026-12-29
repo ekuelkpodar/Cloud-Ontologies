@@ -364,7 +364,7 @@ COMMANDS: list = []     # fn(subparsers, common) registering extra commands
 
 
 def build_parser() -> argparse.ArgumentParser:
-    from . import ops  # noqa: F401 — registers the twin, governance and demo commands
+    from . import enterprise, ops  # noqa: F401 — register the twin, governance, demo and enterprise commands
     parser = argparse.ArgumentParser(prog="aci", description=__doc__)
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--data-dir", default=".demo")

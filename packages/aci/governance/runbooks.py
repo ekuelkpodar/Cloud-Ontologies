@@ -200,6 +200,9 @@ def recommend(correlation: dict, view) -> dict:
         their_owners = sorted({e["object_id"] for e in view.edges if e["predicate"] == "ownedBy" and e["subject_id"] in implicated})
         return {"outcome": "escalate", "reason": ESCALATIONS[kind], "route_to": route | {"implicated_resources": implicated, "their_owners": their_owners}, "runbook": None,
                 "automation": "none: this kind of situation is never handed to a runbook"}
+    if not [e for e in lead["evidence"] if "symptom" not in e]:
+        # a symptom is what the caller said; a runbook's required evidence is something recorded
+        return {"outcome": "abstain", "reason": f"only the stated symptom points to {kind}; no record supports it, so a person investigates", "route_to": route, "runbook": None}
     runbook = next((r for r in RUNBOOKS if kind in r["addresses"]), None)
     if runbook is None:
         return {"outcome": "abstain", "reason": f"no runbook addresses {kind}", "route_to": route, "runbook": None}
