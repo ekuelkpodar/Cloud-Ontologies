@@ -8,6 +8,7 @@ import { DEMO_IDENTITIES, SessionProvider, useSession } from "./session";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { DependencyMapView } from "./views/DependencyMap";
 import { ExplorerView } from "./views/Explorer";
+import { TelemetryView } from "./views/Telemetry";
 import { FailureScenariosView } from "./views/FailureScenarios";
 import { HistoryView } from "./views/History";
 import { CapabilitiesView } from "./views/Capabilities";
@@ -46,6 +47,7 @@ const ROUTES: Route[] = [
   { pattern: "/quality", nav: "Coverage & quality", base: "/quality", group: "Assure", icon: "check", render: () => <QualityView /> },
   { pattern: "/posture", nav: "Security posture", base: "/posture", group: "Assure", icon: "shield", render: () => <PostureView /> },
   { pattern: "/incidents", nav: "Incidents & drift", base: "/incidents", group: "Assure", icon: "clock", render: () => <IncidentsView /> },
+  { pattern: "/ingestion", nav: "Ingestion & calibration", base: "/ingestion", group: "Assure", icon: "check", render: () => <TelemetryView /> },
   { pattern: "/integrations", nav: "Integrations", base: "/integrations", group: "Platform", icon: "plug", render: () => <IntegrationsView /> },
   { pattern: "/capabilities", nav: "Capabilities", base: "/capabilities", group: "Platform", icon: "grid", render: () => <CapabilitiesView /> },
 ];

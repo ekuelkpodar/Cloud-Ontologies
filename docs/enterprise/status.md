@@ -3,6 +3,13 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — Ingestion and calibration view (brief §4, items 2 and 6)
+
+- New view on `GET /v1/ingest/health` and `GET /v1/twin/models`. On the demo estate the queue is empty and no
+  model exists; the page says that an empty queue is not evidence that a source is sending, and that every
+  prediction is uncalibrated. No route was added. Running a calibration still needs the API.
+- Browser suite: 17 passed, 0 failed.
+
 ## 2026-12-29 — Incident form in the web client (brief §4, item 9)
 
 - Incidents & drift: an operator chooses a service and symptoms from the fixed list and records an incident;

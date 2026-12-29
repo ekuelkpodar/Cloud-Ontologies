@@ -102,6 +102,17 @@ async function walkthrough(viewport) {
     await noHorizontalOverflow(page, "failure scenarios");
     await goTo(page, "Incidents & drift");
 
+    // ---- ingestion and calibration: an empty queue is not presented as complete data, and no model is presented as calibrated
+    await goTo(page, "Ingestion & calibration");
+    const queue = page.getByTestId("ingest-health");
+    await queue.waitFor();
+    const queueText = await queue.innerText();
+    assert.match(queueText, /Accepting events\s*yes/);
+    assert.match(queueText, /does not say that any source is sending/);
+    await page.getByText(/No twin model has been calibrated for this tenant\. Every prediction .* is uncalibrated/).waitFor();
+    await noHorizontalOverflow(page, "ingestion and calibration");
+    await goTo(page, "Incidents & drift");
+
     // ---- an incident: typed symptoms only; a stated symptom with no record behind it leads to an abstention
     const form = page.getByTestId("incident-form");
     assert.ok(await form.getByRole("button", { name: "Record and get advice" }).isDisabled(), "nothing can be recorded before a service and a symptom are chosen");

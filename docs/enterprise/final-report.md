@@ -60,10 +60,11 @@ improvement, ingestion throughput, anything on a deployed system.
 
 ## Web client
 
-Fifteen views. Added: "Security posture", "Incidents & drift" (with acknowledge and reopen for findings, and a
+Sixteen views. Added: "Ingestion & calibration" (the event queue and the twin model registry, both empty on
+the demo estate and said to be so), "Security posture", "Incidents & drift" (with acknowledge and reopen for findings, and a
 form to record an incident and read the advice) and
-"Failure scenarios" (one stopped resource on the model derived from the graph). Not built: views for telemetry
-health, spectral analytics, calibration, the planning studio and benchmarks/readiness; custom cascade models
+"Failure scenarios" (one stopped resource on the model derived from the graph). Not built: views for spectral
+analytics, the planning studio and benchmarks/readiness; a form to run a calibration; custom cascade models
 and interventions; and controls for dismissal, suppression and exceptions. Those are
 reachable through the API only.
 
