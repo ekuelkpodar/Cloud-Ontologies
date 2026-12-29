@@ -8916,6 +8916,8 @@
       "name": "conflict_id",
       "required": true,
       "schema": {
+       "maximum": 9223372036854775807,
+       "minimum": 1,
        "title": "Conflict Id",
        "type": "integer"
       }
@@ -8995,6 +8997,8 @@
       "name": "conflict_id",
       "required": true,
       "schema": {
+       "maximum": 9223372036854775807,
+       "minimum": 1,
        "title": "Conflict Id",
        "type": "integer"
       }
@@ -11395,6 +11399,7 @@
       "required": false,
       "schema": {
        "default": 0,
+       "maximum": 10000000,
        "minimum": 0,
        "title": "Offset",
        "type": "integer"
@@ -12696,6 +12701,7 @@
       "required": false,
       "schema": {
        "default": 0,
+       "maximum": 10000000,
        "minimum": 0,
        "title": "Offset",
        "type": "integer"
@@ -13235,6 +13241,7 @@
       "required": false,
       "schema": {
        "default": 0,
+       "maximum": 10000000,
        "minimum": 0,
        "title": "Offset",
        "type": "integer"

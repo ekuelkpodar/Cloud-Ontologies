@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request, Response
+from fastapi import Path as PathParam
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import FileResponse, JSONResponse
@@ -34,6 +35,7 @@ from .auth import AuthError, Principal, require, resolve
 
 MAX_VALIDATION_BYTES = 256 * 1024
 MAX_PAGE = 200
+MAX_OFFSET = 10_000_000          # far past any list here; a larger one is a mistake, and a 64-bit store cannot take an unbounded one
 RATE_LIMIT_PER_MINUTE = 1200
 
 
@@ -165,6 +167,8 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         return who
 
     Who = Annotated[Principal, Depends(principal)]
+    # A stored row number: anything a 64-bit store cannot hold is refused here instead of failing in the database.
+    RowId = Annotated[int, PathParam(ge=1, le=2**63 - 1)]
 
     def times(valid_at: str | None, known_at: str | None) -> tuple[str, str]:
         now = state.clock.now()
@@ -190,7 +194,7 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
     # ---------------------------------------------------------------- ontology
     @v1.get("/ontology/terms", tags=["ontology"])
     def ontology_terms(who: Who, q: str = Query("", max_length=80), kind: Literal["class", "relation", "property", "individual"] | None = None,
-                       include_deprecated: bool = True, limit: int = Query(50, ge=1, le=MAX_PAGE), offset: int = Query(0, ge=0)):
+                       include_deprecated: bool = True, limit: int = Query(50, ge=1, le=MAX_PAGE), offset: int = Query(0, ge=0, le=MAX_OFFSET)):
         found = search_terms(q, kind=kind, include_deprecated=include_deprecated)
         coverage_by_class: dict[str, list[dict]] = {}
         for row in mapper_coverage():
@@ -260,7 +264,7 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
                   owner: str | None = Query(None, max_length=60), evidence: Literal["observed", "declared"] | None = None,
                   q: str | None = Query(None, max_length=80), scope: str | None = Query(None, max_length=60),
                   valid_at: str | None = None, known_at: str | None = None,
-                  limit: int = Query(50, ge=1, le=MAX_PAGE), offset: int = Query(0, ge=0)):
+                  limit: int = Query(50, ge=1, le=MAX_PAGE), offset: int = Query(0, ge=0, le=MAX_OFFSET)):
         """`scope` is the opaque id of an account, subscription, project, compartment, cluster or namespace record."""
         va, ka = times(valid_at, known_at)
         return service.list_resources(state.db, who.tenant_id, va, ka, provider=provider, cls=type, owner=owner, evidence=evidence,
@@ -336,7 +340,7 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         return service.create_snapshot(state.db, who.tenant_id, name=body.name, as_of=va, known_at=ka, now=state.clock.now())
 
     @v1.get("/snapshots", tags=["history"])
-    def snapshot_list(who: Who, limit: int = Query(100, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0)):
+    def snapshot_list(who: Who, limit: int = Query(100, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0, le=MAX_OFFSET)):
         return service.page(service.list_snapshots(state.db, who.tenant_id), limit, offset)
 
     @v1.get("/snapshots/diff", tags=["history"])
@@ -362,11 +366,11 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         return service.desired_vs_observed(state.db, who.tenant_id, va, ka)
 
     @v1.get("/conflicts/{conflict_id}", tags=["quality"])
-    def conflict_get(conflict_id: int, who: Who):
+    def conflict_get(conflict_id: RowId, who: Who):
         return service.conflict_detail(state.db, who.tenant_id, conflict_id)
 
     @v1.post("/conflicts/{conflict_id}/decisions", tags=["quality"], status_code=201)
-    def conflict_decide(conflict_id: int, body: ConflictDecision, who: Who):
+    def conflict_decide(conflict_id: RowId, body: ConflictDecision, who: Who):
         """Record a decision about two conflicting statements (operators). Neither statement is changed; every decision
         is kept; `reopen` makes the conflict open again."""
         require(who, "operator")

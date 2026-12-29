@@ -111,7 +111,9 @@ failed as an internal error, or ran with a value the model silently clamped (a c
 count outside the bounds is still accepted on purpose: the model clamps it like any scaling request and counts the clamp.
 Overrides, plan weights and plan candidates are checked with the request as well: before, a wrong one was queued and its
 job failed afterwards, and a malformed workload segment failed as an internal error. A probe of 676 malformed experiment
-requests now gets 422 for every one the model cannot use. On 2026-12-28 the answers of the seventeen numbered competency questions got a schema each, chosen by `question_id`: the top-level
+requests now gets 422 for every one the model cannot use.
+The read side was probed the same way (5,220 requests with junk query values and identifiers): the only server error
+was a conflict number too large for a 64-bit store, now refused with 422; list offsets are capped for the same reason. On 2026-12-28 the answers of the seventeen numbered competency questions got a schema each, chosen by `question_id`: the top-level
 members every answer in the API tests carries, with nested values left open. They are derived from those answers, not
 from a reading of each question's code, so a member that is optional in data the tests never produce could be declared
 required. CQ16 followed, written from its code and tested over HTTP for an executed and an advice-only decision.

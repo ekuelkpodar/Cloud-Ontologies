@@ -112,3 +112,18 @@ def test_desired_configuration_is_compared_with_observed_state_and_never_applied
     assert after["summary"]["drift"] == 1 and drifted["address"] == "kubernetes_deployment.booking_api" and drifted["status"] == "drift"
     assert drifted["fields"] == [{"field": "spec_replicas", "desired": 4, "observed": 6, "status": "differs"}]
     assert after["snapshot_id"] != before["snapshot_id"]
+
+
+def test_a_conflict_number_no_store_can_hold_is_refused_not_a_server_error(client):
+    reader = ANALYST
+    for number in ("999999999999999999999", "0", "-1", "9223372036854775808"):
+        assert client.get(f"/v1/conflicts/{number}", headers=reader).status_code == 422, number
+        out = client.post(f"/v1/conflicts/{number}/decisions", json={"decision": "accept-both", "rationale": "x"}, headers=OPERATOR)
+        assert out.status_code == 422, (number, out.text)
+    assert client.get("/v1/conflicts/9223372036854775807", headers=reader).status_code == 404      # the largest number a store can hold: not found
+
+
+def test_a_list_offset_beyond_any_list_is_refused(client):
+    for path in ("/v1/resources", "/v1/ontology/terms", "/v1/snapshots"):
+        assert client.get(path, params={"offset": 10_000_000}, headers=ANALYST).status_code == 200, path
+        assert client.get(path, params={"offset": "999999999999999999999"}, headers=ANALYST).status_code == 422, path
