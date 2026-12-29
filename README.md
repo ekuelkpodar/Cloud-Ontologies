@@ -105,6 +105,8 @@ docs/                see below
 - `docs/threat-model.md`, `docs/adr/`, `docs/runbooks/`, `docs/sources.md`, `docs/test-results.md`
 - `docs/contracts.md` and `packages/contracts/` — generated schemas, OpenAPI, and which representation owns what
 - `docs/implementation-status.md`, `docs/resume.md` — ledger and continuation notes
+- `docs/enterprise/final-report.md` — the enterprise extension so far: per-workstream table, what was measured (all synthetic) and what is not done
+- `docs/enterprise/readiness.md` — go/no-go checklist with evidence and blockers (currently no-go beyond a workstation); `docs/enterprise/benchmarks/report.md` — benchmark roll-up
 
 ## Safety boundaries
 
