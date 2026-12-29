@@ -29,11 +29,12 @@ from ucio.vocab import query_examples as vocab_queries
 
 from ..connectors.registry import coverage as mapper_coverage
 from ..graph.view import GraphView
+from ..ingestion.bus import Backpressure, IngestLog, Refused, materialize
 from ..ingestion.loader import FixtureLoader
 from ..store.db import Database, open_database
 from . import questions, service
 from . import responses as response_shapes
-from .auth import AuthError, Principal, require, resolve
+from .auth import AuthError, Principal, permit, require, resolve
 
 MAX_VALIDATION_BYTES = 256 * 1024
 MAX_PAGE = 200
@@ -61,6 +62,13 @@ class ValidationRequest(Strict):
 class IngestionRequest(Strict):
     pack: Literal["inventory", "catalog", "operations", "owner-correction", "all"]
     until: str | None = None
+
+
+class EventBatch(Strict):
+    """Envelopes for the caller's own tenant. Each one is checked, redacted and reconciled by the same pipeline as a
+    fixture; an envelope that names another tenant is refused before it is stored."""
+    envelopes: list[dict] = Field(min_length=1, max_length=500)
+    classification: Literal["inventory", "telemetry", "billing", "security", "deployment"] = "inventory"
 
 
 class ConflictDecision(Strict):
@@ -100,6 +108,7 @@ class AppState:
         self.rate: dict[tuple[str, int], int] = {}
         self.idempotency: dict[tuple[str, str], dict] = {}
         self.runner: Any = None        # the experiment runner, attached by routes_ops.extend
+        self.log = IngestLog(db, clock)
 
 
 def problem_response(request: Request, status: int, title: str, detail: str = "", **extra) -> JSONResponse:
@@ -269,6 +278,30 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         if idempotency_key:
             state.idempotency[key] = {"request": body.model_dump(), "summary": summary}
         return summary
+
+    @v1.post("/ingest/events", tags=["ingestion"], status_code=202)
+    def ingest_events(body: EventBatch, who: Who):
+        """Append envelopes to the durable ingestion log and apply what is waiting. Repeating an event id is a no-op.
+        When the log is full the answer is 429 with Retry-After and nothing from the refused envelope on is kept."""
+        permit(who, "connectors.manage")
+        added = repeated = 0
+        for index, envelope in enumerate(body.envelopes):
+            try:
+                _, new = state.log.publish(who.tenant_id, envelope, classification=body.classification)
+            except Refused as exc:
+                raise Problem(422, "Envelope refused", f"envelope {index}: {exc}", published=added, repeated=repeated) from None
+            except Backpressure as exc:
+                raise Problem(429, "Ingestion log full", str(exc), retry_after_seconds=5, published=added, repeated=repeated) from None
+            added, repeated = added + new, repeated + (not new)
+        report = materialize(state.log, state.loader.pipeline, limit=1000, actor=who.actor)
+        return {"published": added, "repeated": repeated, "applied": {k: getattr(report, k) for k in ("received", "accepted", "duplicates", "conflicts", "quarantined", "unchanged", "tombstones")},
+                "quarantine_reasons": report.quarantine_reasons, "health": state.log.health("materializer", who.tenant_id)}
+
+    @v1.get("/ingest/health", tags=["ingestion"])
+    def ingest_health(who: Who):
+        """Lag and failures of the ingestion log for the caller's tenant only."""
+        permit(who, "inventory.read")
+        return state.log.health("materializer", who.tenant_id) | {"set_aside_records": state.log.set_aside("materializer", who.tenant_id)}
 
     # ---------------------------------------------------------------- resources and graph
     @v1.get("/resources", tags=["graph"])

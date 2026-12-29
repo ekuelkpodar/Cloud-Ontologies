@@ -3,6 +3,19 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — M1 / W02 durable ingestion log (first slice)
+
+- `ingestion/bus.py` with migration 0007 and ADR 0010: the log lives in the store, so the built-in consumer
+  applies a record and advances its offset in one transaction.
+- Tested: a stop between applying and acknowledging neither loses nor repeats a record (new process on the
+  same file store; and on PostgreSQL); replay materializes nothing twice; late records keep their event time;
+  a full log answers the producer (HTTP 429 with Retry-After) and keeps nothing of the refused record;
+  failing records are set aside with a reason and can be replayed; health is per tenant.
+- API: `POST /v1/ingest/events` (needs `connectors.manage`), `GET /v1/ingest/health`. These are the first
+  routes that check a permission instead of a role.
+- Not built: protocol receivers (OTLP, Prometheus, CloudEvents), schema registry and upcasting, windowed
+  stream processing, tiered metric storage, an external broker adapter. No throughput figure: NOT EVALUATED.
+
 ## 2026-12-29 — M1 / W01 live read-only transports (first slice)
 
 - `connectors/live.py`: four read-only adapters behind a profile an operator must write and opt into

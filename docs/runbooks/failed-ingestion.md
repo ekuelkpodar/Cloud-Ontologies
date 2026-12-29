@@ -26,4 +26,6 @@ kinds no mapping pack recognised, and references to resources that were never se
 
 **Do not** mark a failed scan complete, and do not delete resources by hand to "match" the provider.
 
-In this release only recorded fixture packs can be ingested; no connector reaches a provider.
+Fixture packs are loaded with `POST /v1/ingestions`; envelopes are accepted for the caller's own tenant with
+`POST /v1/ingest/events` and pass through the durable ingestion log (`GET /v1/ingest/health` shows lag and
+records set aside after repeated failures). No connector reaches a provider.

@@ -146,3 +146,31 @@ def test_cli_on_postgresql(pg, tmp_path, capsys):
                 pg.execute(f'TRUNCATE "{row["tablename"]}" RESTART IDENTITY')
     code, out = run("demo")
     assert code == 0 and "all checks passed" in out.lower()
+
+
+def test_the_ingestion_log_applies_and_acknowledges_in_one_transaction_on_postgresql(pg):
+    from aci.ingestion.bus import Backpressure, IngestLog, materialize
+    from tests.integration.test_ingest_log import pod
+
+    loader = FixtureLoader(pg)
+    loader.clock.set(T("12:00"))
+    log = IngestLog(pg, loader.clock, max_backlog=4)
+    for i in range(4):
+        assert log.publish(A, pod(f"p{i}", T("11:00")))[1] is True
+    assert log.publish(A, pod("p0", T("11:00")))[1] is False
+    with pytest.raises(Backpressure):
+        log.publish(A, pod("p9", T("11:00")))
+
+    class Killed(BaseException):
+        pass
+
+    def die(record):
+        if record.payload["native_id"] == "p2":
+            raise Killed()
+    with pytest.raises(Killed):
+        materialize(log, loader.pipeline, before_ack=die)
+    assert log.offset("materializer") == 2 and pg.scalar("SELECT COUNT(*) FROM events") == 2       # the third was rolled back with its ack
+    assert materialize(log, loader.pipeline).accepted == 2 and pg.scalar("SELECT COUNT(*) FROM events") == 4
+    log.rewind("materializer", 0)
+    replay = materialize(log, loader.pipeline)
+    assert (replay.accepted, replay.duplicates) == (0, 4) and pg.scalar("SELECT COUNT(*) FROM events") == 4

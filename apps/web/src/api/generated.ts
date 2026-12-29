@@ -690,6 +690,29 @@ export interface EquationReview {
   rationale: string;
 }
 
+/** Envelopes for the caller's own tenant. Each one is checked, redacted and reconciled by the same pipeline as a fixture; an envelope that names another tenant is refused before it is stored. */
+export interface EventBatch {
+  envelopes: (Record<string, unknown>)[];
+  classification?: "inventory" | "telemetry" | "billing" | "security" | "deployment";
+}
+
+/** What a batch added to the ingestion log and what the materializer then applied. */
+export interface EventBatchResult {
+  published: number;
+  repeated: number;
+  quarantine_reasons: Record<string, unknown>;
+  health: IngestHealth;
+  applied: {
+    received: number;
+    accepted: number;
+    duplicates: number;
+    conflicts: number;
+    quarantined: number;
+    unchanged: number;
+    tombstones: number;
+  };
+}
+
 export interface EvidenceBundle {
   contract: string;
   contract_version: string;
@@ -1044,12 +1067,31 @@ export interface Impact {
   })[];
 }
 
+/** Lag and failures of the durable ingestion log, counted for the caller's tenant only. */
+export interface IngestHealth {
+  consumer: string;
+  waiting: number;
+  oldest_waiting_received_at: string | null;
+  set_aside: number;
+  retrying: number;
+  backlog_limit: number;
+  accepting: boolean;
+  set_aside_records?: ({
+    seq: number;
+    source: string;
+    event_id: string;
+    attempts: number;
+    reason: string;
+    updated_at: string;
+  })[];
+}
+
 export interface IngestionRequest {
   pack: "inventory" | "catalog" | "operations" | "owner-correction" | "all";
   until?: string | null;
 }
 
-/** Result of loading a named synthetic fixture pack. Only fixture packs can be ingested through the API. */
+/** Result of loading a named synthetic fixture pack. This route loads fixture packs only; envelopes go through POST /v1/ingest/events. */
 export interface IngestionResult {
   pack: string;
   tenant: string;
@@ -1859,6 +1901,8 @@ export interface SuccessResponse {
   "GET /v1/graph/neighborhood": Neighborhood;
   "GET /v1/graph/path": GraphPath;
   "GET /v1/health": Health;
+  "POST /v1/ingest/events": EventBatchResult;
+  "GET /v1/ingest/health": IngestHealth;
   "POST /v1/ingestions": IngestionResult;
   "GET /v1/integrations": Integrations;
   "GET /v1/integrations/equations": EquationPage;

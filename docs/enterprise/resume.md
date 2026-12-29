@@ -15,5 +15,6 @@ continue in `docs/enterprise/requirements-matrix.md`. The plan and its milestone
 
 - Done: M0 (baseline, plan, matrix); M1/W03 first slice (OIDC verifier, permission model, start-up refusals).
 - Done too: M1/W01 first slice (opt-in live read-only adapters, mock-tested).
-- Next: W02 (durable ingestion log with consumer offsets, inbox deduplication, dead-letter quarantine), then W03 remainder (routes name permissions) and M2.
+- Done too: M1/W02 first slice (durable ingestion log in the store, ADR 0010, two API routes).
+- Next: M2 — W05 graph at scale (generator, sparse analytics, measured timings), W04 twin calibration. W03 remainder (all routes name permissions) is still open.
 - Failing tests: none.

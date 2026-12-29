@@ -209,7 +209,15 @@ SCHEMAS.update({
     "IngestionResult": _obj(
         {"pack": _STR, "tenant": _STR, "inference": _OBJ, "projected_outbox_rows": _INT, "idempotent_replay": _BOOL,
          "steps": {"type": "array", "items": _obj({"at": _STR, "kind": _STR, "file": _STR})}},
-        description="Result of loading a named synthetic fixture pack. Only fixture packs can be ingested through the API."),
+        description="Result of loading a named synthetic fixture pack. This route loads fixture packs only; envelopes go through POST /v1/ingest/events."),
+    "IngestHealth": _obj(
+        {"consumer": _STR, "waiting": _INT, "oldest_waiting_received_at": _NULL_STR, "set_aside": _INT, "retrying": _INT, "backlog_limit": _INT, "accepting": _BOOL},
+        {"set_aside_records": {"type": "array", "items": _obj({"seq": _INT, "source": _STR, "event_id": _STR, "attempts": _INT, "reason": _STR, "updated_at": _STR})}},
+        description="Lag and failures of the durable ingestion log, counted for the caller's tenant only."),
+    "EventBatchResult": _obj(
+        {"published": _INT, "repeated": _INT, "quarantine_reasons": _OBJ, "health": _ref("IngestHealth"),
+         "applied": _obj({k: _INT for k in ("received", "accepted", "duplicates", "conflicts", "quarantined", "unchanged", "tombstones")})},
+        description="What a batch added to the ingestion log and what the materializer then applied."),
     "ValidationReport": _obj(
         {"conforms": _BOOL, "phases": _STRS, "ruleset": _STR, "triples_checked": _INT, "inconsistencies": _ARR, "persisted": _BOOL,
          "violations": {"type": "array", "items": _obj({"focus_node": _NULL_STR, "path": _NULL_STR, "severity": _STR, "message": _STR, "shape": _STR,
@@ -526,6 +534,8 @@ SUCCESS: dict[tuple[str, str], str] = {
     ("post", "/v1/forecasts"): "Forecast",
     ("post", "/v1/ingestions"): "IngestionResult",
     ("post", "/v1/validation"): "ValidationReport",
+    ("post", "/v1/ingest/events"): "EventBatchResult",
+    ("get", "/v1/ingest/health"): "IngestHealth",
     ("get", "/v1/capabilities"): "Capabilities",
     ("get", "/v1/drift"): "Drift",
     ("get", "/v1/forecasts/evaluation"): "ForecastEvaluation",

@@ -3054,6 +3054,101 @@
     "title": "EquationReview",
     "type": "object"
    },
+   "EventBatch": {
+    "additionalProperties": false,
+    "description": "Envelopes for the caller's own tenant. Each one is checked, redacted and reconciled by the same pipeline as a\nfixture; an envelope that names another tenant is refused before it is stored.",
+    "properties": {
+     "classification": {
+      "default": "inventory",
+      "enum": [
+       "inventory",
+       "telemetry",
+       "billing",
+       "security",
+       "deployment"
+      ],
+      "title": "Classification",
+      "type": "string"
+     },
+     "envelopes": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Envelopes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "envelopes"
+    ],
+    "title": "EventBatch",
+    "type": "object"
+   },
+   "EventBatchResult": {
+    "additionalProperties": true,
+    "description": "What a batch added to the ingestion log and what the materializer then applied.",
+    "properties": {
+     "applied": {
+      "additionalProperties": true,
+      "properties": {
+       "accepted": {
+        "type": "integer"
+       },
+       "conflicts": {
+        "type": "integer"
+       },
+       "duplicates": {
+        "type": "integer"
+       },
+       "quarantined": {
+        "type": "integer"
+       },
+       "received": {
+        "type": "integer"
+       },
+       "tombstones": {
+        "type": "integer"
+       },
+       "unchanged": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "accepted",
+       "conflicts",
+       "duplicates",
+       "quarantined",
+       "received",
+       "tombstones",
+       "unchanged"
+      ],
+      "type": "object"
+     },
+     "health": {
+      "$ref": "#/components/schemas/IngestHealth"
+     },
+     "published": {
+      "type": "integer"
+     },
+     "quarantine_reasons": {
+      "type": "object"
+     },
+     "repeated": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "applied",
+     "health",
+     "published",
+     "quarantine_reasons",
+     "repeated"
+    ],
+    "type": "object"
+   },
    "EvidenceBundle": {
     "additionalProperties": true,
     "properties": {
@@ -4717,6 +4812,81 @@
     ],
     "type": "object"
    },
+   "IngestHealth": {
+    "additionalProperties": true,
+    "description": "Lag and failures of the durable ingestion log, counted for the caller's tenant only.",
+    "properties": {
+     "accepting": {
+      "type": "boolean"
+     },
+     "backlog_limit": {
+      "type": "integer"
+     },
+     "consumer": {
+      "type": "string"
+     },
+     "oldest_waiting_received_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "retrying": {
+      "type": "integer"
+     },
+     "set_aside": {
+      "type": "integer"
+     },
+     "set_aside_records": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "attempts": {
+         "type": "integer"
+        },
+        "event_id": {
+         "type": "string"
+        },
+        "reason": {
+         "type": "string"
+        },
+        "seq": {
+         "type": "integer"
+        },
+        "source": {
+         "type": "string"
+        },
+        "updated_at": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "attempts",
+        "event_id",
+        "reason",
+        "seq",
+        "source",
+        "updated_at"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "waiting": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "accepting",
+     "backlog_limit",
+     "consumer",
+     "oldest_waiting_received_at",
+     "retrying",
+     "set_aside",
+     "waiting"
+    ],
+    "type": "object"
+   },
    "IngestionRequest": {
     "additionalProperties": false,
     "properties": {
@@ -4751,7 +4921,7 @@
    },
    "IngestionResult": {
     "additionalProperties": true,
-    "description": "Result of loading a named synthetic fixture pack. Only fixture packs can be ingested through the API.",
+    "description": "Result of loading a named synthetic fixture pack. This route loads fixture packs only; envelopes go through POST /v1/ingest/events.",
     "properties": {
      "idempotent_replay": {
       "type": "boolean"
@@ -10698,6 +10868,156 @@
     "summary": "Health",
     "tags": [
      "meta"
+    ]
+   }
+  },
+  "/v1/ingest/events": {
+   "post": {
+    "description": "Append envelopes to the durable ingestion log and apply what is waiting. Repeating an event id is a no-op.\nWhen the log is full the answer is 429 with Retry-After and nothing from the refused envelope on is kept.",
+    "operationId": "ingest_events_v1_ingest_events_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EventBatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EventBatchResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Ingest Events",
+    "tags": [
+     "ingestion"
+    ]
+   }
+  },
+  "/v1/ingest/health": {
+   "get": {
+    "description": "Lag and failures of the ingestion log for the caller's tenant only.",
+    "operationId": "ingest_health_v1_ingest_health_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IngestHealth"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Ingest Health",
+    "tags": [
+     "ingestion"
     ]
    }
   },
