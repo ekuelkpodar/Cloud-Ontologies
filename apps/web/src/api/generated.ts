@@ -1417,6 +1417,83 @@ export interface PlanResult {
   infeasibility_report?: unknown;
 }
 
+/** Rule answers on recorded facts. Unknown and stale are not passes; the summary is not a compliance statement. */
+export interface PostureEvaluation {
+  pack: Record<string, unknown>;
+  tenant: string;
+  valid_at: string;
+  known_at: string;
+  parameters: Record<string, unknown>;
+  total: number;
+  limit: number;
+  offset: number;
+  results: ({
+    rule_id: string;
+    rule_version: string;
+    resource_id: string;
+    label: string;
+    class: string;
+    status: "pass" | "fail" | "unknown" | "stale";
+    reason: string;
+    severity: string;
+    evidence: unknown[];
+    relied_on_by: number;
+    priority: number | null;
+    exception: Record<string, unknown> | null;
+    remediation_suggestion: string | null;
+  })[];
+  summary: {
+    by_rule: Record<string, unknown>;
+    totals: Record<string, unknown>;
+    excepted: number;
+    note: string;
+  };
+  coverage_gaps: unknown[];
+  limitations: string[];
+}
+
+export interface PostureException {
+  rule_id: string;
+  resource_id: string;
+  owner: string;
+  justification: string;
+  expires_at: string;
+}
+
+export interface PostureExceptionRecord {
+  exception_id: string;
+  rule_id: string;
+  resource_id: string;
+  owner: string;
+  justification: string;
+  created_by: string;
+  created_at: string;
+  expires_at: string;
+  active: boolean;
+}
+
+export interface PostureExceptions {
+  total: number;
+  limit: number;
+  offset: number;
+  items: PostureExceptionRecord[];
+}
+
+export interface PostureRules {
+  pack: Record<string, unknown>;
+  rules: ({
+    id: string;
+    version: string;
+    title: string;
+    severity: string;
+    applies_to: string[];
+    check: Record<string, unknown>;
+    remediation: string;
+  })[];
+  parameters: Record<string, unknown>;
+  statuses: string[];
+}
+
 /** Every error response. Extra members depend on the problem (for example `errors` or `retry_after_seconds`). */
 export interface Problem {
   type: string;
@@ -2195,6 +2272,10 @@ export interface SuccessResponse {
   "GET /v1/ontology/terms": TermPage;
   "POST /v1/plans/compare": Experiment;
   "POST /v1/plans/resources": ResourcePlan;
+  "POST /v1/posture/evaluations": PostureEvaluation;
+  "GET /v1/posture/exceptions": PostureExceptions;
+  "POST /v1/posture/exceptions": PostureExceptionRecord;
+  "GET /v1/posture/rules": PostureRules;
   "GET /v1/proposals": ProposalList;
   "POST /v1/proposals": Proposal;
   "GET /v1/proposals/{proposal_id}": Proposal;

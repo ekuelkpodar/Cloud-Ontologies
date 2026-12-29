@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 from urllib.parse import unquote
 
+import numpy as np
 from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request, Response
 from fastapi import Path as PathParam
 from fastapi.exceptions import RequestValidationError
@@ -33,6 +34,7 @@ from ..graph import findings as structural
 from ..graph.view import GraphView
 from ..ingestion.bus import Backpressure, IngestLog, Refused, materialize
 from ..ingestion.loader import FixtureLoader
+from ..security import posture
 from ..store.db import Database, open_database
 from ..twin import cascade
 from . import questions, service
@@ -106,6 +108,26 @@ class CascadeRequest(Strict):
     criticality: bool = False
     valid_at: str | None = None
     known_at: str | None = None
+
+
+class PostureEvaluation(Strict):
+    """Evaluate posture rules on the caller's recorded graph. Parameters are the caller's own statements (for
+    example which Kubernetes versions it considers supported) and are echoed back as such."""
+    rule_ids: list[Annotated[str, Field(max_length=80)]] | None = Field(default=None, max_length=50)
+    parameters: dict = Field(default_factory=dict)
+    statuses: list[Literal["pass", "fail", "unknown", "stale"]] | None = Field(default=None, max_length=4)
+    limit: int = Field(default=200, ge=1, le=1000)
+    offset: int = Field(default=0, ge=0, le=MAX_OFFSET)
+    valid_at: str | None = None
+    known_at: str | None = None
+
+
+class PostureException(Strict):
+    rule_id: str = Field(max_length=80)
+    resource_id: str = Field(max_length=80)
+    owner: str = Field(min_length=1, max_length=120)
+    justification: str = Field(min_length=1, max_length=500)
+    expires_at: str
 
 
 class StructuralScan(Strict):
@@ -524,6 +546,53 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         except (TypeError, ValueError, KeyError, AttributeError) as exc:
             raise Problem(422, "Invalid model or scenario", f"malformed value: {type(exc).__name__}") from None
         return out | {"executes_nothing": True}
+
+    @v1.get("/posture/rules", tags=["posture"])
+    def posture_rules(who: Who):
+        """The rule pack: what each rule reads, what it applies to and which parameters a caller may state."""
+        permit(who, "findings.read")
+        return {"pack": posture.PACK, "rules": posture.RULES, "parameters": posture.PARAMETERS, "statuses": list(posture.STATUSES)}
+
+    @v1.post("/posture/evaluations", tags=["posture"])
+    def posture_evaluate(body: PostureEvaluation, who: Who):
+        """Answer each rule for each resource it applies to: pass, fail, unknown or stale. Reads the store only."""
+        permit(who, "findings.read")
+        valid, known = times(body.valid_at, body.known_at)
+        view = GraphView(state.db, who.tenant_id, valid, known)
+        snapshot = snapshot_at(who.tenant_id, valid, known)
+        relied = {}
+        if "dependsOn" in snapshot.predicates:
+            counts = np.diff(snapshot.adjacency("in", ("service",)).indptr)
+            relied = {snapshot.name(int(i)): int(counts[i]) for i in np.flatnonzero(counts)}
+        gaps = state.db.query("SELECT source, native_kind, status FROM source_coverage WHERE tenant_id = ? AND status IN ('partial', 'failed', 'access_denied') "
+                              "ORDER BY source, native_kind", (who.tenant_id,))
+        try:
+            out = posture.evaluate(view, rule_ids=body.rule_ids, parameters=body.parameters, importance=relied, coverage_gaps=gaps,
+                                   exceptions=posture.exceptions(state.db, who.tenant_id, state.clock.now(), active_only=True))
+        except posture.Refused as exc:
+            raise Problem(422, "Invalid request", str(exc)) from None
+        except (TypeError, ValueError) as exc:
+            raise Problem(422, "Invalid request", f"malformed parameter: {type(exc).__name__}") from None
+        rows = [r for r in out["results"] if body.statuses is None or r["status"] in body.statuses]
+        return out | {"results": rows[body.offset:body.offset + body.limit], "total": len(rows), "limit": body.limit, "offset": body.offset}
+
+    @v1.get("/posture/exceptions", tags=["posture"])
+    def posture_exceptions(who: Who, limit: int = Query(100, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0, le=MAX_OFFSET)):
+        permit(who, "findings.read")
+        return service.page(posture.exceptions(state.db, who.tenant_id, state.clock.now()), limit, offset)
+
+    @v1.post("/posture/exceptions", tags=["posture"], status_code=201)
+    def posture_except(body: PostureException, who: Who):
+        """Accept one rule's failure on one of the caller's resources until the expiry, at most 180 days ahead. The
+        failure stays a failure in every answer; it is marked as accepted, with its owner and justification."""
+        permit(who, "findings.triage")
+        try:
+            return posture.add_exception(state.db, who.tenant_id, rule_id=body.rule_id, resource_id=body.resource_id, owner=body.owner, justification=body.justification,
+                                         actor=who.actor, now=state.clock.now(), expires_at=times(body.expires_at, None)[0])
+        except posture.Refused as exc:
+            raise Problem(422, "Invalid request", str(exc)) from None
+        except LookupError:
+            raise service.NotFound("resource not found") from None
 
     FINDING_LIMITS = ["A finding is a change in the recorded graph that the rules consider unusual. It is not a root cause and not proof of an incident.",
                       "No finding authorizes a change. A scan with no finding is not evidence that nothing is wrong.",

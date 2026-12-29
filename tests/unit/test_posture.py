@@ -1,0 +1,78 @@
+"""Posture rule answers on a hand-built view."""
+from dataclasses import dataclass, field
+
+import pytest
+
+from aci.security import posture
+
+
+@dataclass
+class Node:
+    id: str
+    cls: str
+    attrs: dict = field(default_factory=dict)
+    provider: str = "test"
+    present: bool = True
+    recorded: str = "2026-01-01T09:00:00.000000Z"
+
+    @property
+    def sources(self):
+        return [{"source": "s", "assertion_id": f"a-{self.id}", "recorded_from": self.recorded}]
+
+    @property
+    def label(self):
+        return self.id
+
+
+@dataclass
+class View:
+    nodes: dict
+    edges: list
+    tenant_id: str = "t"
+    valid_at: str = "2026-01-01T10:00:00.000000Z"
+    known_at: str = "2026-01-01T10:00:00.000000Z"
+
+
+def view(nodes, edges=()):
+    return View({n.id: n for n in nodes}, [{"subject_id": a, "predicate": p, "object_id": b} for a, p, b in edges])
+
+
+def answers(out, rule):
+    return {r["resource_id"]: r["status"] for r in out["results"] if r["rule_id"] == rule}
+
+
+def test_each_answer_and_its_reason():
+    v = view([Node("open", "Bucket", {"public_access": "Container"}), Node("closed", "Bucket", {"public_access": "None"}), Node("silent", "Bucket"),
+              Node("odd", "Bucket", {"public_access": "sometimes"}), Node("gone", "Bucket", {"public_access": "Blob"}, present=False), Node("vm", "VirtualMachine"),
+              Node("db", "DatabaseInstance", {"multi_az": True}), Node("db2", "DatabaseInstance"), Node("backup", "Backup"), Node("test-ok", "RestoreTest", {"outcome": "passed"}),
+              Node("test-bad", "RestoreTest", {"outcome": "failed"}), Node("team", "Team")],
+             [("backup", "snapshotOf", "db"), ("test-ok", "restoreTestOf", "db"), ("test-bad", "restoreTestOf", "db"), ("test-bad", "restoreTestOf", "db2"), ("db", "ownedBy", "team")])
+    out = posture.evaluate(v, importance={"open": 30})
+    assert answers(out, "storage.public-access") == {"open": "fail", "closed": "pass", "silent": "unknown", "odd": "unknown"}       # a removed bucket is not judged
+    assert answers(out, "database.multi-zone") == {"db": "pass", "db2": "unknown"}
+    assert answers(out, "database.backup-recorded") == {"db": "pass", "db2": "unknown"}
+    assert answers(out, "database.restore-tested") == {"db": "pass", "db2": "fail"}      # one passed test is enough; only a failed one is a failure
+    assert answers(out, "ownership.owner-recorded") == {"db": "pass", "db2": "fail"}
+    first = out["results"][0]
+    assert first["resource_id"] == "open" and first["publicly_exposed"] is True and first["priority"] == pytest.approx(3.0 * 2.0 * 3.0)    # dependents are capped at 20
+    assert "not one the rule recognizes" in next(r["reason"] for r in out["results"] if r["resource_id"] == "odd")
+    assert out["summary"]["by_rule"]["storage.public-access"]["not_applicable"] == 7 and out["summary"]["totals"]["stale"] == 0
+
+
+def test_stale_facts_parameters_and_exceptions():
+    v = view([Node("old", "Bucket", {"public_access": "None"}, recorded="2025-12-01T00:00:00.000000Z"), Node("new", "Bucket", {"public_access": "Blob"}),
+              Node("k", "Cluster", {"kubernetes_version": "v1.31.4"}), Node("k2", "Cluster")])
+    out = posture.evaluate(v)
+    assert answers(out, "storage.public-access") == {"old": "stale", "new": "fail"} and answers(out, "kubernetes.version-supported") == {"k": "unknown", "k2": "unknown"}
+    told = posture.evaluate(v, rule_ids=["kubernetes.version-supported"], parameters={"supported_kubernetes_minors": ["1.31", "1.32"]})
+    assert answers(told, "kubernetes.version-supported") == {"k": "pass", "k2": "unknown"}
+    assert answers(posture.evaluate(v, parameters={"supported_kubernetes_minors": ["1.33"]}), "kubernetes.version-supported")["k"] == "fail"
+    excepted = posture.evaluate(v, exceptions=[{"rule_id": "storage.public-access", "resource_id": "new", "exception_id": "e", "owner": "o", "justification": "j",
+                                                "expires_at": "2026-02-01T00:00:00Z"},
+                                               {"rule_id": "storage.public-access", "resource_id": "old", "exception_id": "e2", "owner": "o", "justification": "j",
+                                                "expires_at": "2026-02-01T00:00:00Z"}])
+    rows = {r["resource_id"]: r for r in excepted["results"] if r["rule_id"] == "storage.public-access"}
+    assert rows["new"]["status"] == "fail" and rows["new"]["exception"]["owner"] == "o" and rows["old"]["exception"] is None and excepted["summary"]["excepted"] == 1
+    for kwargs, match in (({"rule_ids": ["x"]}, "unknown rule"), ({"parameters": {"everything_passes": True}}, "unknown parameters"), ({"parameters": {"stale_after_s": 0}}, "positive")):
+        with pytest.raises(posture.Refused, match=match):
+            posture.evaluate(v, **kwargs)

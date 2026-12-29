@@ -1,0 +1,202 @@
+"""Posture rules over one tenant's recorded graph (enterprise brief W11).
+
+A rule looks at recorded facts about resources it applies to and answers one of five things:
+
+    pass             the recorded fact satisfies the rule
+    fail             the recorded fact breaks the rule
+    unknown          the fact is not recorded, or its value is not one the rule recognizes
+    stale            the fact is recorded, and too old to rely on
+    not_applicable   the rule does not concern this resource
+
+Missing data is never a pass. A summary of these answers is not a compliance statement and certifies nothing.
+The rules read the store only: nothing is scanned, probed or tested, and a failed rule is not evidence that
+something can be exploited.
+
+Rules are not mapped to any published control catalogue here. Such a mapping needs the catalogue's current text
+and licence to be checked first; a caller may supply its own mapping table, which is echoed back as the caller's.
+"""
+
+from __future__ import annotations
+
+import hashlib
+from datetime import timedelta
+
+from ucio.temporal import norm_ts, parse_ts
+
+from ..store.db import Database
+
+PACK = {"id": "baseline", "version": "1", "control_mappings": "none: no published catalogue has been verified for this pack"}
+STATUSES = ("pass", "fail", "unknown", "stale", "not_applicable")
+SEVERITY_WEIGHT = {"high": 3.0, "medium": 2.0, "low": 1.0}
+DEFAULT_STALE_AFTER_S = 24 * 3600
+MAX_EXCEPTION_DAYS = 180
+
+RULES: list[dict] = [
+    {"id": "storage.public-access", "version": "1", "title": "Object storage does not allow public access", "severity": "high", "applies_to": ["Bucket"],
+     "check": {"kind": "attribute", "attribute": "public_access", "pass": ["none", "blocked", "private", "false", "enforced"],
+               "fail": ["blob", "container", "public", "true", "allusers", "public-read", "public-read-write"]},
+     "remediation": "Review who needs the data and remove public access if nobody outside does. This is a suggestion for a person, not an action."},
+    {"id": "storage.versioning", "version": "1", "title": "Object storage keeps earlier versions", "severity": "medium", "applies_to": ["Bucket"],
+     "check": {"kind": "attribute", "attribute": "versioning", "pass": ["enabled", "true"], "fail": ["suspended", "disabled", "false", "off"]},
+     "remediation": "Enable versioning where accidental overwrite or deletion would matter."},
+    {"id": "database.multi-zone", "version": "1", "title": "Databases run in more than one zone", "severity": "medium", "applies_to": ["DatabaseInstance"],
+     "check": {"kind": "attribute", "attribute": "multi_az", "pass": ["true"], "fail": ["false"]},
+     "remediation": "Check whether a replica in another zone covers this instance before changing it."},
+    {"id": "database.backup-recorded", "version": "1", "title": "A backup of the data store is recorded", "severity": "high", "applies_to": ["DatabaseInstance", "CacheService"],
+     "check": {"kind": "relation", "predicate": "snapshotOf", "direction": "in", "from_class": "Backup", "absence": "unknown"},
+     "remediation": "Confirm with the owner that backups exist; if a backup source is not connected, connect it."},
+    {"id": "database.restore-tested", "version": "1", "title": "A restore of the data store has been tested and passed", "severity": "medium",
+     "applies_to": ["DatabaseInstance", "Replica"],
+     "check": {"kind": "relation", "predicate": "restoreTestOf", "direction": "in", "from_class": "RestoreTest", "absence": "unknown",
+               "attribute": "outcome", "pass": ["passed", "pass", "succeeded", "success"], "fail": ["failed", "fail"]},
+     "remediation": "Schedule a restore test; a backup that was never restored is unproven."},
+    {"id": "ownership.owner-recorded", "version": "1", "title": "Services and databases have a recorded owner", "severity": "low",
+     "applies_to": ["Microservice", "DatabaseInstance"],
+     "check": {"kind": "relation", "predicate": "ownedBy", "direction": "out", "absence": "fail"},
+     "remediation": "Record the owning team; ownership decides who approves changes and who is paged."},
+    {"id": "kubernetes.version-supported", "version": "1", "title": "Clusters run a supported Kubernetes version", "severity": "medium", "applies_to": ["Cluster"],
+     "check": {"kind": "parameter-list", "attributes": ["kubernetes_version", "version"], "parameter": "supported_kubernetes_minors", "match": "minor"},
+     "remediation": "Plan an upgrade with the cluster's owner."},
+]
+PARAMETERS = {"supported_kubernetes_minors": "list of minor versions the caller considers supported, e.g. [\"1.33\", \"1.34\"]. There is no default: "
+                                             "which versions are supported changes over time and is not asserted here.",
+              "stale_after_s": f"age above which a recorded fact is reported as stale (default {DEFAULT_STALE_AFTER_S})"}
+
+
+class Refused(ValueError):
+    """The request is understood and not allowed."""
+
+
+def _norm(value) -> str:
+    return str(value).strip().lower()
+
+
+def _judge(value, check: dict) -> tuple[str, str]:
+    if value is None:
+        return "unknown", "the fact is not recorded"
+    v = _norm(value)
+    if v in check["pass"]:
+        return "pass", f"recorded value {value!r}"
+    if v in check["fail"]:
+        return "fail", f"recorded value {value!r}"
+    return "unknown", f"recorded value {value!r} is not one the rule recognizes"
+
+
+def evaluate(view, *, rule_ids: list[str] | None = None, parameters: dict | None = None, importance: dict | None = None,
+             exceptions: list[dict] | None = None, coverage_gaps: list[dict] | None = None) -> dict:
+    """Every selected rule against every resource of the view. `importance` maps a resource id to the number of things
+    that rely on it; `exceptions` are the active ones; `coverage_gaps` are source scans that did not complete."""
+    parameters = parameters or {}
+    unknown_parameters = sorted(set(parameters) - set(PARAMETERS))
+    if unknown_parameters:
+        raise Refused(f"unknown parameters {unknown_parameters}")
+    rules = [r for r in RULES if rule_ids is None or r["id"] in rule_ids]
+    if rule_ids is not None and len(rules) != len(set(rule_ids)):
+        raise Refused(f"unknown rule ids {sorted(set(rule_ids) - {r['id'] for r in RULES})}")
+    stale_after = float(parameters.get("stale_after_s", DEFAULT_STALE_AFTER_S))
+    if stale_after <= 0:
+        raise Refused("stale_after_s is positive")
+    incoming: dict[tuple[str, str], list[dict]] = {}
+    outgoing: dict[tuple[str, str], list[dict]] = {}
+    for e in view.edges:
+        outgoing.setdefault((e["subject_id"], e["predicate"]), []).append(e)
+        incoming.setdefault((e["object_id"], e["predicate"]), []).append(e)
+    excepted = {(x["rule_id"], x["resource_id"]): x for x in exceptions or []}
+    known_at = parse_ts(view.known_at)
+    results = []
+    for rule in rules:
+        check = rule["check"]
+        for node in sorted(view.nodes.values(), key=lambda n: n.id):
+            if not node.present:
+                continue
+            if node.cls not in rule["applies_to"]:
+                continue
+            evidence: list[dict] = []
+            newest = max((s["recorded_from"] for s in node.sources), default=None)
+            if check["kind"] == "attribute":
+                status, why = _judge(node.attrs.get(check["attribute"]), check)
+                evidence = [{"source": s["source"], "assertion_id": s["assertion_id"], "recorded_from": s["recorded_from"]} for s in node.sources[:5]]
+            elif check["kind"] == "relation":
+                edges = (incoming if check["direction"] == "in" else outgoing).get((node.id, check["predicate"]), [])
+                others = [view.nodes.get(e["subject_id"] if check["direction"] == "in" else e["object_id"]) for e in edges]
+                others = [o for o in others if o is not None and o.present and ("from_class" not in check or o.cls == check["from_class"])]
+                if not others:
+                    status = check["absence"]
+                    why = f"no {check['predicate']} relationship is recorded" + ("; that does not show there is none" if status == "unknown" else "")
+                elif "attribute" in check:
+                    verdicts = [_judge(o.attrs.get(check["attribute"]), check) for o in others]
+                    status = "pass" if any(v[0] == "pass" for v in verdicts) else "fail" if any(v[0] == "fail" for v in verdicts) else "unknown"
+                    why = "; ".join(sorted({v[1] for v in verdicts}))
+                else:
+                    status, why = "pass", f"{len(others)} recorded"
+                evidence = [{"related": o.id, "label": o.label, "class": o.cls} for o in others[:5]]
+                newest = max([newest or "", *[s["recorded_from"] for o in others for s in o.sources]]) or None
+            else:
+                allowed = parameters.get(check["parameter"])
+                value = next((node.attrs[a] for a in check["attributes"] if node.attrs.get(a) is not None), None)
+                if not isinstance(allowed, list) or not allowed:
+                    status, why = "unknown", f"no {check['parameter']} was given, so nothing is concluded"
+                elif value is None:
+                    status, why = "unknown", "the version is not recorded"
+                else:
+                    minor = ".".join(str(value).lstrip("v").split(".")[:2])
+                    status = "pass" if minor in {str(a) for a in allowed} else "fail"
+                    why = f"recorded version {value!r} is minor {minor}; the caller's supported list is {sorted(map(str, allowed))}"
+                evidence = [{"source": s["source"], "assertion_id": s["assertion_id"], "recorded_from": s["recorded_from"]} for s in node.sources[:5]]
+            age = None if newest is None else (known_at - parse_ts(newest)).total_seconds()
+            if status in ("pass", "fail") and age is not None and age > stale_after:
+                status, why = "stale", f"{why}; recorded {age:.0f} s before the time asked about, older than {stale_after:.0f} s"
+            relied_on = (importance or {}).get(node.id, 0)
+            exposed = _norm(node.attrs.get("public_access", "")) in ("blob", "container", "public", "true", "allusers", "public-read", "public-read-write")
+            exception = excepted.get((rule["id"], node.id)) if status == "fail" else None
+            results.append({
+                "rule_id": rule["id"], "rule_version": rule["version"], "resource_id": node.id, "label": node.label, "class": node.cls, "provider": node.provider,
+                "status": status, "reason": why, "severity": rule["severity"], "evidence": evidence, "evidence_age_s": age,
+                "relied_on_by": relied_on, "publicly_exposed": exposed if "public_access" in node.attrs else None,
+                "priority": round(SEVERITY_WEIGHT[rule["severity"]] * (2.0 if exposed else 1.0) * (1.0 + min(relied_on, 20) / 10.0), 3) if status == "fail" else None,
+                "exception": None if exception is None else {k: exception[k] for k in ("exception_id", "owner", "justification", "expires_at")},
+                "remediation_suggestion": rule["remediation"] if status == "fail" else None})
+    order = {"fail": 0, "stale": 1, "unknown": 2, "pass": 3}
+    results.sort(key=lambda r: (order[r["status"]], r["exception"] is not None, -(r["priority"] or 0), r["rule_id"], r["resource_id"]))
+    by_rule = {r["id"]: dict.fromkeys(STATUSES, 0) | {"excepted": 0} for r in rules}
+    for row in results:
+        by_rule[row["rule_id"]][row["status"]] += 1
+        by_rule[row["rule_id"]]["excepted"] += row["exception"] is not None
+    present = [n for n in view.nodes.values() if n.present]
+    for rule in rules:
+        by_rule[rule["id"]]["not_applicable"] = sum(1 for n in present if n.cls not in rule["applies_to"])
+    totals = {s: sum(b[s] for b in by_rule.values()) for s in ("pass", "fail", "unknown", "stale")}
+    decided = totals["pass"] + totals["fail"]
+    return {"pack": PACK, "tenant": view.tenant_id, "valid_at": view.valid_at, "known_at": view.known_at, "parameters": parameters, "results": results,
+            "summary": {"by_rule": by_rule, "totals": totals, "excepted": sum(b["excepted"] for b in by_rule.values()),
+                        "decided_share": decided / (decided + totals["unknown"] + totals["stale"]) if results else None,
+                        "note": "Counts of rule answers on recorded facts. Not a compliance statement: unknown and stale answers are not passes, "
+                                "and no certification is claimed or implied."},
+            "coverage_gaps": [dict(g) | {"meaning": "this source did not complete its scan: resources of this kind may be missing or out of date, and nothing is concluded from their absence"}
+                              for g in coverage_gaps or []],
+            "limitations": ["Rules read recorded facts only. Nothing was scanned, probed or tested.", "A failed rule is not evidence of an exploitable weakness.",
+                            "A rule the pack does not contain was not checked; a passing pack is not a secure estate."]}
+
+
+# ------------------------------------------------------------------------------------------------ exceptions
+def add_exception(db: Database, tenant: str, *, rule_id: str, resource_id: str, owner: str, justification: str, actor: str, now: str, expires_at: str) -> dict:
+    """Accept one rule's failure on one resource until `expires_at`. The resource must be the tenant's own."""
+    if rule_id not in {r["id"] for r in RULES}:
+        raise Refused("unknown rule")
+    if not owner.strip() or not justification.strip():
+        raise Refused("an exception names an owner and a justification")
+    if db.one("SELECT 1 AS x FROM resources WHERE tenant_id = ? AND resource_id = ?", (tenant, resource_id)) is None:
+        raise LookupError("resource not found")
+    now, expires_at = norm_ts(now), norm_ts(expires_at)
+    if not now < expires_at <= norm_ts((parse_ts(now) + timedelta(days=MAX_EXCEPTION_DAYS)).isoformat()):
+        raise Refused(f"an exception expires in the future, at most {MAX_EXCEPTION_DAYS} days from now")
+    row = {"tenant_id": tenant, "exception_id": hashlib.sha256(f"{tenant}\x1f{rule_id}\x1f{resource_id}\x1f{now}".encode()).hexdigest()[:16], "rule_id": rule_id,
+           "resource_id": resource_id, "owner": owner.strip(), "justification": justification.strip(), "created_by": actor, "created_at": now, "expires_at": expires_at}
+    db.insert("posture_exceptions", row)
+    return {k: v for k, v in row.items() if k != "tenant_id"} | {"active": True}
+
+
+def exceptions(db: Database, tenant: str, now: str, *, active_only: bool = False) -> list[dict]:
+    rows = db.query("SELECT * FROM posture_exceptions WHERE tenant_id = ? ORDER BY created_at DESC, exception_id", (tenant,))
+    out = [{k: v for k, v in r.items() if k != "tenant_id"} | {"active": r["expires_at"] > norm_ts(now)} for r in rows]
+    return [r for r in out if r["active"]] if active_only else out

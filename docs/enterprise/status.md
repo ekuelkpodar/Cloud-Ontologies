@@ -3,6 +3,17 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — M5 / W11 posture rules (first slice)
+
+- `security/posture.py`: seven rules over facts the store already records. A missing fact is `unknown`, an old
+  one is `stale`, and neither counts as a pass. On the demo estate: 10 pass, 6 fail, 21 unknown.
+- The Kubernetes version rule concludes nothing unless the caller states which versions it supports; no list
+  is built in, because that list changes and was not verified.
+- An exception keeps the failure a failure and marks it accepted until it expires.
+- No published control catalogue is mapped and nothing claims compliance. Nothing is scanned or probed.
+- Most of the brief's rule areas (identity, network exposure, encryption, logging, vulnerabilities) need facts
+  the connectors do not record yet; that is connector and ontology work, listed as open.
+
 ## 2026-12-29 — M4 / W09 multi-resource planner (first slice)
 
 - `twin/optimize.py` plans over several typed variables at once, or abstains with a reason. Hard constraints are

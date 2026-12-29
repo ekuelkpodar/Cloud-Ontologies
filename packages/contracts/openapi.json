@@ -6504,6 +6504,339 @@
     ],
     "type": "object"
    },
+   "PostureEvaluation": {
+    "additionalProperties": true,
+    "description": "Rule answers on recorded facts. Unknown and stale are not passes; the summary is not a compliance statement.",
+    "properties": {
+     "coverage_gaps": {
+      "type": "array"
+     },
+     "known_at": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "pack": {
+      "type": "object"
+     },
+     "parameters": {
+      "type": "object"
+     },
+     "results": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "class": {
+         "type": "string"
+        },
+        "evidence": {
+         "type": "array"
+        },
+        "exception": {
+         "type": [
+          "object",
+          "null"
+         ]
+        },
+        "label": {
+         "type": "string"
+        },
+        "priority": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "reason": {
+         "type": "string"
+        },
+        "relied_on_by": {
+         "type": "integer"
+        },
+        "remediation_suggestion": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "resource_id": {
+         "type": "string"
+        },
+        "rule_id": {
+         "type": "string"
+        },
+        "rule_version": {
+         "type": "string"
+        },
+        "severity": {
+         "type": "string"
+        },
+        "status": {
+         "enum": [
+          "pass",
+          "fail",
+          "unknown",
+          "stale"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "class",
+        "evidence",
+        "exception",
+        "label",
+        "priority",
+        "reason",
+        "relied_on_by",
+        "remediation_suggestion",
+        "resource_id",
+        "rule_id",
+        "rule_version",
+        "severity",
+        "status"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "summary": {
+      "additionalProperties": true,
+      "properties": {
+       "by_rule": {
+        "type": "object"
+       },
+       "excepted": {
+        "type": "integer"
+       },
+       "note": {
+        "type": "string"
+       },
+       "totals": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "by_rule",
+       "excepted",
+       "note",
+       "totals"
+      ],
+      "type": "object"
+     },
+     "tenant": {
+      "type": "string"
+     },
+     "total": {
+      "type": "integer"
+     },
+     "valid_at": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "coverage_gaps",
+     "known_at",
+     "limit",
+     "limitations",
+     "offset",
+     "pack",
+     "parameters",
+     "results",
+     "summary",
+     "tenant",
+     "total",
+     "valid_at"
+    ],
+    "type": "object"
+   },
+   "PostureException": {
+    "additionalProperties": false,
+    "properties": {
+     "expires_at": {
+      "title": "Expires At",
+      "type": "string"
+     },
+     "justification": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Justification",
+      "type": "string"
+     },
+     "owner": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Owner",
+      "type": "string"
+     },
+     "resource_id": {
+      "maxLength": 80,
+      "title": "Resource Id",
+      "type": "string"
+     },
+     "rule_id": {
+      "maxLength": 80,
+      "title": "Rule Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "rule_id",
+     "resource_id",
+     "owner",
+     "justification",
+     "expires_at"
+    ],
+    "title": "PostureException",
+    "type": "object"
+   },
+   "PostureExceptionRecord": {
+    "additionalProperties": true,
+    "properties": {
+     "active": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "created_by": {
+      "type": "string"
+     },
+     "exception_id": {
+      "type": "string"
+     },
+     "expires_at": {
+      "type": "string"
+     },
+     "justification": {
+      "type": "string"
+     },
+     "owner": {
+      "type": "string"
+     },
+     "resource_id": {
+      "type": "string"
+     },
+     "rule_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "active",
+     "created_at",
+     "created_by",
+     "exception_id",
+     "expires_at",
+     "justification",
+     "owner",
+     "resource_id",
+     "rule_id"
+    ],
+    "type": "object"
+   },
+   "PostureExceptions": {
+    "additionalProperties": true,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PostureExceptionRecord"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "limit",
+     "offset",
+     "total"
+    ],
+    "type": "object"
+   },
+   "PostureRules": {
+    "additionalProperties": true,
+    "properties": {
+     "pack": {
+      "type": "object"
+     },
+     "parameters": {
+      "type": "object"
+     },
+     "rules": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "applies_to": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "check": {
+         "type": "object"
+        },
+        "id": {
+         "type": "string"
+        },
+        "remediation": {
+         "type": "string"
+        },
+        "severity": {
+         "type": "string"
+        },
+        "title": {
+         "type": "string"
+        },
+        "version": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "applies_to",
+        "check",
+        "id",
+        "remediation",
+        "severity",
+        "title",
+        "version"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "statuses": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "pack",
+     "parameters",
+     "rules",
+     "statuses"
+    ],
+    "type": "object"
+   },
    "Problem": {
     "additionalProperties": true,
     "description": "Every error response. Extra members depend on the problem (for example `errors` or `retry_after_seconds`).",
@@ -13977,6 +14310,327 @@
     "summary": "Resource Plan",
     "tags": [
      "twin"
+    ]
+   }
+  },
+  "/v1/posture/evaluations": {
+   "post": {
+    "description": "Answer each rule for each resource it applies to: pass, fail, unknown or stale. Reads the store only.",
+    "operationId": "posture_evaluate_v1_posture_evaluations_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PostureEvaluation"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PostureEvaluation"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Posture Evaluate",
+    "tags": [
+     "posture"
+    ]
+   }
+  },
+  "/v1/posture/exceptions": {
+   "get": {
+    "operationId": "posture_exceptions_v1_posture_exceptions_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 10000000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PostureExceptions"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Posture Exceptions",
+    "tags": [
+     "posture"
+    ]
+   },
+   "post": {
+    "description": "Accept one rule's failure on one of the caller's resources until the expiry, at most 180 days ahead. The\nfailure stays a failure in every answer; it is marked as accepted, with its owner and justification.",
+    "operationId": "posture_except_v1_posture_exceptions_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PostureException"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PostureExceptionRecord"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Posture Except",
+    "tags": [
+     "posture"
+    ]
+   }
+  },
+  "/v1/posture/rules": {
+   "get": {
+    "description": "The rule pack: what each rule reads, what it applies to and which parameters a caller may state.",
+    "operationId": "posture_rules_v1_posture_rules_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PostureRules"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Posture Rules",
+    "tags": [
+     "posture"
     ]
    }
   },
