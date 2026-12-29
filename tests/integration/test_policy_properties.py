@@ -171,7 +171,8 @@ def test_no_request_by_another_tenant_returns_a_first_tenant_identifier(two_tena
         if data.draw(st.booleans()):
             params["provider"] = data.draw(st.sampled_from(["aws", "azure", "gcp", "oci", "kubernetes"]))
         response = client.get("/v1/resources", headers=rival, params=params)
-        assert response.status_code == 200
+        # a NUL character is refused at the door (422) for every tenant; anything else is an ordinary, empty search
+        assert response.status_code == (422 if "\x00" in params.get("q", "") else 200), (response.status_code, params)
     doc = response.json()
     doc.pop("instance", None)            # a problem document repeats the path the caller sent; that is the caller's own input
     body = json.dumps(doc)
