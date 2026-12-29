@@ -12,7 +12,7 @@ Nothing here was verified against a real cloud, cluster, identity provider or co
 
 | Suite | Command | Baseline (`ba9fb79`) | Now |
 |---|---|---|---|
-| Lint, types, tests on SQLite, generated-docs check | `make ci` | 478 tests, exit 0 | 618 tests, exit 0 |
+| Lint, types, tests on SQLite, generated-docs check | `make ci` | 478 tests, exit 0 | 619 tests, exit 0 |
 | PostgreSQL lane (throwaway local server) | `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start \| tail -1) pytest tests -m postgres` | 49 passed | 51 passed (last run after migration 0012) |
 | Browser tests | `cd apps/web && npm run build && npm run e2e` | 15 passed | 17 passed |
 | Original offline demo | `make demo` | all checks passed | all checks passed, unchanged |
@@ -42,7 +42,7 @@ Results are from running each command on 2026-12-29. "Maturity" uses the labels 
 | W12 ecosystem integration | `packages/aci/integrations/decisions.py`, `outbound.py`, `packages/aci/security/imports.py` | `pytest tests/contract/test_enterprise_integrations.py` | 4 passed | fixture-tested | both contracts are this platform's own; no counterpart produces or consumes them | agree the contracts with the sibling projects' owner; run a consumer test there |
 | W13 execution adapters | `packages/aci/governance/execution.py` | `pytest tests/unit/test_execution_plane.py` | 3 passed (mock client) | implemented but unverified | not connected to the service; no client, credentials or lab | an authorized disposable namespace, a budget and a reviewer |
 | W14 benchmarks | `scripts/enterprise_benchmarks.py`, `docs/enterprise/benchmarks/` | `make enterprise-benchmarks`; `pytest tests/unit/test_enterprise_benchmarks.py` | 2 passed; 0 targets evaluated | synthetic only | no independent labels exist for any target | assemble independently labelled holdouts |
-| W15 reliability and security | `tests/e2e/test_enterprise_hardening.py`, `docs/enterprise/readiness.md` | `pytest tests/e2e/test_enterprise_hardening.py tests/e2e/test_enterprise_scenario.py` | 6 passed | tested locally (negative tests) | no failover, restore drill, tracing, scanners or signed builds; no independent review | operator supplies RPO/RTO and an environment; add SBOM and scanners to CI |
+| W15 reliability and security | `tests/e2e/test_enterprise_hardening.py`, `scripts/dependency_inventory.py`, `docs/enterprise/readiness.md`, `docs/enterprise/dependencies.md` | `pytest tests/e2e/test_enterprise_hardening.py tests/e2e/test_enterprise_scenario.py` | 6 passed | tested locally (negative tests) | no failover, restore drill, tracing, scanners or signed builds; no independent review | operator supplies RPO/RTO and an environment; add SBOM and scanners to CI |
 
 ## What was measured, and on what
 

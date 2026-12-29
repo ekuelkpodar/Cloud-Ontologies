@@ -3,6 +3,17 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — Dependency inventory (W15, supply chain)
+
+- `scripts/dependency_inventory.py` writes `dependencies.cdx.json` (CycloneDX 1.5 shape) and `dependencies.md`
+  from the two lock files: 59 Python and 118 npm packages (the npm count includes build-only packages).
+  `make ci` fails when the committed inventory no longer matches the lock files.
+- It found five packages with MPL or LGPL terms (certifi, hypothesis, pathspec, psycopg, psycopg-binary). They
+  are listed for a person to read; no judgement about them is made here.
+- Correction: `readiness.md` said package licences were recorded in `docs/sources.md`. That page records only
+  the licences of the aligned vocabularies. The row now says what exists.
+- Not done: validation against the official schema, a vulnerability scan, signing, the container base image.
+
 ## 2026-12-29 — Failure scenarios view and finding triage (brief §4, items 7 and 9)
 
 - New view "Failure scenarios": choose a recorded resource and a duration; the page shows what the derived
