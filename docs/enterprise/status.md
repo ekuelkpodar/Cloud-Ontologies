@@ -3,6 +3,19 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — M3 / W06 structural anomaly engine (first slice)
+
+- `graph/anomaly.py`: stated rules over two snapshots, with thresholds from the tenant's earlier steps where
+  there are at least four. Pods coming and going, declared changes and incompletely scanned classes are taken
+  out before anything is reported. No finding is a root cause or an authorization, and each says so.
+- Scored on held-out generated cases (`docs/enterprise/benchmarks/`): 680 steps, no finding on any
+  scaling or declared-change step; three detectors have precision between 0.28 and 0.50 because small
+  undeclared partial scans read as deletions and every access change is reported. Recall on the labelled
+  cases is 1.00, which mostly restates the rules.
+- The first evaluation run showed 594 false positives from undeclared partial scans in 10 cases; the
+  suspected-gap rule was added because of it and the figure is now zero for large gaps, unchanged for small ones.
+- Not built yet: stored findings, deduplication over time, suppression, triage, feedback, API, UI.
+
 ## 2026-12-29 — M3 / W07 spectral, symmetry and topology library (first slice)
 
 - `graph/spectral.py` on sparse snapshots. Every result names the operator it used (direction is discarded for

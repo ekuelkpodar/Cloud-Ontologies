@@ -1,0 +1,266 @@
+{
+ "engine_version": "structural-1",
+ "generated_not_observed": true,
+ "seeds": [
+  100,
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117,
+  118,
+  119
+ ],
+ "nodes_per_estate": 1500,
+ "steps_scored": 680,
+ "asset_steps": 1056720,
+ "repeats_per_case_and_seed": 2,
+ "detectors": {
+  "unexpected_relationship_type": {
+   "tp": 40,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "false_positives_per_asset_step": 0.0
+  },
+  "new_dependency": {
+   "tp": 40,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "false_positives_per_asset_step": 0.0
+  },
+  "vanished_dependency": {
+   "tp": 40,
+   "fp": 101,
+   "fn": 0,
+   "precision": 0.28368794326241137,
+   "recall": 1.0,
+   "f1": 0.44198895027624313,
+   "false_positives_per_asset_step": 9.557877204936029e-05
+  },
+  "dependency_cycle": {
+   "tp": 40,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "false_positives_per_asset_step": 0.0
+  },
+  "dependency_concentration": {
+   "tp": 40,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "false_positives_per_asset_step": 0.0
+  },
+  "fragmentation": {
+   "tp": 40,
+   "fp": 101,
+   "fn": 0,
+   "precision": 0.28368794326241137,
+   "recall": 1.0,
+   "f1": 0.44198895027624313,
+   "false_positives_per_asset_step": 9.557877204936029e-05
+  },
+  "redundancy_loss": {
+   "tp": 40,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "false_positives_per_asset_step": 0.0
+  },
+  "privilege_relationship": {
+   "tp": 40,
+   "fp": 40,
+   "fn": 0,
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1": 0.6666666666666666,
+   "false_positives_per_asset_step": 3.7852979029449615e-05
+  },
+  "ownership_change": {
+   "tp": 40,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "false_positives_per_asset_step": 0.0
+  },
+  "layer_mismatch": {
+   "tp": 40,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "false_positives_per_asset_step": 0.0
+  },
+  "symmetry_break": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "precision": null,
+   "recall": null,
+   "f1": null,
+   "false_positives_per_asset_step": 0.0
+  },
+  "topology_churn": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "precision": null,
+   "recall": null,
+   "f1": null,
+   "false_positives_per_asset_step": 0.0
+  },
+  "spectral_drift": {
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "precision": null,
+   "recall": null,
+   "f1": null,
+   "false_positives_per_asset_step": 0.0
+  },
+  "coverage_gap": {
+   "tp": 80,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "false_positives_per_asset_step": 0.0
+  }
+ },
+ "cases": {
+  "unexpected_relationship_type": {
+   "cases": 40,
+   "detected": 40,
+   "false_positives": 0
+  },
+  "new_dependency": {
+   "cases": 40,
+   "detected": 40,
+   "false_positives": 0
+  },
+  "vanished_dependency": {
+   "cases": 40,
+   "detected": 40,
+   "false_positives": 0
+  },
+  "dependency_cycle": {
+   "cases": 40,
+   "detected": 40,
+   "false_positives": 0
+  },
+  "dependency_concentration": {
+   "cases": 40,
+   "detected": 40,
+   "false_positives": 0
+  },
+  "redundancy_loss": {
+   "cases": 40,
+   "detected": 40,
+   "false_positives": 0
+  },
+  "privilege_relationship": {
+   "cases": 40,
+   "detected": 40,
+   "false_positives": 0
+  },
+  "ownership_change": {
+   "cases": 40,
+   "detected": 40,
+   "false_positives": 0
+  },
+  "fragmentation": {
+   "cases": 40,
+   "detected": 40,
+   "false_positives": 0
+  },
+  "layer_mismatch": {
+   "cases": 40,
+   "detected": 40,
+   "false_positives": 0
+  },
+  "normal_scaling": {
+   "cases": 40,
+   "detected": 0,
+   "false_positives": 0
+  },
+  "scale_down_to_two": {
+   "cases": 40,
+   "detected": 0,
+   "false_positives": 0
+  },
+  "ordinary_rewiring": {
+   "cases": 40,
+   "detected": 0,
+   "false_positives": 40
+  },
+  "declared_change": {
+   "cases": 40,
+   "detected": 0,
+   "false_positives": 0
+  },
+  "partial_scan_declared": {
+   "cases": 40,
+   "detected": 40,
+   "false_positives": 0
+  },
+  "partial_scan_undeclared": {
+   "cases": 40,
+   "detected": 40,
+   "false_positives": 0
+  },
+  "small_partial_scan_undeclared": {
+   "cases": 40,
+   "detected": 0,
+   "false_positives": 202
+  }
+ },
+ "false_positives_total": 242,
+ "false_positives_per_asset_step": 0.00022901052312817018,
+ "false_positives_by_detector_and_case": {
+  "fragmentation in small_partial_scan_undeclared": 101,
+  "vanished_dependency in small_partial_scan_undeclared": 101,
+  "privilege_relationship in ordinary_rewiring": 40
+ },
+ "missed": [],
+ "detection_delay_steps": {
+  "value": 0,
+  "note": "every case is a change within one step and is judged at that step; gradual changes over several steps are not evaluated"
+ },
+ "not_evaluated": [
+  "symmetry_break (no labelled case)",
+  "gradual drift",
+  "seasonality",
+  "real estates"
+ ],
+ "split": "held-out",
+ "measured_at": "2026-12-29T12:12:33Z",
+ "seconds": 73.9
+}

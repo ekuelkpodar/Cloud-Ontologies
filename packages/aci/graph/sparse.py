@@ -189,6 +189,36 @@ def from_edges(n: int, edges, *, classes: list[str] | None = None, predicate: st
                     weight=np.array([r[3] for r in rows], dtype=np.float32), described=f"explicit edge list, n={n}")
 
 
+def edit(snapshot: Snapshot, *, add_edges=(), remove_edges=(), add_nodes=()) -> Snapshot:
+    """A changed copy: `remove_edges` are (source, target, predicate) triples, `add_edges` the same with an optional
+    weight, `add_nodes` class names for nodes appended after the existing ones. Node indices never shift, so a node
+    keeps its identity across edited copies. A node with no edges left is still a node."""
+    gone = {(int(s), int(d), str(p)) for s, d, p in remove_edges}
+    predicates = list(snapshot.predicates)
+    classes = list(snapshot.classes)
+    for c in add_nodes:
+        if c not in classes:
+            classes.append(c)
+    keep = np.array([(int(s), int(d), predicates[int(p)]) not in gone for s, d, p in zip(snapshot.src, snapshot.dst, snapshot.predicate, strict=True)], dtype=bool) \
+        if gone else np.ones(snapshot.m, dtype=bool)
+    rows = []
+    for e in add_edges:
+        name = str(e[2])
+        if name not in predicates:
+            predicates.append(name)
+        rows.append((int(e[0]), int(e[1]), predicates.index(name), float(e[3]) if len(e) > 3 else 1.0))
+    return Snapshot(
+        tenant_id=snapshot.tenant_id, classes=tuple(classes), predicates=tuple(predicates),
+        ids=None if snapshot.ids is None else (*snapshot.ids, *(f"added-{snapshot.n + i}" for i in range(len(add_nodes)))),
+        cls=np.concatenate([snapshot.cls, np.array([classes.index(c) for c in add_nodes], dtype=np.int16)]),
+        src=np.concatenate([snapshot.src[keep], np.array([r[0] for r in rows], dtype=np.int32)]),
+        dst=np.concatenate([snapshot.dst[keep], np.array([r[1] for r in rows], dtype=np.int32)]),
+        predicate=np.concatenate([snapshot.predicate[keep], np.array([r[2] for r in rows], dtype=np.int16)]),
+        layer=np.concatenate([snapshot.layer[keep], np.array([LAYERS.index(PREDICATE_LAYER.get(predicates[r[2]], "resource")) for r in rows], dtype=np.int8)]),
+        weight=np.concatenate([snapshot.weight[keep], np.array([r[3] for r in rows], dtype=np.float32)]),
+        described=snapshot.described + "; edited")
+
+
 SYNTHETIC_CLASSES = ("Service", "Workload", "Pod", "Node", "Database", "Role", "Team", "Zone", "Account")
 SYNTHETIC_PREDICATES = ("dependsOn", "realizedBy", "partOf", "hostedOn", "locatedIn", "ownedBy", "canAccess", "assumes", "attributedTo", "routesTo")
 _SHARE = {"Service": 0.10, "Workload": 0.15, "Pod": 0.45, "Node": 0.10, "Database": 0.05, "Role": 0.08}

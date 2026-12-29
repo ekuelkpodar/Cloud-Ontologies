@@ -61,3 +61,52 @@ Not a benchmark file: single runs on generated estates, recorded so that the siz
   undercounted repeated eigenvalues (zeros of a graph in many pieces; the paired eigenvalues of a ring), and the
   default factorization ordering filled in so badly that 10k nodes took 23 s.
 - The HTTP route answers these queries in the request only up to 5,000 nodes.
+
+## structural-anomalies.json — the structural anomaly rules on labelled generated cases
+
+    .venv/bin/python scripts/eval_structural_anomalies.py --out docs/enterprise/benchmarks/structural-anomalies.json
+
+Run of 2026-12-29 on the held-out seeds (100–119): 680 steps on estates of 1500 nodes,
+17 kinds of case, 2 per kind and seed. The rules were written looking at seeds 0–4 only.
+
+| Detector | true positives | false positives | missed | precision | recall | F1 |
+|---|---|---|---|---|---|---|
+| unexpected_relationship_type | 40 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| new_dependency | 40 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| vanished_dependency | 40 | 101 | 0 | 0.28 | 1.00 | 0.44 |
+| dependency_cycle | 40 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| dependency_concentration | 40 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| fragmentation | 40 | 101 | 0 | 0.28 | 1.00 | 0.44 |
+| redundancy_loss | 40 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| privilege_relationship | 40 | 40 | 0 | 0.50 | 1.00 | 0.67 |
+| ownership_change | 40 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| layer_mismatch | 40 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+| symmetry_break | 0 | 0 | 0 | — | — | — |
+| topology_churn | 0 | 0 | 0 | — | — | — |
+| spectral_drift | 0 | 0 | 0 | — | — | — |
+| coverage_gap | 80 | 0 | 0 | 1.00 | 1.00 | 1.00 |
+
+False positives: 242 in 1,056,720 asset-steps (2.29e-04 per asset-step, a step
+standing for one scan interval). Where they come from:
+
+- fragmentation in small_partial_scan_undeclared: 101
+- vanished_dependency in small_partial_scan_undeclared: 101
+- privilege_relationship in ordinary_rewiring: 40
+
+Read this with its limits:
+
+- **Recall of 1.00 is close to true by construction.** Each labelled change is the kind of change its rule is
+  written for, applied once, in one step. The figures show that the rules fire on their own definition and stay
+  quiet under scaling and declared changes. They are not a detection rate for a real estate.
+- **Ordinary scaling, a scale-down to two members and a declared change produced no finding** in any of the
+  120 such steps.
+- **Known cost:** every new access relationship is reported, including the role changes this generated estate
+  makes in every ordinary step. That is the whole of the privilege detector's false positives, and it is a
+  deliberate choice: an access change is reviewed, not learned away.
+- **Known failure:** when two databases go unseen and nobody says the scan was partial, their relationships are
+  reported as vanished and the graph as fragmented. A loss that small cannot be told from a real removal. A
+  class that loses a fifth or more of its relationships in one step is reported once, as a suspected gap.
+- **A real, undeclared mass removal looks the same as a partial scan** and is reported as a suspected gap, never
+  as individual deletions.
+- Not evaluated: the peer-symmetry rule (no labelled case), changes that build up over several steps,
+  seasonality, detection delay other than within one step, and anything measured on a real estate.
