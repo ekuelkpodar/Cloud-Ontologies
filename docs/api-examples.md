@@ -628,7 +628,7 @@ GET /v1/resources/<id of another tenant>   → HTTP 404
  "status": 404,
  "detail": "resource not found",
  "instance": "/v1/resources/r_3w5fh2yxgtqva53q6nnl5sjnhqg6n4f4",
- "request_id": "a3a6ef62957b4ac39e29098cab3bc56a"
+ "request_id": "7695dfb6e649428ab9a6ca0a3f6b4a6d"
 }
 ```
 
@@ -640,7 +640,7 @@ GET /v1/resources   (no token)   → HTTP 401
  "status": 401,
  "detail": "missing bearer credential",
  "instance": "/v1/resources",
- "request_id": "a6490d95f86b41c5a9e50a13d7d332cb"
+ "request_id": "dd05a79b4db2434db764d07e15ae934f"
 }
 ```
 

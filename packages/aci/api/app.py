@@ -3,10 +3,12 @@ pagination, tenant from the authenticated principal only, request ids and RFC 78
 No endpoint executes caller-supplied SQL, SPARQL updates, file paths or URLs."""
 
 
+import re
 import time
 import uuid
 from pathlib import Path
 from typing import Annotated, Any, Literal
+from urllib.parse import unquote
 
 from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request, Response
 from fastapi import Path as PathParam
@@ -35,6 +37,7 @@ from .auth import AuthError, Principal, require, resolve
 
 MAX_VALIDATION_BYTES = 256 * 1024
 MAX_PAGE = 200
+_ESCAPED_NUL = re.compile(rb"(?<!\\)(?:\\\\)*\\u0000")   # \u0000 in JSON, but not an escaped backslash followed by u0000
 MAX_OFFSET = 10_000_000          # far past any list here; a larger one is a mistake, and a 64-bit store cannot take an unbounded one
 RATE_LIMIT_PER_MINUTE = 1200
 
@@ -122,7 +125,16 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
     @app.middleware("http")
     async def request_context(request: Request, call_next):
         request.state.request_id = request.headers.get("X-Request-ID", "")[:64] or uuid.uuid4().hex
-        response = await call_next(request)
+        # A NUL character is never part of an identifier, a name or a query here, and PostgreSQL cannot store one in
+        # text: refuse it at the door on every store instead of failing in the database on one of them.
+        nul = "\x00" in unquote(request.url.path) or "\x00" in unquote(request.url.query)
+        if not nul and request.method in ("POST", "PUT", "PATCH"):
+            body = await request.body()
+            nul = b"\x00" in body or bool(_ESCAPED_NUL.search(body))
+        if nul:
+            response = problem_response(request, 422, "Invalid request", "the request contains a NUL character")
+        else:
+            response = await call_next(request)
         response.headers["X-Request-ID"] = request.state.request_id
         response.headers["Cache-Control"] = "no-store"  # responses are tenant-scoped: never cache them in shared caches
         return response

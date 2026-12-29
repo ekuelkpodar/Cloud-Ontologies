@@ -127,3 +127,17 @@ def test_a_list_offset_beyond_any_list_is_refused(client):
     for path in ("/v1/resources", "/v1/ontology/terms", "/v1/snapshots"):
         assert client.get(path, params={"offset": 10_000_000}, headers=ANALYST).status_code == 200, path
         assert client.get(path, params={"offset": "999999999999999999999"}, headers=ANALYST).status_code == 422, path
+
+
+def test_a_nul_character_is_refused_at_the_door_on_every_store(client):
+    # PostgreSQL cannot store NUL in text and answered such a request with a server error; SQLite stored it.
+    for path in ("/v1/proposals/%00", "/v1/experiments/a%00b", "/v1/assertions/%00/evidence", "/v1/resources?q=%00"):
+        out = client.get(path, headers=ANALYST)
+        assert out.status_code == 422 and "NUL" in out.json()["detail"], (path, out.status_code, out.text)
+    for body in ('{"scenario_id": "\\u0000"}', '{"scenario_id": "a\\\\\\u0000"}', '{"name": "x\x00y"}'):
+        out = client.post("/v1/experiments", content=body, headers={**ANALYST, "content-type": "application/json"})
+        assert out.status_code == 422 and "NUL" in out.json()["detail"], (body, out.status_code, out.text)
+    # the six characters backslash-u-0-0-0-0 as text are not a NUL: the request goes on to ordinary validation
+    out = client.post("/v1/snapshots", content='{"name": "path C:\\\\u0000"}', headers={**OPERATOR, "content-type": "application/json"})
+    assert "NUL" not in out.text, out.text
+    assert client.get("/v1/resources?q=100%25", headers=ANALYST).status_code == 200
