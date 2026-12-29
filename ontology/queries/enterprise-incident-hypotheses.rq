@@ -1,0 +1,7 @@
+# The hypotheses recorded for each incident, heaviest first, with the records each one rests on.
+# A hypothesis is an unconfirmed explanation: the share is a weight among hypotheses, not a probability.
+PREFIX u: <https://example.org/ucio/core/>
+SELECT ?incident ?hypothesis ?share ?record WHERE {
+  ?hypothesis a u:IncidentHypothesis ; u:tenant ?tenant ; u:hypothesisFor ?incident ; u:hypothesisShare ?share ; u:derivedFrom ?record .
+  ?incident u:tenant ?tenant .
+} ORDER BY ?incident DESC(?share) ?record

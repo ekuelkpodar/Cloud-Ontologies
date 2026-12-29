@@ -12,7 +12,7 @@ Nothing here was verified against a real cloud, cluster, identity provider or co
 
 | Suite | Command | Baseline (`ba9fb79`) | Now |
 |---|---|---|---|
-| Lint, types, tests on SQLite, generated-docs check | `make ci` | 478 tests, exit 0 | 620 tests, exit 0 |
+| Lint, types, tests on SQLite, generated-docs check | `make ci` | 478 tests, exit 0 | 633 tests, exit 0 |
 | PostgreSQL lane (throwaway local server) | `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start \| tail -1) pytest tests -m postgres` | 49 passed | 51 passed (last run after migration 0012) |
 | Browser tests | `cd apps/web && npm run build && npm run e2e` | 15 passed | 17 passed |
 | Original offline demo | `make demo` | all checks passed | all checks passed, unchanged |
@@ -70,9 +70,9 @@ reachable through the API only.
 
 ## Not done against the brief's definition of done
 
-- No ontology term was added. `ontology-crosswalk.md` maps the new contract objects to existing UCIO terms
-  (checked by a test) and names six objects with no term; they are API contracts with JSON Schemas, not RDF
-  with shapes and competency queries.
+- Vocabulary release 0.2.0 added six classes for the new concepts, with shapes, examples and three queries.
+  The API objects are still not written as RDF, so those shapes and queries run on hand-written examples only
+  (`ontology-crosswalk.md`).
 - CLI: `aci posture`, `aci drift`, `aci runbooks`, `aci incident` and `aci cascade` exist and are read-only; planning, calibration and triage have no command.
 - No architecture diagram, policy reference or independent-label methodology document was written for the extension.
 - The remainders listed per row above and in `requirements-matrix.md`.

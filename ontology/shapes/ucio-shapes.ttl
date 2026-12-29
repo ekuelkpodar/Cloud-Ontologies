@@ -13,7 +13,7 @@
 # ush:repair carries a suggested repair for machine-readable reports.
 
 <https://example.org/ucio/shape> a owl:Ontology ;
-    owl:versionIRI <https://example.org/ucio/release/0.1.0/shape> ; owl:versionInfo "0.1.0" ;
+    owl:versionIRI <https://example.org/ucio/release/0.2.0/shape> ; owl:priorVersion <https://example.org/ucio/release/0.1.0/shape> ; owl:versionInfo "0.2.0" ;
     dcterms:title "UCIO SHACL shapes" ;
     sh:declare [ sh:prefix "u" ; sh:namespace "https://example.org/ucio/core/"^^xsd:anyURI ] ,
                [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ,
@@ -170,3 +170,49 @@ ush:ProposalShape a sh:NodeShape ; sh:targetClass u:Proposal ;
         sh:prefixes <https://example.org/ucio/shape> ;
         sh:select """SELECT $this WHERE { $this u:fromReplicas ?f ; u:toReplicas ?t ; u:minimumReplicas ?lo ; u:maximumReplicas ?hi ; u:maximumStep ?s .
             FILTER ( ?t < ?lo || ?t > ?hi || ( ?t - ?f ) > ?s || ( ?f - ?t ) > ?s ) }""" ] .
+
+# ------------------------------------------------------------------ added in release 0.2.0
+ush:FailureScenarioShape a sh:NodeShape ; sh:targetClass u:FailureScenario ;
+    sh:property [ sh:path u:tenant ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A failure scenario belongs to exactly one tenant." ; ush:repair "Set u:tenant server-side." ] ;
+    sh:property [ sh:path u:shockTarget ; sh:minCount 1 ; sh:nodeKind sh:IRI ;
+        sh:message "A failure scenario names at least one resource or failure domain that stops." ; ush:repair "Add u:shockTarget for each stopped resource, by opaque ID." ] ;
+    sh:property [ sh:path u:horizonSeconds ; sh:maxCount 1 ; sh:minExclusive 0 ;
+        sh:message "A horizon, when stated, is a single positive number of seconds." ; ush:repair "State one positive u:horizonSeconds or none." ] .
+ush:IncidentHypothesisShape a sh:NodeShape ; sh:targetClass u:IncidentHypothesis ;
+    sh:property [ sh:path u:tenant ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "An incident hypothesis belongs to exactly one tenant." ; ush:repair "Set u:tenant server-side." ] ;
+    sh:property [ sh:path u:hypothesisFor ; sh:minCount 1 ; sh:maxCount 1 ; sh:class u:Incident ;
+        sh:message "A hypothesis explains exactly one incident." ; ush:repair "Reference the incident with u:hypothesisFor." ] ;
+    sh:property [ sh:path u:hypothesisShare ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:maxInclusive 1 ;
+        sh:message "A hypothesis carries one share between 0 and 1." ; ush:repair "Set u:hypothesisShare to its weight among the incident's hypotheses." ] ;
+    sh:property [ sh:path u:derivedFrom ; sh:minCount 1 ;
+        sh:message "A hypothesis rests on at least one record." ; ush:repair "Reference the records with u:derivedFrom; a stated symptom alone supports no hypothesis." ] .
+ush:ResourcePlanShape a sh:NodeShape ; sh:targetClass u:ResourcePlan ;
+    sh:property [ sh:path u:tenant ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A resource plan belongs to exactly one tenant." ; ush:repair "Set u:tenant server-side." ] ;
+    sh:property [ sh:path u:plansFor ; sh:minCount 1 ; sh:nodeKind sh:IRI ;
+        sh:message "A resource plan names what it allocates for." ; ush:repair "Add u:plansFor for each service or pool." ] ;
+    sh:property [ sh:path u:derivedFrom ; sh:minCount 1 ;
+        sh:message "A resource plan states the demand or forecast it was computed from." ; ush:repair "Reference the inputs with u:derivedFrom." ] .
+ush:GraphMeasureShape a sh:NodeShape ; sh:targetClass u:GraphMeasure ;
+    sh:property [ sh:path u:tenant ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A graph measure belongs to exactly one tenant." ; ush:repair "Set u:tenant server-side." ] ;
+    sh:property [ sh:path u:measureName ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+        sh:message "A graph measure has exactly one name." ; ush:repair "Set u:measureName." ] ;
+    sh:property [ sh:path u:measureValue ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A graph measure has exactly one value." ; ush:repair "Set u:measureValue." ] ;
+    sh:property [ sh:path u:derivedFrom ; sh:minCount 1 ;
+        sh:message "A graph measure states the snapshot it was computed from." ; ush:repair "Reference the snapshot with u:derivedFrom." ] .
+ush:CalibratedModelShape a sh:NodeShape ; sh:targetClass u:CalibratedModel ;
+    sh:property [ sh:path u:tenant ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A calibrated model belongs to exactly one tenant." ; ush:repair "Set u:tenant server-side." ] ;
+    sh:property [ sh:path u:calibrationState ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "uncalibrated" "calibrated" "validated" "degraded" "unsupported" ) ;
+        sh:message "A calibrated model has exactly one known calibration state." ; ush:repair "Set u:calibrationState to one of the five states." ] ;
+    sh:property [ sh:path u:fittedToOrigin ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( u:Synthetic u:Real ) ;
+        sh:message "A calibrated model states whether its dataset was synthetic or real." ; ush:repair "Set u:fittedToOrigin to u:Synthetic or u:Real." ] .
+ush:OperationTypeShape a sh:NodeShape ; sh:targetClass u:OperationType ;
+    sh:property [ sh:path u:riskClass ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "low" "medium" "high" ) ;
+        sh:message "An operation type has exactly one risk class." ; ush:repair "Set u:riskClass to low, medium or high." ] ;
+    sh:property [ sh:path u:reversible ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:boolean ;
+        sh:message "An operation type states whether it can be reversed." ; ush:repair "Set u:reversible to true or false." ] .

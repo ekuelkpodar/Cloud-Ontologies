@@ -30,7 +30,7 @@ def test_thirty_domains_each_with_class_relation_example_and_question():
         assert module["relations"], f"domain {module['number']} has no relationship"
         assert module["competency_question"] and "?" in module["competency_question"]
         assert module["depth"] in {"core", "extension"}
-        assert module["version_iri"].startswith("https://example.org/ucio/release/0.1.0/")
+        assert module["version_iri"].startswith("https://example.org/ucio/release/0.2.0/")
         slug = module["iri"].rsplit("/", 1)[-1]
         example = ontology_dir() / "examples" / f"{module['number']}-{slug}.ttl"
         assert example.exists() and len(Graph().parse(example, format="turtle")) >= 1
@@ -102,7 +102,8 @@ def test_release_metadata_and_stable_term_iris():
     assert len(ontologies) >= 33
     for onto in ontologies:
         version = g.value(onto, OWL.versionIRI)
-        assert version is not None and "/release/0.1.0/" in str(version), onto
+        assert version is not None and "/release/0.2.0/" in str(version), onto
+        assert str(g.value(onto, OWL.priorVersion)) == str(version).replace("/release/0.2.0/", "/release/0.1.0/"), onto
     # Term IRIs carry no version segment.
     assert all("/release/" not in t.iri for t in terms())
 
@@ -153,5 +154,6 @@ def test_constraints_query_examples_and_changes_come_from_the_ontology_files():
         assert q["description"] and q["terms"] and set(q["terms"]) <= names, q["file"]   # a query never uses an undefined term
 
     releases = changelog()
-    assert releases[0]["version"] == "0.1.0" and releases[0]["date"] == "2026-12-20"
-    assert any("u:requires" in e and "u:dependsOn" in e for e in releases[0]["entries"])
+    assert [(r["version"], r["date"]) for r in releases] == [("0.2.0", "2026-12-29"), ("0.1.0", "2026-12-20")]      # newest first
+    assert any("u:requires" in e and "u:dependsOn" in e for e in releases[1]["entries"])
+    assert any("u:FailureScenario" in e for e in releases[0]["entries"]) and not any("eprecated" in e for e in releases[0]["entries"])

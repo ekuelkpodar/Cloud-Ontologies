@@ -11,3 +11,5 @@
 
 ex:orders-conn a u:CapacityPool ; u:capacityUnits 80 .
 ex:admin-reserve a u:Reservation ; u:drawsFrom ex:orders-conn ; u:reservedUnits 8 .
+# Added in release 0.2.0.
+ex:plan-q1 a u:ResourcePlan ; u:tenant ex:tenantA ; u:plansFor ex:booking ; u:constrainedBy ex:quota-cpu ; u:derivedFrom ex:forecast-q1 .

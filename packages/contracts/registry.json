@@ -22,7 +22,7 @@
     "offeredBy"
    ],
    "title": "UCIO domain 01 \u2014 Provider",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/provider"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/provider"
   },
   {
    "classes": [
@@ -39,7 +39,7 @@
     "inJurisdiction"
    ],
    "title": "UCIO domain 02 \u2014 Geography",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/geography"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/geography"
   },
   {
    "classes": [
@@ -57,7 +57,7 @@
     "poweredBy"
    ],
    "title": "UCIO domain 03 \u2014 Physical",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/physical"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/physical"
   },
   {
    "classes": [
@@ -74,7 +74,7 @@
     "hasInstanceType"
    ],
    "title": "UCIO domain 04 \u2014 Compute",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/compute"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/compute"
   },
   {
    "classes": [
@@ -94,7 +94,7 @@
     "snapshotOf"
    ],
    "title": "UCIO domain 05 \u2014 Storage",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/storage"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/storage"
   },
   {
    "classes": [
@@ -114,7 +114,7 @@
     "reachable"
    ],
    "title": "UCIO domain 06 \u2014 Network",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/network"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/network"
   },
   {
    "classes": [
@@ -130,7 +130,7 @@
     "placedIn"
    ],
    "title": "UCIO domain 07 \u2014 Virtualization",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/virtualization"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/virtualization"
   },
   {
    "classes": [
@@ -152,7 +152,7 @@
     "selects"
    ],
    "title": "UCIO domain 08 \u2014 Containers",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/containers"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/containers"
   },
   {
    "classes": [
@@ -170,7 +170,7 @@
     "triggeredBy"
    ],
    "title": "UCIO domain 09 \u2014 Serverless",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/serverless"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/serverless"
   },
   {
    "classes": [
@@ -189,7 +189,7 @@
     "poolSize"
    ],
    "title": "UCIO domain 10 \u2014 Databases",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/databases"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/databases"
   },
   {
    "classes": [
@@ -207,7 +207,7 @@
     "grantedTo"
    ],
    "title": "UCIO domain 11 \u2014 Identity",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/identity"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/identity"
   },
   {
    "classes": [
@@ -227,7 +227,7 @@
     "supportedByEvidence"
    ],
    "title": "UCIO domain 12 \u2014 Defensive security",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/security"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/security"
   },
   {
    "classes": [
@@ -244,7 +244,7 @@
     "classifiedAs"
    ],
    "title": "UCIO domain 13 \u2014 Data governance",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/data-governance"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/data-governance"
   },
   {
    "classes": [
@@ -265,12 +265,13 @@
     "windowStart"
    ],
    "title": "UCIO domain 14 \u2014 Observability",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/observability"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/observability"
   },
   {
    "classes": [
     "ErrorBudget",
     "FailureDomain",
+    "FailureScenario",
     "RedundancyGroup",
     "SLI",
     "SLO"
@@ -280,11 +281,13 @@
    "iri": "https://example.org/ucio/module/reliability",
    "number": "15",
    "relations": [
+    "horizonSeconds",
     "inFailureDomain",
+    "shockTarget",
     "targetsService"
    ],
    "title": "UCIO domain 15 \u2014 Reliability",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/reliability"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/reliability"
   },
   {
    "classes": [
@@ -303,7 +306,7 @@
     "restoreTestOf"
    ],
    "title": "UCIO domain 16 \u2014 Recovery",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/recovery"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/recovery"
   },
   {
    "classes": [
@@ -322,7 +325,7 @@
     "billingCurrency"
    ],
    "title": "UCIO domain 17 \u2014 FinOps",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/finops"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/finops"
   },
   {
    "classes": [
@@ -341,7 +344,7 @@
     "reviewStatus"
    ],
    "title": "UCIO domain 18 \u2014 Compliance",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/compliance"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/compliance"
   },
   {
    "classes": [
@@ -359,7 +362,7 @@
     "exposes"
    ],
    "title": "UCIO domain 19 \u2014 Applications",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/applications"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/applications"
   },
   {
    "classes": [
@@ -377,7 +380,7 @@
     "builtFrom"
    ],
    "title": "UCIO domain 20 \u2014 Delivery",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/delivery"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/delivery"
   },
   {
    "classes": [
@@ -394,7 +397,7 @@
     "servesModel"
    ],
    "title": "UCIO domain 21 \u2014 AI infrastructure",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/ai-infrastructure"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/ai-infrastructure"
   },
   {
    "classes": [
@@ -411,7 +414,7 @@
     "writesTo"
    ],
    "title": "UCIO domain 22 \u2014 Data engineering",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/data-engineering"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/data-engineering"
   },
   {
    "classes": [
@@ -429,7 +432,7 @@
     "queueLimit"
    ],
    "title": "UCIO domain 23 \u2014 Messaging",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/messaging"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/messaging"
   },
   {
    "classes": [
@@ -445,11 +448,12 @@
     "routesTo"
    ],
    "title": "UCIO domain 24 \u2014 Edge",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/edge"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/edge"
   },
   {
    "classes": [
     "Incident",
+    "IncidentHypothesis",
     "Runbook",
     "SLA",
     "ServiceCatalogEntry"
@@ -459,16 +463,19 @@
    "iri": "https://example.org/ucio/module/service-management",
    "number": "25",
    "relations": [
-    "documentedBy"
+    "documentedBy",
+    "hypothesisFor",
+    "hypothesisShare"
    ],
    "title": "UCIO domain 25 \u2014 Service management",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/service-management"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/service-management"
   },
   {
    "classes": [
     "CapacityPool",
     "Quota",
     "Reservation",
+    "ResourcePlan",
     "ScalingPolicy"
    ],
    "competency_question": "How many full API connection pools fit in the database connection budget after reservations?",
@@ -477,11 +484,13 @@
    "number": "26",
    "relations": [
     "capacityUnits",
+    "constrainedBy",
     "drawsFrom",
+    "plansFor",
     "reservedUnits"
    ],
    "title": "UCIO domain 26 \u2014 Capacity",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/capacity"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/capacity"
   },
   {
    "classes": [
@@ -502,7 +511,7 @@
     "inScope"
    ],
    "title": "UCIO domain 27 \u2014 Organization",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/organization"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/organization"
   },
   {
    "classes": [
@@ -519,31 +528,40 @@
     "estimatedWithin"
    ],
    "title": "UCIO domain 28 \u2014 Sustainability",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/sustainability"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/sustainability"
   },
   {
    "classes": [
     "AlternatePath",
     "DependencyAssertion",
     "DependencyEvaluation",
-    "DependencyGroup"
+    "DependencyGroup",
+    "GraphMeasure"
    ],
    "competency_question": "Which cache can fail without stopping booking, with what fallback and capacity condition?",
    "depth": "core",
    "iri": "https://example.org/ucio/module/dependencies",
    "number": "29",
    "relations": [
-    "incompatibleAssumption"
+    "evaluatedState",
+    "evaluatedUnder",
+    "evaluates",
+    "incompatibleAssumption",
+    "measureName",
+    "measureOf",
+    "measureValue"
    ],
    "title": "UCIO domain 29 \u2014 Dependencies",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/dependencies"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/dependencies"
   },
   {
    "classes": [
     "Agent",
     "Approval",
+    "CalibratedModel",
     "Execution",
     "Intent",
+    "OperationType",
     "PolicyDecision",
     "Proposal",
     "Verification"
@@ -553,22 +571,27 @@
    "iri": "https://example.org/ucio/module/autonomous-operations",
    "number": "30",
    "relations": [
+    "calibrationState",
     "expiresAt",
+    "fittedToOrigin",
     "fromReplicas",
     "maximumReplicas",
     "maximumStep",
     "minimumReplicas",
     "operation",
     "planDigest",
+    "restsOn",
+    "reversible",
+    "riskClass",
     "targetResource",
     "toReplicas"
    ],
    "title": "UCIO domain 30 \u2014 Autonomous operations",
-   "version_iri": "https://example.org/ucio/release/0.1.0/module/autonomous-operations"
+   "version_iri": "https://example.org/ucio/release/0.2.0/module/autonomous-operations"
   }
  ],
  "namespace": "https://example.org/ucio/core/",
- "ontology_version": "0.1.0",
+ "ontology_version": "0.2.0",
  "relations": [
   {
    "definition": "Assessment to the control it judges.",
@@ -2056,6 +2079,21 @@
    "successor": null
   },
   {
+   "definition": "A simulation model whose parameters were fitted to a stated dataset, with a calibration state. Distinct from u:Model, which is a trained model asset of the AI domain.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/CalibratedModel",
+   "kind": "class",
+   "label": "Calibrated Model",
+   "name": "CalibratedModel",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
    "definition": "A shared, finite capacity that several consumers draw from.",
    "deprecated": false,
    "domain_number": "26",
@@ -2811,6 +2849,21 @@
    "successor": null
   },
   {
+   "definition": "A stated what-if: which resources or failure domains stop, and for how long. A scenario is a premise for an evaluation, never an observation, and stating one changes nothing.",
+   "deprecated": false,
+   "domain_number": "15",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/FailureScenario",
+   "kind": "class",
+   "label": "Failure Scenario",
+   "name": "FailureScenario",
+   "parents": [
+    "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
    "definition": "A provider-documented grouping that shares a failure cause below the zone level.",
    "deprecated": false,
    "domain_number": "02",
@@ -2931,6 +2984,21 @@
    "successor": null
   },
   {
+   "definition": "A quantity computed from the structure of one recorded snapshot, such as a centrality or a spectral value. It describes the recorded graph; it is not a measurement of a system and not a risk score.",
+   "deprecated": false,
+   "domain_number": "29",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/GraphMeasure",
+   "kind": "class",
+   "label": "Graph Measure",
+   "name": "GraphMeasure",
+   "parents": [
+    "DerivedConclusion"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
    "definition": "Code list: how many members of a dependency group must be ready.",
    "deprecated": false,
    "domain_number": null,
@@ -3027,6 +3095,21 @@
    "name": "Incident",
    "parents": [
     "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A ranked, unconfirmed explanation of an incident, with the records it rests on. It is not a root cause and authorizes nothing.",
+   "deprecated": false,
+   "domain_number": "25",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/IncidentHypothesis",
+   "kind": "class",
+   "label": "Incident Hypothesis",
+   "name": "IncidentHypothesis",
+   "parents": [
+    "DerivedConclusion"
    ],
    "registry": {},
    "successor": null
@@ -3372,6 +3455,21 @@
    "name": "Offering",
    "parents": [
     "ProviderProduct"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A registered kind of typed operation, with its risk class and whether it can be reversed. An execution is one attempt; an operation type is what may be attempted at all.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/OperationType",
+   "kind": "class",
+   "label": "Operation Type",
+   "name": "OperationType",
+   "parents": [
+    "Entity"
    ],
    "registry": {},
    "successor": null
@@ -3955,6 +4053,21 @@
    "name": "Resource",
    "parents": [
     "Entity"
+   ],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "A computed allocation of resources to stated demand within stated hard constraints. A plan is advice: it is not a proposal and authorizes nothing.",
+   "deprecated": false,
+   "domain_number": "26",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/ResourcePlan",
+   "kind": "class",
+   "label": "Resource Plan",
+   "name": "ResourcePlan",
+   "parents": [
+    "DerivedConclusion"
    ],
    "registry": {},
    "successor": null
@@ -4594,6 +4707,19 @@
    "deprecated": false,
    "domain_number": null,
    "examples": [],
+   "iri": "https://example.org/ucio/core/addedIn",
+   "kind": "property",
+   "label": "added in release",
+   "name": "addedIn",
+   "parents": [],
+   "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "",
+   "deprecated": false,
+   "domain_number": null,
+   "examples": [],
    "iri": "https://example.org/ucio/core/assertionObject",
    "kind": "property",
    "label": "assertion object",
@@ -4743,6 +4869,21 @@
     "inference_behavior": "None.",
     "projection_name": "BUILT_FROM",
     "temporal_scope": "Permanent: an artifact's origin does not change."
+   },
+   "successor": null
+  },
+  {
+   "definition": "One of uncalibrated, calibrated, validated, degraded or unsupported. Only validated, on real data, supports a change outside simulation (datatype property).",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/calibrationState",
+   "kind": "property",
+   "label": "calibration state",
+   "name": "calibrationState",
+   "parents": [],
+   "registry": {
+    "expected_source": "CalibratedModel"
    },
    "successor": null
   },
@@ -4939,6 +5080,22 @@
    "parents": [],
    "registry": {
     "expected_source": "DatabaseInstance"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource plan to a quota or other limit it treated as a hard constraint.",
+   "deprecated": false,
+   "domain_number": "26",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/constrainedBy",
+   "kind": "property",
+   "label": "constrained by",
+   "name": "constrainedBy",
+   "parents": [],
+   "registry": {
+    "expected_source": "ResourcePlan",
+    "expected_target": "Entity"
    },
    "successor": null
   },
@@ -5203,6 +5360,54 @@
    "successor": null
   },
   {
+   "definition": "Dependency evaluation to the impact state it arrived at.",
+   "deprecated": false,
+   "domain_number": "29",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/evaluatedState",
+   "kind": "property",
+   "label": "evaluated state",
+   "name": "evaluatedState",
+   "parents": [],
+   "registry": {
+    "expected_source": "DependencyEvaluation",
+    "expected_target": "ImpactState"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Dependency evaluation to the failure scenario it assumed.",
+   "deprecated": false,
+   "domain_number": "29",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/evaluatedUnder",
+   "kind": "property",
+   "label": "evaluated under",
+   "name": "evaluatedUnder",
+   "parents": [],
+   "registry": {
+    "expected_source": "DependencyEvaluation",
+    "expected_target": "FailureScenario"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Dependency evaluation to the service function it gives a state for.",
+   "deprecated": false,
+   "domain_number": "29",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/evaluates",
+   "kind": "property",
+   "label": "evaluates",
+   "name": "evaluates",
+   "parents": [],
+   "registry": {
+    "expected_source": "DependencyEvaluation",
+    "expected_target": "Entity"
+   },
+   "successor": null
+  },
+  {
    "definition": "",
    "deprecated": false,
    "domain_number": null,
@@ -5325,6 +5530,22 @@
    "successor": null
   },
   {
+   "definition": "Calibrated model to whether its dataset was synthetic or real.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/fittedToOrigin",
+   "kind": "property",
+   "label": "fitted to origin",
+   "name": "fittedToOrigin",
+   "parents": [],
+   "registry": {
+    "expected_source": "CalibratedModel",
+    "expected_target": "DataOrigin"
+   },
+   "successor": null
+  },
+  {
    "definition": "Replica count the plan expects to find.",
    "deprecated": false,
    "domain_number": "30",
@@ -5443,6 +5664,21 @@
    "successor": null
   },
   {
+   "definition": "Length of the period the scenario covers, in seconds (datatype property).",
+   "deprecated": false,
+   "domain_number": "15",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/horizonSeconds",
+   "kind": "property",
+   "label": "horizon seconds",
+   "name": "horizonSeconds",
+   "parents": [],
+   "registry": {
+    "expected_source": "FailureScenario"
+   },
+   "successor": null
+  },
+  {
    "definition": "Workload to its actual runtime host.",
    "deprecated": false,
    "domain_number": null,
@@ -5461,6 +5697,37 @@
     "inference_behavior": "None.",
     "projection_name": "HOSTED_ON",
     "temporal_scope": "Valid for the placement interval."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Hypothesis to the incident it offers an explanation for.",
+   "deprecated": false,
+   "domain_number": "25",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/hypothesisFor",
+   "kind": "property",
+   "label": "hypothesis for",
+   "name": "hypothesisFor",
+   "parents": [],
+   "registry": {
+    "expected_source": "IncidentHypothesis",
+    "expected_target": "Incident"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Relative weight of this hypothesis among those recorded for the same incident, from 0 to 1. A weight, not a probability (datatype property).",
+   "deprecated": false,
+   "domain_number": "25",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/hypothesisShare",
+   "kind": "property",
+   "label": "hypothesis share",
+   "name": "hypothesisShare",
+   "parents": [],
+   "registry": {
+    "expected_source": "IncidentHypothesis"
    },
    "successor": null
   },
@@ -5686,6 +5953,52 @@
    "successor": null
   },
   {
+   "definition": "Name of the computed quantity (datatype property).",
+   "deprecated": false,
+   "domain_number": "29",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/measureName",
+   "kind": "property",
+   "label": "measure name",
+   "name": "measureName",
+   "parents": [],
+   "registry": {
+    "expected_source": "GraphMeasure"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Graph measure to the resource it was computed for. Absent for a measure of the whole graph.",
+   "deprecated": false,
+   "domain_number": "29",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/measureOf",
+   "kind": "property",
+   "label": "measure of",
+   "name": "measureOf",
+   "parents": [],
+   "registry": {
+    "expected_source": "GraphMeasure",
+    "expected_target": "Entity"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Computed value of the quantity (datatype property).",
+   "deprecated": false,
+   "domain_number": "29",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/measureValue",
+   "kind": "property",
+   "label": "measure value",
+   "name": "measureValue",
+   "parents": [],
+   "registry": {
+    "expected_source": "GraphMeasure"
+   },
+   "successor": null
+  },
+  {
    "definition": "Entity to a metric series. Bulk samples stay outside the graph.",
    "deprecated": false,
    "domain_number": null,
@@ -5903,6 +6216,22 @@
    "parents": [],
    "registry": {
     "expected_source": "Proposal"
+   },
+   "successor": null
+  },
+  {
+   "definition": "Resource plan to a service or pool it allocates resources for.",
+   "deprecated": false,
+   "domain_number": "26",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/plansFor",
+   "kind": "property",
+   "label": "plans for",
+   "name": "plansFor",
+   "parents": [],
+   "registry": {
+    "expected_source": "ResourcePlan",
+    "expected_target": "Entity"
    },
    "successor": null
   },
@@ -6245,6 +6574,22 @@
    "successor": null
   },
   {
+   "definition": "Proposal to the calibrated model its prediction came from. Absent when the prediction came from an uncalibrated reference configuration.",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/restsOn",
+   "kind": "property",
+   "label": "rests on",
+   "name": "restsOn",
+   "parents": [],
+   "registry": {
+    "expected_source": "Proposal",
+    "expected_target": "CalibratedModel"
+   },
+   "successor": null
+  },
+  {
    "definition": "Maximum retries the consumer spends on this dependency per request.",
    "deprecated": false,
    "domain_number": null,
@@ -6255,6 +6600,21 @@
    "name": "retryBudget",
    "parents": [],
    "registry": {},
+   "successor": null
+  },
+  {
+   "definition": "Whether the operation has a registered compensating operation (datatype property).",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/reversible",
+   "kind": "property",
+   "label": "reversible",
+   "name": "reversible",
+   "parents": [],
+   "registry": {
+    "expected_source": "OperationType"
+   },
    "successor": null
   },
   {
@@ -6269,6 +6629,21 @@
    "parents": [],
    "registry": {
     "expected_source": "Entity"
+   },
+   "successor": null
+  },
+  {
+   "definition": "One of low, medium or high (datatype property).",
+   "deprecated": false,
+   "domain_number": "30",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/riskClass",
+   "kind": "property",
+   "label": "risk class",
+   "name": "riskClass",
+   "parents": [],
+   "registry": {
+    "expected_source": "OperationType"
    },
    "successor": null
   },
@@ -6363,6 +6738,22 @@
     "inference_behavior": "None.",
     "projection_name": "SERVES_MODEL",
     "temporal_scope": "While that version is deployed on the endpoint."
+   },
+   "successor": null
+  },
+  {
+   "definition": "Failure scenario to a resource or failure domain it assumes has stopped.",
+   "deprecated": false,
+   "domain_number": "15",
+   "examples": [],
+   "iri": "https://example.org/ucio/core/shockTarget",
+   "kind": "property",
+   "label": "shock target",
+   "name": "shockTarget",
+   "parents": [],
+   "registry": {
+    "expected_source": "FailureScenario",
+    "expected_target": "Entity"
    },
    "successor": null
   },

@@ -276,7 +276,7 @@ def test_ontology_terms_carry_constraints_query_examples_and_changes(api):
     prop = get(api, "/v1/ontology/terms", q="validFrom").json()["items"][0]
     assert prop["constraints"] == [] and prop["constrained_on"] == ["Assertion"]
     modules = get(api, "/v1/ontology/modules").json()
-    assert modules["changes"][0]["version"] == modules["version"] == "0.1.0" and modules["changes"][0]["entries"]
+    assert modules["changes"][0]["version"] == modules["version"] == "0.2.0" and modules["changes"][0]["entries"]
 
 
 def test_quality_states_model_validation_without_overclaiming(api):

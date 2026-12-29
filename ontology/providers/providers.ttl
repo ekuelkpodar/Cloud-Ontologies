@@ -11,7 +11,7 @@
 # deliberately not owl:sameAs or owl:equivalentClass.
 
 <https://example.org/ucio/provider> a owl:Ontology ;
-    owl:versionIRI <https://example.org/ucio/release/0.1.0/provider> ; owl:versionInfo "0.1.0" ;
+    owl:versionIRI <https://example.org/ucio/release/0.2.0/provider> ; owl:priorVersion <https://example.org/ucio/release/0.1.0/provider> ; owl:versionInfo "0.2.0" ;
     owl:imports <https://example.org/ucio/core> , <https://example.org/ucio/module/provider> ;
     dcterms:title "UCIO provider extensions (AWS, Azure, Google Cloud, OCI, Kubernetes, private)" .
 

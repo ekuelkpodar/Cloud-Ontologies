@@ -11,3 +11,7 @@
 
 ex:booking u:documentedBy ex:rb-booking-latency .
 ex:rb-booking-latency a u:Runbook .
+# Added in release 0.2.0.
+ex:incident-7 a u:Incident ; u:tenant ex:tenantA .
+ex:hypothesis-7a a u:IncidentHypothesis ; u:tenant ex:tenantA ; u:hypothesisFor ex:incident-7 ; u:hypothesisShare 0.6 ; u:derivedFrom ex:finding-3 .
+ex:hypothesis-7b a u:IncidentHypothesis ; u:tenant ex:tenantA ; u:hypothesisFor ex:incident-7 ; u:hypothesisShare 0.4 ; u:derivedFrom ex:finding-4 .

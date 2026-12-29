@@ -8,8 +8,9 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://example.org/ucio/module/edge> a owl:Ontology ;
-    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/edge> ;
-    owl:versionInfo "0.1.0" ;
+    owl:versionIRI <https://example.org/ucio/release/0.2.0/module/edge> ;
+    owl:priorVersion <https://example.org/ucio/release/0.1.0/module/edge> ;
+    owl:versionInfo "0.2.0" ;
     owl:imports <https://example.org/ucio/core> ;
     dcterms:title "UCIO domain 24 — Edge" ;
     u:domainNumber "24" ;

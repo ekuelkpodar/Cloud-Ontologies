@@ -1,0 +1,8 @@
+# Proposals whose prediction rests on a model that is not validated on real data, with the model's
+# calibration state and the origin of its dataset. Such a prediction supports no change outside simulation.
+PREFIX u: <https://example.org/ucio/core/>
+SELECT ?proposal ?model ?state ?origin WHERE {
+  ?proposal a u:Proposal ; u:tenant ?tenant ; u:restsOn ?model .
+  ?model a u:CalibratedModel ; u:tenant ?tenant ; u:calibrationState ?state ; u:fittedToOrigin ?origin .
+  FILTER ( ?state != "validated" || ?origin != u:Real )
+} ORDER BY ?proposal

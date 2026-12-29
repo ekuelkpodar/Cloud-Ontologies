@@ -8,8 +8,9 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://example.org/ucio/module/autonomous-operations> a owl:Ontology ;
-    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/autonomous-operations> ;
-    owl:versionInfo "0.1.0" ;
+    owl:versionIRI <https://example.org/ucio/release/0.2.0/module/autonomous-operations> ;
+    owl:priorVersion <https://example.org/ucio/release/0.1.0/module/autonomous-operations> ;
+    owl:versionInfo "0.2.0" ;
     owl:imports <https://example.org/ucio/core> ;
     dcterms:title "UCIO domain 30 — Autonomous operations" ;
     u:domainNumber "30" ;
@@ -60,3 +61,26 @@ u:maximumStep a owl:DatatypeProperty ; rdfs:label "maximum step" ; rdfs:range xs
     skos:definition "Largest allowed absolute change in one action." .
 u:expiresAt a owl:DatatypeProperty ; rdfs:label "expires at" ; rdfs:range xsd:dateTime ; u:domainNumber "30" ;
     skos:definition "Instant after which a proposal or authorization must be rejected." .
+
+# ---- added in release 0.2.0 (additions only; no existing term changes) ----
+u:CalibratedModel a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Calibrated Model" ;
+    u:domainNumber "30" ; rdfs:isDefinedBy <https://example.org/ucio/module/autonomous-operations> ; u:addedIn "0.2.0" ;
+    skos:definition "A simulation model whose parameters were fitted to a stated dataset, with a calibration state. Distinct from u:Model, which is a trained model asset of the AI domain." .
+u:calibrationState a owl:DatatypeProperty ; rdfs:label "calibration state" ; rdfs:range xsd:string ;
+    u:domainNumber "30" ; rdfs:isDefinedBy <https://example.org/ucio/module/autonomous-operations> ; u:expectedSource u:CalibratedModel ; u:addedIn "0.2.0" ;
+    skos:definition "One of uncalibrated, calibrated, validated, degraded or unsupported. Only validated, on real data, supports a change outside simulation (datatype property)." .
+u:fittedToOrigin a owl:ObjectProperty ; rdfs:label "fitted to origin" ;
+    u:domainNumber "30" ; rdfs:isDefinedBy <https://example.org/ucio/module/autonomous-operations> ; u:expectedSource u:CalibratedModel ; u:expectedTarget u:DataOrigin ; u:addedIn "0.2.0" ;
+    skos:definition "Calibrated model to whether its dataset was synthetic or real." .
+u:restsOn a owl:ObjectProperty ; rdfs:label "rests on" ;
+    u:domainNumber "30" ; rdfs:isDefinedBy <https://example.org/ucio/module/autonomous-operations> ; u:expectedSource u:Proposal ; u:expectedTarget u:CalibratedModel ; u:addedIn "0.2.0" ;
+    skos:definition "Proposal to the calibrated model its prediction came from. Absent when the prediction came from an uncalibrated reference configuration." .
+u:OperationType a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Operation Type" ;
+    u:domainNumber "30" ; rdfs:isDefinedBy <https://example.org/ucio/module/autonomous-operations> ; u:addedIn "0.2.0" ;
+    skos:definition "A registered kind of typed operation, with its risk class and whether it can be reversed. An execution is one attempt; an operation type is what may be attempted at all." .
+u:riskClass a owl:DatatypeProperty ; rdfs:label "risk class" ; rdfs:range xsd:string ;
+    u:domainNumber "30" ; rdfs:isDefinedBy <https://example.org/ucio/module/autonomous-operations> ; u:expectedSource u:OperationType ; u:addedIn "0.2.0" ;
+    skos:definition "One of low, medium or high (datatype property)." .
+u:reversible a owl:DatatypeProperty ; rdfs:label "reversible" ; rdfs:range xsd:boolean ;
+    u:domainNumber "30" ; rdfs:isDefinedBy <https://example.org/ucio/module/autonomous-operations> ; u:expectedSource u:OperationType ; u:addedIn "0.2.0" ;
+    skos:definition "Whether the operation has a registered compensating operation (datatype property)." .

@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
+from ucio import ONTOLOGY_VERSION
 from ucio import __version__ as UCIO_VERSION
 from ucio.jsonld import RemoteContextRefused
 from ucio.temporal import FixedClock, TimestampError, norm_ts, parse_ts
@@ -333,7 +334,7 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
 
     @v1.get("/ontology/modules", tags=["ontology"])
     def ontology_modules(who: Who):
-        return {"version": UCIO_VERSION, "modules": modules(), "deprecations": deprecations(), "changes": vocab_changelog(),
+        return {"version": ONTOLOGY_VERSION, "modules": modules(), "deprecations": deprecations(), "changes": vocab_changelog(),
                 "constraint_note": "Constraints are read from ontology/shapes; a class also inherits what its parents declare when data is validated."}
 
     @v1.get("/ontology/mappings", tags=["ontology"])

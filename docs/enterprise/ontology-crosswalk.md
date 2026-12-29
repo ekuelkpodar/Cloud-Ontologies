@@ -1,12 +1,13 @@
 # Enterprise contracts and the UCIO vocabulary
 
-The enterprise extension added API contracts (JSON Schemas under `packages/contracts/`). It added **no ontology
-term**. This page says which existing UCIO term each contract object corresponds to, and which objects have no
-term yet. `tests/semantic/test_enterprise_crosswalk.py` checks that every term named in the first table exists in
-the Turtle files and that every proposed term in the second table does not, so this page cannot drift silently.
+The enterprise extension added API contracts (JSON Schemas under `packages/contracts/`). This page says which
+UCIO term each contract object corresponds to. Six of those terms were added in vocabulary release 0.2.0
+(see `ontology/CHANGELOG.md`); the rest existed before. `tests/semantic/test_enterprise_crosswalk.py` checks
+that every term named here exists in the Turtle files, so this page cannot drift silently.
 
-The correspondence is a reading aid. The API objects are not serialized as RDF, are not validated by the SHACL
-shapes and are not reachable by the competency queries. Doing that is the open work at the bottom.
+The correspondence is a reading aid. The API objects are **not serialized as RDF**: they are not validated by
+the SHACL shapes and are not reachable by the competency queries. The new shapes and the three new queries (`ontology/queries/enterprise-*.rq`) are
+exercised on the hand-written module examples only. Projecting the API objects is the open work at the bottom.
 
 ## Objects that correspond to an existing term
 
@@ -30,25 +31,23 @@ shapes and are not reachable by the competency queries. Doing that is the open w
 | Governed proposal, decision, approval, execution, verification | `/v1/proposals` and the execution plane | `u:Proposal`, `u:PolicyDecision`, `u:Approval`, `u:Execution`, `u:Verification` | unchanged from the base platform |
 | Plan-bound external decision | `integrations/decisions.py` | `u:PolicyDecision` | another system's decision, accepted only when bound to the plan |
 
-## Objects with no term yet
+## Objects whose term was added in release 0.2.0
 
-Proposed names only. None of these IRIs exists; minting them is a vocabulary release (a new version, a changelog
-entry, shapes, examples and at least one competency query each) and has not been done.
+| Contract object | Term | Properties added with it | Shape |
+|---|---|---|---|
+| Failure scenario (stopped resources, horizon) | `u:FailureScenario` | `u:shockTarget`, `u:horizonSeconds`; `u:evaluatedUnder` from an evaluation | tenant; at least one stopped resource; a positive horizon if stated |
+| Resource plan | `u:ResourcePlan` | `u:plansFor`, `u:constrainedBy` | tenant; what it plans for; the inputs it was derived from |
+| Calibrated twin model | `u:CalibratedModel` | `u:calibrationState`, `u:fittedToOrigin`; `u:restsOn` from a proposal | tenant; one of five states; synthetic or real |
+| Incident hypothesis | `u:IncidentHypothesis` | `u:hypothesisFor`, `u:hypothesisShare` | tenant; exactly one incident; a share in 0..1; at least one record behind it |
+| Registered execution operation | `u:OperationType` | `u:riskClass`, `u:reversible` | one risk class; reversibility stated |
+| Graph measure (spectral or structural) | `u:GraphMeasure` | `u:measureOf`, `u:measureName`, `u:measureValue` | tenant; one name; one value; the snapshot it came from |
 
-| Contract object | Proposed term | Why an existing term does not fit |
-|---|---|---|
-| Failure scenario (shocks, mechanisms, horizon) | `u:FailureScenario` | `u:DependencyEvaluation` is the result, not the scenario |
-| Resource plan and its alternatives | `u:ResourcePlan` | `u:Proposal` is a bounded change awaiting a decision; a plan is advice and may never become one |
-| Calibrated twin model and its validation | `u:CalibratedModel` | `u:Model` is defined as a trained model asset of the AI domain |
-| Incident hypothesis | `u:IncidentHypothesis` | nothing models a ranked, unconfirmed explanation |
-| Registered execution operation | `u:OperationType` | `u:Execution` is one attempt, not the registered kind of operation |
-| Graph measure (spectral or structural) | `u:GraphMeasure` | `u:Observation` is a measured sample of a metric series, not a computed property of a snapshot |
+Not modelled by these terms: mechanisms, delays and probabilities of a scenario; a plan's alternatives and
+objective values; a model's parameters and validity envelope; the parameter bounds of an operation type.
 
 ## Open work
 
-1. Decide the release that carries the six terms above, with definitions reviewed against the stability rule in
-   `ontology/CHANGELOG.md`.
-2. Add shapes and examples, run `.venv/bin/ucio codegen`, and add competency queries (for example: which
-   findings were open on a resource when an incident began).
-3. Only then project findings, answers and incidents as assertions, so that they carry provenance and
-   bitemporal history like the rest of the graph.
+1. Project findings, posture answers, incidents with their hypotheses, scenarios, plans and model records as
+   RDF with provenance and bitemporal history, like the rest of the graph, and validate them with the shapes.
+2. Run the three new queries on that projection instead of on hand-written examples.
+3. Decide whether the parts listed as not modelled deserve terms.

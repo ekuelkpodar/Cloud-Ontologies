@@ -3,6 +3,21 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — Vocabulary release 0.2.0 (owner approved 2026-12-29)
+
+- Six classes added: `u:FailureScenario`, `u:ResourcePlan`, `u:CalibratedModel`, `u:IncidentHypothesis`,
+  `u:OperationType`, `u:GraphMeasure`, with 17 properties (three of them on the existing
+  `u:DependencyEvaluation`), six shapes, examples in five modules and three queries
+  (`ontology/queries/enterprise-*.rq`). Additions only; nothing deprecated; every new term carries
+  `u:addedIn "0.2.0"`.
+- All 34 vocabulary ontologies moved to `release/0.2.0` with `owl:priorVersion` naming 0.1.0. The sector
+  package was not changed and keeps its own version. The Python package version is still 0.1.0;
+  `GET /v1/ontology/modules` now reports the vocabulary version, which it previously took from the package.
+- The two terms that sat under "Unreleased" (`u:AlertRule`, `u:EncryptionKey`) are released in 0.2.0.
+- Tests: `tests/semantic` 175 passed (14 new: conformance of the examples, ten rejections, the three queries).
+- Not done: the API objects are still not written as RDF, so the shapes and queries run on hand-written
+  examples only. `ontology-crosswalk.md` says so.
+
 ## 2026-12-29 — Ingestion and calibration view (brief §4, items 2 and 6)
 
 - New view on `GET /v1/ingest/health` and `GET /v1/twin/models`. On the demo estate the queue is empty and no

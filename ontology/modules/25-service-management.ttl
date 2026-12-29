@@ -8,8 +8,9 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://example.org/ucio/module/service-management> a owl:Ontology ;
-    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/service-management> ;
-    owl:versionInfo "0.1.0" ;
+    owl:versionIRI <https://example.org/ucio/release/0.2.0/module/service-management> ;
+    owl:priorVersion <https://example.org/ucio/release/0.1.0/module/service-management> ;
+    owl:versionInfo "0.2.0" ;
     owl:imports <https://example.org/ucio/core> ;
     dcterms:title "UCIO domain 25 — Service management" ;
     u:domainNumber "25" ;
@@ -38,3 +39,14 @@ u:documentedBy a owl:ObjectProperty , u:RegisteredRelation ; rdfs:label "documen
 u:documentedBy u:evidenceRule "Declared in the service catalog; the runbook must exist at the referenced location." ;
     u:temporalScope "From declaration until withdrawn." ;
     skos:example "ex:booking u:documentedBy ex:runbook-db-failover ." .
+
+# ---- added in release 0.2.0 (additions only; no existing term changes) ----
+u:IncidentHypothesis a owl:Class ; rdfs:subClassOf u:DerivedConclusion ; rdfs:label "Incident Hypothesis" ;
+    u:domainNumber "25" ; rdfs:isDefinedBy <https://example.org/ucio/module/service-management> ; u:addedIn "0.2.0" ;
+    skos:definition "A ranked, unconfirmed explanation of an incident, with the records it rests on. It is not a root cause and authorizes nothing." .
+u:hypothesisFor a owl:ObjectProperty ; rdfs:label "hypothesis for" ;
+    u:domainNumber "25" ; rdfs:isDefinedBy <https://example.org/ucio/module/service-management> ; u:expectedSource u:IncidentHypothesis ; u:expectedTarget u:Incident ; u:addedIn "0.2.0" ;
+    skos:definition "Hypothesis to the incident it offers an explanation for." .
+u:hypothesisShare a owl:DatatypeProperty ; rdfs:label "hypothesis share" ; rdfs:range xsd:decimal ;
+    u:domainNumber "25" ; rdfs:isDefinedBy <https://example.org/ucio/module/service-management> ; u:expectedSource u:IncidentHypothesis ; u:addedIn "0.2.0" ;
+    skos:definition "Relative weight of this hypothesis among those recorded for the same incident, from 0 to 1. A weight, not a probability (datatype property)." .

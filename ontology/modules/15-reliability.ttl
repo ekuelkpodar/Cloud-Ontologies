@@ -8,8 +8,9 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://example.org/ucio/module/reliability> a owl:Ontology ;
-    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/reliability> ;
-    owl:versionInfo "0.1.0" ;
+    owl:versionIRI <https://example.org/ucio/release/0.2.0/module/reliability> ;
+    owl:priorVersion <https://example.org/ucio/release/0.1.0/module/reliability> ;
+    owl:versionInfo "0.2.0" ;
     owl:imports <https://example.org/ucio/core> ;
     dcterms:title "UCIO domain 15 — Reliability" ;
     u:domainNumber "15" ;
@@ -48,3 +49,14 @@ u:inFailureDomain u:evidenceRule "Provider inventory (zone, fault domain) or pri
 u:targetsService u:evidenceRule "Declared with the SLO in the service catalog." ;
     u:temporalScope "While the SLO is in force." ;
     skos:example "ex:slo-accept-booking u:targetsService ex:booking ." .
+
+# ---- added in release 0.2.0 (additions only; no existing term changes) ----
+u:FailureScenario a owl:Class ; rdfs:subClassOf u:Entity ; rdfs:label "Failure Scenario" ;
+    u:domainNumber "15" ; rdfs:isDefinedBy <https://example.org/ucio/module/reliability> ; u:addedIn "0.2.0" ;
+    skos:definition "A stated what-if: which resources or failure domains stop, and for how long. A scenario is a premise for an evaluation, never an observation, and stating one changes nothing." .
+u:shockTarget a owl:ObjectProperty ; rdfs:label "shock target" ;
+    u:domainNumber "15" ; rdfs:isDefinedBy <https://example.org/ucio/module/reliability> ; u:expectedSource u:FailureScenario ; u:expectedTarget u:Entity ; u:addedIn "0.2.0" ;
+    skos:definition "Failure scenario to a resource or failure domain it assumes has stopped." .
+u:horizonSeconds a owl:DatatypeProperty ; rdfs:label "horizon seconds" ; rdfs:range xsd:decimal ;
+    u:domainNumber "15" ; rdfs:isDefinedBy <https://example.org/ucio/module/reliability> ; u:expectedSource u:FailureScenario ; u:addedIn "0.2.0" ;
+    skos:definition "Length of the period the scenario covers, in seconds (datatype property)." .

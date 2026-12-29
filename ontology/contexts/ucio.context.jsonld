@@ -25,6 +25,7 @@
     "BusinessCapability": "u:BusinessCapability",
     "BusinessService": "u:BusinessService",
     "CacheService": "u:CacheService",
+    "CalibratedModel": "u:CalibratedModel",
     "CapacityPool": "u:CapacityPool",
     "ChangeSet": "u:ChangeSet",
     "Charge": "u:Charge",
@@ -76,6 +77,7 @@
     "ExplicitlyUnassigned": "u:ExplicitlyUnassigned",
     "ExtensionDepth": "u:ExtensionDepth",
     "FailureDomain": "u:FailureDomain",
+    "FailureScenario": "u:FailureScenario",
     "FaultDomain": "u:FaultDomain",
     "FileShare": "u:FileShare",
     "Finding": "u:Finding",
@@ -84,6 +86,7 @@
     "FunctionApp": "u:FunctionApp",
     "GPUAllocation": "u:GPUAllocation",
     "Gateway": "u:Gateway",
+    "GraphMeasure": "u:GraphMeasure",
     "GroupMode": "u:GroupMode",
     "Hard": "u:Hard",
     "Host": "u:Host",
@@ -91,6 +94,7 @@
     "ImpactState": "u:ImpactState",
     "ImpactUnknown": "u:ImpactUnknown",
     "Incident": "u:Incident",
+    "IncidentHypothesis": "u:IncidentHypothesis",
     "InferenceEndpoint": "u:InferenceEndpoint",
     "Inferred": "u:Inferred",
     "InstanceType": "u:InstanceType",
@@ -114,6 +118,7 @@
     "Observation": "u:Observation",
     "Observed": "u:Observed",
     "Offering": "u:Offering",
+    "OperationType": "u:OperationType",
     "Operational": "u:Operational",
     "Optional": "u:Optional",
     "Organization": "u:Organization",
@@ -153,6 +158,7 @@
     "Requirement": "u:Requirement",
     "Reservation": "u:Reservation",
     "Resource": "u:Resource",
+    "ResourcePlan": "u:ResourcePlan",
     "RestoreTest": "u:RestoreTest",
     "Revision": "u:Revision",
     "Role": "u:Role",
@@ -231,6 +237,10 @@
       "@id": "u:builtFrom",
       "@type": "@id"
     },
+    "calibrationState": {
+      "@id": "u:calibrationState",
+      "@type": "xsd:string"
+    },
     "calls": {
       "@id": "u:calls",
       "@type": "@id"
@@ -274,6 +284,10 @@
     "connectionLimit": {
       "@id": "u:connectionLimit",
       "@type": "xsd:integer"
+    },
+    "constrainedBy": {
+      "@id": "u:constrainedBy",
+      "@type": "@id"
     },
     "consumer": {
       "@id": "u:consumer",
@@ -323,6 +337,18 @@
       "@id": "u:estimatedWithin",
       "@type": "@id"
     },
+    "evaluatedState": {
+      "@id": "u:evaluatedState",
+      "@type": "@id"
+    },
+    "evaluatedUnder": {
+      "@id": "u:evaluatedUnder",
+      "@type": "@id"
+    },
+    "evaluates": {
+      "@id": "u:evaluates",
+      "@type": "@id"
+    },
     "evidenceKind": {
       "@id": "u:evidenceKind",
       "@type": "@id"
@@ -342,6 +368,10 @@
     },
     "fallback": {
       "@id": "u:fallback",
+      "@type": "@id"
+    },
+    "fittedToOrigin": {
+      "@id": "u:fittedToOrigin",
       "@type": "@id"
     },
     "fromReplicas": {
@@ -372,9 +402,21 @@
       "@id": "u:hasPart",
       "@type": "@id"
     },
+    "horizonSeconds": {
+      "@id": "u:horizonSeconds",
+      "@type": "xsd:decimal"
+    },
     "hostedOn": {
       "@id": "u:hostedOn",
       "@type": "@id"
+    },
+    "hypothesisFor": {
+      "@id": "u:hypothesisFor",
+      "@type": "@id"
+    },
+    "hypothesisShare": {
+      "@id": "u:hypothesisShare",
+      "@type": "xsd:decimal"
     },
     "id": "@id",
     "inFailureDomain": {
@@ -420,6 +462,18 @@
     "maximumStep": {
       "@id": "u:maximumStep",
       "@type": "xsd:integer"
+    },
+    "measureName": {
+      "@id": "u:measureName",
+      "@type": "xsd:string"
+    },
+    "measureOf": {
+      "@id": "u:measureOf",
+      "@type": "@id"
+    },
+    "measureValue": {
+      "@id": "u:measureValue",
+      "@type": "xsd:decimal"
     },
     "measuredBy": {
       "@id": "u:measuredBy",
@@ -472,6 +526,10 @@
     "planDigest": {
       "@id": "u:planDigest",
       "@type": "xsd:string"
+    },
+    "plansFor": {
+      "@id": "u:plansFor",
+      "@type": "@id"
     },
     "poolSize": {
       "@id": "u:poolSize",
@@ -550,12 +608,24 @@
       "@id": "u:restoreTestOf",
       "@type": "@id"
     },
+    "restsOn": {
+      "@id": "u:restsOn",
+      "@type": "@id"
+    },
     "retryBudget": {
       "@id": "u:retryBudget",
       "@type": "xsd:integer"
     },
+    "reversible": {
+      "@id": "u:reversible",
+      "@type": "xsd:boolean"
+    },
     "reviewStatus": {
       "@id": "u:reviewStatus",
+      "@type": "xsd:string"
+    },
+    "riskClass": {
+      "@id": "u:riskClass",
       "@type": "xsd:string"
     },
     "routesTo": {
@@ -576,6 +646,10 @@
     },
     "servesModel": {
       "@id": "u:servesModel",
+      "@type": "@id"
+    },
+    "shockTarget": {
+      "@id": "u:shockTarget",
       "@type": "@id"
     },
     "snapshotOf": {

@@ -12,8 +12,9 @@
 # release is identified by owl:versionIRI. The host is a replaceable placeholder.
 
 <https://example.org/ucio/core> a owl:Ontology ;
-    owl:versionIRI <https://example.org/ucio/release/0.1.0/core> ;
-    owl:versionInfo "0.1.0" ;
+    owl:versionIRI <https://example.org/ucio/release/0.2.0/core> ;
+    owl:priorVersion <https://example.org/ucio/release/0.1.0/core> ;
+    owl:versionInfo "0.2.0" ;
     dcterms:title "Universal Cloud Infrastructure Ontology — core" ;
     dcterms:description "Cross-provider core: entity kinds, reified time-scoped assertions, evidence, dependency semantics and the relationship registry." ;
     dcterms:license <https://www.apache.org/licenses/LICENSE-2.0> ;
@@ -45,6 +46,7 @@ u:inferenceBehavior a owl:AnnotationProperty ; rdfs:label "inference behaviour" 
 u:successor a owl:AnnotationProperty ; rdfs:subPropertyOf dcterms:isReplacedBy ; rdfs:label "successor term" ;
     skos:definition "Machine-readable successor of a deprecated term." .
 u:deprecatedIn a owl:AnnotationProperty ; rdfs:label "deprecated in release" .
+u:addedIn a owl:AnnotationProperty ; rdfs:label "added in release" .
 
 # ---------------------------------------------------------------- entity kinds (§5.1)
 u:Entity a owl:Class ; rdfs:label "Entity" ;

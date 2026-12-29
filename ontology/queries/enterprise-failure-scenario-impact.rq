@@ -1,0 +1,8 @@
+# Under each stated failure scenario, which service functions were evaluated as degraded or unavailable,
+# and which resources the scenario assumed had stopped. A scenario is a premise, not an observation.
+PREFIX u: <https://example.org/ucio/core/>
+SELECT ?scenario ?stopped ?function ?state WHERE {
+  ?scenario a u:FailureScenario ; u:tenant ?tenant ; u:shockTarget ?stopped .
+  ?evaluation a u:DependencyEvaluation ; u:tenant ?tenant ; u:evaluatedUnder ?scenario ; u:evaluates ?function ; u:evaluatedState ?state .
+  FILTER ( ?state IN ( u:Degraded , u:Unavailable ) )
+} ORDER BY ?scenario ?function ?stopped

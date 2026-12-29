@@ -8,8 +8,9 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 
 <https://example.org/ucio/module/dependencies> a owl:Ontology ;
-    owl:versionIRI <https://example.org/ucio/release/0.1.0/module/dependencies> ;
-    owl:versionInfo "0.1.0" ;
+    owl:versionIRI <https://example.org/ucio/release/0.2.0/module/dependencies> ;
+    owl:priorVersion <https://example.org/ucio/release/0.1.0/module/dependencies> ;
+    owl:versionInfo "0.2.0" ;
     owl:imports <https://example.org/ucio/core> ;
     dcterms:title "UCIO domain 29 — Dependencies" ;
     u:domainNumber "29" ;
@@ -26,3 +27,26 @@ u:DependencyEvaluation a owl:Class ; rdfs:subClassOf u:DerivedConclusion ; rdfs:
 u:incompatibleAssumption a owl:DatatypeProperty ; rdfs:label "incompatible assumption" ; rdfs:range xsd:string ;
     u:domainNumber "29" ; rdfs:isDefinedBy <https://example.org/ucio/module/dependencies> ; u:expectedSource u:Entity ;
     skos:definition "A stated assumption that makes two comparable things non-interchangeable for a workload (datatype property)." .
+
+# ---- added in release 0.2.0 (additions only; no existing term changes) ----
+u:GraphMeasure a owl:Class ; rdfs:subClassOf u:DerivedConclusion ; rdfs:label "Graph Measure" ;
+    u:domainNumber "29" ; rdfs:isDefinedBy <https://example.org/ucio/module/dependencies> ; u:addedIn "0.2.0" ;
+    skos:definition "A quantity computed from the structure of one recorded snapshot, such as a centrality or a spectral value. It describes the recorded graph; it is not a measurement of a system and not a risk score." .
+u:measureOf a owl:ObjectProperty ; rdfs:label "measure of" ;
+    u:domainNumber "29" ; rdfs:isDefinedBy <https://example.org/ucio/module/dependencies> ; u:expectedSource u:GraphMeasure ; u:expectedTarget u:Entity ; u:addedIn "0.2.0" ;
+    skos:definition "Graph measure to the resource it was computed for. Absent for a measure of the whole graph." .
+u:measureName a owl:DatatypeProperty ; rdfs:label "measure name" ; rdfs:range xsd:string ;
+    u:domainNumber "29" ; rdfs:isDefinedBy <https://example.org/ucio/module/dependencies> ; u:expectedSource u:GraphMeasure ; u:addedIn "0.2.0" ;
+    skos:definition "Name of the computed quantity (datatype property)." .
+u:measureValue a owl:DatatypeProperty ; rdfs:label "measure value" ; rdfs:range xsd:decimal ;
+    u:domainNumber "29" ; rdfs:isDefinedBy <https://example.org/ucio/module/dependencies> ; u:expectedSource u:GraphMeasure ; u:addedIn "0.2.0" ;
+    skos:definition "Computed value of the quantity (datatype property)." .
+u:evaluates a owl:ObjectProperty ; rdfs:label "evaluates" ;
+    u:domainNumber "29" ; rdfs:isDefinedBy <https://example.org/ucio/module/dependencies> ; u:expectedSource u:DependencyEvaluation ; u:expectedTarget u:Entity ; u:addedIn "0.2.0" ;
+    skos:definition "Dependency evaluation to the service function it gives a state for." .
+u:evaluatedState a owl:ObjectProperty ; rdfs:label "evaluated state" ;
+    u:domainNumber "29" ; rdfs:isDefinedBy <https://example.org/ucio/module/dependencies> ; u:expectedSource u:DependencyEvaluation ; u:expectedTarget u:ImpactState ; u:addedIn "0.2.0" ;
+    skos:definition "Dependency evaluation to the impact state it arrived at." .
+u:evaluatedUnder a owl:ObjectProperty ; rdfs:label "evaluated under" ;
+    u:domainNumber "29" ; rdfs:isDefinedBy <https://example.org/ucio/module/dependencies> ; u:expectedSource u:DependencyEvaluation ; u:expectedTarget u:FailureScenario ; u:addedIn "0.2.0" ;
+    skos:definition "Dependency evaluation to the failure scenario it assumed." .

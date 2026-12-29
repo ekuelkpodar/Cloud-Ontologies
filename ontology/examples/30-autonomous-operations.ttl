@@ -11,3 +11,7 @@
 
 ex:plan-0042 a u:Proposal ; u:operation "set_replicas" ; u:planDigest "sha256:…" .
 ex:decision-1 a u:PolicyDecision ; u:authorizes ex:plan-0042 .
+# Added in release 0.2.0.
+ex:twin-1 a u:CalibratedModel ; u:tenant ex:tenantA ; u:calibrationState "calibrated" ; u:fittedToOrigin u:Synthetic .
+ex:plan-0043 a u:Proposal ; u:tenant ex:tenantA ; u:restsOn ex:twin-1 .
+ex:op-set-replicas a u:OperationType ; rdfs:label "set_replicas" ; u:riskClass "low" ; u:reversible true .

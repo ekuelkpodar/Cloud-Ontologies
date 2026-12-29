@@ -1,5 +1,5 @@
 // GENERATED from ontology/*.ttl by `ucio codegen`. Do not edit.
-export const UCIO_VERSION = "0.1.0";
+export const UCIO_VERSION = "0.2.0";
 export const UCIO_NS = "https://example.org/ucio/core/";
 
 export type UcioClass =
@@ -25,6 +25,7 @@ export type UcioClass =
   | "BusinessCapability"
   | "BusinessService"
   | "CacheService"
+  | "CalibratedModel"
   | "CapacityPool"
   | "ChangeSet"
   | "Charge"
@@ -71,6 +72,7 @@ export type UcioClass =
   | "Exception"
   | "Execution"
   | "FailureDomain"
+  | "FailureScenario"
   | "FaultDomain"
   | "FileShare"
   | "Finding"
@@ -79,11 +81,13 @@ export type UcioClass =
   | "FunctionApp"
   | "GPUAllocation"
   | "Gateway"
+  | "GraphMeasure"
   | "GroupMode"
   | "Host"
   | "Hypervisor"
   | "ImpactState"
   | "Incident"
+  | "IncidentHypothesis"
   | "InferenceEndpoint"
   | "InstanceType"
   | "Intent"
@@ -103,6 +107,7 @@ export type UcioClass =
   | "Obligation"
   | "Observation"
   | "Offering"
+  | "OperationType"
   | "Organization"
   | "Permission"
   | "Pipeline"
@@ -136,6 +141,7 @@ export type UcioClass =
   | "Requirement"
   | "Reservation"
   | "Resource"
+  | "ResourcePlan"
   | "RestoreTest"
   | "Revision"
   | "Role"

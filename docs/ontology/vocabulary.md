@@ -1,4 +1,4 @@
-# UCIO vocabulary dictionary (release 0.1.0)
+# UCIO vocabulary dictionary (release 0.2.0)
 
 Generated from the authoritative Turtle in `ontology/` by `ucio codegen`. Do not edit by hand.
 
@@ -23,7 +23,7 @@ queries; **extension** modules have vocabulary, one example and one competency q
 | 12 | Defensive security | core | Assessment, Control, EncryptionKey, Evidence, Finding, Remediation | Which evidence supports a control assessment, and which requirements await review? |
 | 13 | Data governance | extension | Classification, Dataset, LineageActivity, Steward | Which datasets are classified confidential and who stewards them? |
 | 14 | Observability | core | Alert, AlertRule, MeasurementWindow, MetricSeries, Observation, Trace | Which resources lack fresh measurements for decision-making? |
-| 15 | Reliability | core | ErrorBudget, FailureDomain, RedundancyGroup, SLI, SLO | Which consumer still works when one of two ready replicas is unavailable, and what changes if both share a failure domain? |
+| 15 | Reliability | core | ErrorBudget, FailureDomain, FailureScenario, RedundancyGroup, SLI, SLO | Which consumer still works when one of two ready replicas is unavailable, and what changes if both share a failure domain? |
 | 16 | Recovery | core | Backup, RPO, RTO, RecoveryPlan, RestoreTest | Which recovery target has a recent successful restore test? Configuration alone is insufficient. |
 | 17 | FinOps | core | Allocation, Charge, Currency, Price, UsageQuantity | Which billing lines can be allocated once to booking, preserving unallocated spend and currency? |
 | 18 | Compliance | core | Applicability, Exception, Framework, Obligation, Requirement | Which requirements have evidence awaiting review rather than accepted? |
@@ -33,12 +33,12 @@ queries; **extension** modules have vocabulary, one example and one competency q
 | 22 | Data engineering | extension | DataLake, Job, Pipeline, Warehouse | Which jobs write to the analytics warehouse? |
 | 23 | Messaging | core | Broker, Consumer, Producer, Queue, Topic | If the confirmation queue is unavailable, can a booking still be accepted, and can it be confirmed? |
 | 24 | Edge | extension | DeviceFleet, EdgeNode, Gateway | Which backends is the freight gateway configured to route to? |
-| 25 | Service management | extension | Incident, Runbook, SLA, ServiceCatalogEntry | Which runbook applies when a booking scaling action is halted? |
-| 26 | Capacity | core | CapacityPool, Quota, Reservation, ScalingPolicy | How many full API connection pools fit in the database connection budget after reservations? |
+| 25 | Service management | extension | Incident, IncidentHypothesis, Runbook, SLA, ServiceCatalogEntry | Which runbook applies when a booking scaling action is halted? |
+| 26 | Capacity | core | CapacityPool, Quota, Reservation, ResourcePlan, ScalingPolicy | How many full API connection pools fit in the database connection budget after reservations? |
 | 27 | Organization | core | Account, Compartment, Organization, Project, Subscription, Team, Tenancy, Tenant | Which services have no owner evidence, distinguishing missing coverage from an explicitly unassigned record? |
 | 28 | Sustainability | extension | EmissionFactor, EnergyReading, EstimateBoundary | What is the estimated energy for booking compute, with what boundary and data quality? |
-| 29 | Dependencies | core | AlternatePath, DependencyAssertion, DependencyEvaluation, DependencyGroup | Which cache can fail without stopping booking, with what fallback and capacity condition? |
-| 30 | Autonomous operations | core | Agent, Approval, Execution, Intent, PolicyDecision, Proposal, Verification | Why was a proposal denied, which policy version applied, and what would require fresh approval? |
+| 29 | Dependencies | core | AlternatePath, DependencyAssertion, DependencyEvaluation, DependencyGroup, GraphMeasure | Which cache can fail without stopping booking, with what fallback and capacity condition? |
+| 30 | Autonomous operations | core | Agent, Approval, CalibratedModel, Execution, Intent, OperationType, PolicyDecision, Proposal, Verification | Why was a proposal denied, which policy version applied, and what would require fresh approval? |
 
 ## Relationship registry
 
@@ -184,6 +184,7 @@ Direction is subject → object. No relation is transitive; indirect paths are s
 | `up:oci-oke` | individual | ProviderService | OCI Kubernetes Engine |
 | `up:oci-vcn` | individual | ProviderService | OCI Virtual Cloud Network |
 | `up:private` | individual | CloudProvider | Private infrastructure |
+| `u:addedIn` | property |  | added in release |
 | `u:assertionObject` | property |  | assertion object |
 | `u:assertionPredicate` | property |  | assertion predicate |
 | `u:assertionSubject` | property |  | assertion subject |
@@ -427,9 +428,12 @@ Direction is subject → object. No relation is transitive; indirect paths are s
 |---|---|---|---|
 | `u:ErrorBudget` | class | Entity | The allowed shortfall against an SLO. |
 | `u:FailureDomain` | class | Entity | A documented set of resources that can fail together. |
+| `u:FailureScenario` | class | Entity | A stated what-if: which resources or failure domains stop, and for how long. A scenario is a premise for an evaluation, never an observation, and stating one changes nothing. |
 | `u:RedundancyGroup` | class | DependencyGroup | A set of interchangeable members of which some must be ready. |
 | `u:SLI` | class | Entity | A service-level indicator: a defined measurement of service behaviour. |
 | `u:SLO` | class | Entity | A target for an SLI over a window. |
+| `u:horizonSeconds` | property |  | Length of the period the scenario covers, in seconds (datatype property). |
+| `u:shockTarget` | property |  | Failure scenario to a resource or failure domain it assumes has stopped. |
 | `u:inFailureDomain` | relation |  | Resource to a failure domain it shares with others. |
 | `u:targetsService` | relation |  | SLO to the service function it constrains. |
 
@@ -536,9 +540,12 @@ Direction is subject → object. No relation is transitive; indirect paths are s
 | Term | Kind | Parents | Definition |
 |---|---|---|---|
 | `u:Incident` | class | Entity | An unplanned interruption or degradation, with a timeline. |
+| `u:IncidentHypothesis` | class | DerivedConclusion | A ranked, unconfirmed explanation of an incident, with the records it rests on. It is not a root cause and authorizes nothing. |
 | `u:Runbook` | class | Entity | A documented operational procedure. |
 | `u:SLA` | class | Entity | A contractual service commitment. |
 | `u:ServiceCatalogEntry` | class | Entity | The catalog record that declares a service, its owner and its dependencies. |
+| `u:hypothesisFor` | property |  | Hypothesis to the incident it offers an explanation for. |
+| `u:hypothesisShare` | property |  | Relative weight of this hypothesis among those recorded for the same incident, from 0 to 1. A weight, not a probability (datatype property). |
 | `u:documentedBy` | relation |  | Service or failure mode to the runbook that documents the response. |
 
 ### Domain 26
@@ -548,8 +555,11 @@ Direction is subject → object. No relation is transitive; indirect paths are s
 | `u:CapacityPool` | class | Entity | A shared, finite capacity that several consumers draw from. |
 | `u:Quota` | class | Entity | A provider- or policy-imposed limit on a quantity in a scope. |
 | `u:Reservation` | class | Entity | Capacity set aside for a consumer (e.g. reserved database connections). |
+| `u:ResourcePlan` | class | DerivedConclusion | A computed allocation of resources to stated demand within stated hard constraints. A plan is advice: it is not a proposal and authorizes nothing. |
 | `u:ScalingPolicy` | class | Entity | Declared bounds and rules for changing replica count. |
 | `u:capacityUnits` | property |  | Total units in the pool (datatype property). |
+| `u:constrainedBy` | property |  | Resource plan to a quota or other limit it treated as a hard constraint. |
+| `u:plansFor` | property |  | Resource plan to a service or pool it allocates resources for. |
 | `u:reservedUnits` | property |  | Units reserved (datatype property). |
 | `u:drawsFrom` | relation |  | Consumer to the finite pool it reserves capacity from. |
 
@@ -585,7 +595,14 @@ Direction is subject → object. No relation is transitive; indirect paths are s
 | `u:DependencyAssertion` | class | RelationAssertion | A claim that a consumer requires (hard), prefers (soft) or may use (optional) a provider under explicit conditions. A trace alone never produces one. |
 | `u:DependencyEvaluation` | class | DerivedConclusion | The evaluated impact state of a service function for a scenario, with the groups and assertions used. |
 | `u:DependencyGroup` | class | Entity | A first-class conditional requirement over members with ALL, ANY or K_OF_N semantics, evaluated before service impact is declared. |
+| `u:GraphMeasure` | class | DerivedConclusion | A quantity computed from the structure of one recorded snapshot, such as a centrality or a spectral value. It describes the recorded graph; it is not a measurement of a system and not a risk score. |
+| `u:evaluatedState` | property |  | Dependency evaluation to the impact state it arrived at. |
+| `u:evaluatedUnder` | property |  | Dependency evaluation to the failure scenario it assumed. |
+| `u:evaluates` | property |  | Dependency evaluation to the service function it gives a state for. |
 | `u:incompatibleAssumption` | property |  | A stated assumption that makes two comparable things non-interchangeable for a workload (datatype property). |
+| `u:measureName` | property |  | Name of the computed quantity (datatype property). |
+| `u:measureOf` | property |  | Graph measure to the resource it was computed for. Absent for a measure of the whole graph. |
+| `u:measureValue` | property |  | Computed value of the quantity (datatype property). |
 
 ### Domain 30
 
@@ -593,18 +610,25 @@ Direction is subject → object. No relation is transitive; indirect paths are s
 |---|---|---|---|
 | `u:Agent` | class | Entity | A software actor that analyses or proposes. Agents cannot approve their own proposals. |
 | `u:Approval` | class | Entity | An independent human authorization bound to a plan digest. |
+| `u:CalibratedModel` | class | Entity | A simulation model whose parameters were fitted to a stated dataset, with a calibration state. Distinct from u:Model, which is a trained model asset of the AI domain. |
 | `u:Execution` | class | Entity | One attempt to carry out an authorized step. |
 | `u:Intent` | class | Entity | A stated objective to be achieved within constraints. |
+| `u:OperationType` | class | Entity | A registered kind of typed operation, with its risk class and whether it can be reversed. An execution is one attempt; an operation type is what may be attempted at all. |
 | `u:PolicyDecision` | class | Entity | The recorded result of evaluating a proposal against a policy version: allow, await approval or deny. |
 | `u:Proposal` | class | Entity | A typed, bounded plan bound to a snapshot, target, expected state version and expiry. |
 | `u:Verification` | class | Entity | A post-execution comparison of measured outcome with prediction and SLO. |
+| `u:calibrationState` | property |  | One of uncalibrated, calibrated, validated, degraded or unsupported. Only validated, on real data, supports a change outside simulation (datatype property). |
 | `u:expiresAt` | property |  | Instant after which a proposal or authorization must be rejected. |
+| `u:fittedToOrigin` | property |  | Calibrated model to whether its dataset was synthetic or real. |
 | `u:fromReplicas` | property |  | Replica count the plan expects to find. |
 | `u:maximumReplicas` | property |  | Upper bound from trusted server policy. |
 | `u:maximumStep` | property |  | Largest allowed absolute change in one action. |
 | `u:minimumReplicas` | property |  | Lower bound from trusted server policy. |
 | `u:operation` | property |  | The typed operation; only 'set_replicas' is defined in this release (datatype property). |
 | `u:planDigest` | property |  | Stable digest of the serialized plan that authorizations bind to (datatype property). |
+| `u:restsOn` | property |  | Proposal to the calibrated model its prediction came from. Absent when the prediction came from an uncalibrated reference configuration. |
+| `u:reversible` | property |  | Whether the operation has a registered compensating operation (datatype property). |
+| `u:riskClass` | property |  | One of low, medium or high (datatype property). |
 | `u:targetResource` | property |  | The single resource a proposal may change, by opaque resource ID. |
 | `u:toReplicas` | property |  | Replica count the plan sets. |
 

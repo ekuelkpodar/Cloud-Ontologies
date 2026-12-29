@@ -10,3 +10,5 @@
 # Competency question: Which consumer still works when one of two ready replicas is unavailable, and what changes if both share a failure domain?
 
 ex:slo-accept a u:SLO ; u:targetsService ex:booking ; u:unit "ms" ; u:numericValue 200 .
+# Added in release 0.2.0.
+ex:scenario-orders-down a u:FailureScenario ; u:tenant ex:tenantA ; u:shockTarget ex:orders ; u:horizonSeconds 600.0 .

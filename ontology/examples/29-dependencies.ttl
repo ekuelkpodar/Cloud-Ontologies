@@ -10,3 +10,6 @@
 # Competency question: Which cache can fail without stopping booking, with what fallback and capacity condition?
 
 ex:claim42 a u:DependencyAssertion ; u:consumer ex:booking ; u:provider ex:orders ; u:strength u:Hard .
+# Added in release 0.2.0.
+ex:eval-1 a u:DependencyEvaluation ; u:tenant ex:tenantA ; u:evaluates ex:accept-freight-bookings ; u:evaluatedState u:Unavailable ; u:evaluatedUnder ex:scenario-orders-down .
+ex:measure-1 a u:GraphMeasure ; u:tenant ex:tenantA ; u:measureOf ex:orders ; u:measureName "in_degree" ; u:measureValue 2.0 ; u:derivedFrom ex:snapshot-1 .
