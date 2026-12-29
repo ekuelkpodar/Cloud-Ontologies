@@ -1639,6 +1639,16 @@ export interface Proposal {
   decision_id: string;
   automatic_dispatch: false;
   executor: string;
+  /** the calibration gate's answer when the proposal was made; null for a proposal recorded before this field existed */
+  model_basis: null | {
+    model_id: string | null;
+    model_state: string;
+    data_origin: string | null;
+    checked_at: Record<string, unknown>;
+    supports_change_outside_simulation: boolean;
+    reasons: string[];
+    meaning: string;
+  };
   /** true when this answer repeats an earlier request with the same Idempotency-Key */
   idempotent_replay?: boolean;
   note?: string;

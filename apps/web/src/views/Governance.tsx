@@ -275,6 +275,16 @@ function ProposalDetail({ id, tick, refresh }: { id: string; tick: number; refre
             <p>
               State: <strong data-testid="proposal-state">{p.state}</strong>{p.terminal ? " (final)" : ""}. Created by {p.created_by} ({p.actor_kind}) at {fmtTime(p.created_at)}. Automatic dispatch: {p.automatic_dispatch ? "yes" : "never"}. Executor: {p.executor}.
             </p>
+            {p.model_basis ? (
+              <div data-testid="proposal-model-basis">
+                <Note kind={p.model_basis.supports_change_outside_simulation ? "info" : "warn"}>
+                  Prediction behind this proposal: twin model {p.model_basis.model_id ?? "none recorded"} ({p.model_basis.model_state}).{" "}
+                  {p.model_basis.supports_change_outside_simulation
+                    ? "The calibration gate allowed it at this load."
+                    : `It is a simulation result and not evidence about a real system: ${p.model_basis.reasons.join("; ")}.`}
+                </Note>
+              </div>
+            ) : null}
             {p.reasons.length ? (
               <ul className="plain" data-testid="proposal-reasons">
                 {p.reasons.map((r) => <li key={r.code}><StatusBadge value={r.code} /> {r.detail}</li>)}

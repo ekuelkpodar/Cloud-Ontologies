@@ -175,7 +175,11 @@ SCHEMAS.update({
     "Proposal": _obj(
         {"proposal_id": _STR, "state": _STR, "terminal": _BOOL, "plan": _OBJ, "digest": _STR, "created_by": _STR, "actor_kind": _STR, "created_at": _TS,
          "reasons": _ARR, "verification": _NULL_OBJ, "decision_id": _STR,
-         "automatic_dispatch": {"type": "boolean", "const": False}, "executor": _STR}, {**_REPLAY, "note": _STR},
+         "automatic_dispatch": {"type": "boolean", "const": False}, "executor": _STR,
+         "model_basis": {"oneOf": [{"type": "null"}, _obj({"model_id": _NULL_STR, "model_state": _STR, "data_origin": _NULL_STR, "checked_at": _OBJ,
+                                                           "supports_change_outside_simulation": _BOOL, "reasons": _STRS, "meaning": _STR})],
+                         "description": "the calibration gate's answer when the proposal was made; null for a proposal recorded before this field existed"}},
+        {**_REPLAY, "note": _STR},
         "A typed recommendation and its state. Nothing is dispatched automatically; only the simulated executor exists."),
     "Decision": _obj(
         {"decision_id": _STR, "proposal_id": _STR, "state": _STR, "plan": _OBJ, "digest": _STR, "digest_valid": _BOOL, "created_by": _STR,

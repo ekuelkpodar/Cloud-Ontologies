@@ -3,6 +3,19 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — The calibration gate is recorded with every proposal (W04 → governance)
+
+- When a proposal is made, the calibration gate is asked about the tenant's newest validated twin model (else
+  its newest, else none) at the scenario's peak arrival rate and the proposed replica count. The answer is
+  stored with the proposal's first transition and returned as `model_basis`; it is not recomputed on read.
+- The governance page shows it to the approver. On the demo estate it reads: no model, uncalibrated, a
+  simulation result and not evidence about a real system.
+- `execution.admit` has a new check, "prediction rests on a validated, measured model". Absent, empty or
+  negative, it refuses. That plane is still not connected to the service.
+- Simulated proposals are not blocked: they change only the synthetic copy. This is a stated choice, not an
+  oversight: "high-risk" is taken here to mean any change outside simulation.
+- Tests: `tests/e2e/test_api_governance_basis.py`, `tests/unit/test_execution_plane.py`, and the browser test.
+
 ## 2026-12-29 — Dependency inventory (W15, supply chain)
 
 - `scripts/dependency_inventory.py` writes `dependencies.cdx.json` (CycloneDX 1.5 shape) and `dependencies.md`

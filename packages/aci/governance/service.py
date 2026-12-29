@@ -343,6 +343,33 @@ def _decide(db: Database, engine, row: dict, now: str, step: str) -> tuple[dict,
 
 
 # ------------------------------------------------------------------------------------ service
+def model_basis(db: Database, tenant: str, config: dict, to_replicas: int) -> dict:
+    """What stands behind the prediction a proposal rests on, recorded when the proposal is made.
+
+    The calibration gate is asked about the tenant's newest validated twin model (else its newest model, else
+    none) at the scenario's peak arrival rate and the proposed replica count. The answer is evidence for the
+    approver. It blocks nothing in simulated mode, where no system is changed; the execution plane refuses any
+    change outside simulation unless the gate allows it.
+    """
+    from ..twin import calibrate
+    try:
+        peak = max(float(seg["rate_rps"]) for seg in config["workload"]["segments"])
+    except (KeyError, TypeError, ValueError):
+        peak = None
+    models = calibrate.listing(db, tenant)
+    chosen = next((m for m in reversed(models) if m["state"] == "validated"), models[-1] if models else None)
+    found = calibrate.get(db, tenant, chosen["model_id"]) if chosen else None
+    if peak is None:
+        gate = {"high_risk_recommendations_allowed": False, "reasons": ["the scenario states no arrival rate to check a model against"]}
+    else:
+        gate = calibrate.gate(found["report"] if found else None, arrival_rate_rps=peak, api_pods=to_replicas, heldout=found["heldout"] if found else None)
+    return {"model_id": found["model_id"] if found else None, "model_state": found["state"] if found else "uncalibrated", "data_origin": found["data_origin"] if found else None,
+            "checked_at": {"arrival_rate_rps": peak, "api_pods": to_replicas},
+            "supports_change_outside_simulation": gate["high_risk_recommendations_allowed"], "reasons": gate["reasons"],
+            "meaning": "The twin's prediction is a simulation result. Unless this says the model supports a change outside simulation, "
+                       "the prediction is not evidence about a real system."}
+
+
 class Governance:
     def __init__(self, db: Database, clock, engine=None, executor: SimulatedExecutor | None = None):
         self.db, self.clock = db, clock
@@ -398,13 +425,14 @@ class Governance:
         }
         row = {"tenant_id": tenant, "proposal_id": plan["proposal_id"], "plan": plan, "digest": _digest(plan), "state": None,
                "created_by": who.actor}
+        basis = model_basis(db, tenant, sc["config"], request.to)
         with db.transaction():
             db.insert("proposals", {"tenant_id": tenant, "proposal_id": plan["proposal_id"], "plan": core.canonical_json(plan), "digest": row["digest"],
                                     "state": "proposed", "created_by": who.actor, "actor_kind": who.kind, "created_at": now,
                                     "idempotency_key": request.idempotency_key})
             db.insert("proposal_transitions", {"tenant_id": tenant, "proposal_id": plan["proposal_id"], "from_state": None, "to_state": "proposed",
                                                "actor": who.actor, "at": now,
-                                               "detail": json.dumps({"digest": row["digest"], "actor_kind": who.kind, "tenant_mode": settings["mode"]})})
+                                               "detail": json.dumps({"digest": row["digest"], "actor_kind": who.kind, "tenant_mode": settings["mode"], "model_basis": basis})})
         row["state"] = "proposed"
         self._evaluate(row, who.actor, now)
         return self.get(who, plan["proposal_id"])
@@ -645,7 +673,8 @@ class Governance:
         last = self.db.one("SELECT detail FROM proposal_transitions WHERE tenant_id = ? AND proposal_id = ? ORDER BY seq DESC LIMIT 1",
                            (who.tenant_id, proposal_id))
         detail = json.loads(last["detail"]) if last else {}
-        return {"proposal_id": proposal_id, "state": row["state"], "terminal": row["state"] in TERMINAL, "plan": row["plan"],
+        first = self.db.one("SELECT detail FROM proposal_transitions WHERE tenant_id = ? AND proposal_id = ? ORDER BY seq LIMIT 1", (who.tenant_id, proposal_id))
+        return {"model_basis": (json.loads(first["detail"]) if first else {}).get("model_basis"), "proposal_id": proposal_id, "state": row["state"], "terminal": row["state"] in TERMINAL, "plan": row["plan"],
                 "digest": row["digest"], "created_by": row["created_by"], "actor_kind": row["actor_kind"], "created_at": row["created_at"],
                 "reasons": detail.get("reasons", []), "verification": row["verification"], "decision_id": proposal_id,
                 "automatic_dispatch": False, "executor": "simulated (isolated synthetic state only)"}

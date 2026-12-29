@@ -227,6 +227,7 @@ async function governance(ctx, shots) {
   await propose();
   await state.filter({ hasText: "pending_approval" }).waitFor();
   await page.getByText(/Created by agent@demo-freight \(agent\)/).waitFor();
+  assert.match(await page.getByTestId("proposal-model-basis").innerText(), /simulation result and not evidence about a real system: the model is uncalibrated/);
   await page.getByTestId("proposal-reasons").filter({ hasText: "an independent approval is required" }).waitFor();
   assert.match(await page.getByTestId("proposal-digest").innerText(), /^sha256:[0-9a-f]{64}$/);
   const firstId = currentId();

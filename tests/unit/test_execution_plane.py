@@ -44,7 +44,7 @@ def admit(p=None, **change):
             "settings": {"mode": "approved-lab", "kill_switch": False}, "policy": {"decision": "allow", "plan_digest": digest},
             "state": {"resource_version": "10", "competing_controllers": [], "evidence_age_s": 30},
             "limits": {"targets": [("lab-1", NS, NAME)], "max_dispatches_per_hour": 2, "max_evidence_age_s": 300}, "now": T("10:40"), "dispatched_in_window": 0,
-            "preview": {"digest": digest, "ok": True}} | change
+            "preview": {"digest": digest, "ok": True}, "model_basis": {"supports_change_outside_simulation": True, "reasons": []}} | change
     return ex.admit(p, **args)
 
 
@@ -67,6 +67,9 @@ def test_every_admission_condition_refuses_on_its_own():
     for name, change in cases.items():
         out = admit(**change)
         assert not out["admitted"] and name in out["failed"], (name, out["failed"])
+    # a prediction from an uncalibrated or generated-data model supports nothing outside simulation
+    for basis in (None, {}, {"supports_change_outside_simulation": False, "reasons": ["the model is uncalibrated, not validated"]}, {"supports_change_outside_simulation": "yes"}):
+        assert admit(model_basis=basis)["failed"] == ["prediction rests on a validated, measured model"], basis
     assert "independent approval of this digest" in admit(approval={"digest": "0" * 64, "operation": plan()["operation"], "approver": "bo", "expires_at": T("10:50")})["failed"]
     assert "independent approval of this digest" in admit(approval={"digest": digest, "operation": plan()["operation"], "approver": "bo", "expires_at": T("10:30")})["failed"]
     assert "current policy allows" in admit(policy={"decision": "allow", "plan_digest": digest, "failed_closed": True})["failed"]

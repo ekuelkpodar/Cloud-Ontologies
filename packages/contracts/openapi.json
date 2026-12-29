@@ -7296,6 +7296,59 @@
       "description": "true when this answer repeats an earlier request with the same Idempotency-Key",
       "type": "boolean"
      },
+     "model_basis": {
+      "description": "the calibration gate's answer when the proposal was made; null for a proposal recorded before this field existed",
+      "oneOf": [
+       {
+        "type": "null"
+       },
+       {
+        "additionalProperties": true,
+        "properties": {
+         "checked_at": {
+          "type": "object"
+         },
+         "data_origin": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "meaning": {
+          "type": "string"
+         },
+         "model_id": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "model_state": {
+          "type": "string"
+         },
+         "reasons": {
+          "items": {
+           "type": "string"
+          },
+          "type": "array"
+         },
+         "supports_change_outside_simulation": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "checked_at",
+         "data_origin",
+         "meaning",
+         "model_id",
+         "model_state",
+         "reasons",
+         "supports_change_outside_simulation"
+        ],
+        "type": "object"
+       }
+      ]
+     },
      "note": {
       "type": "string"
      },
@@ -7456,6 +7509,7 @@
      "decision_id",
      "digest",
      "executor",
+     "model_basis",
      "plan",
      "proposal_id",
      "reasons",

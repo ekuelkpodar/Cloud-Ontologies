@@ -141,6 +141,7 @@ export interface CodeReason { code: string; detail: string }
 export interface Proposal {
   proposal_id: string; state: string; terminal: boolean; plan: Plan; digest: string; created_by: string; actor_kind: string; created_at: string;
   reasons: CodeReason[]; verification: Json | null; decision_id: string; automatic_dispatch: boolean; executor: string;
+  model_basis?: { model_id: string | null; model_state: string; supports_change_outside_simulation: boolean; reasons: string[] } | null;
 }
 export interface ProposalRow { proposal_id: string; state: string; created_by: string; created_at: string; from: number; to: number; mode: string }
 export interface Decision {

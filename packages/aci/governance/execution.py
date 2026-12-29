@@ -61,7 +61,7 @@ def plan_digest(plan: dict) -> str:
 
 
 def admit(plan: dict, *, principal: dict, approval: dict | None, settings: dict, policy: dict | None, state: dict | None, limits: dict, now: str,
-          dispatched_in_window: int, preview: dict | None) -> dict:
+          dispatched_in_window: int, preview: dict | None, model_basis: dict | None = None) -> dict:
     """Check every admission condition and report each. `admitted` is true only when all hold. Inputs that are
     missing or malformed count as failures."""
     checks: list[dict] = []
@@ -101,6 +101,9 @@ def admit(plan: dict, *, principal: dict, approval: dict | None, settings: dict,
         check("evidence fresh", bool(state) and state.get("evidence_age_s") is not None and state["evidence_age_s"] <= limits.get("max_evidence_age_s", 0), "evidence age within the limit")
         check("preview ran for this digest", bool(preview) and preview.get("digest") == digest and preview.get("ok") is True,
               "a dry run of the same plan succeeded; this is necessary and never sufficient")
+        basis = model_basis or {}
+        check("prediction rests on a validated, measured model", basis.get("supports_change_outside_simulation") is True,
+              "; ".join(basis.get("reasons") or []) or "no model basis was recorded with the proposal")
     except Refused as exc:
         check("plan is complete", False, exc.detail)
     except Exception as exc:                                               # anything unreadable refuses
