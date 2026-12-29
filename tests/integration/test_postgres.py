@@ -174,3 +174,14 @@ def test_the_ingestion_log_applies_and_acknowledges_in_one_transaction_on_postgr
     log.rewind("materializer", 0)
     replay = materialize(log, loader.pipeline)
     assert (replay.accepted, replay.duplicates) == (0, 4) and pg.scalar("SELECT COUNT(*) FROM events") == 4
+
+
+def test_the_twin_model_registry_on_postgresql(pg):
+    from aci.twin import calibrate
+
+    model = {"model_id": "m1", "state": "validated", "data": {"origin": "generated", "dataset_digest": "d1"}, "config_digest": "c1"}
+    assert calibrate.register(pg, A, "tester", model, T("12:00"))["state"] == "validated"
+    assert calibrate.register(pg, A, "other", model, T("12:10"))["created_by"] == "tester"
+    after = calibrate.record_heldout(pg, A, "m1", {"passed": False, "state_after": "degraded"})
+    assert after["state"] == "degraded" and after["heldout"]["passed"] is False and calibrate.get(pg, B, "m1") is None
+    assert [m["model_id"] for m in calibrate.listing(pg, A)] == ["m1"]

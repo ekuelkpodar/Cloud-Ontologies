@@ -3,6 +3,20 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — M2 / W04 twin calibration (first slice)
+
+- `twin/calibrate.py` fits stage times, cache hit rate and variability from the calibration windows, chooses the
+  service-time family on the validation windows and never reads the held-out windows (tested by changing
+  everything in them and getting the same fit).
+- On generated ground truth: parameters recovered within 6%; validation P95 error 1–6% over six generated
+  datasets; prediction ranges held the observation in 64 of 72 checks (nominal 80%) once parameter
+  uncertainty was drawn into each run. Before that change they held 1 of 6, which is why it was made.
+- Failure cases behave as intended: a truth whose database concurrency differs (not estimated) fails validation
+  and stays `calibrated`; a log-normal tail is named a structure mismatch; too little data is `unsupported`.
+- `gate` refuses high-risk use unless the model is validated, fitted to measured data, passed a held-out test
+  and the load is inside the validated range. A model fitted to generated data is always refused.
+- NOT EVALUATED: error against real measurements. None exist in this repository and none were invented.
+
 ## 2026-12-29 — M2 / W05 sparse graph analytics (first slice)
 
 - `graph/sparse.py`: snapshots as arrays and compressed adjacency, no dense matrix; queries take a budget and

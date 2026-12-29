@@ -408,6 +408,13 @@ export interface CQ9Answer {
   would_disappear: unknown[];
 }
 
+/** Observations to fit the twin to. The dataset declares its origin; one that names a generator cannot be declared measured. */
+export interface CalibrationRequest {
+  dataset: Record<string, unknown>;
+  evaluate_heldout?: boolean;
+  seeds?: number;
+}
+
 export interface Capabilities {
   capabilities: ({
     name: string;
@@ -1855,6 +1862,34 @@ export interface TermPage {
   next_offset?: number | null;
 }
 
+/** One calibration run of the twin: parameters with intervals, data provenance and split, validation, validity envelope and state. */
+export interface TwinModel {
+  model_id: string;
+  state: "uncalibrated" | "calibrated" | "validated" | "degraded" | "unsupported";
+  data_origin: "generated" | "measured";
+  dataset_digest: string;
+  created_at: string;
+  created_by: string;
+  report: Record<string, unknown>;
+  heldout: Record<string, unknown> | null;
+  gate?: {
+    high_risk_recommendations_allowed: boolean;
+    reasons: string[];
+  };
+}
+
+export interface TwinModels {
+  total: number;
+  items: ({
+    model_id: string;
+    state: string;
+    data_origin: string;
+    dataset_digest: string;
+    created_at: string;
+    created_by: string;
+  })[];
+}
+
 /** The reference configuration of the simulation model and which of its fields a scenario may override. */
 export interface TwinReference {
   model_version: string;
@@ -1984,6 +2019,9 @@ export interface SuccessResponse {
   "POST /v1/snapshots": Snapshot;
   "GET /v1/snapshots/diff": Diff;
   "GET /v1/time": Clock;
+  "POST /v1/twin/calibrations": TwinModel;
+  "GET /v1/twin/models": TwinModels;
+  "GET /v1/twin/models/{model_id}": TwinModel;
   "GET /v1/twin/reference": TwinReference;
   "POST /v1/validation": ValidationReport;
 }

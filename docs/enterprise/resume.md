@@ -17,5 +17,6 @@ continue in `docs/enterprise/requirements-matrix.md`. The plan and its milestone
 - Done too: M1/W01 first slice (opt-in live read-only adapters, mock-tested).
 - Done too: M1/W02 first slice (durable ingestion log in the store, ADR 0010, two API routes).
 - Done too: M2/W05 first slice (`graph/sparse.py`, `POST /v1/graph/analytics`, measured 10k/100k/1M tiers).
-- Next: W04 twin calibration, then M3 (W06 structural anomaly engine and W07 spectral library, both on `graph/sparse.py` snapshots). W03 remainder (all routes name permissions) is still open.
+- Done too: M2/W04 first slice (`twin/calibrate.py`, model registry, three routes; generated ground truth only).
+- Next: M3 — W07 spectral/topology library, then W06 structural anomaly engine, both on `graph/sparse.py` snapshots. W03 remainder (all routes name permissions) is still open.
 - Failing tests: none.

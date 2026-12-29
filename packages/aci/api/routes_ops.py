@@ -9,12 +9,12 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from ..agent import capabilities
 from ..governance import policy as pol
 from ..governance import service as gov
+from ..twin import calibrate, experiments, plans, scenario
 from ..twin import config as twin_config
-from ..twin import experiments, plans, scenario
 from ..twin import forecast as fc
 from ..twin.des import INTERVENTIONS
 from . import service
-from .auth import Principal, require
+from .auth import Principal, permit, require
 
 if TYPE_CHECKING:
     # For the type checker only: `Who` is the Annotated[Principal, Depends(...)] alias app.py passes to extend().
@@ -25,6 +25,13 @@ MAX_EXPERIMENTS_PER_TENANT = 500
 
 class _Body(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class CalibrationRequest(_Body):
+    """Observations to fit the twin to. The dataset declares its origin; one that names a generator cannot be declared measured."""
+    dataset: dict
+    evaluate_heldout: bool = True
+    seeds: int = Field(default=9, ge=3, le=15)
 
 
 class ScenarioRequest(_Body):
@@ -139,6 +146,34 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
                                                  "components is not modelled."},
                 "editable_enums": {k: sorted(v) for k, v in twin_config.ENUM_OVERRIDES.items()}, "interventions": sorted(INTERVENTIONS),
                 "calibration": ref["calibration"], "data_label": "synthetic laboratory defaults (not measured)"}
+
+    @app.post("/v1/twin/calibrations", tags=["twin"], status_code=201)
+    def twin_calibrate(body: CalibrationRequest, who: Who):
+        """Fit the twin to a dataset, validate it on later windows and, unless asked not to, compare it once with the
+        held-out windows. The run is recorded for the caller's tenant. Nothing is measured and no scenario changes."""
+        permit(who, "connectors.manage")
+
+        def run():
+            model = calibrate.calibrate(body.dataset, twin_config.reference_config(), seeds=body.seeds)
+            stored = calibrate.register(state.db, who.tenant_id, who.actor, model, state.clock.now())
+            if body.evaluate_heldout and model["state"] in ("calibrated", "validated") and stored["heldout"] is None:
+                stored = calibrate.record_heldout(state.db, who.tenant_id, model["model_id"], calibrate.evaluate_heldout(model, body.dataset, seeds=body.seeds))
+            return stored
+        return guarded(run)
+
+    @app.get("/v1/twin/models", tags=["twin"])
+    def twin_models(who: Who, limit: int = Query(100, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0, le=10_000_000)):
+        return service.page(calibrate.listing(state.db, who.tenant_id), limit, offset)
+
+    @app.get("/v1/twin/models/{model_id}", tags=["twin"])
+    def twin_model(model_id: str, who: Who, arrival_rate_rps: float | None = Query(None, gt=0, le=100000), api_pods: int | None = Query(None, ge=1, le=50)):
+        """One calibration run. With a load, also whether the model may support a high-risk recommendation at that load."""
+        found = calibrate.get(state.db, who.tenant_id, model_id)
+        if found is None:
+            raise service.NotFound("model not found")
+        if arrival_rate_rps is not None and api_pods is not None:
+            found["gate"] = calibrate.gate(found["report"], arrival_rate_rps=arrival_rate_rps, api_pods=api_pods, heldout=found["heldout"])
+        return found
 
     @app.post("/v1/scenarios", tags=["twin"], status_code=201)
     def scenario_create(body: ScenarioRequest, who: Who):
