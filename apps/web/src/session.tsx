@@ -98,3 +98,10 @@ export function useFeature(feature: Feature): boolean | undefined {
   const { apiPaths } = useSession();
   return apiPaths.data ? apiPaths.data.includes(FEATURE_PATHS[feature]) : undefined;
 }
+
+/** Whether the signed-in identity holds a permission: true, false, or null while the identity is loading.
+ *  It only decides what the page asks for; the server decides what is allowed. */
+export function usePermission(permission: string): boolean | null {
+  const { me } = useSession();
+  return me.data ? me.data.permissions.includes(permission) : null;
+}

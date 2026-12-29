@@ -72,3 +72,13 @@ def test_admission_refuses_arbitrary_plans_and_inputs_without_raising(plan, othe
     out = execution.admit(plan, principal=as_dict, approval=as_dict or None, settings=as_dict, policy=as_dict or None, state=as_dict or None, limits=as_dict, now=T("10:00"),
                           dispatched_in_window=0, preview=as_dict or None)
     assert out["admitted"] is False and out["failed"]
+
+
+def test_the_identity_answer_lists_what_the_caller_may_do_and_nothing_more(api):
+    def may(identity):
+        return set(api.get("/v1/me", headers=auth(identity)).json()["permissions"])
+    analyst, operator, approver, agent = may("demo-freight-analyst"), may("demo-freight-operator"), may("demo-freight-approver"), may("demo-freight-agent")
+    assert analyst == {"inventory.read", "scenarios.run"} and "findings.read" in operator and "changes.propose" in operator
+    assert "changes.approve" in approver and "changes.approve" not in operator                     # the proposer's role cannot approve
+    assert not {"changes.approve", "changes.dispatch"} & agent                                     # automation holds neither
+    assert api.post("/v1/posture/evaluations", json={}, headers=auth("demo-freight-analyst")).status_code == 403      # the list informs a client; the server still decides

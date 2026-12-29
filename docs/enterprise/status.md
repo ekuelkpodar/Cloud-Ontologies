@@ -3,6 +3,20 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — Web views for posture, incidents and drift (brief §4, items 4, 9, 10)
+
+- Two views in the existing React client: "Security posture" (answers with unknown and stale kept apart from
+  pass, the server's no-compliance note, sources that did not read everything, suggested remediation as text,
+  imported findings) and "Incidents & drift" (compare two recorded times and record findings, recorded
+  findings, reported incidents, the runbook catalog with which entries have an execution path).
+- `/v1/me` now lists the caller's permissions, so a page leaves out requests the role would be refused. The
+  server still decides; a test shows the refusal is unchanged.
+- `apps/web/e2e/enterprise.test.cjs` (two widths): an analyst is told what is missing and nothing is requested;
+  an operator sees the answers; another tenant sees none of it.
+- Not built: triage and suppression controls, an incident report form, exception entry, and views for
+  telemetry health, spectral analytics, calibration, the cascade lab, the planning studio and
+  benchmarks/readiness. Those routes are reachable through the API only.
+
 ## 2026-12-29 — End-to-end walk (brief §8)
 
 - `make enterprise-scenario` (`scripts/enterprise_scenario.py`) walks the fifteen steps on the synthetic freight

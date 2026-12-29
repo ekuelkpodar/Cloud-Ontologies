@@ -3,6 +3,7 @@
 import { request } from "./client";
 import type * as T from "./types";
 import type * as O from "./opsTypes";
+import type * as G from "./generated";
 
 export interface Times { valid_at: string | null; known_at: string | null }
 const t = (times: Times) => ({ valid_at: times.valid_at, known_at: times.known_at });
@@ -93,3 +94,12 @@ export const cancelProposal = (id: string) => request<O.Proposal>(`/v1/proposals
 export const getDecision = (id: string) => request<O.Decision>(`/v1/decisions/${encodeURIComponent(id)}`);
 export const injectSimulated = (targetUid: string, body: { fault?: Record<string, unknown>; redeploy?: boolean }) =>
   request<O.SimTarget>(`/v1/simulated-environment/${encodeURIComponent(targetUid)}/inject`, { method: "POST", body });
+
+// ---- enterprise views: posture, structural findings, incidents and runbooks (types generated from the API contract)
+export const evaluatePosture = (times: Times) => request<G.PostureEvaluation>("/v1/posture/evaluations", { method: "POST", body: { limit: 500, ...t(times) } });
+export const listExternalFindings = () => request<G.ExternalFindings>("/v1/findings/external");
+export const listStructuralFindings = () => request<G.StructuralFindings>("/v1/findings/structural");
+export const scanStructure = (baseline: string, times: Times) =>
+  request<G.StructuralScan>("/v1/findings/structural/scans", { method: "POST", body: { baseline_valid_at: baseline, ...t(times) } });
+export const listIncidents = () => request<G.Incidents>("/v1/incidents");
+export const getRunbooks = () => request<G.RunbookCatalog>("/v1/runbooks");

@@ -1,0 +1,96 @@
+// Enterprise views: security posture and incidents & drift, as the analyst (refused where the role lacks the
+// permission) and as the operator. One fresh server per viewport; nothing outside it is contacted.
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { chromium } = require("playwright");
+const { startServer } = require("./helper.cjs");
+
+async function goTo(page, name) {
+  const toggle = page.getByRole("button", { name: "Menu" });
+  if (await toggle.isVisible()) await toggle.click();
+  await page.getByRole("navigation", { name: "Views" }).getByRole("link", { name, exact: true }).click();
+}
+
+async function noHorizontalOverflow(page, where) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(overflow <= 1, `${where}: page scrolls horizontally by ${overflow}px`);
+}
+
+async function walkthrough(viewport) {
+  const server = await startServer();
+  const browser = await chromium.launch();
+  try {
+    const page = await (await browser.newContext({ viewport })).newPage();
+    page.setDefaultTimeout(20000);
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    const refused = [];
+    page.on("response", (r) => { if (r.status() === 403) refused.push(r.url()); });
+    await page.goto(server.baseURL + "/");
+
+    // ---- the analyst may not read posture: the refusal is shown, not an empty table
+    await goTo(page, "Security posture");
+    await page.getByRole("heading", { level: 1, name: "Security posture" }).waitFor();
+    await page.getByText("This identity may not read posture answers or findings").waitFor();
+    assert.equal(await page.getByTestId("posture-results").count(), 0, "no results are shown to a role without the permission");
+    assert.deepEqual(refused, [], "the page asks for nothing the role would be refused");
+    await goTo(page, "Incidents & drift");
+    await page.getByText("This identity may not read structural findings").waitFor();
+    assert.equal(await page.getByRole("button", { name: "Compare and record findings" }).isDisabled(), true);
+    await page.getByTestId("runbooks").waitFor();                      // the catalog itself is readable by an analyst
+    assert.deepEqual(refused, [], "the page asks for nothing the role would be refused");
+    await goTo(page, "Security posture");
+
+    // ---- the operator sees answers, with unknown kept apart from pass and no compliance claim
+    await page.getByLabel("Demo identity").selectOption("demo-freight-operator");
+    const summary = page.getByTestId("posture-summary");
+    await summary.waitFor();
+    const summaryText = await summary.innerText();
+    assert.match(summaryText, /6 fail/);
+    assert.match(summaryText, /21 unknown/);
+    assert.match(summaryText, /10 pass/);
+    assert.match(summaryText, /Not a compliance statement/);
+    assert.match(summaryText, /the fact the rule needs is not recorded/);
+    const results = await page.getByTestId("posture-results").innerText();
+    assert.match(results, /database\.multi-zone/);
+    assert.match(results, /authorizes nothing/);
+    assert.match(await page.getByTestId("posture-gaps").innerText(), /access_denied/);
+    await page.getByText("No finding has been imported for this tenant.").waitFor();
+    await noHorizontalOverflow(page, "posture");
+
+    // ---- incidents & drift: empty states first, then a comparison records findings
+    await goTo(page, "Incidents & drift");
+    await page.getByText("No structural finding is recorded.").waitFor();
+    await page.getByText("No incident has been reported for this tenant.").waitFor();
+    const runbooks = page.getByTestId("runbooks");
+    await runbooks.waitFor();
+    const runbookText = await runbooks.innerText();
+    assert.match(runbookText, /Change replicas inside the pre-approved bounds/);
+    assert.match(runbookText, /governed proposal flow \(simulated\)/);
+    assert.match(runbookText, /secret access or rotation/);
+    assert.equal((runbookText.match(/none: described for a person/g) || []).length, 4, "four runbooks have no execution path");
+    await page.getByRole("button", { name: "Compare and record findings" }).click();
+    const findings = page.getByTestId("structural-findings");
+    await findings.waitFor();
+    assert.match(await findings.innerText(), /ownership_change/);
+    await page.getByText(/Compared the graph at .* finding/).waitFor();
+    await noHorizontalOverflow(page, "incidents");
+
+    // ---- another tenant sees none of it
+    await page.getByLabel("Demo identity").selectOption("demo-rival-operator");
+    await page.getByText("No structural finding is recorded.").waitFor();
+    assert.equal(await page.getByTestId("structural-findings").count(), 0);
+    assert.deepEqual(errors, [], "no uncaught page errors");
+  } finally {
+    await browser.close();
+    await server.stop();
+  }
+}
+
+test("enterprise views at desktop width (1280x800)", { timeout: 300000 }, async () => {
+  await walkthrough({ width: 1280, height: 800 });
+});
+
+test("enterprise views at narrow width (390x844)", { timeout: 300000 }, async () => {
+  await walkthrough({ width: 390, height: 844 });
+});

@@ -5,7 +5,7 @@ export type EvidenceKind = "declared" | "observed" | "inferred" | (string & {});
 export type Json = Record<string, unknown>;
 
 export interface Health { status: string; version: string; mode_default: string; live_connectors: string }
-export interface Me { tenant: string; actor: string; roles: string[]; kind: string; identity_note: string }
+export interface Me { tenant: string; actor: string; roles: string[]; kind: string; permissions: string[]; identity_note: string }
 export interface TimeInfo { now: string; clock: string; timeline_marks: string[] }
 
 export interface Page<T> { total: number; limit: number; offset: number; items: T[]; next_offset: number | null }

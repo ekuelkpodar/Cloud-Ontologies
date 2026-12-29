@@ -5453,6 +5453,12 @@
      "kind": {
       "type": "string"
      },
+     "permissions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
      "roles": {
       "items": {
        "type": "string"
@@ -5467,6 +5473,7 @@
      "actor",
      "identity_note",
      "kind",
+     "permissions",
      "roles",
      "tenant"
     ],

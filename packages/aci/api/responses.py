@@ -73,7 +73,7 @@ _ARR = {"type": "array"}
 SCHEMAS.update({
     "Health": _obj({"status": {"type": "string"}, "version": {"type": "string"}, "mode_default": {"type": "string"}, "live_connectors": {"type": "string"}}),
     "Identity": _obj({"tenant": {"type": "string"}, "actor": {"type": "string"}, "roles": {"type": "array", "items": {"type": "string"}},
-                      "kind": {"type": "string"}, "identity_note": {"type": "string"}}),
+                      "kind": {"type": "string"}, "permissions": {"type": "array", "items": {"type": "string"}}, "identity_note": {"type": "string"}}),
     "Clock": _obj({"now": _TS, "clock": {"type": "string", "description": "says in words whether the clock is fixed or live"},
                    "timeline_marks": {"type": "array", "items": _TS}}),
     "Quality": _obj(

@@ -10,7 +10,9 @@ import { DependencyMapView } from "./views/DependencyMap";
 import { ExplorerView } from "./views/Explorer";
 import { HistoryView } from "./views/History";
 import { CapabilitiesView } from "./views/Capabilities";
+import { IncidentsView } from "./views/Incidents";
 import { IntegrationsView } from "./views/Integrations";
+import { PostureView } from "./views/Posture";
 import { OntologyView } from "./views/Ontology";
 import { QuestionsView } from "./views/Questions";
 import { QualityView } from "./views/Quality";
@@ -40,6 +42,8 @@ const ROUTES: Route[] = [
   { pattern: "/governance/:id?", nav: "Governance & audit", base: "/governance", group: "Plan", icon: "shield", render: (p) => <Gate feature="governance"><GovernanceView id={p.id} /></Gate> },
   { pattern: "/questions/:n?", nav: "Questions", base: "/questions", group: "Assure", icon: "question", render: (p) => <QuestionsView n={p.n} /> },
   { pattern: "/quality", nav: "Coverage & quality", base: "/quality", group: "Assure", icon: "check", render: () => <QualityView /> },
+  { pattern: "/posture", nav: "Security posture", base: "/posture", group: "Assure", icon: "shield", render: () => <PostureView /> },
+  { pattern: "/incidents", nav: "Incidents & drift", base: "/incidents", group: "Assure", icon: "clock", render: () => <IncidentsView /> },
   { pattern: "/integrations", nav: "Integrations", base: "/integrations", group: "Platform", icon: "plug", render: () => <IntegrationsView /> },
   { pattern: "/capabilities", nav: "Capabilities", base: "/capabilities", group: "Platform", icon: "grid", render: () => <CapabilitiesView /> },
 ];

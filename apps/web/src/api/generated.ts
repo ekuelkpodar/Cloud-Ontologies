@@ -1196,6 +1196,7 @@ export interface Identity {
   actor: string;
   roles: string[];
   kind: string;
+  permissions: string[];
   identity_note: string;
 }
 

@@ -42,7 +42,7 @@ from ..store.db import Database, open_database
 from ..twin import cascade
 from . import questions, service
 from . import responses as response_shapes
-from .auth import AuthError, Principal, permit, require, resolve
+from .auth import PERMISSIONS, AuthError, Principal, permit, require, resolve
 
 MAX_VALIDATION_BYTES = 256 * 1024
 MAX_PAGE = 200
@@ -301,6 +301,7 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
     @v1.get("/me", tags=["meta"])
     def me(who: Who):
         return {"tenant": who.tenant_id, "actor": who.actor, "roles": list(who.roles), "kind": who.kind,
+                "permissions": [p for p in PERMISSIONS if who.can(p)],      # so a client can leave out what would be refused; the server still decides
                 "identity_note": "demo identity (synthetic tenant); not an authentication mechanism"}
 
     @v1.get("/time", tags=["meta"])
