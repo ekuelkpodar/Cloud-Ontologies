@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getRunbooks, listIncidents, listStructuralFindings, scanStructure } from "../api/endpoints";
+import { getRunbooks, listIncidents, listStructuralFindings, scanStructure, triageFinding } from "../api/endpoints";
 import type { ProblemBody } from "../api/client";
 import type { RunbookCatalog, StructuralFinding } from "../api/generated";
 import { Async, Empty, Note } from "../components/Async";
@@ -41,6 +41,20 @@ export function IncidentsView() {
     }
   }
 
+  async function triage(id: string, state: "acknowledged" | "open") {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await triageFinding(id, state);
+      setLast(state === "acknowledged" ? "Finding acknowledged. Acknowledging records that a person has seen it; it changes nothing else." : "Finding reopened.");
+      findings.reload();
+    } catch (e) {
+      setProblem(toProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section>
       <h1>Incidents and drift</h1>
@@ -55,7 +69,7 @@ export function IncidentsView() {
         </label>{" "}
         <button type="button" className="btn primary" onClick={scan} disabled={busy || !chosen || !mayRecord}>{busy ? "Comparing…" : "Compare and record findings"}</button>
         <p className="status" role="status" aria-live="polite">{last ?? ""}</p>
-        {problem ? <ProblemBanner problem={problem} context="The comparison was refused" /> : null}
+        {problem ? <ProblemBanner problem={problem} context="The request was refused" /> : null}
         <p className="muted">Recording findings needs the operator or security-analyst role. A finding is neither a root cause nor an authorization to change anything.</p>
       </div>
       {mayRead === false ? <Note kind="warn">This identity may not read structural findings (permission findings.read). Nothing was requested.</Note> : null}
@@ -70,6 +84,10 @@ export function IncidentsView() {
                 { header: "Confidence", cell: (r) => r.confidence.toFixed(2) },
                 { header: "State", cell: (r) => r.state + (r.suppressed_by ? " (suppressed)" : "") },
                 { header: "Seen", cell: (r) => `${r.occurrences}×, last ${fmtTime(r.last_seen)}` },
+                { header: "Triage", cell: (r) => (!mayRecord ? <span className="muted">needs the triage permission</span> : (
+                  <button type="button" className="btn" disabled={busy} onClick={() => triage(r.finding_id, r.state === "open" ? "acknowledged" : "open")}
+                    aria-label={`${r.state === "open" ? "Acknowledge" : "Reopen"} the ${r.detector} finding`}>{r.state === "open" ? "Acknowledge" : "Reopen"}</button>
+                )) },
               ]} />
             {d.limitations.map((line) => <Note key={line}>{line}</Note>)}
           </div>

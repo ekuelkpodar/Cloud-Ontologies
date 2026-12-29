@@ -3,6 +3,17 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — Failure scenarios view and finding triage (brief §4, items 7 and 9)
+
+- New view "Failure scenarios": choose a recorded resource and a duration; the page shows what the derived
+  model says would be affected, through which path, the rules the model was derived by, and a ranking of
+  single stops. It states that this is a calculation and not a forecast, and that nothing is injected.
+  It uses the existing `POST /v1/cascades/simulations`; no route was added. Not on the page: custom models,
+  interventions, repair and failover times, failure domains as shocks.
+- Incidents & drift: an operator can acknowledge or reopen a finding. Dismissal, notes, feedback and
+  suppressions still have no control.
+- Browser suite: 17 passed, 0 failed (the enterprise test now covers both additions at two widths).
+
 ## 2026-12-29 — Ontology crosswalk, CLI commands, and a stricter incident rule
 
 - `ontology-crosswalk.md`: each new contract object against the existing UCIO terms, with a test that the

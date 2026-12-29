@@ -103,3 +103,7 @@ export const scanStructure = (baseline: string, times: Times) =>
   request<G.StructuralScan>("/v1/findings/structural/scans", { method: "POST", body: { baseline_valid_at: baseline, ...t(times) } });
 export const listIncidents = () => request<G.Incidents>("/v1/incidents");
 export const getRunbooks = () => request<G.RunbookCatalog>("/v1/runbooks");
+export const simulateCascade = (node: string, horizonS: number, times: Times) =>
+  request<G.CascadeSimulation>("/v1/cascades/simulations", { method: "POST", body: { scenario: { shocks: [{ node }], horizon_s: horizonS }, criticality: true, ...t(times) } });
+export const triageFinding = (id: string, state: "acknowledged" | "open") =>
+  request<G.StructuralFinding>(`/v1/findings/structural/${encodeURIComponent(id)}/triage`, { method: "POST", body: { state } });

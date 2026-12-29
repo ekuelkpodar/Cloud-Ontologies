@@ -60,9 +60,11 @@ improvement, ingestion throughput, anything on a deployed system.
 
 ## Web client
 
-Fourteen views. Added: "Security posture" and "Incidents & drift". Not built: views for telemetry health,
-spectral analytics, calibration, the cascade lab, the planning studio and benchmarks/readiness, and controls
-for triage, suppression, exceptions and incident reports. Those are reachable through the API only.
+Fifteen views. Added: "Security posture", "Incidents & drift" (with acknowledge and reopen for findings) and
+"Failure scenarios" (one stopped resource on the model derived from the graph). Not built: views for telemetry
+health, spectral analytics, calibration, the planning studio and benchmarks/readiness; custom cascade models
+and interventions; and controls for dismissal, suppression, exceptions and incident reports. Those are
+reachable through the API only.
 
 ## Not done against the brief's definition of done
 

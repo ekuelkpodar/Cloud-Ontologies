@@ -76,6 +76,32 @@ async function walkthrough(viewport) {
     await page.getByText(/Compared the graph at .* finding/).waitFor();
     await noHorizontalOverflow(page, "incidents");
 
+    // ---- triage: acknowledging is recorded and can be undone
+    await page.getByRole("button", { name: "Acknowledge the ownership_change finding" }).click();
+    await page.getByText("Finding acknowledged.").waitFor();
+    await page.getByRole("button", { name: "Reopen the ownership_change finding" }).waitFor();
+    assert.match(await findings.innerText(), /acknowledged/);
+
+    // ---- failure scenarios: a calculation on a model, with what it means and how the model was derived
+    await goTo(page, "Failure scenarios");
+    await page.getByText("No scenario has been calculated yet.").waitFor();
+    await page.getByLabel("Resource that stops").selectOption({ label: "DatabaseInstance: orders-db" });
+    await page.getByRole("button", { name: "Run scenario" }).click();
+    const scenario = page.getByTestId("scenario-summary");
+    await scenario.waitFor();
+    const scenarioText = await scenario.innerText();
+    assert.match(scenarioText, /If orders-db stopped for 10 minutes/);
+    assert.match(scenarioText, /5 other resources would stop or degrade/);
+    assert.match(scenarioText, /not a forecast/);
+    const affected = await page.getByTestId("scenario-affected").innerText();
+    assert.match(affected, /Booking API/);
+    assert.match(affected, /orders-db → Booking API/);
+    assert.match(await page.getByTestId("scenario-ranking").innerText(), /not thereby safe/);
+    await page.getByText(/How the model was derived from the graph/).click();
+    await page.getByText("dependsOn: a hard, declared dependency").waitFor();
+    await noHorizontalOverflow(page, "failure scenarios");
+    await goTo(page, "Incidents & drift");
+
     // ---- another tenant sees none of it
     await page.getByLabel("Demo identity").selectOption("demo-rival-operator");
     await page.getByText("No structural finding is recorded.").waitFor();
