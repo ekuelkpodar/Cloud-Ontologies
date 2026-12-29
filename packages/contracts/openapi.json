@@ -3958,6 +3958,86 @@
     ],
     "type": "object"
    },
+   "FindingSuppression": {
+    "additionalProperties": false,
+    "properties": {
+     "detector": {
+      "maxLength": 60,
+      "title": "Detector",
+      "type": "string"
+     },
+     "expires_at": {
+      "title": "Expires At",
+      "type": "string"
+     },
+     "reason": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     },
+     "subject": {
+      "default": "*",
+      "maxLength": 600,
+      "title": "Subject",
+      "type": "string"
+     }
+    },
+    "required": [
+     "detector",
+     "reason",
+     "expires_at"
+    ],
+    "title": "FindingSuppression",
+    "type": "object"
+   },
+   "FindingTriage": {
+    "additionalProperties": false,
+    "properties": {
+     "feedback": {
+      "anyOf": [
+       {
+        "enum": [
+         "useful",
+         "not_useful"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Feedback"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "state": {
+      "enum": [
+       "open",
+       "acknowledged",
+       "dismissed",
+       "resolved"
+      ],
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "state"
+    ],
+    "title": "FindingTriage",
+    "type": "object"
+   },
    "Forecast": {
     "additionalProperties": true,
     "description": "A forecast of demand only. Nothing is stored.",
@@ -8578,6 +8658,363 @@
     "title": "SnapshotRequest",
     "type": "object"
    },
+   "StructuralFinding": {
+    "additionalProperties": true,
+    "description": "A stored structural finding. It is an input for a person: not a root cause and not an authorization.",
+    "properties": {
+     "confidence": {
+      "type": "number"
+     },
+     "detector": {
+      "type": "string"
+     },
+     "feedback": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "finding": {
+      "type": "object"
+     },
+     "finding_id": {
+      "type": "string"
+     },
+     "first_seen": {
+      "type": "string"
+     },
+     "last_seen": {
+      "type": "string"
+     },
+     "note": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "occurrences": {
+      "type": "integer"
+     },
+     "severity": {
+      "enum": [
+       "low",
+       "medium",
+       "high"
+      ],
+      "type": "string"
+     },
+     "state": {
+      "enum": [
+       "open",
+       "acknowledged",
+       "dismissed",
+       "resolved"
+      ],
+      "type": "string"
+     },
+     "subject": {
+      "type": "string"
+     },
+     "suppressed_by": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "triaged_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "triaged_by": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "confidence",
+     "detector",
+     "feedback",
+     "finding",
+     "finding_id",
+     "first_seen",
+     "last_seen",
+     "note",
+     "occurrences",
+     "severity",
+     "state",
+     "subject",
+     "suppressed_by",
+     "triaged_at",
+     "triaged_by"
+    ],
+    "type": "object"
+   },
+   "StructuralFindings": {
+    "additionalProperties": true,
+    "properties": {
+     "feedback": {
+      "type": "object"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/StructuralFinding"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "feedback",
+     "items",
+     "limit",
+     "limitations",
+     "offset",
+     "total"
+    ],
+    "type": "object"
+   },
+   "StructuralScan": {
+    "additionalProperties": true,
+    "description": "One comparison of the caller's graph at two valid times. Every finding states that it is neither a root cause nor an authorization.",
+    "properties": {
+     "baseline_steps": {
+      "type": "integer"
+     },
+     "baseline_sufficient": {
+      "type": "boolean"
+     },
+     "baseline_valid_at": {
+      "type": "string"
+     },
+     "considered": {
+      "type": "object"
+     },
+     "coverage_gaps_used": {
+      "type": "array"
+     },
+     "engine_version": {
+      "type": "string"
+     },
+     "findings": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "authorizes_change": {
+         "const": false
+        },
+        "benign_alternatives": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "confidence": {
+         "type": "number"
+        },
+        "coverage": {
+         "type": "string"
+        },
+        "detector": {
+         "type": "string"
+        },
+        "evidence": {
+         "type": "array"
+        },
+        "evidence_count": {
+         "type": "integer"
+        },
+        "finding_id": {
+         "type": "string"
+        },
+        "group_id": {
+         "type": "string"
+        },
+        "is_root_cause": {
+         "const": false
+        },
+        "metric": {
+         "type": "string"
+        },
+        "recommended_investigation": {
+         "type": "string"
+        },
+        "severity": {
+         "type": "string"
+        },
+        "subject": {
+         "type": "string"
+        },
+        "uncertainty": {
+         "type": "string"
+        },
+        "what": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "authorizes_change",
+        "benign_alternatives",
+        "confidence",
+        "coverage",
+        "detector",
+        "evidence",
+        "evidence_count",
+        "finding_id",
+        "group_id",
+        "is_root_cause",
+        "metric",
+        "recommended_investigation",
+        "severity",
+        "subject",
+        "uncertainty",
+        "what"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "graph_after": {
+      "type": "string"
+     },
+     "graph_before": {
+      "type": "string"
+     },
+     "groups": {
+      "type": "array"
+     },
+     "known_at": {
+      "type": "string"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "stored": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "tenant": {
+      "type": "string"
+     },
+     "valid_at": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "baseline_steps",
+     "baseline_sufficient",
+     "baseline_valid_at",
+     "considered",
+     "coverage_gaps_used",
+     "engine_version",
+     "findings",
+     "graph_after",
+     "graph_before",
+     "groups",
+     "known_at",
+     "limitations",
+     "notes",
+     "stored",
+     "tenant",
+     "valid_at"
+    ],
+    "type": "object"
+   },
+   "StructuralSuppression": {
+    "additionalProperties": true,
+    "properties": {
+     "active": {
+      "type": "boolean"
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "created_by": {
+      "type": "string"
+     },
+     "detector": {
+      "type": "string"
+     },
+     "expires_at": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "subject": {
+      "type": "string"
+     },
+     "suppression_id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "active",
+     "created_at",
+     "created_by",
+     "detector",
+     "expires_at",
+     "reason",
+     "subject",
+     "suppression_id"
+    ],
+    "type": "object"
+   },
+   "StructuralSuppressions": {
+    "additionalProperties": true,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/StructuralSuppression"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "limit",
+     "offset",
+     "total"
+    ],
+    "type": "object"
+   },
    "Term": {
     "additionalProperties": true,
     "properties": {
@@ -10533,6 +10970,569 @@
     "summary": "Replica Rejection",
     "tags": [
      "optimizer"
+    ]
+   }
+  },
+  "/v1/findings/structural": {
+   "get": {
+    "description": "Stored structural findings, most severe first. Suppressed ones are left out unless asked for.",
+    "operationId": "structural_findings_v1_findings_structural_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "state",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "open",
+          "acknowledged",
+          "dismissed",
+          "resolved"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "State"
+      }
+     },
+     {
+      "in": "query",
+      "name": "detector",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 60,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Detector"
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_suppressed",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Include Suppressed",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 10000000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StructuralFindings"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Structural Findings",
+    "tags": [
+     "findings"
+    ]
+   }
+  },
+  "/v1/findings/structural/scans": {
+   "post": {
+    "description": "Compare the caller's graph at two valid times and, unless asked not to, store what was found. A finding seen\nbefore is updated, not duplicated. Classes whose last scan was not complete are treated as unseen, not deleted.",
+    "operationId": "structural_scan_v1_findings_structural_scans_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StructuralScan"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StructuralScan"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Structural Scan",
+    "tags": [
+     "findings"
+    ]
+   }
+  },
+  "/v1/findings/structural/suppressions": {
+   "get": {
+    "operationId": "structural_suppressions_v1_findings_structural_suppressions_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 10000000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StructuralSuppressions"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Structural Suppressions",
+    "tags": [
+     "findings"
+    ]
+   },
+   "post": {
+    "description": "Hide matching findings from the default listing until the expiry, at most 90 days ahead. Nothing is deleted.",
+    "operationId": "structural_suppress_v1_findings_structural_suppressions_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FindingSuppression"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StructuralSuppression"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Structural Suppress",
+    "tags": [
+     "findings"
+    ]
+   }
+  },
+  "/v1/findings/structural/{finding_id}": {
+   "get": {
+    "operationId": "structural_finding_v1_findings_structural__finding_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "finding_id",
+      "required": true,
+      "schema": {
+       "maxLength": 40,
+       "title": "Finding Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StructuralFinding"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Structural Finding",
+    "tags": [
+     "findings"
+    ]
+   }
+  },
+  "/v1/findings/structural/{finding_id}/triage": {
+   "post": {
+    "description": "Record a decision about a finding: who, when, why, and whether it was useful. Nothing else changes.",
+    "operationId": "structural_triage_v1_findings_structural__finding_id__triage_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "finding_id",
+      "required": true,
+      "schema": {
+       "maxLength": 40,
+       "title": "Finding Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FindingTriage"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StructuralFinding"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Structural Triage",
+    "tags": [
+     "findings"
     ]
    }
   },

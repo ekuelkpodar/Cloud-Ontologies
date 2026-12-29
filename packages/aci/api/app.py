@@ -28,7 +28,8 @@ from ucio.vocab import deprecations, modules, search_terms
 from ucio.vocab import query_examples as vocab_queries
 
 from ..connectors.registry import coverage as mapper_coverage
-from ..graph import sparse, spectral
+from ..graph import anomaly, sparse, spectral
+from ..graph import findings as structural
 from ..graph.view import GraphView
 from ..ingestion.bus import Backpressure, IngestLog, Refused, materialize
 from ..ingestion.loader import FixtureLoader
@@ -91,6 +92,31 @@ class GraphQuery(Strict):
     offset: int = Field(default=0, ge=0, le=MAX_OFFSET)
     valid_at: str | None = None
     known_at: str | None = None
+
+
+class StructuralScan(Strict):
+    """Compare the caller's graph at two valid times. `history_valid_at` gives earlier times, oldest first, from which
+    the usual amount of change is taken. `expected_nodes` are resources named by a declared deployment or maintenance."""
+    baseline_valid_at: str
+    valid_at: str | None = None
+    known_at: str | None = None
+    history_valid_at: list[str] = Field(default_factory=list, max_length=12)
+    expected_nodes: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=500)
+    incomplete_classes: list[Annotated[str, Field(max_length=80)]] | None = Field(default=None, max_length=50)
+    store: bool = True
+
+
+class FindingTriage(Strict):
+    state: Literal["open", "acknowledged", "dismissed", "resolved"]
+    note: str | None = Field(default=None, max_length=500)
+    feedback: Literal["useful", "not_useful"] | None = None
+
+
+class FindingSuppression(Strict):
+    detector: str = Field(max_length=60)
+    subject: str = Field(default="*", max_length=600)
+    reason: str = Field(min_length=1, max_length=500)
+    expires_at: str
 
 
 class ConflictDecision(Strict):
@@ -394,21 +420,26 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
                                 "Relationships are followed in both directions; a path is a chain of recorded statements, not proof of dependency.",
                                 "Limited to 12 statements."]}
 
+    def snapshot_at(tenant: str, valid: str, known: str) -> sparse.Snapshot:
+        """The tenant's sparse snapshot at these times, rebuilt when the tenant's history has changed."""
+        high_water = state.db.scalar("SELECT COALESCE(MAX(seq), 0) FROM events WHERE tenant_id = ?", (tenant,))
+        marker = (tenant, valid, known, high_water)
+        try:
+            return state.snapshots.get(tenant, state.snapshot_keys.get(marker, ""))
+        except KeyError:
+            snapshot = sparse.from_view(GraphView(state.db, tenant, valid, known))
+            if len(state.snapshot_keys) > 64:
+                state.snapshot_keys.clear()
+            state.snapshot_keys[marker] = state.snapshots.put(snapshot)
+            return snapshot
+
     @v1.post("/graph/analytics", tags=["graph"])
     def graph_analytics(body: GraphQuery, who: Who):
         """A bounded query on a sparse snapshot of the caller's graph. The snapshot is rebuilt when the tenant's history
         changes; every answer says whether it is exact or was cut short by the budget."""
         permit(who, "inventory.read")
         valid, known = times(body.valid_at, body.known_at)
-        high_water = state.db.scalar("SELECT COALESCE(MAX(seq), 0) FROM events WHERE tenant_id = ?", (who.tenant_id,))
-        marker = (who.tenant_id, valid, known, high_water)
-        try:
-            snapshot = state.snapshots.get(who.tenant_id, state.snapshot_keys.get(marker, ""))
-        except KeyError:
-            snapshot = sparse.from_view(GraphView(state.db, who.tenant_id, valid, known))
-            if len(state.snapshot_keys) > 64:
-                state.snapshot_keys.clear()
-            state.snapshot_keys[marker] = state.snapshots.put(snapshot)
+        snapshot = snapshot_at(who.tenant_id, valid, known)
         budget = sparse.Budget(max_nodes=body.max_nodes, max_seconds=body.max_seconds)
         layers = tuple(body.layers) if body.layers is not None else None
         needs = {"reach": ("node",), "shortest_path": ("node", "target")}.get(body.query, ())
@@ -449,6 +480,84 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         return result | {"valid_at": valid, "known_at": known, "described": snapshot.described,
                          "limitations": ["Paths and reach are counted in hops over recorded statements; a path is not proof of dependency.",
                                          "A truncated answer is a lower bound.", "Direct-dependents ranking does not see indirect reliance."]}
+
+    FINDING_LIMITS = ["A finding is a change in the recorded graph that the rules consider unusual. It is not a root cause and not proof of an incident.",
+                      "No finding authorizes a change. A scan with no finding is not evidence that nothing is wrong.",
+                      "Nodes are compared by resource id; a resource that was re-identified between the two times reads as removed and added."]
+
+    @v1.post("/findings/structural/scans", tags=["findings"], status_code=201)
+    def structural_scan(body: StructuralScan, who: Who):
+        """Compare the caller's graph at two valid times and, unless asked not to, store what was found. A finding seen
+        before is updated, not duplicated. Classes whose last scan was not complete are treated as unseen, not deleted."""
+        permit(who, "findings.triage")
+        valid, known = times(body.valid_at, body.known_at)
+        base_valid, _ = times(body.baseline_valid_at, known)
+        if not base_valid < valid:
+            raise Problem(422, "Invalid request", "baseline_valid_at must be earlier than valid_at")
+        earlier = [times(t, known)[0] for t in body.history_valid_at]
+        if earlier != sorted(set(earlier)) or (earlier and earlier[-1] >= base_valid):
+            raise Problem(422, "Invalid request", "history_valid_at must be increasing and earlier than baseline_valid_at")
+        before, after = snapshot_at(who.tenant_id, base_valid, known), snapshot_at(who.tenant_id, valid, known)
+        incomplete = body.incomplete_classes
+        gaps = []
+        if incomplete is None:
+            gaps = state.db.query("SELECT source, native_kind, status FROM source_coverage WHERE tenant_id = ? AND status IN ('partial', 'failed', 'access_denied') "
+                                  "ORDER BY source, native_kind", (who.tenant_id,))
+            wanted = {re.split(r"[:/.]", g["native_kind"])[-1].lower() for g in gaps}     # "AWS::IAM::Role" names the class Role
+            incomplete = [c for c in after.classes if c.lower() in wanted]
+        try:
+            result = anomaly.compare(before, after, history=[snapshot_at(who.tenant_id, t, known) for t in earlier],
+                                     context=anomaly.Context(expected_nodes=frozenset(body.expected_nodes), incomplete_classes=frozenset(incomplete)),
+                                     spectral_checks=max(before.n, after.n) <= SYNCHRONOUS_SPECTRAL_MAX_NODES)
+        except sparse.Unsupported as exc:
+            raise Problem(422, "Scan not offered for this graph", str(exc)) from None
+        stored = structural.record(state.db, who.tenant_id, result, state.clock.now()) if body.store else None
+        return result | {"baseline_valid_at": base_valid, "valid_at": valid, "known_at": known, "stored": stored,
+                         "coverage_gaps_used": [dict(g) for g in gaps], "limitations": FINDING_LIMITS}
+
+    @v1.get("/findings/structural", tags=["findings"])
+    def structural_findings(who: Who, finding_state: Annotated[Literal["open", "acknowledged", "dismissed", "resolved"] | None, Query(alias="state")] = None,
+                            detector: str | None = Query(None, max_length=60), include_suppressed: bool = False,
+                            limit: int = Query(100, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0, le=MAX_OFFSET)):
+        """Stored structural findings, most severe first. Suppressed ones are left out unless asked for."""
+        permit(who, "findings.read")
+        rows = structural.listing(state.db, who.tenant_id, state.clock.now(), state=finding_state, detector=detector, include_suppressed=include_suppressed)
+        return service.page(rows, limit, offset) | {"feedback": structural.feedback_summary(state.db, who.tenant_id), "limitations": FINDING_LIMITS}
+
+    @v1.get("/findings/structural/suppressions", tags=["findings"])
+    def structural_suppressions(who: Who, limit: int = Query(100, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0, le=MAX_OFFSET)):
+        permit(who, "findings.read")
+        return service.page(structural.suppressions(state.db, who.tenant_id, state.clock.now()), limit, offset)
+
+    @v1.post("/findings/structural/suppressions", tags=["findings"], status_code=201)
+    def structural_suppress(body: FindingSuppression, who: Who):
+        """Hide matching findings from the default listing until the expiry, at most 90 days ahead. Nothing is deleted."""
+        permit(who, "findings.triage")
+        try:
+            return structural.suppress(state.db, who.tenant_id, detector=body.detector, subject=body.subject, reason=body.reason, actor=who.actor,
+                                       now=state.clock.now(), expires_at=times(body.expires_at, None)[0])
+        except structural.Refused as exc:
+            raise Problem(422, "Invalid request", str(exc)) from None
+
+    @v1.get("/findings/structural/{finding_id}", tags=["findings"])
+    def structural_finding(finding_id: Annotated[str, PathParam(max_length=40)], who: Who):
+        permit(who, "findings.read")
+        found = structural.get(state.db, who.tenant_id, finding_id, state.clock.now())
+        if found is None:
+            raise service.NotFound("finding not found")
+        return found
+
+    @v1.post("/findings/structural/{finding_id}/triage", tags=["findings"])
+    def structural_triage(finding_id: Annotated[str, PathParam(max_length=40)], body: FindingTriage, who: Who):
+        """Record a decision about a finding: who, when, why, and whether it was useful. Nothing else changes."""
+        permit(who, "findings.triage")
+        try:
+            found = structural.triage(state.db, who.tenant_id, finding_id, state=body.state, actor=who.actor, now=state.clock.now(), note=body.note, feedback=body.feedback)
+        except structural.Refused as exc:
+            raise Problem(409, "Not allowed in this state", str(exc)) from None
+        if found is None:
+            raise service.NotFound("finding not found")
+        return found
 
     @v1.get("/assertions/{assertion_id}", tags=["graph"])
     def assertion(assertion_id: str, who: Who):

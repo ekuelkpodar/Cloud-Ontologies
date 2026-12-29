@@ -213,11 +213,19 @@ def compare(before: Snapshot, after: Snapshot, *, history: list[Snapshot] | tupl
 
     # --- relationship types never seen for this tenant
     known = set().union(*(s.triples for s in steps))
+    known_classes = set().union(*(set(s.cls.values()) for s in steps))
     by_type: dict[tuple, list] = {}
     for e in added:
         triple = (new.cls[e[0]], e[1], new.cls[e[2]])
         if triple not in known:
-            by_type.setdefault(triple, []).append(e)
+            # a class the tenant never had before brings all its relationship types at once: one finding for the class
+            fresh = next((c for c in (triple[0], triple[2]) if c not in known_classes), None)
+            by_type.setdefault(("class", fresh) if fresh else triple, []).append(e)
+    for key in [k for k in by_type if k[0] == "class"]:
+        of_class = by_type.pop(key)
+        make("unexpected_relationship_type", key, metric="relationships of a class never seen before for this tenant", baseline=0, current=len(of_class),
+             severity="low", confidence=0.6, evidence=as_evidence(of_class), baseline_used=len(steps) > MIN_BASELINE_STEPS,
+             detail=f"The class {key[1]} is new to this tenant, which usually means a new source or product was connected.")
     for triple, of_type in sorted(by_type.items()):
         make("unexpected_relationship_type", triple, metric="relationships of a class pair and type never seen before", baseline=0, current=len(of_type),
              severity="high" if old.layer(triple[1]) == "iam" else "medium", confidence=0.8, evidence=as_evidence(of_type),

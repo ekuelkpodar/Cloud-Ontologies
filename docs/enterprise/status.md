@@ -14,7 +14,13 @@ The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
   cases is 1.00, which mostly restates the rules.
 - The first evaluation run showed 594 false positives from undeclared partial scans in 10 cases; the
   suspected-gap rule was added because of it and the figure is now zero for large gaps, unchanged for small ones.
-- Not built yet: stored findings, deduplication over time, suppression, triage, feedback, API, UI.
+- Second slice: findings are stored (migration 0009), one row per finding however often it is seen; a resolved
+  finding that returns is reopened, a dismissed one stays dismissed. Suppressions always expire. Routes under
+  `/v1/findings/structural`; scanning and triage need the new `findings.triage` permission (operator,
+  security-analyst). Classes whose last source scan was partial, failed or denied are treated as unseen.
+- On the demo estate a scan from 09:00 finds the owner change, a workload down to one member and the billing
+  source's first appearance (one finding for the new class, not one per relationship type).
+- Not built yet: web view; W09/W10 do not read findings yet.
 
 ## 2026-12-29 — M3 / W07 spectral, symmetry and topology library (first slice)
 

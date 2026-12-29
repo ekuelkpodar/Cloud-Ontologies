@@ -20,5 +20,6 @@ continue in `docs/enterprise/requirements-matrix.md`. The plan and its milestone
 - Done too: M2/W04 first slice (`twin/calibrate.py`, model registry, three routes; generated ground truth only).
 - Done too: M3/W07 first slice (`graph/spectral.py`, six more queries on the analytics route).
 - Done too: M3/W06 first slice (`graph/anomaly.py`, scored on held-out generated cases).
-- Next: W06 remainder (store findings: dedup, suppression with expiry, triage, feedback; `POST /v1/findings/structural/scan` and list/triage routes), then M4 — W08 cascading failure simulation on sparse snapshots, W09 multi-objective optimization. W03 remainder (all routes name permissions) is still open.
+- Done too: W06 second slice (stored findings, suppression, triage, routes under `/v1/findings/structural`).
+- Next: M4 — W08 cascading failure simulation on sparse snapshots, W09 multi-objective optimization. W03 remainder (all routes name permissions) is still open.
 - Failing tests: none.

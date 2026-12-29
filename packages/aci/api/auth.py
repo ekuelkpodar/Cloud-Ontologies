@@ -43,15 +43,15 @@ class Principal:
 
 
 # What a caller may do. A role is a named set of these; routes and services name the permission they need.
-PERMISSIONS = ("inventory.read", "findings.read", "connectors.manage", "scenarios.run", "changes.propose", "changes.approve",
+PERMISSIONS = ("inventory.read", "findings.read", "findings.triage", "connectors.manage", "scenarios.run", "changes.propose", "changes.approve",
                "changes.dispatch", "changes.verify", "audit.read", "policy.manage", "emergency.stop")
 _READ = ("inventory.read", "scenarios.run")
 ROLE_PERMISSIONS: dict[str, tuple[str, ...]] = {
     "analyst": _READ,
-    "operator": (*_READ, "changes.propose", "changes.dispatch", "changes.verify", "connectors.manage", "emergency.stop"),
+    "operator": (*_READ, "changes.propose", "changes.dispatch", "changes.verify", "connectors.manage", "emergency.stop", "findings.read", "findings.triage"),
     "approver": (*_READ, "changes.approve"),
     "auditor": ("inventory.read", "audit.read", "findings.read"),
-    "security-analyst": ("inventory.read", "findings.read"),
+    "security-analyst": ("inventory.read", "findings.read", "findings.triage"),
     "policy-admin": ("inventory.read", "policy.manage"),
 }
 HUMAN_ONLY = frozenset({"changes.approve", "changes.dispatch", "policy.manage"})

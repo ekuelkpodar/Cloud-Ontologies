@@ -368,7 +368,8 @@ def test_real_responses_of_the_core_read_endpoints_match_their_declared_schemas(
 
     def check(path_template, url, **params):
         ref = doc["paths"][path_template]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
-        response = app.get(url, params=params, headers=ANALYST)
+        # findings need their own permission, which the analyst does not hold (checked in test_api_structural_findings)
+        response = app.get(url, params=params, headers=OPERATOR if url.startswith("/v1/findings/") else ANALYST)
         assert response.status_code == 200, (url, response.text[:200])
         jsonschema.validate(response.json(), {**ref, "components": doc["components"]}, cls=jsonschema.Draft202012Validator)
         return response.json()

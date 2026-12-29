@@ -866,6 +866,19 @@ export interface Explanation {
   limitations: string[];
 }
 
+export interface FindingSuppression {
+  detector: string;
+  subject?: string;
+  reason: string;
+  expires_at: string;
+}
+
+export interface FindingTriage {
+  state: "open" | "acknowledged" | "dismissed" | "resolved";
+  note?: string | null;
+  feedback?: "useful" | "not_useful" | null;
+}
+
 /** A forecast of demand only. Nothing is stored. */
 export interface Forecast {
   /** `ok`, or `unknown` with a `reason` and no points when there is nothing to forecast from */
@@ -1846,6 +1859,89 @@ export interface SnapshotRequest {
   known_at?: string | null;
 }
 
+/** A stored structural finding. It is an input for a person: not a root cause and not an authorization. */
+export interface StructuralFinding {
+  finding_id: string;
+  detector: string;
+  subject: string;
+  severity: "low" | "medium" | "high";
+  confidence: number;
+  state: "open" | "acknowledged" | "dismissed" | "resolved";
+  first_seen: string;
+  last_seen: string;
+  occurrences: number;
+  feedback: string | null;
+  triaged_by: string | null;
+  triaged_at: string | null;
+  note: string | null;
+  finding: Record<string, unknown>;
+  suppressed_by: Record<string, unknown> | null;
+}
+
+export interface StructuralFindings {
+  total: number;
+  limit: number;
+  offset: number;
+  items: StructuralFinding[];
+  feedback: Record<string, unknown>;
+  limitations: string[];
+}
+
+/** One comparison of the caller's graph at two valid times. Every finding states that it is neither a root cause nor an authorization. */
+export interface StructuralScan {
+  tenant: string;
+  engine_version: string;
+  graph_before: string;
+  graph_after: string;
+  baseline_steps: number;
+  baseline_sufficient: boolean;
+  findings: ({
+    finding_id: string;
+    group_id: string;
+    detector: string;
+    subject: string;
+    what: string;
+    metric: string;
+    severity: string;
+    confidence: number;
+    evidence: unknown[];
+    evidence_count: number;
+    coverage: string;
+    uncertainty: string;
+    benign_alternatives: string[];
+    recommended_investigation: string;
+    is_root_cause: false;
+    authorizes_change: false;
+  })[];
+  groups: unknown[];
+  considered: Record<string, unknown>;
+  notes: string[];
+  baseline_valid_at: string;
+  valid_at: string;
+  known_at: string;
+  stored: Record<string, unknown> | null;
+  coverage_gaps_used: unknown[];
+  limitations: string[];
+}
+
+export interface StructuralSuppression {
+  suppression_id: string;
+  detector: string;
+  subject: string;
+  reason: string;
+  created_by: string;
+  created_at: string;
+  expires_at: string;
+  active: boolean;
+}
+
+export interface StructuralSuppressions {
+  total: number;
+  limit: number;
+  offset: number;
+  items: StructuralSuppression[];
+}
+
 export interface Term {
   iri: string;
   name: string;
@@ -1996,6 +2092,12 @@ export interface SuccessResponse {
   "POST /v1/experiments/{experiment_id}/cancel": Experiment;
   "POST /v1/experiments/{experiment_id}/replay": ExperimentReplay;
   "GET /v1/explanations/replica-rejection": Explanation;
+  "GET /v1/findings/structural": StructuralFindings;
+  "POST /v1/findings/structural/scans": StructuralScan;
+  "GET /v1/findings/structural/suppressions": StructuralSuppressions;
+  "POST /v1/findings/structural/suppressions": StructuralSuppression;
+  "GET /v1/findings/structural/{finding_id}": StructuralFinding;
+  "POST /v1/findings/structural/{finding_id}/triage": StructuralFinding;
   "POST /v1/forecasts": Forecast;
   "GET /v1/forecasts/evaluation": ForecastEvaluation;
   "GET /v1/governance": Governance;
