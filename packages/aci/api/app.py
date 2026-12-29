@@ -28,6 +28,7 @@ from ucio.vocab import deprecations, modules, search_terms
 from ucio.vocab import query_examples as vocab_queries
 
 from ..connectors.registry import coverage as mapper_coverage
+from ..graph import sparse
 from ..graph.view import GraphView
 from ..ingestion.bus import Backpressure, IngestLog, Refused, materialize
 from ..ingestion.loader import FixtureLoader
@@ -71,6 +72,23 @@ class EventBatch(Strict):
     classification: Literal["inventory", "telemetry", "billing", "security", "deployment"] = "inventory"
 
 
+class GraphQuery(Strict):
+    """One bounded analytics query on the caller's graph at a valid time and a knowledge time."""
+    query: Literal["summary", "reach", "shortest_path", "components", "dependents_ranking", "bottlenecks"]
+    node: str | None = Field(default=None, max_length=80)
+    target: str | None = Field(default=None, max_length=80)
+    direction: Literal["out", "in", "both"] = "out"
+    depth: int | None = Field(default=None, ge=0, le=50)
+    layers: list[Literal["resource", "service", "iam", "connectivity", "observability", "financial", "organizational", "failure-domain", "governance"]] | None = Field(default=None, max_length=9)
+    max_nodes: int = Field(default=5_000, ge=1, le=50_000)
+    max_seconds: float = Field(default=1.0, gt=0, le=5.0)
+    top: int = Field(default=20, ge=1, le=200)
+    limit: int = Field(default=200, ge=1, le=1000)
+    offset: int = Field(default=0, ge=0, le=MAX_OFFSET)
+    valid_at: str | None = None
+    known_at: str | None = None
+
+
 class ConflictDecision(Strict):
     decision: Literal["prefer", "both-valid", "reopen"]
     rationale: str = Field(min_length=1, max_length=500)
@@ -109,6 +127,8 @@ class AppState:
         self.idempotency: dict[tuple[str, str], dict] = {}
         self.runner: Any = None        # the experiment runner, attached by routes_ops.extend
         self.log = IngestLog(db, clock)
+        self.snapshots, self.graph_cache = sparse.SnapshotStore(), sparse.ResultCache()
+        self.snapshot_keys: dict[tuple, str] = {}
 
 
 def problem_response(request: Request, status: int, title: str, detail: str = "", **extra) -> JSONResponse:
@@ -369,6 +389,50 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
                 "limitations": ["Shortest by number of statements, not by strength or confidence; other paths may exist.",
                                 "Relationships are followed in both directions; a path is a chain of recorded statements, not proof of dependency.",
                                 "Limited to 12 statements."]}
+
+    @v1.post("/graph/analytics", tags=["graph"])
+    def graph_analytics(body: GraphQuery, who: Who):
+        """A bounded query on a sparse snapshot of the caller's graph. The snapshot is rebuilt when the tenant's history
+        changes; every answer says whether it is exact or was cut short by the budget."""
+        permit(who, "inventory.read")
+        valid, known = times(body.valid_at, body.known_at)
+        high_water = state.db.scalar("SELECT COALESCE(MAX(seq), 0) FROM events WHERE tenant_id = ?", (who.tenant_id,))
+        marker = (who.tenant_id, valid, known, high_water)
+        try:
+            snapshot = state.snapshots.get(who.tenant_id, state.snapshot_keys.get(marker, ""))
+        except KeyError:
+            snapshot = sparse.from_view(GraphView(state.db, who.tenant_id, valid, known))
+            if len(state.snapshot_keys) > 64:
+                state.snapshot_keys.clear()
+            state.snapshot_keys[marker] = state.snapshots.put(snapshot)
+        budget = sparse.Budget(max_nodes=body.max_nodes, max_seconds=body.max_seconds)
+        layers = tuple(body.layers) if body.layers is not None else None
+        needs = {"reach": ("node",), "shortest_path": ("node", "target")}.get(body.query, ())
+        if any(getattr(body, name) is None for name in needs):
+            raise Problem(422, "Invalid request", f"{body.query} needs {' and '.join(needs)}")
+        try:
+            if body.query == "summary":
+                result: dict = snapshot.summary() | {"query": "summary", "snapshot": snapshot.key, "exact": True, "truncated": False, "seconds": 0.0}
+            elif body.query == "reach":
+                result = state.graph_cache.run(snapshot, sparse.reach, body.node, direction=body.direction, depth=body.depth, layers=layers, budget=budget)
+            elif body.query == "shortest_path":
+                result = state.graph_cache.run(snapshot, sparse.shortest_path, body.node, body.target, direction=body.direction, layers=layers, budget=budget)
+            elif body.query == "components":
+                result = state.graph_cache.run(snapshot, sparse.components, layers=layers)
+            elif body.query == "dependents_ranking":
+                result = state.graph_cache.run(snapshot, sparse.dependents_ranking, layers=layers or ("service",), top=body.top)
+            else:
+                result = state.graph_cache.run(snapshot, sparse.bottlenecks, layers=layers or ("service",), top=body.top)
+        except KeyError:
+            raise service.NotFound("resource not found") from None
+        except sparse.Unsupported as exc:
+            raise Problem(422, "Query not offered at this size", str(exc)) from None
+        found = result.get("nodes")
+        if isinstance(found, list):
+            result = result | {"nodes": found[body.offset:body.offset + body.limit], "offset": body.offset, "limit": body.limit}
+        return result | {"valid_at": valid, "known_at": known, "described": snapshot.described,
+                         "limitations": ["Paths and reach are counted in hops over recorded statements; a path is not proof of dependency.",
+                                         "A truncated answer is a lower bound.", "Direct-dependents ranking does not see indirect reliance."]}
 
     @v1.get("/assertions/{assertion_id}", tags=["graph"])
     def assertion(assertion_id: str, who: Who):

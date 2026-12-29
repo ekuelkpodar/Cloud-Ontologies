@@ -994,6 +994,39 @@ export interface GovernanceUpdate {
   kill_switch?: boolean | null;
 }
 
+/** Answer to one bounded graph analytics query. `exact` is false when the budget cut the answer short or the method is an estimate. */
+export interface GraphAnalytics {
+  query: string;
+  snapshot: string;
+  exact: boolean;
+  truncated: boolean;
+  seconds: number;
+  /** UTC timestamp, microsecond precision */
+  valid_at: string;
+  /** UTC timestamp, microsecond precision */
+  known_at: string;
+  described: string;
+  limitations: string[];
+  tenant?: string;
+  algorithm_version?: string;
+  cached?: boolean;
+  count?: number;
+  nodes?: string[];
+  node_count?: number;
+  edge_count?: number;
+  per_hop?: number[];
+  found?: boolean;
+  hops?: number | null;
+  path?: string[] | null;
+  visited?: number;
+  components?: number;
+  cycles?: number;
+  ranking?: unknown[];
+  method?: string;
+  offset?: number;
+  limit?: number;
+}
+
 export interface GraphPath {
   /** UTC timestamp, microsecond precision */
   valid_at: string;
@@ -1020,6 +1053,23 @@ export interface GraphPath {
     direction: "forward" | "reverse";
     statement: Edge;
   })[];
+}
+
+/** One bounded analytics query on the caller's graph at a valid time and a knowledge time. */
+export interface GraphQuery {
+  query: "summary" | "reach" | "shortest_path" | "components" | "dependents_ranking" | "bottlenecks";
+  node?: string | null;
+  target?: string | null;
+  direction?: "out" | "in" | "both";
+  depth?: number | null;
+  layers?: ("resource" | "service" | "iam" | "connectivity" | "observability" | "financial" | "organizational" | "failure-domain" | "governance")[] | null;
+  max_nodes?: number;
+  max_seconds?: number;
+  top?: number;
+  limit?: number;
+  offset?: number;
+  valid_at?: string | null;
+  known_at?: string | null;
 }
 
 export interface Health {
@@ -1897,6 +1947,7 @@ export interface SuccessResponse {
   "GET /v1/governance": Governance;
   "PUT /v1/governance": GovernanceSettings;
   "GET /v1/governance/audit": AuditTrail;
+  "POST /v1/graph/analytics": GraphAnalytics;
   "GET /v1/graph/impact": Impact;
   "GET /v1/graph/neighborhood": Neighborhood;
   "GET /v1/graph/path": GraphPath;

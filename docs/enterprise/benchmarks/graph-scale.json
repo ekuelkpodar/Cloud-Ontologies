@@ -1,0 +1,268 @@
+{
+ "what": "sparse graph queries on generated estates",
+ "generated_not_observed": true,
+ "measured_at": "2026-12-29T11:08:33Z",
+ "machine": {
+  "cpus": 4,
+  "memory_gb": 15.7,
+  "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1"
+ },
+ "queries_per_kind": 300,
+ "tiers": {
+  "10000": {
+   "status": "measured",
+   "nodes": 10000,
+   "edges": 23180,
+   "mean_out_degree": 2.318,
+   "max_in_degree": 542,
+   "edge_density": 0.00023182318231823183,
+   "edges_by_layer": {
+    "resource": 9000,
+    "service": 4091,
+    "iam": 3097,
+    "connectivity": 1992,
+    "financial": 2500,
+    "organizational": 1000,
+    "failure-domain": 1500
+   },
+   "seed": 7,
+   "snapshot_key": "52216da75ca38a63afc518cf3748c5dc",
+   "generate_s": 0.004,
+   "build_adjacency_s": 0.002,
+   "array_bytes": 367700,
+   "peak_rss_mb": 76.6,
+   "queries": {
+    "neighborhood_2_hops_any_layer": {
+     "count": 300,
+     "p50_ms": 0.04,
+     "p95_ms": 0.181,
+     "p99_ms": 0.215,
+     "max_ms": 0.811,
+     "truncated": 0,
+     "mean_result_size": 202.2
+    },
+    "relied_on_by_service_layer": {
+     "count": 300,
+     "p50_ms": 0.03,
+     "p95_ms": 0.109,
+     "p99_ms": 0.15,
+     "max_ms": 0.283,
+     "truncated": 0,
+     "mean_result_size": 9.7
+    },
+    "relies_on_all_layers": {
+     "count": 300,
+     "p50_ms": 0.129,
+     "p95_ms": 0.225,
+     "p99_ms": 0.283,
+     "max_ms": 0.375,
+     "truncated": 0,
+     "mean_result_size": 105.6
+    },
+    "shortest_path_service_layer": {
+     "count": 300,
+     "p50_ms": 0.117,
+     "p95_ms": 0.204,
+     "p99_ms": 0.228,
+     "max_ms": 0.259,
+     "truncated": 0,
+     "mean_result_size": 61.2
+    },
+    "relied_on_by_top_hubs_all_layers": {
+     "count": 50,
+     "p50_ms": 0.132,
+     "p95_ms": 0.292,
+     "p99_ms": 0.334,
+     "max_ms": 0.357,
+     "truncated": 0,
+     "mean_result_size": 183.6
+    }
+   },
+   "paths_found": 292,
+   "budget": {
+    "max_nodes": 50000,
+    "max_seconds": 2.0
+   },
+   "whole_graph": {
+    "components_s": 0.001,
+    "components": 190,
+    "cycles": 0,
+    "dependents_ranking_s": 0.0,
+    "top_direct_dependents": 94
+   },
+   "betweenness": "offered",
+   "exactness": "all queries exact unless counted under truncated; betweenness as stated"
+  },
+  "100000": {
+   "status": "measured",
+   "nodes": 100000,
+   "edges": 232290,
+   "mean_out_degree": 2.323,
+   "max_in_degree": 802,
+   "edge_density": 2.3229232292322924e-05,
+   "edges_by_layer": {
+    "resource": 90000,
+    "service": 41136,
+    "iam": 31000,
+    "connectivity": 20154,
+    "financial": 25000,
+    "organizational": 10000,
+    "failure-domain": 15000
+   },
+   "seed": 7,
+   "snapshot_key": "5b3b03a5bf18fa1fcf6c4dccf7eac99c",
+   "generate_s": 0.048,
+   "build_adjacency_s": 0.02,
+   "array_bytes": 3684350,
+   "peak_rss_mb": 82.2,
+   "queries": {
+    "neighborhood_2_hops_any_layer": {
+     "count": 300,
+     "p50_ms": 0.044,
+     "p95_ms": 0.26,
+     "p99_ms": 0.299,
+     "max_ms": 3.645,
+     "truncated": 0,
+     "mean_result_size": 258.4
+    },
+    "relied_on_by_service_layer": {
+     "count": 300,
+     "p50_ms": 0.033,
+     "p95_ms": 0.129,
+     "p99_ms": 0.261,
+     "max_ms": 0.433,
+     "truncated": 0,
+     "mean_result_size": 14.2
+    },
+    "relies_on_all_layers": {
+     "count": 300,
+     "p50_ms": 0.224,
+     "p95_ms": 0.415,
+     "p99_ms": 0.505,
+     "max_ms": 0.858,
+     "truncated": 0,
+     "mean_result_size": 301.1
+    },
+    "shortest_path_service_layer": {
+     "count": 300,
+     "p50_ms": 0.261,
+     "p95_ms": 0.414,
+     "p99_ms": 0.555,
+     "max_ms": 0.733,
+     "truncated": 0,
+     "mean_result_size": 169.2
+    },
+    "relied_on_by_top_hubs_all_layers": {
+     "count": 50,
+     "p50_ms": 0.765,
+     "p95_ms": 1.704,
+     "p99_ms": 1.993,
+     "max_ms": 2.192,
+     "truncated": 0,
+     "mean_result_size": 3090.9
+    }
+   },
+   "paths_found": 297,
+   "budget": {
+    "max_nodes": 50000,
+    "max_seconds": 2.0
+   },
+   "whole_graph": {
+    "components_s": 0.01,
+    "components": 1767,
+    "cycles": 0,
+    "dependents_ranking_s": 0.001,
+    "top_direct_dependents": 401
+   },
+   "betweenness": "unsupported: betweenness is not offered above 50000 nodes; use dependents_ranking, which is exact at any size",
+   "exactness": "all queries exact unless counted under truncated; betweenness as stated"
+  },
+  "1000000": {
+   "status": "measured",
+   "nodes": 1000000,
+   "edges": 2320445,
+   "mean_out_degree": 2.32,
+   "max_in_degree": 2617,
+   "edge_density": 2.3204473204473206e-06,
+   "edges_by_layer": {
+    "resource": 900000,
+    "service": 410221,
+    "iam": 309999,
+    "connectivity": 200225,
+    "financial": 250000,
+    "organizational": 100000,
+    "failure-domain": 150000
+   },
+   "seed": 7,
+   "snapshot_key": "6f6db35649f683ac9a916e0412ce28c9",
+   "generate_s": 0.564,
+   "build_adjacency_s": 0.24,
+   "array_bytes": 36806675,
+   "peak_rss_mb": 215.0,
+   "queries": {
+    "neighborhood_2_hops_any_layer": {
+     "count": 300,
+     "p50_ms": 0.071,
+     "p95_ms": 0.631,
+     "p99_ms": 0.678,
+     "max_ms": 37.606,
+     "truncated": 0,
+     "mean_result_size": 523.3
+    },
+    "relied_on_by_service_layer": {
+     "count": 300,
+     "p50_ms": 0.068,
+     "p95_ms": 0.178,
+     "p99_ms": 0.277,
+     "max_ms": 0.444,
+     "truncated": 0,
+     "mean_result_size": 16.9
+    },
+    "relies_on_all_layers": {
+     "count": 300,
+     "p50_ms": 0.368,
+     "p95_ms": 0.802,
+     "p99_ms": 0.946,
+     "max_ms": 1.084,
+     "truncated": 0,
+     "mean_result_size": 801.9
+    },
+    "shortest_path_service_layer": {
+     "count": 300,
+     "p50_ms": 1.214,
+     "p95_ms": 1.461,
+     "p99_ms": 1.657,
+     "max_ms": 2.989,
+     "truncated": 0,
+     "mean_result_size": 414.7
+    },
+    "relied_on_by_top_hubs_all_layers": {
+     "count": 50,
+     "p50_ms": 9.071,
+     "p95_ms": 13.23,
+     "p99_ms": 14.38,
+     "max_ms": 15.116,
+     "truncated": 21,
+     "mean_result_size": 38771.3
+    }
+   },
+   "paths_found": 296,
+   "budget": {
+    "max_nodes": 50000,
+    "max_seconds": 2.0
+   },
+   "whole_graph": {
+    "components_s": 0.215,
+    "components": 17612,
+    "cycles": 0,
+    "dependents_ranking_s": 0.008,
+    "top_direct_dependents": 1253
+   },
+   "betweenness": "unsupported: betweenness is not offered above 50000 nodes; use dependents_ranking, which is exact at any size",
+   "exactness": "all queries exact unless counted under truncated; betweenness as stated"
+  }
+ }
+}

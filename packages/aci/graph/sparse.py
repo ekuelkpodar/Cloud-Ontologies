@@ -1,0 +1,434 @@
+"""Sparse snapshots of the dependency graph for analytics at sizes the dict-based GraphView is not meant for
+(enterprise brief W05).
+
+A Snapshot is an immutable, rebuildable projection: integer node ids, typed directed edges in arrays, one layer and
+one weight per edge. It is built from a GraphView (one tenant, one valid time, one knowledge time) or by the
+deterministic generator below. Nothing here is a source of truth and nothing here builds a dense matrix.
+
+Edge meaning. An edge points from the subject to the object of the assertion: "booking dependsOn ledger-db" is
+booking -> ledger-db. `direction="out"` follows edges forwards (what a thing relies on), `"in"` backwards (what
+relies on it). `weight` is the strength of the relationship in (0, 1] where the source states one, else 1.0; it is
+not a cost and is never used as a distance. Paths are counted in hops.
+
+Every query takes a Budget and says whether its answer is `exact` or was `truncated` by the budget.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import time
+from collections import OrderedDict
+from dataclasses import dataclass, field
+from functools import cached_property
+
+import numpy as np
+from scipy import sparse
+from scipy.sparse import csgraph
+
+ALGORITHM_VERSION = "sparse-1"
+LAYERS = ("resource", "service", "iam", "connectivity", "observability", "financial", "organizational", "failure-domain", "governance")
+# Which layer a relationship belongs to. A predicate that is not listed goes to "resource": containment is the default.
+PREDICATE_LAYER = {
+    "dependsOn": "service", "candidateDependsOn": "service", "realizedBy": "service", "supports": "service", "targetsService": "service",
+    "routesTo": "connectivity", "publishesTo": "connectivity", "consumesFrom": "connectivity", "replicatesTo": "connectivity", "connectsTo": "connectivity",
+    "locatedIn": "failure-domain", "inZone": "failure-domain",
+    "ownedBy": "organizational", "managedBy": "organizational", "member": "organizational",
+    "attributedTo": "financial", "drawsFrom": "financial", "chargedTo": "financial",
+    "governedBy": "governance", "assesses": "governance", "mapsToRequirement": "governance", "supportedByEvidence": "governance",
+    "canAccess": "iam", "assumes": "iam", "grants": "iam",
+    "monitoredBy": "observability", "emitsTo": "observability",
+}
+EXACT_CENTRALITY_MAX_NODES = 2_000
+SAMPLED_CENTRALITY_MAX_NODES = 50_000
+
+
+class Unsupported(ValueError):
+    """The query is not offered at this size. Nothing was approximated silently."""
+
+
+@dataclass(frozen=True)
+class Budget:
+    max_nodes: int = 50_000
+    max_seconds: float = 2.0
+
+    def __post_init__(self):
+        if self.max_nodes < 1 or self.max_seconds <= 0:
+            raise ValueError("a budget allows at least one node and some time")
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    tenant_id: str
+    src: np.ndarray                      # int32, one entry per edge
+    dst: np.ndarray
+    predicate: np.ndarray                # int16 index into predicates
+    layer: np.ndarray                    # int8 index into LAYERS
+    weight: np.ndarray                   # float32 in (0, 1]
+    cls: np.ndarray                      # int16 index into classes, one entry per node
+    classes: tuple[str, ...]
+    predicates: tuple[str, ...]
+    ids: tuple[str, ...] | None = None   # stable external ids; None for generated graphs, whose ids are their indices
+    described: str = ""
+    _csr: dict = field(default_factory=dict, compare=False, repr=False)
+
+    def __post_init__(self):
+        m = len(self.src)
+        if not (len(self.dst) == len(self.predicate) == len(self.layer) == len(self.weight) == m):
+            raise ValueError("edge arrays differ in length")
+        if m and (min(int(self.src.min()), int(self.dst.min())) < 0 or max(int(self.src.max()), int(self.dst.max())) >= self.n):
+            raise ValueError("an edge names a node that does not exist")
+
+    @property
+    def n(self) -> int:
+        return len(self.cls)
+
+    @property
+    def m(self) -> int:
+        return len(self.src)
+
+    @cached_property
+    def key(self) -> str:
+        """Content digest: the same graph has the same key whatever process built it."""
+        h = hashlib.sha256(ALGORITHM_VERSION.encode())
+        for part in (self.tenant_id, "\x1f".join(self.classes), "\x1f".join(self.predicates), "\x1f".join(self.ids or ())):
+            h.update(part.encode() + b"\x1e")
+        for array in (self.cls, self.src, self.dst, self.predicate, self.layer, self.weight):
+            h.update(np.ascontiguousarray(array).tobytes() + b"\x1e")
+        return h.hexdigest()[:32]
+
+    def index(self, node_id: str | int) -> int:
+        if self.ids is None:
+            i = int(node_id)
+        else:
+            try:
+                i = self._positions[str(node_id)]
+            except KeyError:
+                raise KeyError(f"unknown node {node_id!r}") from None
+        if not 0 <= i < self.n:
+            raise KeyError(f"unknown node {node_id!r}")
+        return i
+
+    @cached_property
+    def _positions(self) -> dict[str, int]:
+        return {x: i for i, x in enumerate(self.ids or ())}
+
+    def name(self, i: int) -> str | int:
+        return self.ids[i] if self.ids is not None else int(i)
+
+    def _layer_codes(self, layers) -> tuple[int, ...] | None:
+        if layers is None:
+            return None
+        unknown = sorted(set(layers) - set(LAYERS))
+        if unknown:
+            raise ValueError(f"unknown layers {unknown}; known: {list(LAYERS)}")
+        return tuple(sorted(LAYERS.index(x) for x in set(layers)))
+
+    def adjacency(self, direction: str = "out", layers=None) -> sparse.csr_array:
+        """Compressed adjacency for a direction and a set of layers, built once per combination and kept."""
+        if direction not in ("out", "in", "both"):
+            raise ValueError('direction is "out", "in" or "both"')
+        codes = self._layer_codes(layers)
+        cache_key = (direction, codes)
+        if cache_key not in self._csr:
+            keep = np.ones(self.m, dtype=bool) if codes is None else np.isin(self.layer, codes)
+            s, d = self.src[keep], self.dst[keep]
+            if direction == "in":
+                s, d = d, s
+            elif direction == "both":
+                s, d = np.concatenate([s, d]), np.concatenate([d, s])
+            matrix = sparse.csr_array((np.ones(len(s), dtype=np.int8), (s, d)), shape=(self.n, self.n))
+            matrix.sum_duplicates()
+            self._csr[cache_key] = matrix
+        return self._csr[cache_key]
+
+    def summary(self) -> dict:
+        out_degree, in_degree = np.bincount(self.src, minlength=self.n), np.bincount(self.dst, minlength=self.n)
+        return {"tenant": self.tenant_id, "key": self.key, "node_count": self.n, "edge_count": self.m, "mean_out_degree": round(self.m / self.n, 3) if self.n else 0.0,
+                "max_out_degree": int(np.max(out_degree)) if self.n else 0, "max_in_degree": int(np.max(in_degree)) if self.n else 0,
+                "edges_by_layer": {LAYERS[i]: int(c) for i, c in enumerate(np.bincount(self.layer, minlength=len(LAYERS))) if c},
+                "nodes_by_class": {self.classes[i]: int(c) for i, c in enumerate(np.bincount(self.cls, minlength=len(self.classes))) if c},
+                "algorithm_version": ALGORITHM_VERSION}
+
+
+# ---------------------------------------------------------------------------------------------- builders
+def from_view(view) -> Snapshot:
+    """One tenant's graph at the view's valid and knowledge time. Nodes and edges are sorted, so the key does not
+    depend on the order the store returned them in. Edges whose end is unknown to the tenant are left out, as in the view."""
+    ids = tuple(sorted(view.nodes))
+    position = {x: i for i, x in enumerate(ids)}
+    classes = tuple(sorted({view.nodes[x].cls for x in ids}))
+    class_code = {c: i for i, c in enumerate(classes)}
+    rows = sorted((e["subject_id"], e["predicate"], e["object_id"], float(e["confidence"] if e.get("confidence") is not None else 1.0))
+                  for e in view.edges if e["subject_id"] in position and e["object_id"] in position)
+    predicates = tuple(sorted({r[1] for r in rows}))
+    predicate_code = {p: i for i, p in enumerate(predicates)}
+    return Snapshot(
+        tenant_id=view.tenant_id, ids=ids, classes=classes, predicates=predicates,
+        cls=np.array([class_code[view.nodes[x].cls] for x in ids], dtype=np.int16),
+        src=np.array([position[r[0]] for r in rows], dtype=np.int32), dst=np.array([position[r[2]] for r in rows], dtype=np.int32),
+        predicate=np.array([predicate_code[r[1]] for r in rows], dtype=np.int16),
+        layer=np.array([LAYERS.index(PREDICATE_LAYER.get(r[1], "resource")) for r in rows], dtype=np.int8),
+        weight=np.array([min(1.0, max(1e-6, r[3])) for r in rows], dtype=np.float32),
+        described=f"view of {view.tenant_id} valid at {view.valid_at}, known at {view.known_at}")
+
+
+SYNTHETIC_CLASSES = ("Service", "Workload", "Pod", "Node", "Database", "Role", "Team", "Zone", "Account")
+SYNTHETIC_PREDICATES = ("dependsOn", "realizedBy", "partOf", "hostedOn", "locatedIn", "ownedBy", "canAccess", "assumes", "attributedTo", "routesTo")
+_SHARE = {"Service": 0.10, "Workload": 0.15, "Pod": 0.45, "Node": 0.10, "Database": 0.05, "Role": 0.08}
+
+
+def synthetic(n: int, seed: int = 0, tenant_id: str = "synthetic", cycles: int = 0) -> Snapshot:
+    """A generated estate of `n` nodes with the shape of a service platform: services that depend on earlier services
+    (a few of them hubs) and on databases, workloads that realize services, pods on nodes in zones, teams, roles and
+    accounts. Fully determined by (n, seed, cycles). It is synthetic: timings on it say nothing about a real estate's shape."""
+    if n < 100:
+        raise ValueError("the generator needs at least 100 nodes")
+    rng = np.random.default_rng(seed)
+    count = {c: max(2, int(n * share)) for c, share in _SHARE.items()}
+    count["Zone"], count["Account"] = max(3, min(60, n // 5000)), max(2, n // 2000)
+    count["Team"] = n - sum(count.values())
+    if count["Team"] < 2:
+        raise ValueError("too few nodes for the generator's proportions")
+    start, cls = {}, np.empty(n, dtype=np.int16)
+    at = 0
+    for i, c in enumerate(SYNTHETIC_CLASSES):
+        start[c] = at
+        cls[at:at + count[c]] = i
+        at += count[c]
+
+    def pick(c, size, skew=1.0):
+        """Indices into class c; skew > 1 concentrates the choice on the first members (hubs)."""
+        return start[c] + np.minimum((rng.random(size) ** skew * count[c]).astype(np.int64), count[c] - 1)
+
+    def members(c):
+        return np.arange(start[c], start[c] + count[c])
+
+    parts = []
+
+    def add(s, d, predicate, low=1.0):
+        keep = s != d
+        s, d = s[keep], d[keep]
+        weight = np.ones(len(s), dtype=np.float32) if low >= 1.0 else rng.uniform(low, 1.0, len(s)).astype(np.float32)
+        parts.append((s.astype(np.int32), d.astype(np.int32), np.full(len(s), SYNTHETIC_PREDICATES.index(predicate), dtype=np.int16), weight))
+
+    services = members("Service")
+    fan = np.clip(rng.poisson(2.0, count["Service"]), 0, 8)
+    fan[0] = 0
+    callers = np.repeat(services, fan)
+    # a service depends only on services generated before it: acyclic unless cycles are asked for; squaring favours early ones
+    callee = start["Service"] + ((rng.random(len(callers)) ** 2) * (callers - start["Service"])).astype(np.int64)
+    add(callers, callee, "dependsOn", low=0.3)
+    add(callers, callee, "routesTo")
+    with_db = services[rng.random(count["Service"]) < 0.6]
+    add(with_db, pick("Database", len(with_db), skew=1.5), "dependsOn", low=0.5)
+    if cycles:
+        back = rng.choice(len(callers), size=min(cycles, len(callers)), replace=False) if len(callers) else np.array([], dtype=np.int64)
+        add(callee[back], callers[back], "dependsOn", low=0.3)
+    workloads = members("Workload")
+    add(pick("Service", count["Workload"]), workloads, "realizedBy")
+    pods = members("Pod")
+    add(pods, pick("Workload", count["Pod"]), "partOf")
+    add(pods, pick("Node", count["Pod"]), "hostedOn")
+    for c in ("Node", "Database"):
+        add(members(c), pick("Zone", count[c]), "locatedIn")
+    add(services, pick("Team", count["Service"], skew=1.3), "ownedBy")
+    roles = members("Role")
+    add(workloads, pick("Role", count["Workload"]), "assumes")
+    add(np.repeat(roles, 2), pick("Database", 2 * count["Role"]), "canAccess")
+    for c in ("Service", "Database", "Node"):
+        add(members(c), pick("Account", count[c]), "attributedTo")
+    src, dst = np.concatenate([p[0] for p in parts]), np.concatenate([p[1] for p in parts])
+    predicate, weight = np.concatenate([p[2] for p in parts]), np.concatenate([p[3] for p in parts])
+    order = np.lexsort((predicate, dst, src))
+    src, dst, predicate, weight = src[order], dst[order], predicate[order], weight[order]
+    first = np.ones(len(src), dtype=bool)
+    first[1:] = (src[1:] != src[:-1]) | (dst[1:] != dst[:-1]) | (predicate[1:] != predicate[:-1])
+    layer_of = np.array([LAYERS.index(PREDICATE_LAYER.get(p, "resource")) for p in SYNTHETIC_PREDICATES], dtype=np.int8)
+    return Snapshot(tenant_id=tenant_id, classes=SYNTHETIC_CLASSES, predicates=SYNTHETIC_PREDICATES, cls=cls, src=src[first], dst=dst[first],
+                    predicate=predicate[first], layer=layer_of[predicate[first]], weight=weight[first],
+                    described=f"generated, n={n}, seed={seed}, cycles={cycles}")
+
+
+# ---------------------------------------------------------------------------------------------- bounded queries
+def _neighbors(matrix: sparse.csr_array, frontier: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(neighbor, the frontier node it was reached from) for every edge leaving the frontier."""
+    starts, ends = matrix.indptr[frontier], matrix.indptr[frontier + 1]
+    counts = ends - starts
+    total = int(counts.sum())
+    if total == 0:
+        return np.empty(0, dtype=np.int64), np.empty(0, dtype=np.int64)
+    offsets = np.repeat(starts - (np.cumsum(counts) - counts), counts) + np.arange(total)
+    return matrix.indices[offsets].astype(np.int64), np.repeat(frontier, counts)
+
+
+def _result(snapshot: Snapshot, query: str, started: float, truncated: bool, **fields) -> dict:
+    return {"query": query, "snapshot": snapshot.key, "tenant": snapshot.tenant_id, "algorithm_version": ALGORITHM_VERSION,
+            "exact": not truncated, "truncated": truncated, "seconds": round(time.perf_counter() - started, 6), **fields}
+
+
+def reach(snapshot: Snapshot, node, *, direction: str = "out", depth: int | None = None, layers=None, budget: Budget = Budget()) -> dict:
+    """Everything reachable from `node` within `depth` hops (None: any number). With direction "out" this is what the
+    node relies on; with "in", what relies on it. A truncated answer is a lower bound, never the whole set."""
+    started = time.perf_counter()
+    origin = snapshot.index(node)
+    if depth is not None and depth < 0:
+        raise ValueError("depth is not negative")
+    matrix = snapshot.adjacency(direction, layers)
+    seen = np.zeros(snapshot.n, dtype=bool)
+    seen[origin] = True
+    frontier, found, hops, truncated = np.array([origin], dtype=np.int64), [], 0, False
+    levels: list[int] = []
+    while len(frontier) and (depth is None or hops < depth):
+        if time.perf_counter() - started > budget.max_seconds:
+            truncated = True
+            break
+        neighbor, _ = _neighbors(matrix, frontier)
+        fresh = np.unique(neighbor[~seen[neighbor]])
+        room = budget.max_nodes - sum(levels)
+        if len(fresh) > room:
+            fresh, truncated = fresh[:room], True
+        seen[fresh] = True
+        hops += 1
+        if len(fresh):
+            found.append(fresh)
+            levels.append(len(fresh))
+        frontier = fresh
+        if truncated:
+            break
+    nodes = np.concatenate(found) if found else np.empty(0, dtype=np.int64)
+    return _result(snapshot, "reach", started, truncated, origin=snapshot.name(origin), direction=direction, depth=depth,
+                   layers=sorted(layers) if layers is not None else None, count=int(len(nodes)), per_hop=levels,
+                   nodes=[snapshot.name(i) for i in nodes.tolist()])
+
+
+def shortest_path(snapshot: Snapshot, source, target, *, direction: str = "out", layers=None, budget: Budget = Budget()) -> dict:
+    """A path with the fewest hops from `source` to `target`, or none. `found: False` with `exact: True` means there is
+    no path; with `truncated: True` it means the budget ran out before one was found, which proves nothing."""
+    started = time.perf_counter()
+    a, b = snapshot.index(source), snapshot.index(target)
+    forward = snapshot.adjacency(direction, layers)
+    backward = snapshot.adjacency({"out": "in", "in": "out", "both": "both"}[direction], layers)
+    if a == b:
+        return _result(snapshot, "shortest_path", started, False, found=True, hops=0, path=[snapshot.name(a)], visited=1)
+    parent = [np.full(snapshot.n, -1, dtype=np.int64), np.full(snapshot.n, -1, dtype=np.int64)]
+    parent[0][a], parent[1][b] = a, b
+    frontiers, visited, meet, truncated = [np.array([a], dtype=np.int64), np.array([b], dtype=np.int64)], 2, -1, False
+    while len(frontiers[0]) and len(frontiers[1]):
+        if visited >= budget.max_nodes or time.perf_counter() - started > budget.max_seconds:
+            truncated = True
+            break
+        side = 0 if len(frontiers[0]) <= len(frontiers[1]) else 1
+        neighbor, via = _neighbors(forward if side == 0 else backward, frontiers[side])
+        fresh_mask = parent[side][neighbor] < 0
+        neighbor, via = neighbor[fresh_mask], via[fresh_mask]
+        fresh, first = np.unique(neighbor, return_index=True)
+        parent[side][fresh] = via[first]
+        visited += len(fresh)
+        hit = fresh[parent[1 - side][fresh] >= 0]
+        if len(hit):
+            meet = int(hit[0])
+            break
+        frontiers[side] = fresh
+    if meet < 0:
+        return _result(snapshot, "shortest_path", started, truncated, found=False, hops=None, path=None, visited=int(visited))
+    left, x = [meet], meet
+    while x != a:
+        x = int(parent[0][x])
+        left.append(x)
+    right, x = [], meet
+    while x != b:
+        x = int(parent[1][x])
+        right.append(x)
+    path = left[::-1] + right
+    return _result(snapshot, "shortest_path", started, False, found=True, hops=len(path) - 1, path=[snapshot.name(i) for i in path], visited=int(visited))
+
+
+def components(snapshot: Snapshot, *, layers=None) -> dict:
+    """Weakly connected components (direction ignored) and dependency cycles (strongly connected groups of two or more)."""
+    started = time.perf_counter()
+    matrix = snapshot.adjacency("out", layers)
+    weak_count, weak = csgraph.connected_components(matrix, directed=True, connection="weak")
+    strong_count, strong = csgraph.connected_components(matrix, directed=True, connection="strong")
+    sizes = np.bincount(weak, minlength=weak_count)
+    strong_sizes = np.bincount(strong, minlength=strong_count)
+    cyclic = np.flatnonzero(strong_sizes > 1)
+    return _result(snapshot, "components", started, False, layers=sorted(layers) if layers is not None else None, components=int(weak_count),
+                   largest=int(np.max(sizes)) if weak_count else 0, isolated=int((sizes == 1).sum()),
+                   cycles=int(len(cyclic)), nodes_in_cycles=int(strong_sizes[cyclic].sum()),
+                   largest_cycle=[snapshot.name(i) for i in np.flatnonzero(strong == cyclic[np.argmax(strong_sizes[cyclic])]).tolist()[:50]] if len(cyclic) else [])
+
+
+def dependents_ranking(snapshot: Snapshot, *, layers=("service",), top: int = 20, budget: Budget = Budget()) -> dict:
+    """Nodes ranked by how many others rely on them directly within the given layers: a concentration measure that is
+    exact at any size. It is in-degree, not betweenness, and does not see indirect reliance."""
+    started = time.perf_counter()
+    matrix = snapshot.adjacency("in", layers)
+    degree = np.diff(matrix.indptr)
+    order = np.argsort(-degree, kind="stable")[:max(1, min(top, 1000))]
+    return _result(snapshot, "dependents_ranking", started, False, layers=sorted(layers) if layers is not None else None,
+                   ranking=[{"node": snapshot.name(int(i)), "class": snapshot.classes[int(snapshot.cls[i])], "direct_dependents": int(degree[i])}
+                            for i in order if degree[i] > 0])
+
+
+def bottlenecks(snapshot: Snapshot, *, layers=("service",), top: int = 20, samples: int = 200, seed: int = 0) -> dict:
+    """Betweenness centrality on the chosen layers. Exact up to EXACT_CENTRALITY_MAX_NODES nodes; estimated from
+    `samples` source nodes up to SAMPLED_CENTRALITY_MAX_NODES and labelled as an estimate; refused above that."""
+    import networkx as nx
+
+    started = time.perf_counter()
+    if snapshot.n > SAMPLED_CENTRALITY_MAX_NODES:
+        raise Unsupported(f"betweenness is not offered above {SAMPLED_CENTRALITY_MAX_NODES} nodes; use dependents_ranking, which is exact at any size")
+    graph = nx.from_scipy_sparse_array(snapshot.adjacency("out", layers), create_using=nx.DiGraph)
+    exact = snapshot.n <= EXACT_CENTRALITY_MAX_NODES
+    score = nx.betweenness_centrality(graph) if exact else nx.betweenness_centrality(graph, k=min(samples, snapshot.n), seed=seed)
+    order = sorted(score, key=lambda i: (-score[i], i))[:max(1, min(top, 1000))]
+    out = _result(snapshot, "bottlenecks", started, False, layers=sorted(layers) if layers is not None else None,
+                  method="exact" if exact else f"estimated from {min(samples, snapshot.n)} sampled sources, seed {seed}",
+                  ranking=[{"node": snapshot.name(i), "class": snapshot.classes[int(snapshot.cls[i])], "betweenness": round(float(score[i]), 8)} for i in order if score[i] > 0])
+    out["exact"] = exact
+    return out
+
+
+# ---------------------------------------------------------------------------------------------- snapshots per tenant, and a result cache
+class SnapshotStore:
+    """Snapshots by tenant and key. A snapshot is returned only to the tenant it was built for."""
+
+    def __init__(self, capacity: int = 8):
+        self._items: OrderedDict[tuple[str, str], Snapshot] = OrderedDict()
+        self.capacity = capacity
+
+    def put(self, snapshot: Snapshot) -> str:
+        self._items[(snapshot.tenant_id, snapshot.key)] = snapshot
+        self._items.move_to_end((snapshot.tenant_id, snapshot.key))
+        while len(self._items) > self.capacity:
+            self._items.popitem(last=False)
+        return snapshot.key
+
+    def get(self, tenant_id: str, key: str) -> Snapshot:
+        try:
+            return self._items[(tenant_id, key)]
+        except KeyError:
+            raise KeyError("no such snapshot for this tenant") from None
+
+
+class ResultCache:
+    """Results keyed by tenant, snapshot, algorithm version, query and parameters. A truncated result is not kept:
+    a later call with the same budget might get further."""
+
+    def __init__(self, capacity: int = 256):
+        self._items: OrderedDict[tuple, dict] = OrderedDict()
+        self.capacity, self.hits, self.misses = capacity, 0, 0
+
+    def run(self, snapshot: Snapshot, query, /, *args, **params) -> dict:
+        key = (snapshot.tenant_id, snapshot.key, ALGORITHM_VERSION, query.__name__, repr(args), repr(sorted(params.items(), key=lambda kv: kv[0])))
+        if key in self._items:
+            self.hits += 1
+            self._items.move_to_end(key)
+            return self._items[key] | {"cached": True}
+        self.misses += 1
+        result = query(snapshot, *args, **params)
+        if not result["truncated"]:
+            self._items[key] = result
+            while len(self._items) > self.capacity:
+                self._items.popitem(last=False)
+        return result | {"cached": False}

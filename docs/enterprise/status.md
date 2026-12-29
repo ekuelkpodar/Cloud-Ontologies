@@ -3,6 +3,17 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — M2 / W05 sparse graph analytics (first slice)
+
+- `graph/sparse.py`: snapshots as arrays and compressed adjacency, no dense matrix; queries take a budget and
+  say `exact` or `truncated`. Each query is checked against NetworkX on generated graphs and on the demo graph.
+- `POST /v1/graph/analytics`: the caller's tenant only, budgets capped by the server, node lists paged.
+- Measured (`docs/enterprise/benchmarks/`): 10k, 100k and 1M generated nodes, in-process. At 1M nodes
+  p99 is under 2 ms for neighbourhood, reach from a random service and shortest path; reach into a top hub has
+  p99 14 ms and 21 of 50 such queries were truncated by the 50,000-node budget.
+- Not measured: building a snapshot from the assertion store at those sizes; anything over HTTP or under load.
+- Not built: durable graph jobs, incremental metrics, communities, redundancy and failure-domain queries.
+
 ## 2026-12-29 — M1 / W02 durable ingestion log (first slice)
 
 - `ingestion/bus.py` with migration 0007 and ADR 0010: the log lives in the store, so the built-in consumer

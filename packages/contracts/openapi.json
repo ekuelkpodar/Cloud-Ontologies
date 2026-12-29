@@ -4498,6 +4498,125 @@
     "title": "GovernanceUpdate",
     "type": "object"
    },
+   "GraphAnalytics": {
+    "additionalProperties": true,
+    "description": "Answer to one bounded graph analytics query. `exact` is false when the budget cut the answer short or the method is an estimate.",
+    "properties": {
+     "algorithm_version": {
+      "type": "string"
+     },
+     "cached": {
+      "type": "boolean"
+     },
+     "components": {
+      "type": "integer"
+     },
+     "count": {
+      "type": "integer"
+     },
+     "cycles": {
+      "type": "integer"
+     },
+     "described": {
+      "type": "string"
+     },
+     "edge_count": {
+      "type": "integer"
+     },
+     "exact": {
+      "type": "boolean"
+     },
+     "found": {
+      "type": "boolean"
+     },
+     "hops": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "known_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "limitations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "method": {
+      "type": "string"
+     },
+     "node_count": {
+      "type": "integer"
+     },
+     "nodes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "path": {
+      "items": {
+       "type": "string"
+      },
+      "type": [
+       "array",
+       "null"
+      ]
+     },
+     "per_hop": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "query": {
+      "type": "string"
+     },
+     "ranking": {
+      "type": "array"
+     },
+     "seconds": {
+      "type": "number"
+     },
+     "snapshot": {
+      "type": "string"
+     },
+     "tenant": {
+      "type": "string"
+     },
+     "truncated": {
+      "type": "boolean"
+     },
+     "valid_at": {
+      "description": "UTC timestamp, microsecond precision",
+      "type": "string"
+     },
+     "visited": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "described",
+     "exact",
+     "known_at",
+     "limitations",
+     "query",
+     "seconds",
+     "snapshot",
+     "truncated",
+     "valid_at"
+    ],
+    "type": "object"
+   },
    "GraphPath": {
     "additionalProperties": true,
     "properties": {
@@ -4614,6 +4733,159 @@
      "target",
      "valid_at"
     ],
+    "type": "object"
+   },
+   "GraphQuery": {
+    "additionalProperties": false,
+    "description": "One bounded analytics query on the caller's graph at a valid time and a knowledge time.",
+    "properties": {
+     "depth": {
+      "anyOf": [
+       {
+        "maximum": 50.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Depth"
+     },
+     "direction": {
+      "default": "out",
+      "enum": [
+       "out",
+       "in",
+       "both"
+      ],
+      "title": "Direction",
+      "type": "string"
+     },
+     "known_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Known At"
+     },
+     "layers": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "resource",
+          "service",
+          "iam",
+          "connectivity",
+          "observability",
+          "financial",
+          "organizational",
+          "failure-domain",
+          "governance"
+         ],
+         "type": "string"
+        },
+        "maxItems": 9,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Layers"
+     },
+     "limit": {
+      "default": 200,
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "Limit",
+      "type": "integer"
+     },
+     "max_nodes": {
+      "default": 5000,
+      "maximum": 50000.0,
+      "minimum": 1.0,
+      "title": "Max Nodes",
+      "type": "integer"
+     },
+     "max_seconds": {
+      "default": 1.0,
+      "exclusiveMinimum": 0.0,
+      "maximum": 5.0,
+      "title": "Max Seconds",
+      "type": "number"
+     },
+     "node": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Node"
+     },
+     "offset": {
+      "default": 0,
+      "maximum": 10000000.0,
+      "minimum": 0.0,
+      "title": "Offset",
+      "type": "integer"
+     },
+     "query": {
+      "enum": [
+       "summary",
+       "reach",
+       "shortest_path",
+       "components",
+       "dependents_ranking",
+       "bottlenecks"
+      ],
+      "title": "Query",
+      "type": "string"
+     },
+     "target": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target"
+     },
+     "top": {
+      "default": 20,
+      "maximum": 200.0,
+      "minimum": 1.0,
+      "title": "Top",
+      "type": "integer"
+     },
+     "valid_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valid At"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "title": "GraphQuery",
     "type": "object"
    },
    "Health": {
@@ -10409,6 +10681,86 @@
     "summary": "Governance Audit",
     "tags": [
      "governance"
+    ]
+   }
+  },
+  "/v1/graph/analytics": {
+   "post": {
+    "description": "A bounded query on a sparse snapshot of the caller's graph. The snapshot is rebuilt when the tenant's history\nchanges; every answer says whether it is exact or was cut short by the budget.",
+    "operationId": "graph_analytics_v1_graph_analytics_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GraphQuery"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GraphAnalytics"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Graph Analytics",
+    "tags": [
+     "graph"
     ]
    }
   },

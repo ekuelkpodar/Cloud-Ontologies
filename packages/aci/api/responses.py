@@ -218,6 +218,12 @@ SCHEMAS.update({
         {"published": _INT, "repeated": _INT, "quarantine_reasons": _OBJ, "health": _ref("IngestHealth"),
          "applied": _obj({k: _INT for k in ("received", "accepted", "duplicates", "conflicts", "quarantined", "unchanged", "tombstones")})},
         description="What a batch added to the ingestion log and what the materializer then applied."),
+    "GraphAnalytics": _obj(
+        {"query": _STR, "snapshot": _STR, "exact": _BOOL, "truncated": _BOOL, "seconds": {"type": "number"}, "valid_at": _TS, "known_at": _TS, "described": _STR, "limitations": _STRS},
+        {"tenant": _STR, "algorithm_version": _STR, "cached": _BOOL, "count": _INT, "nodes": _STRS, "node_count": _INT, "edge_count": _INT, "per_hop": {"type": "array", "items": _INT},
+         "found": _BOOL, "hops": {"type": ["integer", "null"]}, "path": {"type": ["array", "null"], "items": _STR}, "visited": _INT,
+         "components": _INT, "cycles": _INT, "ranking": _ARR, "method": _STR, "offset": _INT, "limit": _INT},
+        description="Answer to one bounded graph analytics query. `exact` is false when the budget cut the answer short or the method is an estimate."),
     "ValidationReport": _obj(
         {"conforms": _BOOL, "phases": _STRS, "ruleset": _STR, "triples_checked": _INT, "inconsistencies": _ARR, "persisted": _BOOL,
          "violations": {"type": "array", "items": _obj({"focus_node": _NULL_STR, "path": _NULL_STR, "severity": _STR, "message": _STR, "shape": _STR,
@@ -534,6 +540,7 @@ SUCCESS: dict[tuple[str, str], str] = {
     ("post", "/v1/forecasts"): "Forecast",
     ("post", "/v1/ingestions"): "IngestionResult",
     ("post", "/v1/validation"): "ValidationReport",
+    ("post", "/v1/graph/analytics"): "GraphAnalytics",
     ("post", "/v1/ingest/events"): "EventBatchResult",
     ("get", "/v1/ingest/health"): "IngestHealth",
     ("get", "/v1/capabilities"): "Capabilities",

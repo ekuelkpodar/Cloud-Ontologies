@@ -16,5 +16,6 @@ continue in `docs/enterprise/requirements-matrix.md`. The plan and its milestone
 - Done: M0 (baseline, plan, matrix); M1/W03 first slice (OIDC verifier, permission model, start-up refusals).
 - Done too: M1/W01 first slice (opt-in live read-only adapters, mock-tested).
 - Done too: M1/W02 first slice (durable ingestion log in the store, ADR 0010, two API routes).
-- Next: M2 — W05 graph at scale (generator, sparse analytics, measured timings), W04 twin calibration. W03 remainder (all routes name permissions) is still open.
+- Done too: M2/W05 first slice (`graph/sparse.py`, `POST /v1/graph/analytics`, measured 10k/100k/1M tiers).
+- Next: W04 twin calibration, then M3 (W06 structural anomaly engine and W07 spectral library, both on `graph/sparse.py` snapshots). W03 remainder (all routes name permissions) is still open.
 - Failing tests: none.
