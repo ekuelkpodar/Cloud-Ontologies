@@ -3,6 +3,17 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — End-to-end walk (brief §8)
+
+- `make enterprise-scenario` (`scripts/enterprise_scenario.py`) walks the fifteen steps on the synthetic freight
+  estate in one process and writes a report to `.demo/enterprise-scenario/` (not in git). Ten steps are done and
+  five are partly done; each partly done step states what is missing. `tests/e2e/test_enterprise_scenario.py`
+  runs the walk.
+- Partly done: benign deployment changes and a removed dependency are not injected (scenarios never write
+  observed state), spectral analysis is one spectrum with no before/after, compensation is shown in the
+  governance tests and not in the walk, and exports come from other commands.
+- The original `make demo` is unchanged. No browser walkthrough of the new routes exists yet.
+
 ## 2026-12-29 — M7 / W14 and W15 (first slices)
 
 - W14: `make enterprise-benchmarks` writes `benchmarks/report.{json,md}` under a result schema. 60 values are

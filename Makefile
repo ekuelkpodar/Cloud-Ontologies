@@ -35,6 +35,9 @@ e2e:              ## API + CLI end-to-end, then browser walkthrough if the web b
 	$(PY) -m pytest tests/e2e -q
 	@if [ -d apps/web/dist ]; then cd apps/web && npm run e2e; else echo "SKIPPED browser tests: run 'make setup-web' first"; fi
 
+enterprise-scenario: ## the enterprise end-to-end walk on the synthetic estate (simulated execution only)
+	$(PY) scripts/enterprise_scenario.py
+
 enterprise-benchmarks: ## roll-up of every benchmark result; unmeasured targets read NOT EVALUATED
 	$(PY) scripts/enterprise_benchmarks.py
 
