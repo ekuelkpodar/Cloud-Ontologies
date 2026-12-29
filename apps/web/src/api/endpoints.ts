@@ -107,3 +107,5 @@ export const simulateCascade = (node: string, horizonS: number, times: Times) =>
   request<G.CascadeSimulation>("/v1/cascades/simulations", { method: "POST", body: { scenario: { shocks: [{ node }], horizon_s: horizonS }, criticality: true, ...t(times) } });
 export const triageFinding = (id: string, state: "acknowledged" | "open") =>
   request<G.StructuralFinding>(`/v1/findings/structural/${encodeURIComponent(id)}/triage`, { method: "POST", body: { state } });
+export const reportIncident = (serviceId: string, startedAt: string, symptoms: string[], baseline: string | null) =>
+  request<G.Incident>("/v1/incidents", { method: "POST", body: { service_id: serviceId, started_at: startedAt, symptoms, baseline_valid_at: baseline } });

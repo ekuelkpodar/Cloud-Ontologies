@@ -3,6 +3,13 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — Incident form in the web client (brief §4, item 9)
+
+- Incidents & drift: an operator chooses a service and symptoms from the fixed list and records an incident;
+  the page then shows the outcome, the reason, the ranked hypotheses and the stated uncertainty. An analyst
+  sees a note that the operator role is needed. Another tenant sees neither the incident nor the advice.
+- Browser suite: 17 passed, 0 failed.
+
 ## 2026-12-29 — The calibration gate is recorded with every proposal (W04 → governance)
 
 - When a proposal is made, the calibration gate is asked about the tenant's newest validated twin model (else

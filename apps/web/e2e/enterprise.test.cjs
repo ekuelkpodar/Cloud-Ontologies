@@ -102,9 +102,26 @@ async function walkthrough(viewport) {
     await noHorizontalOverflow(page, "failure scenarios");
     await goTo(page, "Incidents & drift");
 
+    // ---- an incident: typed symptoms only; a stated symptom with no record behind it leads to an abstention
+    const form = page.getByTestId("incident-form");
+    assert.ok(await form.getByRole("button", { name: "Record and get advice" }).isDisabled(), "nothing can be recorded before a service and a symptom are chosen");
+    await form.getByLabel("Service").selectOption({ label: "Booking API" });
+    await form.getByLabel("saturation").check();
+    await form.getByRole("button", { name: "Record and get advice" }).click();
+    const advice = page.getByTestId("incident-advice");
+    await advice.waitFor();
+    const adviceText = await advice.innerText();
+    assert.match(adviceText, /abstain/);
+    assert.match(adviceText, /only the stated symptom/);
+    assert.match(adviceText, /No runbook is recommended/);
+    await page.getByTestId("incidents").getByText("abstain").waitFor();
+    await noHorizontalOverflow(page, "incident advice");
+
     // ---- another tenant sees none of it
     await page.getByLabel("Demo identity").selectOption("demo-rival-operator");
     await page.getByText("No structural finding is recorded.").waitFor();
+    await page.getByText("No incident has been reported for this tenant.").waitFor();
+    assert.equal(await page.getByTestId("incident-advice").count(), 0);
     assert.equal(await page.getByTestId("structural-findings").count(), 0);
     assert.deepEqual(errors, [], "no uncaught page errors");
   } finally {

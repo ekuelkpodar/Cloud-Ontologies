@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { getRunbooks, listIncidents, listStructuralFindings, scanStructure, triageFinding } from "../api/endpoints";
+import { getRunbooks, listIncidents, listResources, listStructuralFindings, reportIncident, scanStructure, triageFinding } from "../api/endpoints";
 import type { ProblemBody } from "../api/client";
-import type { RunbookCatalog, StructuralFinding } from "../api/generated";
+import type { Incident, RunbookCatalog, StructuralFinding } from "../api/generated";
 import { Async, Empty, Note } from "../components/Async";
 import { DataTable } from "../components/DataTable";
 import { ProblemBanner } from "../components/ProblemBanner";
@@ -10,6 +10,7 @@ import { toProblem, useAsync } from "../lib/useAsync";
 import { usePermission, useSession } from "../session";
 
 type Runbook = RunbookCatalog["runbooks"][number];
+const SYMPTOMS = ["latency", "errors", "unavailable", "queue_backlog", "saturation"];
 
 export function IncidentsView() {
   const { scopeKey, times, clock } = useSession();
@@ -26,6 +27,27 @@ export function IncidentsView() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ProblemBody | null>(null);
   const [last, setLast] = useState<string | null>(null);
+  const mayReport = usePermission("changes.propose");
+  const services = useAsync(mayReport ? () => listResources({ type: "Microservice" }, times, 200, 0) : null, [scopeKey, mayReport]);
+  const [service, setService] = useState("");
+  const [symptoms, setSymptoms] = useState<string[]>([]);
+  const [reported, setReported] = useState<{ scope: string; incident: Incident } | null>(null);
+
+  async function report() {
+    if (!clock.data) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      const incident = await reportIncident(service, times.valid_at ?? clock.data.now, symptoms, chosen || null);
+      setReported({ scope: scopeKey, incident });
+      setLast(`Incident recorded. Outcome: ${incident.outcome}.`);
+      incidents.reload();
+    } catch (e) {
+      setProblem(toProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function scan() {
     setBusy(true);
@@ -95,8 +117,41 @@ export function IncidentsView() {
       </Async>
 
       <h2>Incidents</h2>
+      {mayReport ? (
+        <fieldset className="panel" data-testid="incident-form">
+          <legend>Report an incident</legend>
+          <label>Service{" "}
+            <select value={service} onChange={(e) => setService(e.target.value)}>
+              <option value="">choose a service…</option>
+              {(services.data?.items ?? []).map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+            </select>
+          </label>
+          <div role="group" aria-label="Symptoms">
+            {SYMPTOMS.map((s) => (
+              <label key={s} style={{ marginRight: "1rem" }}>
+                <input type="checkbox" checked={symptoms.includes(s)} onChange={(e) => setSymptoms(e.target.checked ? [...symptoms, s] : symptoms.filter((x) => x !== s))} /> {s.replace("_", " ")}
+              </label>
+            ))}
+          </div>
+          <button type="button" className="btn primary" disabled={busy || !service || symptoms.length === 0} onClick={report}>{busy ? "Recording…" : "Record and get advice"}</button>
+          <p className="muted">Symptoms are chosen from a fixed list; free text is not accepted. Recording an incident stores it with ranked hypotheses and one of: a runbook, an escalation, a review or an abstention. It starts nothing.</p>
+        </fieldset>
+      ) : <Note>Reporting an incident needs the operator role.</Note>}
+      {reported && reported.scope === scopeKey ? (
+        <div className="panel" data-testid="incident-advice">
+          <h3>Advice for the incident just recorded: {reported.incident.outcome}</h3>
+          <p>{reported.incident.recommendation.reason}</p>
+          {reported.incident.runbook_id ? <p>Runbook: <strong>{reported.incident.runbook_id}</strong>. A runbook named here is not an authorization.</p> : <p>No runbook is recommended.</p>}
+          <ul>
+            {(reported.incident.correlation.hypotheses as { kind: string; share: number; evidence: unknown[] }[]).map((h) => (
+              <li key={h.kind}>{h.kind.replace(/_/g, " ")}: share {h.share.toFixed(2)}, from {h.evidence.length} record{h.evidence.length === 1 ? "" : "s"}</li>
+            ))}
+          </ul>
+          {reported.incident.correlation.uncertainty.map((u) => <Note key={u}>{u}</Note>)}
+        </div>
+      ) : null}
       <Async state={incidents} label="incidents">
-        {(d) => (d.items.length === 0 ? <Empty>No incident has been reported for this tenant. Incidents are reported through the API (POST /v1/incidents); this page has no form for it yet.</Empty> : (
+        {(d) => (d.items.length === 0 ? <Empty>No incident has been reported for this tenant. </Empty> : (
           <div className="panel" data-testid="incidents">
             <DataTable<(typeof d.items)[number]> caption={`Reported incidents (${d.total})`} rows={d.items} rowKey={(r) => r.incident_id} empty="No incident."
               columns={[
