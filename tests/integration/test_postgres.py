@@ -10,7 +10,7 @@ from aci.graph.view import GraphView
 from aci.ingestion.loader import FixtureLoader
 from aci.store.db import open_database
 from aci.store.history import History
-from tests.conftest import A, Ids, T
+from tests.conftest import A, B, Ids, T
 from tests.integration import test_governance as tg
 from tests.integration import test_identity_merge as tm
 from tests.integration import test_scenarios as ts
