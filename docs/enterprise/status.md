@@ -3,6 +3,17 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — M1 / W01 live read-only transports (first slice)
+
+- `connectors/live.py`: four read-only adapters behind a profile an operator must write and opt into
+  (`docs/enterprise/live-collection.md`). Request and response shapes were read from the providers' pages on
+  2026-12-29 (`docs/sources.md`).
+- Tested with fake senders: pagination, throttling with retry-after, denial, timeout, transport error, expired
+  page token, truncated result, unexpected shape, request budget, and that no incomplete scan retires a resource.
+- `aci live-check` validates a profile and sends nothing. No sender exists in this build, so no real scan can
+  be started from it; that is the blocker, together with an operator's read-only identity.
+- Not built: OCI adapter (shape unverified), Kubernetes watch, incremental change feeds, per-property coverage.
+
 ## 2026-12-29 — M1 / W03 verified identity (first slice)
 
 - `ACI_AUTH=oidc`: bearer JWTs verified by PyJWT against a JWKS file (ADR 0009). New dependency group `auth`

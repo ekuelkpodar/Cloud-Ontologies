@@ -5,8 +5,8 @@ with bounded backoff, access-denied, unsupported kinds, partial results and curs
 and records source coverage. A missing record in a failed or partial scan never means deletion:
 only a scan that completed for a kind may reconcile deletions for that kind.
 
-Only RecordedTransport (fixtures) exists in this release. No live transport is implemented: nothing here can
-reach a provider or a cluster.
+RecordedTransport replays fixtures. Live read-only transports are in `live.py`; they are constructed only by an
+operator's explicit, opted-in command and are otherwise never instantiated outside tests with fake senders.
 """
 
 from __future__ import annotations
@@ -26,6 +26,7 @@ class Page:
     next_cursor: str | None = None
     status: str = "ok"  # ok | throttled | access_denied | unsupported | error
     detail: str | None = None
+    retry_after_s: float | None = None  # what a throttling source asked for, already capped by the transport
 
 
 class Transport(Protocol):
@@ -109,7 +110,7 @@ class Collector:
                     if retries >= self.max_retries:
                         status, detail = "partial", "throttled: retry budget exhausted"
                         break
-                    delay = self.base_backoff * (2 ** retries)
+                    delay = max(self.base_backoff * (2 ** retries), page.retry_after_s or 0.0)     # never sooner than the source asked
                     result.backoffs.append(delay)
                     self.sleep(delay)
                     retries += 1

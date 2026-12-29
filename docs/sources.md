@@ -126,3 +126,28 @@ deliberately not mapped.
 
 Not read: any key inside `additionalDetails` for these types, and the letter case a real response uses for
 `resourceType` (the table is lower case; the packs match without regard to case), which is why these kinds are marked provisional like the rest of the OCI pack.
+
+## Inventory API shapes for the live read-only transports (read 2026-12-29)
+
+Read from the vendors' own pages for `packages/aci/connectors/live.py`. Facts the pages do not state are listed
+as not verified in `docs/enterprise/live-collection.md`.
+
+- Azure Resource Graph `Resources`, api-version 2024-04-01: `options.$skipToken`, `$top` (1–1000),
+  `resultFormat`; response `data`, `$skipToken`, `resultTruncated`, `count`, `totalRecords`; quota headers
+  `x-ms-user-quota-remaining` and `x-ms-user-quota-resets-after` (hh:mm:ss); throttle error code `RateLimiting`.
+  https://learn.microsoft.com/en-us/rest/api/azureresourcegraph/resourcegraph/resources/resources ·
+  https://learn.microsoft.com/en-us/azure/governance/resource-graph/concepts/guidance-for-throttled-requests ·
+  https://learn.microsoft.com/en-us/azure/governance/resource-graph/concepts/work-with-data
+- Google Cloud Asset Inventory v1 `assets.list`: `assetTypes`, `contentType`, `pageSize` (default 100, max 1000),
+  `pageToken`; response `assets`, `nextPageToken` (expires after 72 hours), `readTime`.
+  https://docs.cloud.google.com/asset-inventory/docs/reference/rest/v1/assets/list ·
+  https://docs.cloud.google.com/asset-inventory/docs/quota
+- Kubernetes API concepts (page last modified 2026-10-21): `limit` and `continue`, `metadata.continue`,
+  `metadata.resourceVersion` constant across the chunks, `410 Gone` for an expired continue token.
+  https://kubernetes.io/docs/reference/using-api/api-concepts/
+- AWS Config API 2014-11-12: `ListDiscoveredResources` (`resourceType`, `limit` ≤ 100, `nextToken`,
+  `includeDeletedResources`; response `resourceIdentifiers`, `nextToken`; `InvalidNextTokenException`),
+  `BatchGetResourceConfig` (`resourceKeys` 1–100; response `baseConfigurationItems`, `unprocessedResourceKeys`),
+  `ThrottlingException`.
+  https://docs.aws.amazon.com/config/latest/APIReference/API_ListDiscoveredResources.html ·
+  https://docs.aws.amazon.com/config/latest/APIReference/API_BatchGetResourceConfig.html

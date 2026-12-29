@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from ucio.paths import ontology_dir
-from ucio.temporal import FixedClock
+from ucio.temporal import FixedClock, SystemClock
 
 from ..api import questions, service
 from ..graph.projection import Projector
@@ -307,6 +307,23 @@ def cmd_projection_remote(args) -> int:
     return 0 if result["consistent"] else 1
 
 
+def cmd_live_check(args) -> int:
+    """Validate a live read-only profile and say what a scan would do. Sends nothing: this build carries no provider
+    SDK or credential chain, so there is no sender to give a transport."""
+    from ..connectors import live
+    try:
+        profile = live.LiveProfile.load(args.profile, now=SystemClock().now())
+    except live.LiveRefused as exc:
+        raise SystemExit(f"live collection refused: {exc}") from None
+    emit({"profile": "accepted", "provider": profile.provider, "scope": profile.scope, "host": profile.host, "kinds": list(profile.kinds),
+          "allowed_by": profile.acknowledged_by, "expires_at": profile.expires_at, "request_budget": profile.max_requests,
+          "adapter": live.TRANSPORTS[profile.provider].__name__ if profile.provider in live.TRANSPORTS else None,
+          "requests_sent": 0,
+          "blocked": "no adapter for this provider" if profile.provider not in live.TRANSPORTS else
+                     "no credential chain in this build: an operator supplies the sender (an SDK client or an authorized HTTP client)"}, args)
+    return 0
+
+
 def cmd_serve(args) -> int:
     import uvicorn
 
@@ -397,6 +414,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--neo4j-url", default="http://127.0.0.1:7474", help="loopback http URL; credentials, if any, from ACI_NEO4J_USER / ACI_NEO4J_PASSWORD")
     p.add_argument("--rebuild", action="store_true")
     p.set_defaults(fn=cmd_projection_remote)
+    p = sub.add_parser("live-check", parents=[common], help="validate an opt-in live read-only profile; sends nothing")
+    p.add_argument("--profile", required=True, help="JSON file written by the operator who allows the scan")
+    p.set_defaults(fn=cmd_live_check)
     p = sub.add_parser("serve", parents=[common], help="serve the API (and the web client if built) on loopback")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8765)
