@@ -110,3 +110,7 @@ Read this with its limits:
   as individual deletions.
 - Not evaluated: the peer-symmetry rule (no labelled case), changes that build up over several steps,
   seasonality, detection delay other than within one step, and anything measured on a real estate.
+
+## Roll-up
+
+`make enterprise-benchmarks` writes `report.json` and `report.md` under `result.schema.json`. It copies the figures of the result files above, adds a few timings on the offline demo estate, and lists every target proposed in the brief. All measured values are synthetic; every target reads NOT EVALUATED until independent or measured data exists.

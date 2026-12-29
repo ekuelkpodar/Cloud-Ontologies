@@ -1,0 +1,162 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Enterprise benchmark report",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema",
+  "environment",
+  "results",
+  "summary",
+  "notes"
+ ],
+ "properties": {
+  "schema": {
+   "const": "enterprise-benchmark-report/1"
+  },
+  "environment": {
+   "type": "object",
+   "required": [
+    "commit",
+    "python",
+    "platform",
+    "cpus",
+    "dependencies"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "commit": {
+     "type": "string"
+    },
+    "python": {
+     "type": "string"
+    },
+    "platform": {
+     "type": "string"
+    },
+    "cpus": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "dependencies": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "quick": {
+     "type": "boolean"
+    }
+   }
+  },
+  "results": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "workstream",
+     "metric",
+     "formula",
+     "denominator",
+     "unit",
+     "value",
+     "classification",
+     "scope",
+     "uncertainty",
+     "configuration",
+     "status",
+     "target",
+     "verdict",
+     "source"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "workstream": {
+      "type": "string",
+      "pattern": "^W[0-9]{2}$"
+     },
+     "metric": {
+      "type": "string"
+     },
+     "formula": {
+      "type": "string"
+     },
+     "denominator": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "unit": {
+      "type": "string"
+     },
+     "value": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "classification": {
+      "enum": [
+       "synthetic",
+       "lab",
+       "production",
+       "none"
+      ]
+     },
+     "scope": {
+      "type": "string"
+     },
+     "uncertainty": {
+      "type": "string"
+     },
+     "configuration": {
+      "type": "object"
+     },
+     "status": {
+      "enum": [
+       "measured",
+       "NOT EVALUATED",
+       "blocked"
+      ]
+     },
+     "target": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "verdict": {
+      "enum": [
+       "pass",
+       "fail",
+       "NOT EVALUATED",
+       "no target"
+      ]
+     },
+     "source": {
+      "type": "string"
+     },
+     "needed": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "summary": {
+   "type": "object"
+  },
+  "notes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ }
+}

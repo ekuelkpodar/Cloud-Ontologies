@@ -3,6 +3,14 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — M7 / W14 and W15 (first slices)
+
+- W14: `make enterprise-benchmarks` writes `benchmarks/report.{json,md}` under a result schema. 60 values are
+  measured, all synthetic. Nine targets from the brief are listed and all nine read NOT EVALUATED, each with the
+  data it would need. A synthetic forecast error under the target is reported and still given no verdict.
+- W15: a sweep that every versioned route refuses missing and bad credentials, hostile-input tests, property
+  tests on the typed checks, and `readiness.md`. The readiness decision is no-go beyond a workstation.
+
 ## 2026-12-29 — M6 / W12 and W13 (first slices)
 
 - W12: a verifier for decisions bound to a plan step, a call policy for counterpart services, and an import of
