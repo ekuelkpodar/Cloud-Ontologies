@@ -3,6 +3,20 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — M4 / W08 cascading failure simulation (first slice)
+
+- `twin/cascade.py`: a scenario engine over a typed model (`cascade-model/1`). Mechanisms are selected per
+  scenario and the result says when one was selected and unused, or needed and not selected.
+- The golden cases are worked out by hand in the tests: a chain failing after its delays with the loss as the
+  area, repair travelling back, soft and fallback levels, two-of-three groups, three replicas of 40 carrying 90
+  that all trip once one is lost, and a pool that stays down after its cause is repaired because members never
+  return together.
+- A shock on a shared failure domain takes its members together (0.30 joint share against about 0.09 for
+  independent shocks, 1,000 runs).
+- From the recorded graph a model has reachability only: the graph records no capacities, delays or
+  probabilities and none are assumed. On the demo estate, losing the cluster stops every service realized on it.
+- Nothing is injected anywhere; the route stores nothing. No lab validation was run (none is authorized).
+
 ## 2026-12-29 — M3 / W06 structural anomaly engine (first slice)
 
 - `graph/anomaly.py`: stated rules over two snapshots, with thresholds from the tenant's earlier steps where

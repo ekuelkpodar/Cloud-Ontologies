@@ -34,6 +34,7 @@ from ..graph.view import GraphView
 from ..ingestion.bus import Backpressure, IngestLog, Refused, materialize
 from ..ingestion.loader import FixtureLoader
 from ..store.db import Database, open_database
+from ..twin import cascade
 from . import questions, service
 from . import responses as response_shapes
 from .auth import AuthError, Principal, permit, require, resolve
@@ -41,6 +42,7 @@ from .auth import AuthError, Principal, permit, require, resolve
 MAX_VALIDATION_BYTES = 256 * 1024
 MAX_PAGE = 200
 _ESCAPED_NUL = re.compile(rb"(?<!\\)(?:\\\\)*\\u0000")   # \u0000 in JSON, but not an escaped backslash followed by u0000
+CASCADE_WORK_LIMIT = 20_000_000
 SYNCHRONOUS_SPECTRAL_MAX_NODES = 5_000
 MAX_OFFSET = 10_000_000          # far past any list here; a larger one is a mistake, and a 64-bit store cannot take an unbounded one
 RATE_LIMIT_PER_MINUTE = 1200
@@ -90,6 +92,18 @@ class GraphQuery(Strict):
     top: int = Field(default=20, ge=1, le=200)
     limit: int = Field(default=200, ge=1, le=1000)
     offset: int = Field(default=0, ge=0, le=MAX_OFFSET)
+    valid_at: str | None = None
+    known_at: str | None = None
+
+
+class CascadeRequest(Strict):
+    """A what-if failure scenario. With no `model`, one is derived from the caller's recorded graph by stated rules.
+    The scenario runs on the model only; nothing is injected anywhere."""
+    model: dict | None = None
+    scenario: dict
+    seeds: int = Field(default=200, ge=1, le=1000)
+    interventions: list[dict] = Field(default_factory=list, max_length=10)
+    criticality: bool = False
     valid_at: str | None = None
     known_at: str | None = None
 
@@ -480,6 +494,36 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         return result | {"valid_at": valid, "known_at": known, "described": snapshot.described,
                          "limitations": ["Paths and reach are counted in hops over recorded statements; a path is not proof of dependency.",
                                          "A truncated answer is a lower bound.", "Direct-dependents ranking does not see indirect reliance."]}
+
+    @v1.post("/cascades/simulations", tags=["twin"])
+    def cascade_simulation(body: CascadeRequest, who: Who):
+        """Run a failure scenario on a model: the one given, or one derived from the caller's graph. The answer is
+        conditional on the scenario and the model. Nothing is stored, injected or changed."""
+        permit(who, "scenarios.run")
+        valid, known = times(body.valid_at, body.known_at)
+        try:
+            if body.model is not None:
+                model = cascade.check_model(body.model)
+                source: dict = {"from": "request"}
+            else:
+                snapshot = snapshot_at(who.tenant_id, valid, known)
+                model = cascade.from_snapshot(snapshot)
+                source = {"from": "graph", "tenant": who.tenant_id, "snapshot": snapshot.key, "valid_at": valid, "known_at": known, "derivation": cascade.DERIVATION}
+            runs = body.seeds * (1 + len(body.interventions))
+            if runs * (len(model["nodes"]) + len(model["dependencies"])) > CASCADE_WORK_LIMIT:
+                raise Problem(422, "Scenario too large for a request", f"seeds x variants x model size is limited to {CASCADE_WORK_LIMIT}; use fewer seeds")
+            out: dict = {"model": source | {"nodes": len(model["nodes"]), "groups": len(model["groups"]), "dependencies": len(model["dependencies"]),
+                                            "unreviewed_inferred": sum(1 for d in model["dependencies"] if d["origin"] == "inferred" and not d["reviewed"])},
+                         "result": cascade.simulate(model, body.scenario, seeds=body.seeds), "comparison": None, "criticality": None}
+            if body.interventions:
+                out["comparison"] = cascade.compare(model, body.scenario, body.interventions, seeds=body.seeds)
+            if body.criticality:
+                out["criticality"] = cascade.criticality(model, horizon_s=float(body.scenario.get("horizon_s", 3600)))
+        except cascade.Invalid as exc:
+            raise Problem(422, "Invalid model or scenario", str(exc)[:300]) from None
+        except (TypeError, ValueError, KeyError, AttributeError) as exc:
+            raise Problem(422, "Invalid model or scenario", f"malformed value: {type(exc).__name__}") from None
+        return out | {"executes_nothing": True}
 
     FINDING_LIMITS = ["A finding is a change in the recorded graph that the rules consider unusual. It is not a root cause and not proof of an incident.",
                       "No finding authorizes a change. A scan with no finding is not evidence that nothing is wrong.",

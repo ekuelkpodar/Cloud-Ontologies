@@ -447,6 +447,47 @@ export interface CapabilityResult {
   limitations: unknown[];
 }
 
+/** A what-if failure scenario. With no `model`, one is derived from the caller's recorded graph by stated rules. The scenario runs on the model only; nothing is injected anywhere. */
+export interface CascadeRequest {
+  model?: Record<string, unknown> | null;
+  scenario: Record<string, unknown>;
+  seeds?: number;
+  interventions?: (Record<string, unknown>)[];
+  criticality?: boolean;
+  valid_at?: string | null;
+  known_at?: string | null;
+}
+
+/** A failure scenario run on a model. Conditional on the scenario and the model; not a forecast of an outage. */
+export interface CascadeSimulation {
+  model: {
+    from: "request" | "graph";
+    nodes: number;
+    groups: number;
+    dependencies: number;
+    unreviewed_inferred: number;
+  };
+  result: {
+    schema: string;
+    conditional_on_scenario: true;
+    mechanisms: string[];
+    horizon_s: number;
+    stochastic: boolean;
+    runs: number;
+    blast_radius: Record<string, unknown>;
+    weighted_loss_s: Record<string, unknown>;
+    recovery: Record<string, unknown>;
+    nodes: unknown[];
+    detail: Record<string, unknown>;
+    truncated_runs: number;
+    notes: string[];
+    meaning: string[];
+  };
+  comparison: Record<string, unknown> | null;
+  criticality: Record<string, unknown> | null;
+  executes_nothing: true;
+}
+
 export interface Clock {
   /** UTC timestamp, microsecond precision */
   now: string;
@@ -2081,6 +2122,7 @@ export interface SuccessResponse {
   "GET /v1/assertions/{assertion_id}/evidence": EvidenceBundle;
   "GET /v1/capabilities": Capabilities;
   "POST /v1/capabilities/{name}": CapabilityResult;
+  "POST /v1/cascades/simulations": CascadeSimulation;
   "GET /v1/conflicts/{conflict_id}": Conflict;
   "POST /v1/conflicts/{conflict_id}/decisions": Conflict;
   "GET /v1/decisions/{decision_id}": Decision;

@@ -1945,6 +1945,211 @@
     ],
     "type": "object"
    },
+   "CascadeRequest": {
+    "additionalProperties": false,
+    "description": "A what-if failure scenario. With no `model`, one is derived from the caller's recorded graph by stated rules.\nThe scenario runs on the model only; nothing is injected anywhere.",
+    "properties": {
+     "criticality": {
+      "default": false,
+      "title": "Criticality",
+      "type": "boolean"
+     },
+     "interventions": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "maxItems": 10,
+      "title": "Interventions",
+      "type": "array"
+     },
+     "known_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Known At"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "scenario": {
+      "additionalProperties": true,
+      "title": "Scenario",
+      "type": "object"
+     },
+     "seeds": {
+      "default": 200,
+      "maximum": 1000.0,
+      "minimum": 1.0,
+      "title": "Seeds",
+      "type": "integer"
+     },
+     "valid_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Valid At"
+     }
+    },
+    "required": [
+     "scenario"
+    ],
+    "title": "CascadeRequest",
+    "type": "object"
+   },
+   "CascadeSimulation": {
+    "additionalProperties": true,
+    "description": "A failure scenario run on a model. Conditional on the scenario and the model; not a forecast of an outage.",
+    "properties": {
+     "comparison": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "criticality": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "executes_nothing": {
+      "const": true
+     },
+     "model": {
+      "additionalProperties": true,
+      "properties": {
+       "dependencies": {
+        "type": "integer"
+       },
+       "from": {
+        "enum": [
+         "request",
+         "graph"
+        ],
+        "type": "string"
+       },
+       "groups": {
+        "type": "integer"
+       },
+       "nodes": {
+        "type": "integer"
+       },
+       "unreviewed_inferred": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "dependencies",
+       "from",
+       "groups",
+       "nodes",
+       "unreviewed_inferred"
+      ],
+      "type": "object"
+     },
+     "result": {
+      "additionalProperties": true,
+      "properties": {
+       "blast_radius": {
+        "type": "object"
+       },
+       "conditional_on_scenario": {
+        "const": true
+       },
+       "detail": {
+        "type": "object"
+       },
+       "horizon_s": {
+        "type": "number"
+       },
+       "meaning": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "mechanisms": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "nodes": {
+        "type": "array"
+       },
+       "notes": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "recovery": {
+        "type": "object"
+       },
+       "runs": {
+        "type": "integer"
+       },
+       "schema": {
+        "type": "string"
+       },
+       "stochastic": {
+        "type": "boolean"
+       },
+       "truncated_runs": {
+        "type": "integer"
+       },
+       "weighted_loss_s": {
+        "type": "object"
+       }
+      },
+      "required": [
+       "blast_radius",
+       "conditional_on_scenario",
+       "detail",
+       "horizon_s",
+       "meaning",
+       "mechanisms",
+       "nodes",
+       "notes",
+       "recovery",
+       "runs",
+       "schema",
+       "stochastic",
+       "truncated_runs",
+       "weighted_loss_s"
+      ],
+      "type": "object"
+     }
+    },
+    "required": [
+     "comparison",
+     "criticality",
+     "executes_nothing",
+     "model",
+     "result"
+    ],
+    "type": "object"
+   },
    "Clock": {
     "additionalProperties": true,
     "properties": {
@@ -10021,6 +10226,86 @@
     "summary": "Capability Call",
     "tags": [
      "agent"
+    ]
+   }
+  },
+  "/v1/cascades/simulations": {
+   "post": {
+    "description": "Run a failure scenario on a model: the one given, or one derived from the caller's graph. The answer is\nconditional on the scenario and the model. Nothing is stored, injected or changed.",
+    "operationId": "cascade_simulation_v1_cascades_simulations_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CascadeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CascadeSimulation"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Cascade Simulation",
+    "tags": [
+     "twin"
     ]
    }
   },
