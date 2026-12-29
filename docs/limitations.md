@@ -104,7 +104,11 @@ The client's displays for an unknown price are not reachable in this build, beca
 table, so they are untested; what the simulation returns without a price is checked against the declared schemas in a
 unit test (2026-12-28). That test also found that a recommendation to keep the current replicas has no first step: the
 schema and the client type now allow it, and the benchmark report no longer fails on it (the web client already
-showed that case separately). On 2026-12-28 the answers of the seventeen numbered competency questions got a schema each, chosen by `question_id`: the top-level
+showed that case separately).
+
+Fault injections are validated with the request since 2026-12-29. Before, a malformed one was accepted and the job then
+failed as an internal error, or ran with a value the model silently clamped (a cache hit rate of 7 became 1). A replica
+count outside the bounds is still accepted on purpose: the model clamps it like any scaling request and counts the clamp. On 2026-12-28 the answers of the seventeen numbered competency questions got a schema each, chosen by `question_id`: the top-level
 members every answer in the API tests carries, with nested values left open. They are derived from those answers, not
 from a reading of each question's code, so a member that is optional in data the tests never produce could be declared
 required. CQ16 followed, written from its code and tested over HTTP for an executed and an advice-only decision.

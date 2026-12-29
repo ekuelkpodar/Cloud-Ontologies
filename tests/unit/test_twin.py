@@ -316,3 +316,29 @@ def test_a_recommendation_to_keep_the_current_replicas_has_no_first_step():
     stepped = plan | {"recommendation": rec | {"first_step": {"operation": "set_replicas", "from": 4, "to": 5}}}
     assert recommendation_text(stepped).endswith("only the first step 4→5 may be proposed.")
     assert recommendation_text(plan | {"recommendation": None}) == ""
+
+
+def test_a_fault_the_model_cannot_apply_is_refused_before_anything_runs():
+    from aci.twin.des import check_interventions
+
+    for good in ({"kind": "set_replicas", "at_s": 30, "value": 50}, {"kind": "set_replicas", "at_s": 0, "value": 5.0},
+                 {"kind": "set_hit_rate", "at_s": 30, "value": 0}, {"kind": "database_slowdown", "at_s": 30, "factor": 3.5},
+                 {"kind": "database_slowdown", "at_s": 30}, {"kind": "database_failover", "at_s": 30},
+                 {"kind": "database_failover", "at_s": 30, "value": 0}, {"kind": "cache_down", "at_s": 12.5}):
+        check_interventions([good])
+    for bad, why in (({"kind": "set_replicas", "at_s": 30}, "whole number"), ({"kind": "set_replicas", "at_s": 30, "value": "many"}, "whole number"),
+                     ({"kind": "set_replicas", "at_s": 30, "value": 4.5}, "whole number"), ({"kind": "set_replicas", "at_s": 30, "value": True}, "whole number"),
+                     ({"kind": "set_hit_rate", "at_s": 30}, "between 0 and 1"), ({"kind": "set_hit_rate", "at_s": 30, "value": 7}, "between 0 and 1"),
+                     ({"kind": "database_slowdown", "at_s": 30, "factor": -1}, "above 0"), ({"kind": "database_slowdown", "at_s": 30, "factor": "x"}, "above 0"),
+                     ({"kind": "cache_down", "at_s": 30, "factor": 2}, "database_slowdown only"),
+                     ({"kind": "database_failover", "at_s": 30, "value": -5}, "zero or more"),
+                     ({"kind": "cache_down", "at_s": "soon"}, "at_s"), ({"kind": "cache_down"}, "at_s"), ({"kind": "cache_down", "at_s": -1}, "at_s"),
+                     ({"kind": "cache_down", "at_s": float("nan")}, "at_s"), ({"kind": "cache_down", "at_s": float("inf")}, "at_s"),
+                     ({"kind": "cache_down", "at_s": 30, "duration_s": 60}, "unknown fields"), ({"kind": "meteor", "at_s": 30}, "unknown or malformed"),
+                     ("cache_down", "unknown or malformed")):
+        with pytest.raises(C.ConfigError, match=why):
+            check_interventions([bad])
+        with pytest.raises(C.ConfigError, match=why):                 # the simulator itself refuses it too
+            simulate(_short(), seed=1, interventions=[bad])
+    with pytest.raises(C.ConfigError, match="must be a list"):
+        check_interventions({"kind": "cache_down", "at_s": 1})

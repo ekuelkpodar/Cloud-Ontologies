@@ -91,3 +91,17 @@ def test_a_finished_benchmark_compares_every_controller_on_the_same_seeds(app, s
     assert arms == {"fixed", "fixed-peak", "reactive", "forecast", "mpc"} and all(row["runs"] == 2 for row in result["summary"])
     assert set(result["paired_differences"]) == {"vs_fixed", "vs_fixed-peak"} and result["seeds"] == [1, 2]
     assert any("not measured savings" in note for note in result["notes"])
+
+
+def test_a_malformed_fault_is_refused_with_the_request_not_when_the_job_runs(app, sc):
+    before = len(app.get("/v1/experiments", headers=ANALYST).json()["items"])
+    for fault, why in (({"kind": "set_replicas", "at_s": 30}, "whole number"), ({"kind": "set_hit_rate", "at_s": 30, "value": 7}, "between 0 and 1"),
+                       ({"kind": "database_slowdown", "at_s": 30, "factor": -1}, "above 0"), ({"kind": "cache_down", "at_s": "soon"}, "at_s"),
+                       ({"kind": "cache_down", "at_s": 30, "duration_s": 60}, "unknown fields"), ({"kind": "meteor", "at_s": 30}, "malformed")):
+        for kind in ("run", "benchmark", "plan-comparison"):
+            out = app.post("/v1/experiments", json={"scenario_id": sc["scenario_id"], "kind": kind, "overrides": QUIET, "interventions": [fault]}, headers=ANALYST)
+            assert out.status_code == 422 and why in out.json()["detail"], (fault, kind, out.status_code, out.text)
+    assert len(app.get("/v1/experiments", headers=ANALYST).json()["items"]) == before          # nothing was queued
+    made = app.post("/v1/scenarios", json={"name": "bad fault", "parent_id": sc["scenario_id"], "interventions": [{"kind": "set_hit_rate", "at_s": 5, "value": 7}]},
+                    headers=ANALYST)
+    assert made.status_code == 422 and "between 0 and 1" in made.json()["detail"]

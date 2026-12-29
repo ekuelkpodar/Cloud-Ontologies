@@ -16,7 +16,7 @@ from ..graph.view import GraphView
 from ..ingestion.envelope import Ref
 from ..store.db import Database
 from . import config as cfg
-from .des import INTERVENTIONS
+from .des import check_interventions
 
 MAX_FORK_DEPTH = 20
 
@@ -115,9 +115,7 @@ def create(db: Database, tenant: str, actor: str, *, name: str, now: str, snapsh
     elif not snapshot_id:
         raise cfg.ConfigError("a scenario is forked from a named snapshot or from another scenario")
     snapshot = service.get_snapshot(db, tenant, snapshot_id)
-    for item in interventions:
-        if set(item) - {"at_s", "kind", "value", "factor"} or item.get("kind") not in INTERVENTIONS:
-            raise cfg.ConfigError(f"unknown or malformed intervention: {item!r}")
+    check_interventions(interventions)
     base, _ = base_config(db, tenant, snapshot)
     chain = (resolve(db, tenant, parent_id)["config"] if parent_id else base)
     effective = cfg.apply_overrides(chain, overrides)   # validates; raises ConfigError

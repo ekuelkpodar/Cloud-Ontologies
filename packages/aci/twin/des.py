@@ -16,9 +16,10 @@ the same result bit for bit.
 from __future__ import annotations
 
 import heapq
+import math
 import random
 from collections import deque
-from typing import Any
+from typing import Any, TypeGuard
 
 from .config import MODEL_VERSION, ConfigError, connection_budget, digest
 
@@ -56,15 +57,42 @@ def modeled_cost(capacity_seconds: float, prices: dict | None) -> dict:
             "price_table_version": prices.get("version"), "kind": kind}
 
 
+def _number(value: Any) -> TypeGuard[float]:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def check_interventions(interventions) -> None:
+    """Refuse a fault the model cannot apply as written, before anything runs. A replica count outside the bounds is
+    not refused: the model clamps it like any other scaling request and counts the clamp."""
+    if not isinstance(interventions, (list, tuple)):
+        raise ConfigError("interventions must be a list")
+    for item in interventions:
+        def bad(why: str, item=item) -> ConfigError:
+            return ConfigError(f"malformed intervention {item!r}: {why}")
+        if not isinstance(item, dict) or item.get("kind") not in INTERVENTIONS:
+            raise ConfigError(f"unknown or malformed intervention: {item!r}")
+        kind, value = item["kind"], item.get("value")
+        if set(item) - {"at_s", "kind", "value", "factor"}:
+            raise bad(f"unknown fields {sorted(set(item) - {'at_s', 'kind', 'value', 'factor'})}")
+        if not _number(item.get("at_s")) or item["at_s"] < 0:
+            raise bad("at_s must be a number of seconds, zero or more")
+        if kind == "set_replicas" and (not _number(value) or value != int(value)):
+            raise bad("value must be a whole number of replicas")
+        if kind == "set_hit_rate" and (not _number(value) or not 0 <= value <= 1):
+            raise bad("value must be a hit rate between 0 and 1")
+        if kind == "database_failover" and value is not None and (not _number(value) or value < 0):
+            raise bad("value must be a failover time in seconds, zero or more")
+        if "factor" in item and (kind != "database_slowdown" or not _number(item["factor"]) or item["factor"] <= 0):
+            raise bad("factor applies to database_slowdown only and must be a number above 0")
+
+
 def simulate(config: dict, *, seed: int = 0, controller=None, interventions: list[dict] | tuple = (), bucket_s: float = 15.0,
              max_events: int = 30_000_000, enforce_budget: bool = True, should_stop=None) -> dict:
     api, cache, db, wk, wl = config["api"], config["cache"], config["database"], config["workers"], config["workload"]
     budget = connection_budget(config)
     if enforce_budget and not budget.within_budget:
         raise ConfigError("configuration violates the database connection budget: " + "; ".join(budget.explain()))
-    for item in interventions:
-        if item.get("kind") not in INTERVENTIONS or float(item.get("at_s", -1)) < 0:
-            raise ConfigError(f"unknown or malformed intervention: {item!r}")
+    check_interventions(interventions)
     rng = random.Random(seed)
     # Demand has its own stream: with one stream, the first scaling decision that changes the order of service draws
     # would also change every later arrival, and two controllers run on "the same seed" would face different demand.

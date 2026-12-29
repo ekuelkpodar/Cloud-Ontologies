@@ -24,7 +24,7 @@ from ..store import metrics as metric_store
 from ..store.db import Database
 from . import config as cfg
 from . import controllers, plans, scenario
-from .des import Stopped, simulate
+from .des import Stopped, check_interventions, simulate
 from .forecast import MODEL_REVISION as FORECAST_REVISION
 
 MAX_SEEDS = 20
@@ -302,6 +302,7 @@ def validate_request(kind: str, request: dict) -> dict:
     if set(request) - allowed[kind]:
         raise cfg.ConfigError(f"unknown fields for a {kind} experiment: {sorted(set(request) - allowed[kind])}")
     out = dict(request)
+    check_interventions(out.get("interventions") or [])          # refused with the request, not when the job runs
     if kind == "run":
         out.setdefault("controller", "fixed")
         out.setdefault("seed", 1)
