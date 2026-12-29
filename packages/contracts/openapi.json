@@ -5485,6 +5485,238 @@
     ],
     "type": "object"
    },
+   "Incident": {
+    "additionalProperties": true,
+    "description": "An incident with ranked hypotheses and a recommendation. Advice only: no proposal is created and nothing is executed.",
+    "properties": {
+     "catalog_version": {
+      "type": "string"
+     },
+     "correlation": {
+      "additionalProperties": true,
+      "properties": {
+       "ambiguous": {
+        "type": "boolean"
+       },
+       "enough_evidence": {
+        "type": "boolean"
+       },
+       "hypotheses": {
+        "type": "array"
+       },
+       "leading": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "uncertainty": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       }
+      },
+      "required": [
+       "ambiguous",
+       "enough_evidence",
+       "hypotheses",
+       "leading",
+       "uncertainty"
+      ],
+      "type": "object"
+     },
+     "created_at": {
+      "type": "string"
+     },
+     "created_by": {
+      "type": "string"
+     },
+     "executes_nothing": {
+      "const": true
+     },
+     "incident_id": {
+      "type": "string"
+     },
+     "outcome": {
+      "enum": [
+       "recommend",
+       "escalate",
+       "review",
+       "abstain",
+       "rate_limited"
+      ],
+      "type": "string"
+     },
+     "recommendation": {
+      "additionalProperties": true,
+      "properties": {
+       "outcome": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string"
+       },
+       "runbook": {
+        "type": [
+         "object",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "outcome",
+       "reason",
+       "runbook"
+      ],
+      "type": "object"
+     },
+     "repeated": {
+      "type": "boolean"
+     },
+     "runbook_id": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "runbook_version": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "service_id": {
+      "type": "string"
+     },
+     "started_at": {
+      "type": "string"
+     },
+     "symptoms": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     }
+    },
+    "required": [
+     "catalog_version",
+     "correlation",
+     "created_at",
+     "created_by",
+     "executes_nothing",
+     "incident_id",
+     "outcome",
+     "recommendation",
+     "runbook_id",
+     "runbook_version",
+     "service_id",
+     "started_at",
+     "symptoms"
+    ],
+    "type": "object"
+   },
+   "IncidentReport": {
+    "additionalProperties": false,
+    "description": "An incident on one of the caller's services. Symptoms are typed; free text is not accepted.",
+    "properties": {
+     "baseline_valid_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Baseline Valid At"
+     },
+     "service_id": {
+      "maxLength": 80,
+      "title": "Service Id",
+      "type": "string"
+     },
+     "started_at": {
+      "title": "Started At",
+      "type": "string"
+     },
+     "symptoms": {
+      "items": {
+       "enum": [
+        "latency",
+        "errors",
+        "unavailable",
+        "queue_backlog",
+        "saturation"
+       ],
+       "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Symptoms",
+      "type": "array"
+     }
+    },
+    "required": [
+     "service_id",
+     "started_at",
+     "symptoms"
+    ],
+    "title": "IncidentReport",
+    "type": "object"
+   },
+   "Incidents": {
+    "additionalProperties": true,
+    "properties": {
+     "items": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "created_at": {
+         "type": "string"
+        },
+        "incident_id": {
+         "type": "string"
+        },
+        "outcome": {
+         "type": "string"
+        },
+        "service_id": {
+         "type": "string"
+        },
+        "started_at": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "created_at",
+        "incident_id",
+        "outcome",
+        "service_id",
+        "started_at"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "limit",
+     "offset",
+     "total"
+    ],
+    "type": "object"
+   },
    "IngestHealth": {
     "additionalProperties": true,
     "description": "Lag and failures of the durable ingestion log, counted for the caller's tenant only.",
@@ -8686,6 +8918,140 @@
      "seed",
      "summary",
      "warmup_s"
+    ],
+    "type": "object"
+   },
+   "RunbookCatalog": {
+    "additionalProperties": true,
+    "properties": {
+     "escalations": {
+      "type": "object"
+     },
+     "never_automated": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "note": {
+      "type": "string"
+     },
+     "runbooks": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "addresses": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "allowed_actions": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "allowed_targets": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "approval_class": {
+         "type": "string"
+        },
+        "execution": {
+         "additionalProperties": true,
+         "properties": {
+          "connected": {
+           "type": "boolean"
+          },
+          "how": {
+           "type": "string"
+          },
+          "path": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "connected",
+          "how",
+          "path"
+         ],
+         "type": "object"
+        },
+        "id": {
+         "type": "string"
+        },
+        "limits": {
+         "type": "object"
+        },
+        "owner": {
+         "type": "string"
+        },
+        "prerequisites": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "required_evidence": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "risk_class": {
+         "type": "string"
+        },
+        "rollback": {
+         "type": "string"
+        },
+        "title": {
+         "type": "string"
+        },
+        "verification": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "version": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "addresses",
+        "allowed_actions",
+        "allowed_targets",
+        "approval_class",
+        "execution",
+        "id",
+        "limits",
+        "owner",
+        "prerequisites",
+        "required_evidence",
+        "risk_class",
+        "rollback",
+        "title",
+        "verification",
+        "version"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "version": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "escalations",
+     "never_automated",
+     "note",
+     "runbooks",
+     "version"
     ],
     "type": "object"
    },
@@ -13217,6 +13583,256 @@
     ]
    }
   },
+  "/v1/incidents": {
+   "get": {
+    "operationId": "incident_list_v1_incidents_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 10000000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Incidents"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Incident List",
+    "tags": [
+     "incidents"
+    ]
+   },
+   "post": {
+    "description": "Rank hypotheses for an incident from the caller's own records and point at a runbook, an escalation, a\nreview or nothing. Records the incident once. Creates no proposal and executes nothing.",
+    "operationId": "incident_open_v1_incidents_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IncidentReport"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Incident"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Incident Open",
+    "tags": [
+     "incidents"
+    ]
+   }
+  },
+  "/v1/incidents/{incident_id}": {
+   "get": {
+    "operationId": "incident_get_v1_incidents__incident_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "incident_id",
+      "required": true,
+      "schema": {
+       "maxLength": 40,
+       "title": "Incident Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Incident"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Incident Get",
+    "tags": [
+     "incidents"
+    ]
+   }
+  },
   "/v1/ingest/events": {
    "post": {
     "description": "Append envelopes to the durable ingestion log and apply what is waiting. Repeating an event id is a no-op.\nWhen the log is full the answer is 429 with Retry-After and nothing from the refused envelope on is kept.",
@@ -15946,6 +16562,76 @@
     "summary": "Resource",
     "tags": [
      "graph"
+    ]
+   }
+  },
+  "/v1/runbooks": {
+   "get": {
+    "description": "The versioned runbook catalog, what is never automated, and which entries are connected to an execution path.",
+    "operationId": "runbook_catalog_v1_runbooks_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunbookCatalog"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Runbook Catalog",
+    "tags": [
+     "incidents"
     ]
    }
   },

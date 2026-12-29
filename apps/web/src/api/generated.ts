@@ -1197,6 +1197,55 @@ export interface Impact {
   })[];
 }
 
+/** An incident with ranked hypotheses and a recommendation. Advice only: no proposal is created and nothing is executed. */
+export interface Incident {
+  incident_id: string;
+  service_id: string;
+  started_at: string;
+  created_at: string;
+  created_by: string;
+  outcome: "recommend" | "escalate" | "review" | "abstain" | "rate_limited";
+  runbook_id: string | null;
+  runbook_version: string | null;
+  symptoms: string[];
+  correlation: {
+    hypotheses: unknown[];
+    leading: string | null;
+    ambiguous: boolean;
+    enough_evidence: boolean;
+    uncertainty: string[];
+  };
+  recommendation: {
+    outcome: string;
+    reason: string;
+    runbook: Record<string, unknown> | null;
+  };
+  executes_nothing: true;
+  catalog_version: string;
+  repeated?: boolean;
+}
+
+/** An incident on one of the caller's services. Symptoms are typed; free text is not accepted. */
+export interface IncidentReport {
+  service_id: string;
+  started_at: string;
+  symptoms: ("latency" | "errors" | "unavailable" | "queue_backlog" | "saturation")[];
+  baseline_valid_at?: string | null;
+}
+
+export interface Incidents {
+  total: number;
+  limit: number;
+  offset: number;
+  items: ({
+    incident_id: string;
+    service_id: string;
+    started_at: string;
+    created_at: string;
+    outcome: string;
+  })[];
+}
+
 /** Lag and failures of the durable ingestion log, counted for the caller's tenant only. */
 export interface IngestHealth {
   consumer: string;
@@ -1862,6 +1911,34 @@ export interface RunResult {
   };
 }
 
+export interface RunbookCatalog {
+  version: string;
+  never_automated: string[];
+  escalations: Record<string, unknown>;
+  note: string;
+  runbooks: ({
+    id: string;
+    version: string;
+    title: string;
+    risk_class: string;
+    owner: string;
+    addresses: string[];
+    allowed_actions: string[];
+    allowed_targets: string[];
+    prerequisites: string[];
+    required_evidence: string[];
+    approval_class: string;
+    limits: Record<string, unknown>;
+    verification: string[];
+    rollback: string;
+    execution: {
+      path: string;
+      connected: boolean;
+      how: string;
+    };
+  })[];
+}
+
 /** A what-if on top of one snapshot. It never writes observed state. */
 export interface Scenario {
   scenario_id: string;
@@ -2259,6 +2336,9 @@ export interface SuccessResponse {
   "GET /v1/graph/neighborhood": Neighborhood;
   "GET /v1/graph/path": GraphPath;
   "GET /v1/health": Health;
+  "GET /v1/incidents": Incidents;
+  "POST /v1/incidents": Incident;
+  "GET /v1/incidents/{incident_id}": Incident;
   "POST /v1/ingest/events": EventBatchResult;
   "GET /v1/ingest/health": IngestHealth;
   "POST /v1/ingestions": IngestionResult;
@@ -2288,6 +2368,7 @@ export interface SuccessResponse {
   "GET /v1/questions/{number}": QuestionAnswer | QuestionJob;
   "GET /v1/resources": ResourceList;
   "GET /v1/resources/{resource_id}": ResourceDetail;
+  "GET /v1/runbooks": RunbookCatalog;
   "GET /v1/scenarios": ScenarioPage;
   "POST /v1/scenarios": Scenario;
   "GET /v1/scenarios/{scenario_id}": Scenario;

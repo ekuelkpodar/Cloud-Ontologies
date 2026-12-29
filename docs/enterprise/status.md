@@ -3,6 +3,18 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — M5 / W10 incident hypotheses and runbook catalog (first slice)
+
+- `governance/runbooks.py` ranks hypotheses for an incident from the tenant's own records and answers with a
+  runbook, an escalation, a request for review or nothing. It creates no proposal and executes nothing.
+- Identity changes, isolation, destructive changes, deletion, secret handling and disabling protections are
+  escalations by construction; no catalog entry carries such an action, and a test checks that.
+- Only one runbook is connected to an execution path: replica changes through the existing governed flow,
+  which is simulated. The other four are honest descriptions without an adapter.
+- An ownership change is kept as context with a low weight: on the demo it had first outranked a stated
+  saturation symptom, which made no sense as a cause.
+- Not done: reading alert streams, simulating non-replica runbook steps, an incident replay corpus.
+
 ## 2026-12-29 — M5 / W11 posture rules (first slice)
 
 - `security/posture.py`: seven rules over facts the store already records. A missing fact is `unknown`, an old

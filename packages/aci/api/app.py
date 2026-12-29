@@ -6,6 +6,7 @@ No endpoint executes caller-supplied SQL, SPARQL updates, file paths or URLs."""
 import re
 import time
 import uuid
+from datetime import timedelta
 from pathlib import Path
 from typing import Annotated, Any, Literal
 from urllib.parse import unquote
@@ -21,7 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ucio import __version__ as UCIO_VERSION
 from ucio.jsonld import RemoteContextRefused
-from ucio.temporal import FixedClock, TimestampError, norm_ts
+from ucio.temporal import FixedClock, TimestampError, norm_ts, parse_ts
 from ucio.validation import parse_text, validate_two_phase
 from ucio.vocab import changelog as vocab_changelog
 from ucio.vocab import constraints as vocab_constraints
@@ -29,6 +30,7 @@ from ucio.vocab import deprecations, modules, search_terms
 from ucio.vocab import query_examples as vocab_queries
 
 from ..connectors.registry import coverage as mapper_coverage
+from ..governance import runbooks
 from ..graph import anomaly, sparse, spectral
 from ..graph import findings as structural
 from ..graph.view import GraphView
@@ -108,6 +110,14 @@ class CascadeRequest(Strict):
     criticality: bool = False
     valid_at: str | None = None
     known_at: str | None = None
+
+
+class IncidentReport(Strict):
+    """An incident on one of the caller's services. Symptoms are typed; free text is not accepted."""
+    service_id: str = Field(max_length=80)
+    started_at: str
+    symptoms: list[Literal["latency", "errors", "unavailable", "queue_backlog", "saturation"]] = Field(min_length=1, max_length=5)
+    baseline_valid_at: str | None = None
 
 
 class PostureEvaluation(Strict):
@@ -546,6 +556,47 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         except (TypeError, ValueError, KeyError, AttributeError) as exc:
             raise Problem(422, "Invalid model or scenario", f"malformed value: {type(exc).__name__}") from None
         return out | {"executes_nothing": True}
+
+    @v1.get("/runbooks", tags=["incidents"])
+    def runbook_catalog(who: Who):
+        """The versioned runbook catalog, what is never automated, and which entries are connected to an execution path."""
+        permit(who, "inventory.read")
+        return runbooks.catalog()
+
+    @v1.post("/incidents", tags=["incidents"], status_code=201)
+    def incident_open(body: IncidentReport, who: Who):
+        """Rank hypotheses for an incident from the caller's own records and point at a runbook, an escalation, a
+        review or nothing. Records the incident once. Creates no proposal and executes nothing."""
+        permit(who, "changes.propose")
+        now = state.clock.now()
+        started = times(body.started_at, None)[0]
+        base = times(body.baseline_valid_at, None)[0] if body.baseline_valid_at else norm_ts((parse_ts(started) - timedelta(hours=1)).isoformat())
+        if not base < now or started > now:
+            raise Problem(422, "Invalid request", "the baseline and the start are not in the future, and the baseline is before now")
+        view = GraphView(state.db, who.tenant_id, now, now)
+        failures = [r for r in posture.evaluate(view)["results"] if r["status"] == "fail"]
+        try:
+            correlation = runbooks.correlate(view, snapshot_at(who.tenant_id, base, now), snapshot_at(who.tenant_id, now, now), service_id=body.service_id,
+                                             symptoms=list(body.symptoms), posture_failures=failures)
+        except LookupError:
+            raise service.NotFound("resource not found") from None
+        except (runbooks.Refused, sparse.Unsupported) as exc:
+            raise Problem(422, "Invalid request", str(exc)) from None
+        return runbooks.open_incident(state.db, who.tenant_id, actor=who.actor, now=now, service_id=body.service_id, started_at=started, symptoms=list(body.symptoms),
+                                      correlation=correlation | {"baseline_valid_at": base}, recommendation=runbooks.recommend(correlation, view))
+
+    @v1.get("/incidents", tags=["incidents"])
+    def incident_list(who: Who, limit: int = Query(100, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0, le=MAX_OFFSET)):
+        permit(who, "inventory.read")
+        return service.page(runbooks.listing(state.db, who.tenant_id), limit, offset)
+
+    @v1.get("/incidents/{incident_id}", tags=["incidents"])
+    def incident_get(incident_id: Annotated[str, PathParam(max_length=40)], who: Who):
+        permit(who, "inventory.read")
+        found = runbooks.get(state.db, who.tenant_id, incident_id)
+        if found is None:
+            raise service.NotFound("incident not found")
+        return found
 
     @v1.get("/posture/rules", tags=["posture"])
     def posture_rules(who: Who):
