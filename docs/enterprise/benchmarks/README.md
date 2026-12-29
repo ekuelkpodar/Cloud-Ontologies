@@ -41,3 +41,23 @@ Read these with their limits:
 - Exact betweenness is offered to 2,000 nodes and a sampled estimate to 50,000; above that the query is refused
   and the direct-dependents ranking (exact at any size) is the offered concentration measure.
 - One run, one machine, no warm-up control, no concurrent load. No latency target is claimed as met.
+
+## Spectral and topology queries — timings observed while building them (2026-12-29, same machine)
+
+Not a benchmark file: single runs on generated estates, recorded so that the size limits in
+`aci/graph/spectral.py` have a stated reason.
+
+| Query (all layers) | 10k nodes | 20k | 50k | 100k |
+|---|---|---|---|---|
+| 8 smallest eigenvalues | 1.4 s | 4.0 s | 14.8 s | refused (piece above 50,000 nodes) |
+| weakest cut | 1.4 s | 3.8 s | 14.8 s | refused |
+| bridges and cut nodes | 0.25 s | 0.5 s | — | 3.6 s |
+| colour refinement | 0.15 s | 0.27 s | — | refused above 50,000 |
+
+- A ring of 12,000 nodes did not converge without a factorization and was refused after about 20 s with its
+  residual; no eigenvalue was reported. Graphs with a very small spectral gap above 8,000 nodes per piece are
+  outside what this solver answers.
+- Two defects were found by the dense reference tests and fixed before these numbers: a single-vector solver
+  undercounted repeated eigenvalues (zeros of a graph in many pieces; the paired eigenvalues of a ring), and the
+  default factorization ordering filled in so badly that 10k nodes took 23 s.
+- The HTTP route answers these queries in the request only up to 5,000 nodes.

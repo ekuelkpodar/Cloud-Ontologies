@@ -222,7 +222,12 @@ SCHEMAS.update({
         {"query": _STR, "snapshot": _STR, "exact": _BOOL, "truncated": _BOOL, "seconds": {"type": "number"}, "valid_at": _TS, "known_at": _TS, "described": _STR, "limitations": _STRS},
         {"tenant": _STR, "algorithm_version": _STR, "cached": _BOOL, "count": _INT, "nodes": _STRS, "node_count": _INT, "edge_count": _INT, "per_hop": {"type": "array", "items": _INT},
          "found": _BOOL, "hops": {"type": ["integer", "null"]}, "path": {"type": ["array", "null"], "items": _STR}, "visited": _INT,
-         "components": _INT, "cycles": _INT, "ranking": _ARR, "method": _STR, "offset": _INT, "limit": _INT},
+         "components": _INT, "cycles": _INT, "ranking": _ARR, "method": _STR, "offset": _INT, "limit": _INT,
+         "operator": {"type": "string", "description": "which matrix or graph the figures were computed on"}, "meaning": _STR,
+         "eigenvalues": {"type": "array", "items": {"type": "number"}}, "zero_eigenvalues": _INT, "algebraic_connectivity": {"type": "number"},
+         "numerical_tolerance": {"type": "number"}, "crossing": _ARR, "sides": {"type": "array", "items": _INT}, "sizes": {"type": "array", "items": _INT},
+         "bridges": {"type": ["array", "null"]}, "cut_nodes": {"type": ["array", "null"]}, "independent_cycles": _INT,
+         "cells": _INT, "cell_sizes": {"type": "array", "items": _INT}, "is_orbit_partition": _BOOL, "orbit_sizes": {"type": "array", "items": _INT}},
         description="Answer to one bounded graph analytics query. `exact` is false when the budget cut the answer short or the method is an estimate."),
     "TwinModel": _obj(
         {"model_id": _STR, "state": {"type": "string", "enum": ["uncalibrated", "calibrated", "validated", "degraded", "unsupported"]},

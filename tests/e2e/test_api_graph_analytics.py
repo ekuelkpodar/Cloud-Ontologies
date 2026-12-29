@@ -40,3 +40,20 @@ def test_another_tenants_nodes_are_not_found_and_bad_requests_are_refused(api):
                 {"query": "summary", "tenant": "demo-rival"}):
         assert ask(api, **bad).status_code == 422, bad
     assert ask(api, query="reach", node="r_nothing").status_code == 404
+
+
+def test_spectral_topology_and_symmetry_queries_name_their_operator_and_their_meaning(api):
+    spectrum = ask(api, query="spectrum", k=6).json()
+    assert spectrum["exact"] and "symmetrized" in spectrum["operator"] and spectrum["zero_eigenvalues"] == min(6, spectrum["components"])
+    assert spectrum["eigenvalues"] == sorted(spectrum["eigenvalues"]) and "Not a measure of operational risk" in spectrum["meaning"]
+    shape = ask(api, query="topology").json()
+    assert shape["components"] == spectrum["components"] and shape["independent_cycles"] >= 0 and isinstance(shape["bridges"], list)
+    cut = ask(api, query="weakest_cut").json()
+    assert not cut["exact"] and sum(cut["sides"]) == spectrum["largest_component_nodes"] and cut["crossing_statements"] >= 1
+    assert sum(ask(api, query="clusters", k=3).json()["sizes"]) == spectrum["largest_component_nodes"]
+    symmetry = ask(api, query="symmetry").json()
+    assert symmetry["is_orbit_partition"] is False and sum(symmetry["cell_sizes"]) == ask(api, query="summary").json()["node_count"]
+    orbits = ask(api, query="orbits")
+    assert orbits.status_code == 422 and "refinement" in orbits.json()["detail"]                # the demo graph is past the exact-orbit limit, and says so
+    assert ask(api, query="clusters", k=2, layers=["iam"]).status_code == 422                   # nothing to cluster on that layer
+    assert ask(api, RIVAL, query="spectrum").json()["snapshot"] != spectrum["snapshot"]

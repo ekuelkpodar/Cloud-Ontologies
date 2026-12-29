@@ -1032,6 +1032,23 @@ export interface GraphAnalytics {
   method?: string;
   offset?: number;
   limit?: number;
+  /** which matrix or graph the figures were computed on */
+  operator?: string;
+  meaning?: string;
+  eigenvalues?: number[];
+  zero_eigenvalues?: number;
+  algebraic_connectivity?: number;
+  numerical_tolerance?: number;
+  crossing?: unknown[];
+  sides?: number[];
+  sizes?: number[];
+  bridges?: unknown[] | null;
+  cut_nodes?: unknown[] | null;
+  independent_cycles?: number;
+  cells?: number;
+  cell_sizes?: number[];
+  is_orbit_partition?: boolean;
+  orbit_sizes?: number[];
 }
 
 export interface GraphPath {
@@ -1064,7 +1081,9 @@ export interface GraphPath {
 
 /** One bounded analytics query on the caller's graph at a valid time and a knowledge time. */
 export interface GraphQuery {
-  query: "summary" | "reach" | "shortest_path" | "components" | "dependents_ranking" | "bottlenecks";
+  query: "summary" | "reach" | "shortest_path" | "components" | "dependents_ranking" | "bottlenecks" | "spectrum" | "weakest_cut" | "clusters" | "topology" | "symmetry" | "orbits";
+  k?: number;
+  weighted?: boolean;
   node?: string | null;
   target?: string | null;
   direction?: "out" | "in" | "both";

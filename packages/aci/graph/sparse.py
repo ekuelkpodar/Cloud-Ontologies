@@ -172,6 +172,23 @@ def from_view(view) -> Snapshot:
         described=f"view of {view.tenant_id} valid at {view.valid_at}, known at {view.known_at}")
 
 
+def from_edges(n: int, edges, *, classes: list[str] | None = None, predicate: str = "dependsOn", tenant_id: str = "synthetic",
+               ids: list[str] | None = None) -> Snapshot:
+    """A snapshot from an explicit edge list: (source, target), (source, target, predicate) or (source, target, predicate, weight).
+    `classes` gives one class name per node (default: all "Node")."""
+    rows = [(int(e[0]), int(e[1]), str(e[2]) if len(e) > 2 else predicate, float(e[3]) if len(e) > 3 else 1.0) for e in edges]
+    names = classes if classes is not None else ["Node"] * n
+    if len(names) != n or (ids is not None and len(ids) != n):
+        raise ValueError("one class and one id per node")
+    class_names, predicates = tuple(sorted(set(names))), tuple(sorted({r[2] for r in rows}))
+    return Snapshot(tenant_id=tenant_id, ids=tuple(ids) if ids is not None else None, classes=class_names, predicates=predicates,
+                    cls=np.array([class_names.index(c) for c in names], dtype=np.int16),
+                    src=np.array([r[0] for r in rows], dtype=np.int32), dst=np.array([r[1] for r in rows], dtype=np.int32),
+                    predicate=np.array([predicates.index(r[2]) for r in rows], dtype=np.int16),
+                    layer=np.array([LAYERS.index(PREDICATE_LAYER.get(r[2], "resource")) for r in rows], dtype=np.int8),
+                    weight=np.array([r[3] for r in rows], dtype=np.float32), described=f"explicit edge list, n={n}")
+
+
 SYNTHETIC_CLASSES = ("Service", "Workload", "Pod", "Node", "Database", "Role", "Team", "Zone", "Account")
 SYNTHETIC_PREDICATES = ("dependsOn", "realizedBy", "partOf", "hostedOn", "locatedIn", "ownedBy", "canAccess", "assumes", "attributedTo", "routesTo")
 _SHARE = {"Service": 0.10, "Workload": 0.15, "Pod": 0.45, "Node": 0.10, "Database": 0.05, "Role": 0.08}

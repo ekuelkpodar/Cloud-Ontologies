@@ -3,6 +3,19 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — M3 / W07 spectral, symmetry and topology library (first slice)
+
+- `graph/spectral.py` on sparse snapshots. Every result names the operator it used (direction is discarded for
+  spectra, on purpose and in writing; weights are strengths, never costs) and what the figure does and does not
+  mean.
+- Checked against closed forms (paths, cycles, cliques), a dense NumPy reference, relabelling, and a barbell
+  whose bridge the cut, the bridge finder and the two-cluster split must all find.
+- The reference tests found two real defects, both fixed: repeated eigenvalues undercounted by a single-vector
+  solver, and a factorization ordering that made 10k nodes take 23 s (now 1.4 s).
+- Limits are refusals, not silent approximations: eigenvalues to 50,000 nodes per connected piece and only when
+  the solver's residual is below 1e-6; exact orbits to 64 nodes; refinement to 50,000; bridges to 250,000.
+- Not built: persistent homology, directed operators, cross-layer comparison.
+
 ## 2026-12-29 — M2 / W04 twin calibration (first slice)
 
 - `twin/calibrate.py` fits stage times, cache hit rate and variability from the calibration windows, chooses the

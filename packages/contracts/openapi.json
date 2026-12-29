@@ -4530,17 +4530,44 @@
     "additionalProperties": true,
     "description": "Answer to one bounded graph analytics query. `exact` is false when the budget cut the answer short or the method is an estimate.",
     "properties": {
+     "algebraic_connectivity": {
+      "type": "number"
+     },
      "algorithm_version": {
       "type": "string"
      },
+     "bridges": {
+      "type": [
+       "array",
+       "null"
+      ]
+     },
      "cached": {
       "type": "boolean"
+     },
+     "cell_sizes": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "cells": {
+      "type": "integer"
      },
      "components": {
       "type": "integer"
      },
      "count": {
       "type": "integer"
+     },
+     "crossing": {
+      "type": "array"
+     },
+     "cut_nodes": {
+      "type": [
+       "array",
+       "null"
+      ]
      },
      "cycles": {
       "type": "integer"
@@ -4550,6 +4577,12 @@
      },
      "edge_count": {
       "type": "integer"
+     },
+     "eigenvalues": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array"
      },
      "exact": {
       "type": "boolean"
@@ -4562,6 +4595,12 @@
        "integer",
        "null"
       ]
+     },
+     "independent_cycles": {
+      "type": "integer"
+     },
+     "is_orbit_partition": {
+      "type": "boolean"
      },
      "known_at": {
       "description": "UTC timestamp, microsecond precision",
@@ -4576,6 +4615,9 @@
       },
       "type": "array"
      },
+     "meaning": {
+      "type": "string"
+     },
      "method": {
       "type": "string"
      },
@@ -4588,8 +4630,21 @@
       },
       "type": "array"
      },
+     "numerical_tolerance": {
+      "type": "number"
+     },
      "offset": {
       "type": "integer"
+     },
+     "operator": {
+      "description": "which matrix or graph the figures were computed on",
+      "type": "string"
+     },
+     "orbit_sizes": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
      },
      "path": {
       "items": {
@@ -4615,6 +4670,18 @@
      "seconds": {
       "type": "number"
      },
+     "sides": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "sizes": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
      "snapshot": {
       "type": "string"
      },
@@ -4629,6 +4696,9 @@
       "type": "string"
      },
      "visited": {
+      "type": "integer"
+     },
+     "zero_eigenvalues": {
       "type": "integer"
      }
     },
@@ -4790,6 +4860,13 @@
       "title": "Direction",
       "type": "string"
      },
+     "k": {
+      "default": 8,
+      "maximum": 32.0,
+      "minimum": 2.0,
+      "title": "K",
+      "type": "integer"
+     },
      "known_at": {
       "anyOf": [
        {
@@ -4874,7 +4951,13 @@
        "shortest_path",
        "components",
        "dependents_ranking",
-       "bottlenecks"
+       "bottlenecks",
+       "spectrum",
+       "weakest_cut",
+       "clusters",
+       "topology",
+       "symmetry",
+       "orbits"
       ],
       "title": "Query",
       "type": "string"
@@ -4908,6 +4991,11 @@
        }
       ],
       "title": "Valid At"
+     },
+     "weighted": {
+      "default": false,
+      "title": "Weighted",
+      "type": "boolean"
      }
     },
     "required": [

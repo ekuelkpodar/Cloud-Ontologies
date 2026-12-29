@@ -18,5 +18,6 @@ continue in `docs/enterprise/requirements-matrix.md`. The plan and its milestone
 - Done too: M1/W02 first slice (durable ingestion log in the store, ADR 0010, two API routes).
 - Done too: M2/W05 first slice (`graph/sparse.py`, `POST /v1/graph/analytics`, measured 10k/100k/1M tiers).
 - Done too: M2/W04 first slice (`twin/calibrate.py`, model registry, three routes; generated ground truth only).
-- Next: M3 — W07 spectral/topology library, then W06 structural anomaly engine, both on `graph/sparse.py` snapshots. W03 remainder (all routes name permissions) is still open.
+- Done too: M3/W07 first slice (`graph/spectral.py`, six more queries on the analytics route).
+- Next: W06 structural anomaly engine (baselines over snapshots; edge deltas, degree/centrality/community shifts, cycles, redundancy loss, spectral drift; labelled generated cases with precision/recall), then M4. W03 remainder (all routes name permissions) is still open.
 - Failing tests: none.

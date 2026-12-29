@@ -28,7 +28,7 @@ from ucio.vocab import deprecations, modules, search_terms
 from ucio.vocab import query_examples as vocab_queries
 
 from ..connectors.registry import coverage as mapper_coverage
-from ..graph import sparse
+from ..graph import sparse, spectral
 from ..graph.view import GraphView
 from ..ingestion.bus import Backpressure, IngestLog, Refused, materialize
 from ..ingestion.loader import FixtureLoader
@@ -40,6 +40,7 @@ from .auth import AuthError, Principal, permit, require, resolve
 MAX_VALIDATION_BYTES = 256 * 1024
 MAX_PAGE = 200
 _ESCAPED_NUL = re.compile(rb"(?<!\\)(?:\\\\)*\\u0000")   # \u0000 in JSON, but not an escaped backslash followed by u0000
+SYNCHRONOUS_SPECTRAL_MAX_NODES = 5_000
 MAX_OFFSET = 10_000_000          # far past any list here; a larger one is a mistake, and a 64-bit store cannot take an unbounded one
 RATE_LIMIT_PER_MINUTE = 1200
 
@@ -74,7 +75,10 @@ class EventBatch(Strict):
 
 class GraphQuery(Strict):
     """One bounded analytics query on the caller's graph at a valid time and a knowledge time."""
-    query: Literal["summary", "reach", "shortest_path", "components", "dependents_ranking", "bottlenecks"]
+    query: Literal["summary", "reach", "shortest_path", "components", "dependents_ranking", "bottlenecks",
+                   "spectrum", "weakest_cut", "clusters", "topology", "symmetry", "orbits"]
+    k: int = Field(default=8, ge=2, le=32)
+    weighted: bool = False
     node: str | None = Field(default=None, max_length=80)
     target: str | None = Field(default=None, max_length=80)
     direction: Literal["out", "in", "both"] = "out"
@@ -421,12 +425,24 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
                 result = state.graph_cache.run(snapshot, sparse.components, layers=layers)
             elif body.query == "dependents_ranking":
                 result = state.graph_cache.run(snapshot, sparse.dependents_ranking, layers=layers or ("service",), top=body.top)
-            else:
+            elif body.query == "bottlenecks":
                 result = state.graph_cache.run(snapshot, sparse.bottlenecks, layers=layers or ("service",), top=body.top)
+            else:
+                if snapshot.n > SYNCHRONOUS_SPECTRAL_MAX_NODES:
+                    raise sparse.Unsupported(f"{body.query} is answered in the request only up to {SYNCHRONOUS_SPECTRAL_MAX_NODES} nodes; this graph has {snapshot.n}")
+                run = {"spectrum": lambda: spectral.spectrum(snapshot, k=body.k, layers=layers, weighted=body.weighted),
+                       "weakest_cut": lambda: spectral.weakest_cut(snapshot, layers=layers, weighted=body.weighted),
+                       "clusters": lambda: spectral.clusters(snapshot, k=body.k, layers=layers),
+                       "topology": lambda: spectral.topology(snapshot, layers=layers),
+                       "symmetry": lambda: spectral.refinement(snapshot, layers=layers),
+                       "orbits": lambda: spectral.orbits(snapshot, layers=layers)}[body.query]
+                result = run() | {"truncated": False}
         except KeyError:
             raise service.NotFound("resource not found") from None
         except sparse.Unsupported as exc:
-            raise Problem(422, "Query not offered at this size", str(exc)) from None
+            raise Problem(422, "Query not offered for this graph", str(exc)) from None
+        except ValueError as exc:
+            raise Problem(422, "Invalid request", str(exc)[:200]) from None
         found = result.get("nodes")
         if isinstance(found, list):
             result = result | {"nodes": found[body.offset:body.offset + body.limit], "offset": body.offset, "limit": body.limit}
