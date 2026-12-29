@@ -611,7 +611,7 @@ HTTP 200
    "available_here": true,
    "evidence": "tests/integration/test_opa.py against the pinned binary from `make opa`; without it the tests are skipped a…"
   },
-  "… 11 more"
+  "… 14 more"
  ]
 }
 ```
@@ -628,7 +628,7 @@ GET /v1/resources/<id of another tenant>   → HTTP 404
  "status": 404,
  "detail": "resource not found",
  "instance": "/v1/resources/r_3w5fh2yxgtqva53q6nnl5sjnhqg6n4f4",
- "request_id": "8753cbb4c5c442b992bd0bebd9335495"
+ "request_id": "2a034f3803724b519051c864b4ea36b6"
 }
 ```
 
@@ -640,7 +640,7 @@ GET /v1/resources   (no token)   → HTTP 401
  "status": 401,
  "detail": "missing bearer credential",
  "instance": "/v1/resources",
- "request_id": "241abb1141694b78b839524836d08780"
+ "request_id": "21279896e6934d51816db54eaf5086ec"
 }
 ```
 

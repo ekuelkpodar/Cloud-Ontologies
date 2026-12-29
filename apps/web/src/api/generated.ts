@@ -907,6 +907,38 @@ export interface Explanation {
   limitations: string[];
 }
 
+export interface ExternalFindings {
+  total: number;
+  limit: number;
+  offset: number;
+  tenant_ref: string;
+  items: ({
+    source_system: string;
+    finding_ref: string;
+    resource_id: string;
+    category: string;
+    severity: string;
+    status: string;
+    title: string;
+    observed_at: string;
+    imports: number;
+    origin: string;
+  })[];
+}
+
+export interface ExternalFindingsImport {
+  contract: string;
+  source_system: string;
+  envelope_digest: string;
+  new: number;
+  updated: number;
+  note: string;
+  rejected: ({
+    index: number;
+    reason: string;
+  })[];
+}
+
 export interface FindingSuppression {
   detector: string;
   subject?: string;
@@ -2320,6 +2352,8 @@ export interface SuccessResponse {
   "POST /v1/experiments/{experiment_id}/cancel": Experiment;
   "POST /v1/experiments/{experiment_id}/replay": ExperimentReplay;
   "GET /v1/explanations/replica-rejection": Explanation;
+  "GET /v1/findings/external": ExternalFindings;
+  "POST /v1/findings/external": ExternalFindingsImport;
   "GET /v1/findings/structural": StructuralFindings;
   "POST /v1/findings/structural/scans": StructuralScan;
   "GET /v1/findings/structural/suppressions": StructuralSuppressions;

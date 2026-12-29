@@ -67,6 +67,15 @@ def matrix() -> list[dict]:
         {"integration": "Live provider collection (AWS Config, Kubernetes, Azure, GCP, OCI)", "capability": "read-only collectors behind explicit opt-in profiles",
          "status": "fixture-tested", "live_contact": False, "evidence": "tests/integration (recorded pagination, throttling, access-denied fixtures)",
          "blocker": "no credentials are assumed; live reads were never attempted"},
+        {"integration": "Plan-bound external decision (AEGIS-T2A)", "capability": "verify that a decision names this tenant, plan digest, state version, step and "
+         "scope, is unexpired, unreplayed and carries a valid integrity tag; a bound ALLOW still dispatches nothing", "status": "fixture-tested", "live_contact": False,
+         "evidence": "tests/contract/test_enterprise_integrations.py", "blocker": "the inspected sibling issues intent-level answers only; no counterpart produces this contract"},
+        {"integration": "External findings import", "capability": "external-findings/1 envelope: deduplicated, kept with origin, own-tenant resources only, no payload fields",
+         "status": "fixture-tested", "live_contact": False, "evidence": "tests/contract/test_enterprise_integrations.py",
+         "blocker": "the contract is this platform's own and was not agreed with any counterpart"},
+        {"integration": "Lab execution adapter (Deployment replicas)", "capability": "typed operation registry, admission conditions, dry run, one patch under the expected "
+         "version, reconciliation after a lost answer, compensation that never overwrites another actor", "status": "implemented but unverified", "live_contact": False,
+         "evidence": "tests/unit/test_execution_plane.py (mock client only)", "blocker": "not connected to the service; no cluster or lab is authorized and no client is constructed"},
         {"integration": "External language model", "capability": "none — explanations are deterministic templates over typed capabilities",
          "status": "planned", "live_contact": False, "evidence": "packages/aci/agent", "blocker": "infrastructure data is never sent to an external model by default"},
     ]

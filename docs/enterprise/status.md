@@ -3,6 +3,15 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-29 — M6 / W12 and W13 (first slices)
+
+- W12: a verifier for decisions bound to a plan step, a call policy for counterpart services, and an import of
+  external findings. All three are tested on fixtures. Neither new contract was agreed with a counterpart, so
+  nothing here shows live interoperability, and the integration matrix says so.
+- W13: a typed operation registry, the admission conditions as one check, and a lab adapter for Deployment
+  replicas exercised with a mock client. The service does not use it. Lab modes stay refused.
+- No sibling repository was modified; all three are at the commits inspected on 2026-12-20.
+
 ## 2026-12-29 — M5 / W10 incident hypotheses and runbook catalog (first slice)
 
 - `governance/runbooks.py` ranks hypotheses for an incident from the tenant's own records and answers with a

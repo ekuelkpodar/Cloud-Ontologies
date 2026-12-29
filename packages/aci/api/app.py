@@ -36,6 +36,7 @@ from ..graph import findings as structural
 from ..graph.view import GraphView
 from ..ingestion.bus import Backpressure, IngestLog, Refused, materialize
 from ..ingestion.loader import FixtureLoader
+from ..security import imports as finding_imports
 from ..security import posture
 from ..store.db import Database, open_database
 from ..twin import cascade
@@ -597,6 +598,22 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         if found is None:
             raise service.NotFound("incident not found")
         return found
+
+    @v1.post("/findings/external", tags=["posture"])
+    def external_findings_import(body: dict[str, Any], who: Who):
+        """Import findings from an external defensive system in the `external-findings/1` envelope. Records are kept
+        as that system's statements with their origin. The same finding imported again updates its row."""
+        permit(who, "connectors.manage")
+        try:
+            return finding_imports.ingest(state.db, who.tenant_id, body, expected_tenant_ref=finding_imports.tenant_ref(who.tenant_id), now=state.clock.now())
+        except (finding_imports.Refused, TimestampError) as exc:
+            raise Problem(422, "Invalid request", str(exc)) from None
+
+    @v1.get("/findings/external", tags=["posture"])
+    def external_findings_list(who: Who, status: Literal["open", "resolved"] | None = None, limit: int = Query(100, ge=1, le=service.LIST_MAX),
+                               offset: int = Query(0, ge=0, le=MAX_OFFSET)):
+        permit(who, "findings.read")
+        return service.page(finding_imports.listing(state.db, who.tenant_id, status=status), limit, offset) | {"tenant_ref": finding_imports.tenant_ref(who.tenant_id)}
 
     @v1.get("/posture/rules", tags=["posture"])
     def posture_rules(who: Who):

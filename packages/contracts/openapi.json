@@ -4163,6 +4163,134 @@
     ],
     "type": "object"
    },
+   "ExternalFindings": {
+    "additionalProperties": true,
+    "properties": {
+     "items": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "category": {
+         "type": "string"
+        },
+        "finding_ref": {
+         "type": "string"
+        },
+        "imports": {
+         "type": "integer"
+        },
+        "observed_at": {
+         "type": "string"
+        },
+        "origin": {
+         "type": "string"
+        },
+        "resource_id": {
+         "type": "string"
+        },
+        "severity": {
+         "type": "string"
+        },
+        "source_system": {
+         "type": "string"
+        },
+        "status": {
+         "type": "string"
+        },
+        "title": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "category",
+        "finding_ref",
+        "imports",
+        "observed_at",
+        "origin",
+        "resource_id",
+        "severity",
+        "source_system",
+        "status",
+        "title"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "tenant_ref": {
+      "type": "string"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "limit",
+     "offset",
+     "tenant_ref",
+     "total"
+    ],
+    "type": "object"
+   },
+   "ExternalFindingsImport": {
+    "additionalProperties": true,
+    "properties": {
+     "contract": {
+      "type": "string"
+     },
+     "envelope_digest": {
+      "type": "string"
+     },
+     "new": {
+      "type": "integer"
+     },
+     "note": {
+      "type": "string"
+     },
+     "rejected": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "index": {
+         "type": "integer"
+        },
+        "reason": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "index",
+        "reason"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "source_system": {
+      "type": "string"
+     },
+     "updated": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "contract",
+     "envelope_digest",
+     "new",
+     "note",
+     "rejected",
+     "source_system",
+     "updated"
+    ],
+    "type": "object"
+   },
    "FindingSuppression": {
     "additionalProperties": false,
     "properties": {
@@ -12092,6 +12220,199 @@
     "summary": "Replica Rejection",
     "tags": [
      "optimizer"
+    ]
+   }
+  },
+  "/v1/findings/external": {
+   "get": {
+    "operationId": "external_findings_list_v1_findings_external_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "open",
+          "resolved"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 10000000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExternalFindings"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "External Findings List",
+    "tags": [
+     "posture"
+    ]
+   },
+   "post": {
+    "description": "Import findings from an external defensive system in the `external-findings/1` envelope. Records are kept\nas that system's statements with their origin. The same finding imported again updates its row.",
+    "operationId": "external_findings_import_v1_findings_external_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExternalFindingsImport"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "External Findings Import",
+    "tags": [
+     "posture"
     ]
    }
   },
