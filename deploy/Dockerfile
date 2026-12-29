@@ -18,4 +18,4 @@ USER aci
 ENV ACI_AUTH=demo
 EXPOSE 8000
 # Inside the container the listener must be non-loopback; compose publishes it on the host's loopback only.
-CMD ["aci", "serve", "--data-dir", "/data", "--host", "0.0.0.0", "--port", "8000", "--allow-non-loopback"]
+CMD ["aci", "serve", "--data-dir", "/data", "--host", "0.0.0.0", "--port", "8000", "--allow-non-loopback", "--demo-identities-in-container"]

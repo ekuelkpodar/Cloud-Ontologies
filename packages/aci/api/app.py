@@ -94,8 +94,8 @@ class Problem(Exception):
 
 
 class AppState:
-    def __init__(self, db: Database, clock, auth_mode: str):
-        self.db, self.clock, self.auth_mode = db, clock, auth_mode
+    def __init__(self, db: Database, clock, auth_mode: str, verifier=None):
+        self.db, self.clock, self.auth_mode, self.verifier = db, clock, auth_mode, verifier
         self.loader = FixtureLoader(db, clock if isinstance(clock, FixedClock) else None)
         self.rate: dict[tuple[str, int], int] = {}
         self.idempotency: dict[tuple[str, str], dict] = {}
@@ -110,9 +110,9 @@ def problem_response(request: Request, status: int, title: str, detail: str = ""
 
 
 def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False, auth_mode: str = "demo",
-               static_dir: str | Path | None = None, db: Database | None = None) -> FastAPI:
+               static_dir: str | Path | None = None, db: Database | None = None, verifier=None) -> FastAPI:
     database = db or open_database(db_url)
-    state = AppState(database, clock or FixedClock("2026-01-01T10:40:00Z"), auth_mode)
+    state = AppState(database, clock or FixedClock("2026-01-01T10:40:00Z"), auth_mode, verifier)
     if load_demo and database.scalar("SELECT COUNT(*) FROM events") == 0:
         state.loader.run()
     app = FastAPI(title="Applied Insight Autonomous Cloud Intelligence Platform — UCIO API", version=UCIO_VERSION,
@@ -164,7 +164,7 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         return problem_response(request, 400, "Invalid timestamp", str(exc))
 
     def principal(request: Request, authorization: Annotated[str | None, Header()] = None) -> Principal:
-        who = resolve(authorization, state.auth_mode)
+        who = resolve(authorization, state.auth_mode, state.verifier)
         now = time.monotonic()
         minute = int(now // 60)
         bucket = (who.tenant_id, minute)

@@ -310,15 +310,32 @@ def cmd_projection_remote(args) -> int:
 def cmd_serve(args) -> int:
     import uvicorn
 
+    from ..api import auth
     from ..api.app import create_app
-    if args.host not in ("127.0.0.1", "localhost", "::1") and not args.allow_non_loopback:
-        raise SystemExit("refusing to bind a non-loopback address without --allow-non-loopback (demo identities are not authentication)")
+    mode = os.environ.get("ACI_AUTH", "demo")
+    if mode not in ("demo", "oidc"):
+        raise SystemExit(f"ACI_AUTH must be demo or oidc, not {mode!r}")
+    loopback = args.host in ("127.0.0.1", "localhost", "::1")
+    if mode == "demo" and not loopback and not args.demo_identities_in_container:
+        # Fixed public bearer strings must not be reachable from a network. The one supported exception is a container
+        # whose port the host publishes on its own loopback (deploy/compose.yaml), and it has to be asked for by name.
+        raise SystemExit("refusing to serve demo identities on a non-loopback address; set ACI_AUTH=oidc and its settings")
+    if not loopback and not args.allow_non_loopback:
+        raise SystemExit("refusing to bind a non-loopback address without --allow-non-loopback (TLS must be terminated in front of this service)")
+    verifier = None
+    if mode == "oidc":
+        try:
+            verifier = auth.verifier_from_env()
+        except auth.AuthConfigError as exc:
+            raise SystemExit(f"identity configuration refused: {exc}") from None
     root = data_dir(args.data_dir)
     static = Path(args.static) if args.static else Path(__file__).resolve().parents[3] / "apps" / "web" / "dist"
     db_url = database_url(args) or f"sqlite:///{root / 'ucio.sqlite'}"
     print(f"store: {db_url.split(':', 1)[0]}")   # the scheme only: a URL may carry a password
-    app = create_app(db_url, clock=FixedClock("2026-01-01T10:40:00Z"), load_demo=True,
+    # The synthetic demo tenants are loaded only for the demo identities that can read them.
+    app = create_app(db_url, clock=FixedClock("2026-01-01T10:40:00Z"), load_demo=mode == "demo", auth_mode=mode, verifier=verifier,
                      static_dir=static if static.is_dir() else None)
+    print(f"identities: {mode}")
     print(f"serving on http://{args.host}:{args.port}  (API docs: /v1/docs; web client: {'yes' if static.is_dir() else 'not built — run make setup-web'})")
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
     return 0
@@ -385,6 +402,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--port", type=int, default=8765)
     p.add_argument("--static")
     p.add_argument("--allow-non-loopback", action="store_true")
+    p.add_argument("--demo-identities-in-container", action="store_true",
+                   help="serve the demo identities on a non-loopback address; only for a container whose port is published on the host's loopback")
     p.set_defaults(fn=cmd_serve)
     for register in COMMANDS:
         register(sub, common)

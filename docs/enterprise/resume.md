@@ -13,6 +13,6 @@ continue in `docs/enterprise/requirements-matrix.md`. The plan and its milestone
 
 ## State
 
-- Done: M0 (baseline, plan, matrix).
-- Next: M1 in the order W03 (verified identity), W01 (live-transport interfaces), W02 (durable ingestion log).
+- Done: M0 (baseline, plan, matrix); M1/W03 first slice (OIDC verifier, permission model, start-up refusals).
+- Next: W03 remainder (routes name permissions; worker and CLI paths), then W01 (live-transport interfaces), W02 (durable ingestion log).
 - Failing tests: none.
