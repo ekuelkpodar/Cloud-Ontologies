@@ -55,8 +55,11 @@ def apply_overrides(config: dict, overrides: dict) -> dict:
             if not isinstance(value, list) or not value or len(value) > 50:
                 raise ConfigError("workload.segments must be a non-empty list of at most 50 segments")
             segments = []
+            def number(v) -> bool:
+                return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) != float("inf")
             for seg in value:
-                if set(seg) != {"start_s", "rate_rps"} or not (0 <= float(seg["rate_rps"]) <= 100000) or float(seg["start_s"]) < 0:
+                if not isinstance(seg, dict) or set(seg) != {"start_s", "rate_rps"} or not number(seg["start_s"]) or not number(seg["rate_rps"]) \
+                        or not (0 <= seg["rate_rps"] <= 100000) or seg["start_s"] < 0:
                     raise ConfigError("each segment is {start_s ≥ 0, rate_rps in [0, 100000]}")
                 segments.append({"start_s": float(seg["start_s"]), "rate_rps": float(seg["rate_rps"])})
             if segments[0]["start_s"] != 0 or any(a["start_s"] >= b["start_s"] for a, b in zip(segments, segments[1:], strict=False)):

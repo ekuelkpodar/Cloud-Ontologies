@@ -61,9 +61,35 @@ def explain_budget(config: dict, replicas: int, workers_known: bool = True) -> d
                        "workers.pool_size_per_pod": config["workers"]["pool_size_per_pod"] if workers_known else None}}
 
 
+def check_request(config: dict, weights: dict | None, candidates: list[dict] | None) -> None:
+    """Everything about a plan comparison that can be refused before a simulation runs: the same rules `compare`
+    applies, so a request is refused when it is made and not after its job was queued."""
+    merged = {**PLAN_WEIGHTS, **(weights or {})} if weights is None or isinstance(weights, dict) else None
+    if merged is None or set(merged) != set(PLAN_WEIGHTS) or any(
+            isinstance(v, bool) or not isinstance(v, (int, float)) or not (0 <= v <= 1000) for v in merged.values()):
+        raise cfg.ConfigError(f"weights must be numbers in [0, 1000] for exactly {sorted(PLAN_WEIGHTS)}")
+    if candidates is None:
+        return
+    if not isinstance(candidates, list) or not (1 <= len(candidates) <= MAX_CANDIDATES):
+        raise cfg.ConfigError(f"between 1 and {MAX_CANDIDATES} candidates are required")
+    for cand in candidates:
+        if not isinstance(cand, dict) or set(cand) - {"kind", "replicas", "overrides", "label"} or cand.get("kind") not in ("replicas", "cache", "pool") \
+                or not isinstance(cand.get("overrides") or {}, dict) or not isinstance(cand.get("label") or "", str):
+            raise cfg.ConfigError(f"malformed candidate: {cand!r}")
+        replicas = cand.get("replicas", config["api"]["ready_pods"])
+        if isinstance(replicas, bool) or not isinstance(replicas, int) or not (0 <= replicas <= 50):
+            raise cfg.ConfigError("candidate replicas must be an integer in [0, 50]")
+        extra = cand.get("overrides") or {}
+        allowed = {"cache": {"cache.hit_rate", "cache.hit_ms"}, "pool": {"api.pool_size_per_pod"}, "replicas": set()}[cand["kind"]]
+        if set(extra) - allowed:
+            raise cfg.ConfigError(f"a {cand['kind']} candidate may only change {sorted(allowed)}")
+        cfg.apply_overrides(config, extra | {"api.ready_pods": replicas})
+
+
 def compare(config: dict, *, history=None, seeds: list[int] | None = None, interventions=(), weights: dict | None = None,
             candidates: list[dict] | None = None, should_stop=None, progress=None) -> dict:
     seeds = seeds or [1, 2]
+    check_request(config, weights, candidates)
     weights = {**PLAN_WEIGHTS, **(weights or {})}
     if set(weights) != set(PLAN_WEIGHTS) or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not (0 <= v <= 1000) for v in weights.values()):
         raise cfg.ConfigError(f"weights must be numbers in [0, 1000] for exactly {sorted(PLAN_WEIGHTS)}")

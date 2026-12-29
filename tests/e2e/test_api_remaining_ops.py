@@ -105,3 +105,26 @@ def test_a_malformed_fault_is_refused_with_the_request_not_when_the_job_runs(app
     made = app.post("/v1/scenarios", json={"name": "bad fault", "parent_id": sc["scenario_id"], "interventions": [{"kind": "set_hit_rate", "at_s": 5, "value": 7}]},
                     headers=ANALYST)
     assert made.status_code == 422 and "between 0 and 1" in made.json()["detail"]
+
+
+def test_settings_the_model_cannot_use_are_refused_with_the_request_and_no_job_is_queued(app, sc):
+    before = len(app.get("/v1/experiments", headers=ANALYST).json()["items"])
+
+    def refused(kind, extra, why):
+        out = app.post("/v1/experiments", json={"scenario_id": sc["scenario_id"], "kind": kind} | extra, headers=ANALYST)
+        assert out.status_code == 422 and why in out.json()["detail"], (kind, extra, out.status_code, out.text)
+
+    for kind in ("run", "benchmark", "plan-comparison"):
+        refused(kind, {"overrides": {"cache.hit_rate": 7}}, "cache.hit_rate must be a number in [0, 1]")
+        refused(kind, {"overrides": {"api.max_step": 3}}, "not an editable twin parameter")
+        refused(kind, {"overrides": {"workload.segments": [None]}}, "each segment is")                     # was an internal error in the job
+        refused(kind, {"overrides": {"workload.segments": [{"start_s": 0, "rate_rps": "fast"}]}}, "each segment is")
+        refused(kind, {"overrides": {"workload.segments": [{"start_s": 5, "rate_rps": 50}]}}, "segments must start at 0")
+    refused("plan-comparison", {"weights": {"compute": -1}}, "weights must be numbers")
+    refused("plan-comparison", {"weights": {"speed": 1}}, "weights must be numbers")
+    refused("plan-comparison", {"candidates": []}, "candidates are required")
+    refused("plan-comparison", {"candidates": [{"kind": "teleport"}]}, "malformed candidate")
+    refused("plan-comparison", {"candidates": [{"kind": "replicas", "replicas": 4.5}]}, "candidate replicas must be an integer")
+    refused("plan-comparison", {"candidates": [{"kind": "cache", "overrides": {"api.ready_pods": 9}}]}, "a cache candidate may only change")
+    refused("plan-comparison", {"candidates": [{"kind": "cache", "overrides": {"cache.hit_rate": 7}}]}, "cache.hit_rate must be a number")
+    assert len(app.get("/v1/experiments", headers=ANALYST).json()["items"]) == before

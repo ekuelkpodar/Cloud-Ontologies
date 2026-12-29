@@ -189,6 +189,12 @@ class Runner:
     def submit(self, tenant: str, actor: str, *, scenario_id: str, kind: str, request: dict, idempotency_key: str | None = None) -> dict:
         sc = scenario.resolve(self.db, tenant, scenario_id)          # NotFound for another tenant's scenario
         request = validate_request(kind, request)
+        overrides = request.get("overrides") or {}
+        if not isinstance(overrides, dict):
+            raise cfg.ConfigError("overrides must be an object of twin parameters")
+        config = cfg.apply_overrides(sc["config"], overrides)            # refused with the request, not when the job runs
+        if kind == "plan-comparison":
+            plans.check_request(config, request.get("weights"), request.get("candidates"))
         body = json.dumps(request, sort_keys=True)
         if idempotency_key:
             prior = self.db.one("SELECT experiment_id, scenario_id, kind, request FROM experiments WHERE tenant_id = ? AND idempotency_key = ?",
