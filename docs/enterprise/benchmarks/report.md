@@ -2,7 +2,7 @@
 
 # Enterprise benchmark roll-up
 
-Commit `d84ed944b30a` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3.7, numpy 2.5.5, pydantic 2.14.4, rdflib 7.6.0, scipy 1.18.1
+Commit `4b7f6f37e439` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3.7, numpy 2.5.5, pydantic 2.14.4, rdflib 7.6.0, scipy 1.18.1
 
 75 results: 60 measured (all synthetic), 15 not evaluated, 0 blocked. Targets with a verdict: 0 passed, 9 of 9 NOT EVALUATED.
 
@@ -79,19 +79,19 @@ Commit `d84ed944b30a` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3
 | W05 | relies_on_all_layers at 1,000,000 nodes, 95th percentile | 0.802 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
 | W05 | shortest_path_service_layer at 1,000,000 nodes, 95th percentile | 1.461 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
 | W05 | peak resident memory at 1,000,000 nodes | 215 | MiB |  | generation, adjacency and queries together | docs/enterprise/benchmarks/graph-scale.json |
-| W15 | GET /v1/resources p50, warm | 12.1544 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources p95, warm | 15.2425 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources p99, warm | 17.0087 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources/{id} p50, warm | 11.5882 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources/{id} p95, warm | 13.9858 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources/{id} p99, warm | 15.5752 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/posture/rules p50, warm | 5.5615 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/posture/rules p95, warm | 6.87831 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/posture/rules p99, warm | 7.71192 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/runbooks p50, warm | 5.84568 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/runbooks p95, warm | 7.10514 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/runbooks p99, warm | 7.58734 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W11 | posture evaluation of the demo estate | 16.5102 | ms |  | demo estate, seven rules | this script |
+| W15 | GET /v1/resources p50, warm | 12.7396 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources p95, warm | 17.5411 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources p99, warm | 24.5763 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources/{id} p50, warm | 11.2095 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources/{id} p95, warm | 14.4016 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources/{id} p99, warm | 17.1106 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/posture/rules p50, warm | 5.40162 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/posture/rules p95, warm | 7.01072 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/posture/rules p99, warm | 7.33488 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/runbooks p50, warm | 5.95664 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/runbooks p95, warm | 8.59734 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/runbooks p99, warm | 9.78493 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W11 | posture evaluation of the demo estate | 15.425 | ms |  | demo estate, seven rules | this script |
 | W11 | share of applicable checks that reached pass or fail | 0.432432 | ratio | 37 | demo estate | this script |
-| W08 | cascade simulation of a 200-node dependency tree | 3.99892 | ms |  | generated tree, root failure, reachability only | this script |
-| W09 | resource plan for a one-variable problem | 3.38901 | ms |  | hand-written problem | this script |
+| W08 | cascade simulation of a 200-node dependency tree | 5.26027 | ms |  | generated tree, root failure, reachability only | this script |
+| W09 | resource plan for a one-variable problem | 4.71501 | ms |  | hand-written problem | this script |

@@ -109,6 +109,10 @@ def from_committed() -> list[dict]:
                                   scope="synthetic demand series of the demo scenario", uncertainty="one synthetic series; says nothing about real demand", target="≤ 0.15 on meaningful held-out data",
                                   verdict="NOT EVALUATED", source="experiments/benchmarks/report.json (make benchmark)",
                                   needed="The target is about real held-out demand. The synthetic value is reported and is not a verdict."))
+    else:
+        out.append(result("forecast.wape", "W04", "forecast WAPE of the simple models", formula="sum |actual − forecast| / sum |actual| on the test split", unit="ratio",
+                          status="blocked", classification="none", scope="not run", uncertainty="not applicable", source="experiments/benchmarks/report.json",
+                          needed="The report of `make benchmark` was not found here (a container image may leave `experiments/` out). Run `make benchmark` first."))
     return out
 
 

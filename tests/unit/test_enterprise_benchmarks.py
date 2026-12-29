@@ -31,7 +31,7 @@ def honest(report):
             assert r["verdict"] == "NOT EVALUATED" and r["needed"], r["id"]            # no target has the data it asks for
         assert r["verdict"] != "pass", r["id"]
     summary = report["summary"]
-    assert summary["targets_passed"] == 0 and summary["targets_not_evaluated"] == summary["targets"] >= 9
+    assert summary["targets_passed"] == 0 and summary["targets_not_evaluated"] == summary["targets"] >= 6
     assert summary["by_classification"]["lab"] == summary["by_classification"]["production"] == 0
 
 
@@ -41,8 +41,11 @@ def test_a_fresh_report_follows_the_schema_and_claims_no_target(fresh):
     assert by_id["planner.plan.wall"]["status"] == "measured" and by_id["cascade.simulate.wall"]["value"] > 0 and by_id["api.inventory.p95"]["unit"] == "ms"
     assert by_id["target.inventory_recall"]["status"] == "NOT EVALUATED" and "independently labeled" in by_id["target.inventory_recall"]["needed"]
     assert by_id["anomaly.symmetry_break.recall"]["status"] == "NOT EVALUATED"          # no labelled case, so no ratio
-    wape = by_id["forecast.wape.300s"]
-    assert wape["value"] < 0.15 and wape["verdict"] == "NOT EVALUATED"                  # under the target on synthetic data, and still no verdict
+    if "forecast.wape.300s" in by_id:                                                   # absent where `experiments/` is left out, as in the container image
+        wape = by_id["forecast.wape.300s"]
+        assert wape["value"] < 0.15 and wape["verdict"] == "NOT EVALUATED"              # under the target on synthetic data, and still no verdict
+    else:
+        assert by_id["forecast.wape"]["status"] == "blocked" and "make benchmark" in by_id["forecast.wape"]["needed"]
     text = bench.markdown(fresh)
     assert "0 passed" in text and "**NOT EVALUATED**" in text and "GENERATED" in text
 

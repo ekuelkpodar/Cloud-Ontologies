@@ -1,6 +1,6 @@
 {
  "environment": {
-  "commit": "d84ed944b30a6d2d228a48475d079f6561849645",
+  "commit": "4b7f6f37e43959ec52cf4199c4239c94808a50c4",
   "cpus": 4,
   "dependencies": {
    "fastapi": "0.168.3",
@@ -1492,7 +1492,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 12.154414,
+   "value": 12.739593,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1511,7 +1511,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 15.24253,
+   "value": 17.541138,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1530,7 +1530,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 17.008744,
+   "value": 24.57625,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1549,7 +1549,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 11.588241,
+   "value": 11.20946,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1568,7 +1568,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 13.985819,
+   "value": 14.401566,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1587,7 +1587,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 15.575249,
+   "value": 17.110616,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1606,7 +1606,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 5.561501,
+   "value": 5.401619,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1625,7 +1625,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 6.878312,
+   "value": 7.010722,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1644,7 +1644,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 7.711919,
+   "value": 7.334879,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1663,7 +1663,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 5.845677,
+   "value": 5.956645,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1682,7 +1682,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 7.105137,
+   "value": 8.597344,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1701,7 +1701,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 7.587344,
+   "value": 9.784929,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1718,7 +1718,7 @@
    "target": null,
    "uncertainty": "one sample",
    "unit": "ms",
-   "value": 16.510242,
+   "value": 15.425028,
    "verdict": "no target",
    "workstream": "W11"
   },
@@ -1755,7 +1755,7 @@
    "target": null,
    "uncertainty": "one sample; a runtime, not an accuracy figure",
    "unit": "ms",
-   "value": 3.998917,
+   "value": 5.260265,
    "verdict": "no target",
    "workstream": "W08"
   },
@@ -1774,7 +1774,7 @@
    "target": null,
    "uncertainty": "one sample; a runtime, not a savings figure",
    "unit": "ms",
-   "value": 3.38901,
+   "value": 4.715006,
    "verdict": "no target",
    "workstream": "W09"
   },
