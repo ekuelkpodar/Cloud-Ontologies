@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ProblemBody } from "../api/client";
 import {
+  getAuditIntegrity, getAuditTrail,
   cancelProposal, createProposal, executeProposal, getDecision, getGovernance, getProposal, injectSimulated, listExperiments, listProposals,
   putGovernance, resumeProposal, reviewProposal,
 } from "../api/endpoints";
@@ -379,6 +380,42 @@ export function GovernanceView({ id }: { id?: string }) {
         </Async>
       </div>
       {id ? <ProposalDetail key={id} id={id} tick={tick} refresh={refresh} /> : <div className="panel"><Empty>Select a proposal to see its plan, digest, review form and decision timeline.</Empty></div>}
+      <AuditPanel tick={tick} />
     </section>
+  );
+}
+
+function AuditPanel({ tick }: { tick: number }) {
+  const { token } = useSession();
+  const trail = useAsync(() => getAuditTrail(), [token, tick]);
+  const integrity = useAsync(() => getAuditIntegrity(), [token, tick]);
+  return (
+    <div className="panel" data-testid="audit-trail">
+      <h2>Audit trail</h2>
+      <Async state={integrity} label="audit integrity">
+        {(c) => (
+          <>
+            <p>
+              {c.rows === 0 ? "No governance request has been recorded for this tenant yet."
+                : c.intact ? <><strong>Chain intact.</strong> {c.chained_rows} rows each carry the hash of the row before; recomputing them found no change, removal or insertion.</>
+                  : <><strong>Chain broken</strong> at row {String(c.first_break?.row ?? "?")}: {String(c.first_break?.problem ?? "")}.</>}
+              {c.rows_without_a_hash > 0 ? ` ${c.rows_without_a_hash} rows have no hash and are not covered.` : ""}
+            </p>
+            <p className="muted">{c.limits[1]}</p>
+          </>
+        )}
+      </Async>
+      <Async state={trail} label="audit trail">
+        {(t) => (
+          <DataTable<(typeof t.items)[number]> caption="Latest governance requests: refusals and changes of mode or kill switch" rows={t.items} rowKey={(r) => String(r.id)} empty="Nothing recorded."
+            columns={[
+              { header: "When", primary: true, cell: (r) => fmtTime(r.at) },
+              { header: "Who", cell: (r) => `${r.actor} (${r.actor_kind})` },
+              { header: "Request", cell: (r) => r.action },
+              { header: "Outcome", cell: (r) => (r.outcome === "refused" ? <strong>refused{r.code ? `: ${r.code}` : ""}</strong> : r.outcome) },
+            ]} />
+        )}
+      </Async>
+    </div>
   );
 }

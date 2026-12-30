@@ -206,6 +206,12 @@ async function governance(ctx, shots) {
   await page.getByLabel("Change mode to").selectOption("simulated");
   await page.getByRole("button", { name: "Set mode" }).click();
   await page.getByTestId("mode").filter({ hasText: "simulated" }).waitFor();
+  // the audit trail lists the analyst's refusal and the operator's change, and its hash chain checks out
+  const auditPanel = page.getByTestId("audit-trail");
+  await auditPanel.getByText(/Chain intact\./).waitFor();
+  const auditText = await auditPanel.innerText();
+  assert.match(auditText, /refused/);
+  assert.match(auditText, /does not prevent it/);
 
   // the form starts empty each time a proposal is opened, so every proposal is filled in again
   const propose = async () => {

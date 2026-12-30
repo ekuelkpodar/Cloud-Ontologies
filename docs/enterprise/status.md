@@ -12,7 +12,9 @@ The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 - Limits, stated in the answer itself: rows from before the migration have no hash; this shows tampering, it
   does not prevent it; the head is in the same database, with no external anchor or signature.
 - On PostgreSQL a per-tenant advisory lock keeps two writers from naming the same predecessor.
-- Tests: `tests/e2e/test_api_audit_chain.py` (6, each damaging its own store) and one PostgreSQL test.
+- Governance & audit view: the latest audit rows (which the page did not list before) and the result of the
+  chain check, with its main limit. Browser suite 17 passed, 0 failed.
+- Tests: `tests/e2e/test_api_audit_chain.py` (5, each damaging its own store) and one PostgreSQL test.
   `make ci` exit 0 (656 tests); PostgreSQL lane 52 passed.
 
 ## 2026-12-30 — CloudEvents wrapper for ingestion (W02)
