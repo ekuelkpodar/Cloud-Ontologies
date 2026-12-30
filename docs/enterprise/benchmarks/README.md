@@ -115,6 +115,22 @@ Read this with its limits:
 
 `make enterprise-benchmarks` writes `report.json` and `report.md` under `result.schema.json`. It copies the figures of the result files above, adds a few timings on the offline demo estate, and lists every target proposed in the brief. All measured values are synthetic; every target reads NOT EVALUATED until independent or measured data exists.
 
+### Gradual change (`gradual` in the same file)
+
+The cases above all change within one step. A probe on the development seeds showed that the same concentration
+(nine new callers of one quiet database) arriving over 3 or 9 steps was never reported as a concentration, only as
+a low-severity new dependency each step. The rule now also compares a node's dependents with the fewest it had in
+the earlier steps it is given (engine version `structural-2`). That rule was written on the development seeds and
+then run once on seeds 200 to 219, which nothing else uses. The one-step cases were rerun on their held-out seeds
+after the change and every count is the same as before (242 false positives in total, as before); those seeds had
+been looked at once already, so that rerun is a regression check, not a fresh test.
+
+Result on the 20 gradual held-out seeds: reported in 20 of 20 when the callers arrive over 1, 3, 9 or 18 steps and
+all earlier steps are given, at the median when 5 or 6 of the 9 callers had arrived (step 2 of 3, 5 of 9, 9 of 18),
+with no concentration reported on any other node. Given only 4 earlier steps, the 18-step case is missed in 20 of
+20: growth slower than the history supplied is not seen. This is one shape of gradual change on generated estates;
+seasonality and real estates are not evaluated.
+
 ## incident-replay.json — the incident advice on generated incidents with a known injected condition
 
     .venv/bin/python scripts/eval_incident_replay.py --out docs/enterprise/benchmarks/incident-replay.json

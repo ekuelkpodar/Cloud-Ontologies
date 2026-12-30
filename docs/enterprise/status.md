@@ -3,6 +3,18 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — A concentration that builds up slowly (W06, W14)
+
+- Found by a probe on development seeds: nine new callers of one database arriving over 3 or 9 steps were never
+  reported as a concentration (0 of 5), only as a new dependency per step.
+- `graph/anomaly.py` (engine `structural-2`): a node's dependents are also compared with the fewest it had in the
+  earlier steps supplied; reported on a step in which the count grew, with lower confidence than a one-step jump.
+- `anomaly_eval.evaluate_gradual`, seeds 200 to 219 run once: 20 of 20 reported for 1, 3, 9 and 18 steps with all
+  earlier steps given (median: when 5 or 6 of 9 callers had arrived); 0 of 20 for 18 steps with 4 earlier steps.
+- One-step held-out cases rerun after the rule change: every count unchanged, 242 false positives as before.
+- Limit: the rule sees only the history a caller supplies. One shape of gradual change, generated data.
+- Tests: two more in `tests/unit/test_graph_anomaly.py`.
+
 ## 2026-12-30 — In-process ingestion rate in the benchmark report (W02, W14)
 
 - The roll-up posts 1,000 generated envelopes (20 batches of 50) through `POST /v1/ingest/events` into a fresh

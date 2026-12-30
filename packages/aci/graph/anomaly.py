@@ -27,7 +27,7 @@ from scipy.sparse import csgraph
 from . import spectral
 from .sparse import LAYERS, Snapshot, Unsupported
 
-ENGINE_VERSION = "structural-1"
+ENGINE_VERSION = "structural-2"   # 2: a concentration that builds up over several steps is judged against the earlier steps
 MAX_EDGES = 2_000_000
 ROBUST_Z = 3.5
 MIN_BASELINE_STEPS = 4             # fewer earlier steps than this: fixed floors are used and confidence is lowered
@@ -255,12 +255,24 @@ def compare(before: Snapshot, after: Snapshot, *, history: list[Snapshot] | tupl
                 count[b] = count.get(b, 0) + 1
         return count
     was, now = dependents(old), dependents(new)
+    dependents_before = [dependents(shape) for shape in past]
     for node, current in sorted(now.items(), key=lambda kv: str(kv[0])):
         prior = was.get(node, 0)
         if node in old.cls and node not in expected and current - prior >= DEGREE_SHIFT_MIN and current >= DEGREE_SHIFT_RATIO * max(prior, 1):
             make("dependency_concentration", node, metric="direct dependents (service layer)", baseline=prior, current=current,
                  severity="high" if current >= 4 * max(prior, 1) else "medium", confidence=0.75,
                  evidence=as_evidence(sorted(e for e in added_all if e[2] == node and new.layer(e[1]) == "service")))
+            continue
+        # Growth too slow to cross the threshold in one step is judged against the fewest dependents the node had in
+        # the earlier steps supplied. It is reported on a step in which the count grew, so a node that grew once and
+        # then stood still is not reported again.
+        if node in old.cls and node not in expected and current > prior and past:
+            counts = [c.get(node, 0) for c, shape in zip(dependents_before, past, strict=True) if node in shape.cls]
+            if counts and current - min(counts) >= DEGREE_SHIFT_MIN and current >= DEGREE_SHIFT_RATIO * max(min(counts), 1):
+                make("dependency_concentration", node, metric=f"direct dependents (service layer), against the fewest in the {len(counts)} earlier steps", baseline=min(counts),
+                     current=current, severity="high" if current >= 4 * max(min(counts), 1) else "medium", confidence=0.65,
+                     evidence=as_evidence(sorted(e for e in added_all if e[2] == node and new.layer(e[1]) == "service")),
+                     detail="Gradual: no single step crossed the threshold. The evidence lists this step's additions only; the earlier ones are in the earlier steps.")
 
     # --- fragmentation of the service layer
     pieces_before, pieces_after = old.service_pieces(), new.service_pieces()

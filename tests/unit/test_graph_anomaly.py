@@ -130,3 +130,35 @@ def test_the_scored_evaluation_reports_what_it_gets_wrong():
     assert cases["small_partial_scan_undeclared"]["false_positives"] >= 1                        # a known failure: too small to suspect
     assert report["detectors"]["privilege_relationship"]["precision"] < 1 and "symmetry_break (no labelled case)" in report["not_evaluated"]
     assert set(anomaly_eval.DEVELOPMENT_SEEDS).isdisjoint(anomaly_eval.HELD_OUT_SEEDS)
+
+
+def test_a_concentration_built_up_slowly_is_judged_against_the_earlier_steps_given():
+    base, at = estate()
+    steps = [base]
+    for i in range(6):                                            # one new caller of db2 per step: no step crosses the threshold
+        steps.append(step(steps[-1], at, add=[(18 + i, "db2", "dependsOn")], add_nodes=["Service"]))
+    concentration = lambda out: [f for f in out["findings"] if f["detector"] == "dependency_concentration"]   # noqa: E731
+    assert not concentration(anomaly.compare(steps[5], steps[6], spectral_checks=False))                      # no history: only the last step is seen
+    early = anomaly.compare(steps[3], steps[4], history=steps[:4], spectral_checks=False)
+    assert not concentration(early)                                                                           # four callers: still under the threshold
+    (finding,) = concentration(anomaly.compare(steps[4], steps[5], history=steps[:5], spectral_checks=False))
+    assert finding["subject"] == "db2" and finding["baseline_value"] == 0 and finding["current_value"] == 5 and "Gradual" in finding["what"]
+    assert "earlier steps" in finding["metric"] and finding["confidence"] < 0.75                              # less sure than a jump in one step
+    assert len(finding["evidence"]) == 1                                                                      # this step's addition only, as the detail says
+    short = anomaly.compare(steps[5], steps[6], history=steps[4:6], spectral_checks=False)
+    assert not concentration(short)                                                                           # a short history hides the slow growth
+    still = step(steps[6], at, add=[("web", "ledger", "dependsOn")])
+    assert not concentration(anomaly.compare(steps[6], still, history=steps, spectral_checks=False))          # it stopped growing: not reported again
+
+
+def test_the_gradual_evaluation_reports_delay_and_the_window_it_cannot_see_past():
+    report = anomaly_eval.evaluate_gradual(seeds=(0,), n=600)
+    rows = report["spreads"]
+    assert report["generated_not_observed"] and len(rows) == 2 * len(anomaly_eval.GRADUAL_SPREADS)
+    assert rows["1 steps, all earlier steps given"]["median_step_first_reported"] == 1.0
+    slow = rows["9 steps, all earlier steps given"]
+    assert slow["reported"] == 1 and slow["median_step_first_reported"] > 1 and slow["median_callers_arrived_by_then"] < 9   # late, and before the growth ended
+    assert rows["18 steps, 4 earlier steps given"] == {"cases": 1, "reported": 0, "missed": 1, "median_step_first_reported": None,
+                                                        "median_callers_arrived_by_then": None, "concentration_reported_on_other_nodes": 0}
+    assert any("slower than that window is missed" in line for line in report["limits"])
+    assert set(anomaly_eval.GRADUAL_HELD_OUT_SEEDS).isdisjoint({*anomaly_eval.DEVELOPMENT_SEEDS, *anomaly_eval.HELD_OUT_SEEDS})

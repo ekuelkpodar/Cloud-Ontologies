@@ -1,5 +1,5 @@
 {
- "engine_version": "structural-1",
+ "engine_version": "structural-2",
  "generated_not_observed": true,
  "seeds": [
   100,
@@ -252,15 +252,96 @@
  "missed": [],
  "detection_delay_steps": {
   "value": 0,
-  "note": "every case is a change within one step and is judged at that step; gradual changes over several steps are not evaluated"
+  "note": "every case here is a change within one step and is judged at that step; see `gradual` for a change spread over several steps"
  },
  "not_evaluated": [
   "symmetry_break (no labelled case)",
-  "gradual drift",
+  "gradual drift other than the slowly built concentration scored under `gradual`",
   "seasonality",
   "real estates"
  ],
+ "gradual": {
+  "what": "nine new callers of one quiet database arriving over several steps of ordinary scaling",
+  "generated_not_observed": true,
+  "seeds": [
+   200,
+   219
+  ],
+  "nodes_per_estate": 1500,
+  "engine_version": "structural-2",
+  "spreads": {
+   "1 steps, all earlier steps given": {
+    "cases": 20,
+    "reported": 20,
+    "missed": 0,
+    "median_step_first_reported": 1.0,
+    "median_callers_arrived_by_then": 9.0,
+    "concentration_reported_on_other_nodes": 0
+   },
+   "3 steps, all earlier steps given": {
+    "cases": 20,
+    "reported": 20,
+    "missed": 0,
+    "median_step_first_reported": 2.0,
+    "median_callers_arrived_by_then": 6.0,
+    "concentration_reported_on_other_nodes": 0
+   },
+   "9 steps, all earlier steps given": {
+    "cases": 20,
+    "reported": 20,
+    "missed": 0,
+    "median_step_first_reported": 5.0,
+    "median_callers_arrived_by_then": 5.0,
+    "concentration_reported_on_other_nodes": 0
+   },
+   "18 steps, all earlier steps given": {
+    "cases": 20,
+    "reported": 20,
+    "missed": 0,
+    "median_step_first_reported": 9.0,
+    "median_callers_arrived_by_then": 5.0,
+    "concentration_reported_on_other_nodes": 0
+   },
+   "1 steps, 4 earlier steps given": {
+    "cases": 20,
+    "reported": 20,
+    "missed": 0,
+    "median_step_first_reported": 1.0,
+    "median_callers_arrived_by_then": 9.0,
+    "concentration_reported_on_other_nodes": 0
+   },
+   "3 steps, 4 earlier steps given": {
+    "cases": 20,
+    "reported": 20,
+    "missed": 0,
+    "median_step_first_reported": 2.0,
+    "median_callers_arrived_by_then": 6.0,
+    "concentration_reported_on_other_nodes": 0
+   },
+   "9 steps, 4 earlier steps given": {
+    "cases": 20,
+    "reported": 20,
+    "missed": 0,
+    "median_step_first_reported": 5.0,
+    "median_callers_arrived_by_then": 5.0,
+    "concentration_reported_on_other_nodes": 0
+   },
+   "18 steps, 4 earlier steps given": {
+    "cases": 20,
+    "reported": 0,
+    "missed": 20,
+    "median_step_first_reported": null,
+    "median_callers_arrived_by_then": null,
+    "concentration_reported_on_other_nodes": 0
+   }
+  },
+  "limits": [
+   "The comparison sees only the earlier steps it is given: growth slower than that window is missed, as the rows with 4 earlier steps show.",
+   "One shape of gradual change, on generated estates. Seasonality and real estates are not evaluated.",
+   "Reported means reported at some step before the growth ended; the median step says how late."
+  ]
+ },
  "split": "held-out",
- "measured_at": "2026-12-29T12:12:33Z",
- "seconds": 73.9
+ "measured_at": "2026-12-30T10:02:07Z",
+ "seconds": 135.1
 }

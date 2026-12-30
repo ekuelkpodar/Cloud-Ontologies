@@ -25,6 +25,7 @@ def main() -> int:
     seeds = anomaly_eval.DEVELOPMENT_SEEDS if args.development else anomaly_eval.HELD_OUT_SEEDS
     started = time.perf_counter()
     report = anomaly_eval.evaluate(seeds, repeats=args.repeats)
+    report["gradual"] = anomaly_eval.evaluate_gradual(anomaly_eval.DEVELOPMENT_SEEDS if args.development else anomaly_eval.GRADUAL_HELD_OUT_SEEDS)
     report |= {"split": "development" if args.development else "held-out", "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                "seconds": round(time.perf_counter() - started, 1)}
     text = json.dumps(report, indent=1) + "\n"

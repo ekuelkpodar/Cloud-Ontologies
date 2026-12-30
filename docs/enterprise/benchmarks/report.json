@@ -1,6 +1,6 @@
 {
  "environment": {
-  "commit": "fa863441bd4c2af821d37680bbb2a8d29ccd4744",
+  "commit": "209d610d74c02f670a09ca3b4702a4a45f64fd22",
   "cpus": 4,
   "dependencies": {
    "fastapi": "0.168.3",
@@ -1164,6 +1164,206 @@
   {
    "classification": "synthetic",
    "configuration": {
+    "median_callers_arrived_by_then": 9.0,
+    "median_step_first_reported": 1.0,
+    "reported_on_other_nodes": 0
+   },
+   "denominator": "20",
+   "formula": "cases reported / cases",
+   "id": "anomaly.gradual.1_steps.all.reported",
+   "interval_95": [
+    0.838875,
+    1.0
+   ],
+   "metric": "slowly built concentration reported before it was complete: over 1 steps, all earlier steps given",
+   "scope": "generated estates, nine new callers of one database, held-out seeds of their own",
+   "source": "docs/enterprise/benchmarks/structural-anomalies.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one shape of gradual change, generated; the rule sees only the earlier steps it is given",
+   "unit": "ratio",
+   "value": 1.0,
+   "verdict": "no target",
+   "workstream": "W06"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "median_callers_arrived_by_then": 6.0,
+    "median_step_first_reported": 2.0,
+    "reported_on_other_nodes": 0
+   },
+   "denominator": "20",
+   "formula": "cases reported / cases",
+   "id": "anomaly.gradual.3_steps.all.reported",
+   "interval_95": [
+    0.838875,
+    1.0
+   ],
+   "metric": "slowly built concentration reported before it was complete: over 3 steps, all earlier steps given",
+   "scope": "generated estates, nine new callers of one database, held-out seeds of their own",
+   "source": "docs/enterprise/benchmarks/structural-anomalies.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one shape of gradual change, generated; the rule sees only the earlier steps it is given",
+   "unit": "ratio",
+   "value": 1.0,
+   "verdict": "no target",
+   "workstream": "W06"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "median_callers_arrived_by_then": 5.0,
+    "median_step_first_reported": 5.0,
+    "reported_on_other_nodes": 0
+   },
+   "denominator": "20",
+   "formula": "cases reported / cases",
+   "id": "anomaly.gradual.9_steps.all.reported",
+   "interval_95": [
+    0.838875,
+    1.0
+   ],
+   "metric": "slowly built concentration reported before it was complete: over 9 steps, all earlier steps given",
+   "scope": "generated estates, nine new callers of one database, held-out seeds of their own",
+   "source": "docs/enterprise/benchmarks/structural-anomalies.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one shape of gradual change, generated; the rule sees only the earlier steps it is given",
+   "unit": "ratio",
+   "value": 1.0,
+   "verdict": "no target",
+   "workstream": "W06"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "median_callers_arrived_by_then": 5.0,
+    "median_step_first_reported": 9.0,
+    "reported_on_other_nodes": 0
+   },
+   "denominator": "20",
+   "formula": "cases reported / cases",
+   "id": "anomaly.gradual.18_steps.all.reported",
+   "interval_95": [
+    0.838875,
+    1.0
+   ],
+   "metric": "slowly built concentration reported before it was complete: over 18 steps, all earlier steps given",
+   "scope": "generated estates, nine new callers of one database, held-out seeds of their own",
+   "source": "docs/enterprise/benchmarks/structural-anomalies.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one shape of gradual change, generated; the rule sees only the earlier steps it is given",
+   "unit": "ratio",
+   "value": 1.0,
+   "verdict": "no target",
+   "workstream": "W06"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "median_callers_arrived_by_then": 9.0,
+    "median_step_first_reported": 1.0,
+    "reported_on_other_nodes": 0
+   },
+   "denominator": "20",
+   "formula": "cases reported / cases",
+   "id": "anomaly.gradual.1_steps.4.reported",
+   "interval_95": [
+    0.838875,
+    1.0
+   ],
+   "metric": "slowly built concentration reported before it was complete: over 1 steps, 4 earlier steps given",
+   "scope": "generated estates, nine new callers of one database, held-out seeds of their own",
+   "source": "docs/enterprise/benchmarks/structural-anomalies.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one shape of gradual change, generated; the rule sees only the earlier steps it is given",
+   "unit": "ratio",
+   "value": 1.0,
+   "verdict": "no target",
+   "workstream": "W06"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "median_callers_arrived_by_then": 6.0,
+    "median_step_first_reported": 2.0,
+    "reported_on_other_nodes": 0
+   },
+   "denominator": "20",
+   "formula": "cases reported / cases",
+   "id": "anomaly.gradual.3_steps.4.reported",
+   "interval_95": [
+    0.838875,
+    1.0
+   ],
+   "metric": "slowly built concentration reported before it was complete: over 3 steps, 4 earlier steps given",
+   "scope": "generated estates, nine new callers of one database, held-out seeds of their own",
+   "source": "docs/enterprise/benchmarks/structural-anomalies.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one shape of gradual change, generated; the rule sees only the earlier steps it is given",
+   "unit": "ratio",
+   "value": 1.0,
+   "verdict": "no target",
+   "workstream": "W06"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "median_callers_arrived_by_then": 5.0,
+    "median_step_first_reported": 5.0,
+    "reported_on_other_nodes": 0
+   },
+   "denominator": "20",
+   "formula": "cases reported / cases",
+   "id": "anomaly.gradual.9_steps.4.reported",
+   "interval_95": [
+    0.838875,
+    1.0
+   ],
+   "metric": "slowly built concentration reported before it was complete: over 9 steps, 4 earlier steps given",
+   "scope": "generated estates, nine new callers of one database, held-out seeds of their own",
+   "source": "docs/enterprise/benchmarks/structural-anomalies.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one shape of gradual change, generated; the rule sees only the earlier steps it is given",
+   "unit": "ratio",
+   "value": 1.0,
+   "verdict": "no target",
+   "workstream": "W06"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "median_callers_arrived_by_then": null,
+    "median_step_first_reported": null,
+    "reported_on_other_nodes": 0
+   },
+   "denominator": "20",
+   "formula": "cases reported / cases",
+   "id": "anomaly.gradual.18_steps.4.reported",
+   "interval_95": [
+    0.0,
+    0.161125
+   ],
+   "metric": "slowly built concentration reported before it was complete: over 18 steps, 4 earlier steps given",
+   "scope": "generated estates, nine new callers of one database, held-out seeds of their own",
+   "source": "docs/enterprise/benchmarks/structural-anomalies.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one shape of gradual change, generated; the rule sees only the earlier steps it is given",
+   "unit": "ratio",
+   "value": 0.0,
+   "verdict": "no target",
+   "workstream": "W06"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
     "case_kinds": [
      "cause_out_of_scope",
      "dependency_unavailable",
@@ -1733,7 +1933,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 12.128586,
+   "value": 10.609746,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1752,7 +1952,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 14.703439,
+   "value": 12.826281,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1771,7 +1971,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 16.15333,
+   "value": 15.513361,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1790,7 +1990,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 10.287136,
+   "value": 9.300944,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1809,7 +2009,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 13.363039,
+   "value": 10.883203,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1828,7 +2028,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 14.930634,
+   "value": 11.462361,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1847,7 +2047,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 5.39746,
+   "value": 4.75861,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1866,7 +2066,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 6.614418,
+   "value": 6.210027,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1885,7 +2085,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 8.599473,
+   "value": 7.21884,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1904,7 +2104,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 5.248529,
+   "value": 5.142816,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1923,7 +2123,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 6.720846,
+   "value": 6.181569,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1942,7 +2142,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 10.288914,
+   "value": 7.318418,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1959,7 +2159,7 @@
    "target": null,
    "uncertainty": "one sample",
    "unit": "ms",
-   "value": 17.100038,
+   "value": 16.247149,
    "verdict": "no target",
    "workstream": "W11"
   },
@@ -1996,7 +2196,7 @@
    "target": null,
    "uncertainty": "one run on one machine; no network, no broker, no concurrent writers and not PostgreSQL, so this is not a throughput figure for a deployment",
    "unit": "envelopes/s",
-   "value": 1507.161763,
+   "value": 1649.134386,
    "verdict": "no target",
    "workstream": "W02"
   },
@@ -2016,7 +2216,7 @@
    "target": null,
    "uncertainty": "one run on one machine; no network, no broker, no concurrent writers and not PostgreSQL, so this is not a throughput figure for a deployment",
    "unit": "envelopes/s",
-   "value": 5935.071845,
+   "value": 6453.372592,
    "verdict": "no target",
    "workstream": "W02"
   },
@@ -2036,7 +2236,7 @@
    "target": null,
    "uncertainty": "one sample; a runtime, not an accuracy figure",
    "unit": "ms",
-   "value": 5.47252,
+   "value": 4.123807,
    "verdict": "no target",
    "workstream": "W08"
   },
@@ -2055,7 +2255,7 @@
    "target": null,
    "uncertainty": "one sample; a runtime, not a savings figure",
    "unit": "ms",
-   "value": 3.858718,
+   "value": 3.525364,
    "verdict": "no target",
    "workstream": "W09"
   },
@@ -2228,14 +2428,14 @@
    "lab": 0,
    "none": 15,
    "production": 0,
-   "synthetic": 67
+   "synthetic": 75
   },
   "by_status": {
    "NOT EVALUATED": 15,
    "blocked": 0,
-   "measured": 67
+   "measured": 75
   },
-  "results": 82,
+  "results": 90,
   "targets": 9,
   "targets_not_evaluated": 9,
   "targets_passed": 0

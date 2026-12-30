@@ -100,6 +100,15 @@ def from_committed() -> list[dict]:
     out.append(result("anomaly.false_positives_per_asset_step", "W06", "false positives per asset and step", formula="false positives / (assets × steps)",
                       denominator=str(anomalies["asset_steps"]), unit="per asset-step", value=anomalies["false_positives_per_asset_step"], scope="as above", configuration=cfg,
                       uncertainty="synthetic change mix; a real estate's mix is unknown", source="docs/enterprise/benchmarks/structural-anomalies.json"))
+    for name, row in anomalies["gradual"]["spreads"].items():
+        slug = name.replace(" steps, ", "_steps.").replace(" earlier steps given", "").replace(" ", "_")
+        out.append(result(f"anomaly.gradual.{slug}.reported", "W06", f"slowly built concentration reported before it was complete: over {name}",
+                          formula="cases reported / cases", denominator=str(row["cases"]), unit="ratio", value=row["reported"] / row["cases"], proportion_of=row["cases"],
+                          scope="generated estates, nine new callers of one database, held-out seeds of their own",
+                          configuration={"median_step_first_reported": row["median_step_first_reported"], "median_callers_arrived_by_then": row["median_callers_arrived_by_then"],
+                                         "reported_on_other_nodes": row["concentration_reported_on_other_nodes"]},
+                          source="docs/enterprise/benchmarks/structural-anomalies.json",
+                          uncertainty="one shape of gradual change, generated; the rule sees only the earlier steps it is given"))
     replay = json.loads((OUT / "incident-replay.json").read_text())
     src = "docs/enterprise/benchmarks/incident-replay.json"
     by_construction = "labels come from the generator that injected the condition, so agreement is high by construction; not evidence about real incidents"

@@ -22,6 +22,8 @@ CASES = ("unexpected_relationship_type", "new_dependency", "vanished_dependency"
          "normal_scaling", "scale_down_to_two", "ordinary_rewiring", "declared_change",
          "partial_scan_declared", "partial_scan_undeclared", "small_partial_scan_undeclared")
 DEVELOPMENT_SEEDS = tuple(range(5))       # looked at while the rules were written
+GRADUAL_HELD_OUT_SEEDS = tuple(range(200, 220))   # for the gradual cases, added later; run once after their rule was fixed
+GRADUAL_SPREADS = (1, 3, 9, 18)           # nine new callers of one quiet database, arriving over this many steps
 HELD_OUT_SEEDS = tuple(range(100, 120))   # not looked at until the rules were fixed
 
 
@@ -247,5 +249,58 @@ def evaluate(seeds=HELD_OUT_SEEDS, *, n: int = 1500, repeats: int = 2, spectral_
             "false_positives_total": total_fp, "false_positives_per_asset_step": total_fp / assets,
             "false_positives_by_detector_and_case": dict(sorted(false_by_detector_and_case.items(), key=lambda kv: -kv[1])),
             "missed": misses,
-            "detection_delay_steps": {"value": 0, "note": "every case is a change within one step and is judged at that step; gradual changes over several steps are not evaluated"},
-            "not_evaluated": ["symmetry_break (no labelled case)", "gradual drift", "seasonality", "real estates"]}
+            "detection_delay_steps": {"value": 0, "note": "every case here is a change within one step and is judged at that step; see `gradual` for a change spread over several steps"},
+            "not_evaluated": ["symmetry_break (no labelled case)", "gradual drift other than the slowly built concentration scored under `gradual`", "seasonality", "real estates"]}
+
+
+def gradual_case(seed: int, spread: int, *, n: int = 1500, total: int = 9, window: int | None = None) -> dict:
+    """Nine services start to rely on one quiet database, spread evenly over `spread` steps of ordinary scaling (with
+    18 steps, one arrives every second step). Each step is compared with the one before, given the earlier steps as
+    history; `window` limits how many earlier steps are given. Returns the first step at which the concentration was
+    reported for that database, and how many concentration findings named some other node."""
+    history = baseline(seed, n=n)
+    rng = np.random.default_rng([seed, 9_001, spread])
+    estate = _Estate(history[-1], rng)
+    depends = estate.edges("dependsOn")
+    counts = np.bincount([b for _, b in depends], minlength=history[-1].n)
+    quiet = [int(d) for d in estate.of("Database") if counts[d] <= 2]
+    target = quiet[int(rng.integers(len(quiet)))]
+    callers = [int(c) for c in rng.permutation(estate.of("Service")).tolist() if (int(c), target) not in set(depends)][:total]
+    arrivals: list[list[int]] = [[] for _ in range(spread)]
+    for i, caller in enumerate(callers):
+        arrivals[(i * spread) // total if spread > total else i % spread].append(caller)
+    steps, first, elsewhere, arrived, arrived_at_first = list(history), None, 0, 0, None
+    for index, chunk in enumerate(arrivals, start=1):
+        add_nodes, add, remove = _Estate(steps[-1], rng).scale()
+        after = sparse.edit(steps[-1], add_edges=[*add, *((c, target, "dependsOn") for c in chunk)], remove_edges=remove, add_nodes=add_nodes)
+        given = steps if window is None else steps[-(window + 1):]
+        result = anomaly.compare(steps[-1], after, history=given, spectral_checks=False)
+        arrived += len(chunk)
+        for finding in result["findings"]:
+            if finding["detector"] == "dependency_concentration":
+                if finding["subject"] == str(after.name(target)):
+                    if first is None:
+                        first, arrived_at_first = index, arrived
+                else:
+                    elsewhere += 1
+        steps.append(after)
+    return {"seed": seed, "spread": spread, "first_reported_at_step": first, "callers_arrived_by_then": arrived_at_first, "reported_elsewhere": elsewhere}
+
+
+def evaluate_gradual(seeds=GRADUAL_HELD_OUT_SEEDS, *, n: int = 1500, windows=(None, 4)) -> dict:
+    """How late a slowly built concentration is reported, with all earlier steps given and with only a few."""
+    out: dict = {"what": "nine new callers of one quiet database arriving over several steps of ordinary scaling", "generated_not_observed": True,
+                 "seeds": [int(seeds[0]), int(seeds[-1])], "nodes_per_estate": n, "engine_version": anomaly.ENGINE_VERSION, "spreads": {}}
+    for window in windows:
+        for spread in GRADUAL_SPREADS:
+            cases = [gradual_case(seed, spread, n=n, window=window) for seed in seeds]
+            found = [c for c in cases if c["first_reported_at_step"] is not None]
+            out["spreads"][f"{spread} steps, {'all earlier steps' if window is None else f'{window} earlier steps'} given"] = {
+                "cases": len(cases), "reported": len(found), "missed": len(cases) - len(found),
+                "median_step_first_reported": float(np.median([c["first_reported_at_step"] for c in found])) if found else None,
+                "median_callers_arrived_by_then": float(np.median([c["callers_arrived_by_then"] for c in found])) if found else None,
+                "concentration_reported_on_other_nodes": sum(c["reported_elsewhere"] for c in cases)}
+    out["limits"] = ["The comparison sees only the earlier steps it is given: growth slower than that window is missed, as the rows with 4 earlier steps show.",
+                     "One shape of gradual change, on generated estates. Seasonality and real estates are not evaluated.",
+                     "Reported means reported at some step before the growth ended; the median step says how late."]
+    return out
