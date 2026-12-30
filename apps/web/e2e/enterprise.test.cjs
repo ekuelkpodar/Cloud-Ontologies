@@ -49,8 +49,8 @@ async function walkthrough(viewport) {
     const summary = page.getByTestId("posture-summary");
     await summary.waitFor();
     const summaryText = await summary.innerText();
-    assert.match(summaryText, /6 fail/);
-    assert.match(summaryText, /21 unknown/);
+    assert.match(summaryText, /7 fail/);
+    assert.match(summaryText, /24 unknown/);
     assert.match(summaryText, /10 pass/);
     assert.match(summaryText, /Not a compliance statement/);
     assert.match(summaryText, /the fact the rule needs is not recorded/);
@@ -68,7 +68,7 @@ async function walkthrough(viewport) {
     await exceptionForm.getByRole("button", { name: "Record exception" }).click();
     await page.getByText(/Exception recorded until .* The answer is still a failure/).waitFor();
     await page.getByTestId("posture-results").getByText(/owner data-platform/).waitFor();
-    assert.match(await page.getByTestId("posture-summary").innerText(), /6\s*fail/, "an accepted failure is still counted as a failure");
+    assert.match(await page.getByTestId("posture-summary").innerText(), /7\s*fail/, "an accepted failure is still counted as a failure");
     await noHorizontalOverflow(page, "posture");
 
     // ---- kept evaluations: nothing to compare with at first; a second keep of the same answers makes no new record

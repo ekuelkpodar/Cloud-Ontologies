@@ -3,6 +3,19 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Posture rule for replicas in one place; context listed after causes (W11, W10)
+
+- New rule `database.replica-elsewhere` (pack version 2, eight rules): fails when a database and all its recorded
+  replicas are recorded in one region or zone; unknown when no replica is recorded or any copy has no recorded
+  placement. The remediation text says a replica elsewhere is not by itself a tested failover.
+- On the demo estate: 41 answers (was 37), 7 fail, 24 unknown, 10 pass. The new failure is the orders database with
+  both replicas in one region. Kept evaluations made with pack version 1 are reported as not comparable with new ones.
+- Found while adding it: incident advice sorted standing posture failures, which are context, by score together with
+  causal hypotheses, so enough of them were listed first. They are now always listed after the causes. The leading
+  hypothesis and the outcome were never affected, only the order of the list.
+- Tests: one more in `tests/unit/test_posture.py`, one more in `tests/unit/test_runbooks.py`; counts updated in
+  three existing tests and the benchmark report regenerated.
+
 ## 2026-12-30 — Redundancy query (W05)
 
 - `sparse.redundancy`, `query: "redundancy"` on `/v1/graph/analytics`, and a panel in the Graph structure view: for

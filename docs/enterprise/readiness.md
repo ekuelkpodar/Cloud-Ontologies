@@ -25,7 +25,7 @@ and the test suites are fit for evaluation on a workstation.
 | Deployment | compose profile on loopback (`scripts/compose-smoke.sh`, CI `compose` job); lab manifests never applied | tested locally (compose) | no hardened deployment template was applied anywhere; no graceful-shutdown or resource-limit evidence |
 | Fault injection | lost acknowledgement, restart mid-execution, stale evidence, duplicate delivery, policy outage (unit and integration tests) | tested locally | process-crash, network-partition and database-outage drills on a deployed stack |
 | Benchmarks | `make enterprise-benchmarks` → `benchmarks/report.md`: 60 synthetic measurements, 9 of 9 targets NOT EVALUATED | synthetic only | independent or measured data for every target |
-| Security posture rules | seven rules on recorded facts; no control catalogue mapped | fixture-tested | verified text and licence of any catalogue to be mapped; identity, network and encryption facts are not collected |
+| Security posture rules | eight rules on recorded facts; no control catalogue mapped | fixture-tested | verified text and licence of any catalogue to be mapped; identity, network and encryption facts are not collected |
 | Runbooks | `docs/runbooks/` (12 documents); incident flow gives advice only | written, not drilled | drills with the on-call team |
 
 ## Threat-model traceability for the enterprise additions

@@ -1,6 +1,6 @@
 {
  "environment": {
-  "commit": "209d610d74c02f670a09ca3b4702a4a45f64fd22",
+  "commit": "135db947dc2077f01d51a61fb12f191db7985c88",
   "cpus": 4,
   "dependencies": {
    "fastapi": "0.168.3",
@@ -1933,7 +1933,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 10.609746,
+   "value": 10.755812,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1952,7 +1952,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 12.826281,
+   "value": 12.86761,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1971,7 +1971,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 15.513361,
+   "value": 13.561857,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1990,7 +1990,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 9.300944,
+   "value": 9.646693,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2009,7 +2009,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 10.883203,
+   "value": 10.984795,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2028,7 +2028,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 11.462361,
+   "value": 11.771856,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2047,7 +2047,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 4.75861,
+   "value": 4.767417,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2066,7 +2066,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 6.210027,
+   "value": 5.832484,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2085,7 +2085,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 7.21884,
+   "value": 6.14537,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2104,7 +2104,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 5.142816,
+   "value": 4.709491,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2123,7 +2123,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 6.181569,
+   "value": 5.572447,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2142,7 +2142,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 7.318418,
+   "value": 6.245775,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2153,20 +2153,20 @@
    "formula": "wall time of one evaluation",
    "id": "posture.evaluation.wall",
    "metric": "posture evaluation of the demo estate",
-   "scope": "demo estate, seven rules",
+   "scope": "demo estate, eight rules",
    "source": "this script",
    "status": "measured",
    "target": null,
    "uncertainty": "one sample",
    "unit": "ms",
-   "value": 16.247149,
+   "value": 16.255973,
    "verdict": "no target",
    "workstream": "W11"
   },
   {
    "classification": "synthetic",
    "configuration": {},
-   "denominator": "37",
+   "denominator": "41",
    "formula": "(pass + fail) / (pass + fail + unknown + stale)",
    "id": "posture.decided_share",
    "metric": "share of applicable checks that reached pass or fail",
@@ -2176,7 +2176,7 @@
    "target": null,
    "uncertainty": "a coverage figure for the fixtures; the rest is unknown because the fact is not recorded",
    "unit": "ratio",
-   "value": 0.432432,
+   "value": 0.414634,
    "verdict": "no target",
    "workstream": "W11"
   },
@@ -2196,7 +2196,7 @@
    "target": null,
    "uncertainty": "one run on one machine; no network, no broker, no concurrent writers and not PostgreSQL, so this is not a throughput figure for a deployment",
    "unit": "envelopes/s",
-   "value": 1649.134386,
+   "value": 1576.198115,
    "verdict": "no target",
    "workstream": "W02"
   },
@@ -2216,7 +2216,7 @@
    "target": null,
    "uncertainty": "one run on one machine; no network, no broker, no concurrent writers and not PostgreSQL, so this is not a throughput figure for a deployment",
    "unit": "envelopes/s",
-   "value": 6453.372592,
+   "value": 6584.892747,
    "verdict": "no target",
    "workstream": "W02"
   },
@@ -2236,7 +2236,7 @@
    "target": null,
    "uncertainty": "one sample; a runtime, not an accuracy figure",
    "unit": "ms",
-   "value": 4.123807,
+   "value": 4.612192,
    "verdict": "no target",
    "workstream": "W08"
   },
@@ -2255,7 +2255,7 @@
    "target": null,
    "uncertainty": "one sample; a runtime, not a savings figure",
    "unit": "ms",
-   "value": 3.525364,
+   "value": 3.279605,
    "verdict": "no target",
    "workstream": "W09"
   },

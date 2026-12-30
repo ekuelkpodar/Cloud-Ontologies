@@ -109,3 +109,12 @@ def test_what_else_relies_on_an_unhealthy_dependency_is_listed_as_reach_not_as_a
     assert out["outcome"] == "escalate" and out["route_to"]["owners_of_others_relying_on_them"] == ["role"] and out["runbook"] is None
     healthy, _ = decide()                                                                  # nothing unhealthy: nothing to list
     assert healthy["shared_dependencies"]["items"] == []
+
+
+def test_standing_weaknesses_are_listed_after_causes_however_many_there_are():
+    failures = [{"rule_id": f"rule.{i}", "resource_id": "db"} for i in range(6)]            # six standing failures on the database: 3.0 in all
+    correlation, out = decide({"deploy": {"spec_replicas": 3, "ready_replicas": 2}}, symptoms=("latency",), posture_failures=failures)
+    kinds = [h["kind"] for h in correlation["hypotheses"]]
+    assert kinds[0] == "insufficient_ready_capacity" and kinds[-1] == "known_weakness" and correlation["leading"] == "insufficient_ready_capacity"
+    assert next(h for h in correlation["hypotheses"] if h["kind"] == "known_weakness")["score"] > correlation["hypotheses"][0]["score"]   # outnumbering does not promote context
+    assert out["outcome"] == "recommend"

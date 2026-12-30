@@ -29,7 +29,7 @@ def rows(data):
 def test_the_commands_answer_and_write_nothing(data, capsys):
     ids, before = Ids(), rows(data)
     code, out = run(capsys, "posture", "--data-dir", data)
-    assert code == 0 and "6 fail, 0 stale, 21 unknown, 10 pass" in out and "Not a compliance statement" in out and "did not read AWS::IAM::Role" in out
+    assert code == 0 and "7 fail, 0 stale, 24 unknown, 10 pass" in out and "Not a compliance statement" in out and "did not read AWS::IAM::Role" in out
     code, out = run(capsys, "posture", "--data-dir", data, "--status", "fail", "--json")
     assert code == 0 and {r["status"] for r in json.loads(out)["results"]} == {"fail"}
     code, out = run(capsys, "posture", "--data-dir", data, "--rule", "kubernetes.version-supported", "--kubernetes-minors", "0.0")

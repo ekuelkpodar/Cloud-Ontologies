@@ -26,7 +26,7 @@ from ucio.temporal import norm_ts, parse_ts
 
 from ..store.db import Database
 
-PACK = {"id": "baseline", "version": "1", "control_mappings": "none: no published catalogue has been verified for this pack"}
+PACK = {"id": "baseline", "version": "2", "control_mappings": "none: no published catalogue has been verified for this pack"}
 STATUSES = ("pass", "fail", "unknown", "stale", "not_applicable")
 SEVERITY_WEIGHT = {"high": 3.0, "medium": 2.0, "low": 1.0}
 DEFAULT_STALE_AFTER_S = 24 * 3600
@@ -43,6 +43,9 @@ RULES: list[dict] = [
     {"id": "database.multi-zone", "version": "1", "title": "Databases run in more than one zone", "severity": "medium", "applies_to": ["DatabaseInstance"],
      "check": {"kind": "attribute", "attribute": "multi_az", "pass": ["true"], "fail": ["false"]},
      "remediation": "Check whether a replica in another zone covers this instance before changing it."},
+    {"id": "database.replica-elsewhere", "version": "1", "title": "A database's replicas are not all recorded in the same place as it", "severity": "medium",
+     "applies_to": ["DatabaseInstance"], "check": {"kind": "replica-placement", "predicate": "replicatesTo", "placements": ["locatedIn", "inZone"]},
+     "remediation": "Ask the owner whether a replica outside this region or zone is intended. A replica elsewhere is not by itself a tested failover."},
     {"id": "database.backup-recorded", "version": "1", "title": "A backup of the data store is recorded", "severity": "high", "applies_to": ["DatabaseInstance", "CacheService"],
      "check": {"kind": "relation", "predicate": "snapshotOf", "direction": "in", "from_class": "Backup", "absence": "unknown"},
      "remediation": "Confirm with the owner that backups exist; if a backup source is not connected, connect it."},
@@ -132,6 +135,21 @@ def evaluate(view, *, rule_ids: list[str] | None = None, parameters: dict | None
                     status, why = "pass", f"{len(others)} recorded"
                 evidence = [{"related": o.id, "label": o.label, "class": o.cls} for o in others[:5]]
                 newest = max([newest or "", *[s["recorded_from"] for o in others for s in o.sources]]) or None
+            elif check["kind"] == "replica-placement":
+                replicas = [o for o in (view.nodes.get(e["object_id"]) for e in outgoing.get((node.id, check["predicate"]), [])) if o is not None and o.present]
+                copies = [node, *replicas]
+                where = {c.id: sorted({e["object_id"] for p in check["placements"] for e in outgoing.get((c.id, p), [])}) for c in copies}
+                if not replicas:
+                    status, why = "unknown", "no replica is recorded; that does not show there is none"
+                elif any(not places for places in where.values()):
+                    status, why = "unknown", f"{sum(1 for v in where.values() if not v)} of {len(copies)} copies have no recorded placement, so nothing is concluded"
+                else:
+                    distinct = sorted({p for places in where.values() for p in places})
+                    status = "fail" if len(distinct) == 1 else "pass"
+                    why = (f"the instance and its {len(replicas)} replicas are all recorded in one place" if status == "fail"
+                           else f"the instance and its {len(replicas)} replicas are recorded in {len(distinct)} places")
+                evidence = [{"related": c.id, "label": c.label, "class": c.cls, "placements": where[c.id]} for c in copies[:5]]
+                newest = max([newest or "", *[s["recorded_from"] for o in replicas for s in o.sources]]) or None
             else:
                 allowed = parameters.get(check["parameter"])
                 value = next((node.attrs[a] for a in check["attributes"] if node.attrs.get(a) is not None), None)

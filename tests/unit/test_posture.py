@@ -76,3 +76,24 @@ def test_stale_facts_parameters_and_exceptions():
     for kwargs, match in (({"rule_ids": ["x"]}, "unknown rule"), ({"parameters": {"everything_passes": True}}, "unknown parameters"), ({"parameters": {"stale_after_s": 0}}, "positive")):
         with pytest.raises(posture.Refused, match=match):
             posture.evaluate(v, **kwargs)
+
+
+def test_replicas_all_in_one_place_fail_and_missing_facts_conclude_nothing():
+    def run(edges, extra=()):
+        nodes = {n.id: n for n in [Node("db", "DatabaseInstance"), Node("r1", "Replica"), Node("r2", "Replica"), Node("east", "Region"), Node("west", "Region"), *extra]}
+        view = View(nodes, [{"subject_id": a, "predicate": p, "object_id": b} for a, p, b in edges])
+        (answer,) = [r for r in posture.evaluate(view, rule_ids=["database.replica-elsewhere"])["results"] if r["resource_id"] == "db"]
+        return answer
+    replicated = [("db", "replicatesTo", "r1"), ("db", "replicatesTo", "r2")]
+    same = run([*replicated, ("db", "locatedIn", "east"), ("r1", "locatedIn", "east"), ("r2", "locatedIn", "east")])
+    assert same["status"] == "fail" and "all recorded in one place" in same["reason"] and "not by itself a tested failover" in same["remediation_suggestion"]
+    assert [e["placements"] for e in same["evidence"]] == [["east"], ["east"], ["east"]]
+    spread = run([*replicated, ("db", "locatedIn", "east"), ("r1", "locatedIn", "east"), ("r2", "locatedIn", "west")])
+    assert spread["status"] == "pass" and "2 places" in spread["reason"]
+    partly = run([*replicated, ("db", "locatedIn", "east"), ("r1", "locatedIn", "east")])
+    assert partly["status"] == "unknown" and "1 of 3 copies have no recorded placement" in partly["reason"]      # not a pass and not a fail
+    alone = run([("db", "locatedIn", "east")])
+    assert alone["status"] == "unknown" and "does not show there is none" in alone["reason"]
+    gone = run([*replicated, ("db", "locatedIn", "east"), ("r1", "locatedIn", "east"), ("r2", "locatedIn", "west")], extra=[Node("r2", "Replica", present=False)])
+    assert gone["status"] == "fail"                                                                             # a replica no longer present does not count
+    assert posture.PACK["version"] == "2"

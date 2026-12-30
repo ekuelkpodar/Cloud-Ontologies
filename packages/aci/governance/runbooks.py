@@ -176,7 +176,8 @@ def correlate(view, before: sparse.Snapshot, after: sparse.Snapshot, *, service_
         others = sorted(str(n) for n in upstream["nodes"] if str(n) not in (service_id, record["resource"]))
         owners = sorted({e["object_id"] for e in view.edges if e["predicate"] == "ownedBy" and e["subject_id"] in others})
         shared.append({"resource": record["resource"], "others_relying": others[:25], "others_relying_count": len(others), "their_owners": owners[:25]})
-    ranked = sorted(hypotheses.values(), key=lambda h: (-h["score"], h["kind"]))
+    # standing weaknesses are context, not a cause: they are listed after every causal hypothesis whatever their number
+    ranked = sorted(hypotheses.values(), key=lambda h: (h["kind"] == "known_weakness", -h["score"], h["kind"]))
     total = sum(h["score"] for h in ranked)
     for h in ranked:
         h["share"] = round(h["score"] / total, 4) if total else 0.0

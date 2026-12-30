@@ -211,7 +211,7 @@ def measured_here(quick: bool) -> list[dict]:
     start = time.perf_counter()
     evaluation = api.post("/v1/posture/evaluations", json={}, headers=operator).json()
     out.append(result("posture.evaluation.wall", "W11", "posture evaluation of the demo estate", formula="wall time of one evaluation", unit="ms",
-                      value=(time.perf_counter() - start) * 1000, scope="demo estate, seven rules", uncertainty="one sample", source="this script"))
+                      value=(time.perf_counter() - start) * 1000, scope="demo estate, eight rules", uncertainty="one sample", source="this script"))
     out.append(result("posture.decided_share", "W11", "share of applicable checks that reached pass or fail", formula="(pass + fail) / (pass + fail + unknown + stale)",
                       denominator=str(evaluation["total"]), unit="ratio", value=evaluation["summary"]["decided_share"], scope="demo estate",
                       uncertainty="a coverage figure for the fixtures; the rest is unknown because the fact is not recorded", source="this script"))
