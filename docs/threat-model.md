@@ -43,7 +43,8 @@ use would need this redone.
 - A de-identified bundle still describes the shape of a workload (rates, pool sizes, timings). Whether that is
   sensitive for a given tenant is a decision for a person before the bundle leaves; nothing here sends it anywhere.
 - A reviewer of a proposed equation is shown the tool's claimed fit, which is not verified by this system.
-- Web client dev tooling has two published advisories in the Vite/esbuild development server (not part of the built
-  client); the dev server must not be exposed.
+- Web client dev tooling had two published advisories in the Vite/esbuild development server (not part of the built
+  client); Vite was moved to 6.4.6 on 2026-12-30 and `npm audit` reported none that day. The dev server must still
+  not be exposed, and no scanner runs in CI to notice a later advisory.
 - The compose profile is run by `scripts/compose-smoke.sh` (unprivileged user, read-only root and no network in its
   test mode); the kind manifests were never applied, so their hardening settings are untested.

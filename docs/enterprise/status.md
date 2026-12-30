@@ -3,6 +3,17 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Pinned dependencies checked against public advisories (W15)
+
+- Run by hand, with tools installed outside the project: `pip-audit 2.10.1 -r requirements.lock` found no known
+  advisory for the 59 pinned Python packages. `npm audit` in `apps/web` reported two, one rated critical and one
+  moderate, both on the build tool (Vite 5.4.21 and its esbuild 0.21.5) and both about its development server.
+- Vite moved to 6.4.6, the first release line without them (esbuild 0.25.12). `npm audit` then reports 0. Build,
+  type-check and the browser suite (17 passed, 0 failed) pass on it. The inventory now lists 59 Python and 124 npm packages.
+- What was exposed: the development server (`npm run dev`), not the built files the tests and the container serve.
+- Limits: a point-in-time check; advisories published later are not seen, and nothing runs this in CI. The
+  checks sent package names and versions from the lock files to the public PyPI and npm advisory services, nothing else.
+
 ## 2026-12-30 — Kept resource plans (W09)
 
 - Migration 0015 `resource_plans`; `twin/kept_plans.py`; routes `POST/GET /v1/plans/resources/records` and

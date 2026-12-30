@@ -6,7 +6,7 @@ official CycloneDX schema, **no vulnerability scan** was run, and a licence list
 not a legal review.
 
 - Python packages pinned: 59
-- npm packages pinned: 118, of which 112 are used only to build and test the web client
+- npm packages pinned: 124, of which 118 are used only to build and test the web client
 - Packages declaring no licence in their metadata: 0
 - Packages whose declared licence a person should read before distributing a build: 5
 

@@ -16,7 +16,7 @@ run as written; nothing below is inferred.
 | `cd apps/web && npx tsc --noEmit && npm run build && npm run e2e` | type check clean; build succeeded; **17 passed, 0 failed** browser tests (walkthrough, operations, conflict decision and ontology browser at 1280 px and 390 px; further views; capabilities; the merged-record notice; keyboard-only use) |
 | `UNDE_SRC=<checkout> scripts/unde-crosscheck.sh` | passed against `unde` 0.1.0 in a throwaway environment: M/M/1 and Erlang-B agree with the local reference to 1e-16; `StaticGraph.from_edges` accepts the export. Opt-in, not in the default suite. |
 | GitHub Actions workflow `ci` on commit `8c8e6b2` | all three jobs (fast, slow, web) succeeded on hosted runners. The two earlier runs failed: a generated doc depended on the optional OPA binary, and the web tests assumed a global Playwright. |
-| `npm audit` (web dev tooling) | 2 advisories in the Vite/esbuild development server; none in runtime dependencies |
+| `npm audit` (web dev tooling) | 0 advisories on 2026-12-30 after moving Vite from 5.4.21 to 6.4.6 (before: 2, in the Vite/esbuild development server; none in runtime dependencies) |
 
 Not run: the kind manifests under `deploy/` (no cluster authorized; the compose files were run, see the rows above), any live provider read, any exchange
 with a sibling service.
