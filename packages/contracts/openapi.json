@@ -5125,6 +5125,12 @@
      "described": {
       "type": "string"
      },
+     "domains": {
+      "type": "integer"
+     },
+     "domains_evaluated": {
+      "type": "integer"
+     },
      "edge_count": {
       "type": "integer"
      },
@@ -5180,6 +5186,9 @@
       },
       "type": "array"
      },
+     "nodes_without_recorded_placement": {
+      "type": "integer"
+     },
      "numerical_tolerance": {
       "type": "number"
      },
@@ -5215,6 +5224,12 @@
       "type": "string"
      },
      "ranking": {
+      "type": "array"
+     },
+     "relies_on": {
+      "items": {
+       "type": "string"
+      },
       "type": "array"
      },
      "seconds": {
@@ -5507,7 +5522,8 @@
        "clusters",
        "topology",
        "symmetry",
-       "orbits"
+       "orbits",
+       "failure_domains"
       ],
       "title": "Query",
       "type": "string"

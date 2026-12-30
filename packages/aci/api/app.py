@@ -85,7 +85,7 @@ class EventBatch(Strict):
 class GraphQuery(Strict):
     """One bounded analytics query on the caller's graph at a valid time and a knowledge time."""
     query: Literal["summary", "reach", "shortest_path", "components", "dependents_ranking", "bottlenecks",
-                   "spectrum", "weakest_cut", "clusters", "topology", "symmetry", "orbits"]
+                   "spectrum", "weakest_cut", "clusters", "topology", "symmetry", "orbits", "failure_domains"]
     k: int = Field(default=8, ge=2, le=32)
     weighted: bool = False
     node: str | None = Field(default=None, max_length=80)
@@ -514,6 +514,8 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
                 result = state.graph_cache.run(snapshot, sparse.components, layers=layers)
             elif body.query == "dependents_ranking":
                 result = state.graph_cache.run(snapshot, sparse.dependents_ranking, layers=layers or ("service",), top=body.top)
+            elif body.query == "failure_domains":
+                result = state.graph_cache.run(snapshot, sparse.failure_domains, top=body.top, budget=budget)
             elif body.query == "bottlenecks":
                 result = state.graph_cache.run(snapshot, sparse.bottlenecks, layers=layers or ("service",), top=body.top)
             else:

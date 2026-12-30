@@ -139,3 +139,34 @@ def test_a_malformed_snapshot_is_refused():
         Snapshot(good.tenant_id, good.src + 10_000, good.dst, good.predicate, good.layer, good.weight, good.cls, good.classes, good.predicates)
     with pytest.raises(ValueError, match="differ in length"):
         Snapshot(good.tenant_id, good.src[:-1], good.dst, good.predicate, good.layer, good.weight, good.cls, good.classes, good.predicates)
+
+
+def test_failure_domains_on_a_hand_worked_estate():
+    # 0 region R · 1 zone Z1 in R · 2 zone Z2 in R · 3 db in Z1 · 4 api in Z2 · 5 web, placement not recorded · 6 region R2 · 7 cache in R2
+    snapshot = sparse.from_edges(8, [(1, 0, "locatedIn"), (2, 0, "locatedIn"), (3, 1, "inZone"), (4, 2, "inZone"), (7, 6, "locatedIn"),
+                                     (4, 3, "dependsOn"), (5, 4, "dependsOn"), (4, 7, "dependsOn")],
+                                 classes=["Region", "Zone", "Zone", "DatabaseInstance", "Microservice", "Microservice", "Region", "CacheService"])
+    out = sparse.failure_domains(snapshot)
+    by_domain = {r["domain"]: r for r in out["ranking"]}
+    assert out["exact"] and out["domains"] == out["domains_evaluated"] == 4 and out["nodes_without_recorded_placement"] == 1
+    assert (by_domain[1]["placed"], by_domain[1]["domains_inside"], by_domain[1]["relying_from_outside"]) == (1, 0, 2)      # Z1 holds the db; api and web rely on it
+    assert (by_domain[2]["placed"], by_domain[2]["relying_from_outside"], by_domain[2]["relying_examples"]) == (1, 1, [5])
+    assert (by_domain[0]["placed"], by_domain[0]["domains_inside"], by_domain[0]["relying_from_outside"]) == (2, 2, 1)      # the region holds both zones' resources
+    assert (by_domain[6]["placed"], by_domain[6]["relying_from_outside"]) == (1, 2) and by_domain[6]["class"] == "Region"
+    assert out["ranking"][0]["domain"] == 0 and "Not a prediction" in out["meaning"]
+    nothing = sparse.failure_domains(sparse.from_edges(3, [(0, 1, "dependsOn")]))
+    assert nothing["domains"] == 0 and nothing["ranking"] == [] and nothing["nodes_without_recorded_placement"] == 3      # no placement recorded is not "no risk"
+    cut = sparse.failure_domains(snapshot, budget=Budget(max_seconds=1e-9))
+    assert cut["truncated"] and not cut["exact"] and cut["domains_evaluated"] < cut["domains"]
+
+
+def test_failure_domains_agree_with_networkx_on_a_generated_estate():
+    snapshot = sparse.synthetic(400, seed=5)
+    placed, relies = reference(snapshot, ("failure-domain",)), reference(snapshot, ("service", "connectivity"))
+    out = sparse.failure_domains(snapshot, top=1000)
+    assert out["exact"] and out["domains"] == len(out["ranking"]) > 0
+    for row in out["ranking"]:
+        inside = nx.ancestors(placed, row["domain"]) | {row["domain"]}
+        touched = set().union(*(nx.ancestors(relies, x) for x in inside)) - inside
+        domains_inside = sum(1 for x in inside - {row["domain"]} if placed.in_degree(x) > 0)
+        assert (row["placed"], row["domains_inside"], row["relying_from_outside"]) == (len(inside) - 1 - domains_inside, domains_inside, len(touched)), row["domain"]

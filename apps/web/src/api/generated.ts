@@ -1145,6 +1145,10 @@ export interface GraphAnalytics {
   method?: string;
   offset?: number;
   limit?: number;
+  domains?: number;
+  domains_evaluated?: number;
+  nodes_without_recorded_placement?: number;
+  relies_on?: string[];
   /** which matrix or graph the figures were computed on */
   operator?: string;
   meaning?: string;
@@ -1194,7 +1198,7 @@ export interface GraphPath {
 
 /** One bounded analytics query on the caller's graph at a valid time and a knowledge time. */
 export interface GraphQuery {
-  query: "summary" | "reach" | "shortest_path" | "components" | "dependents_ranking" | "bottlenecks" | "spectrum" | "weakest_cut" | "clusters" | "topology" | "symmetry" | "orbits";
+  query: "summary" | "reach" | "shortest_path" | "components" | "dependents_ranking" | "bottlenecks" | "spectrum" | "weakest_cut" | "clusters" | "topology" | "symmetry" | "orbits" | "failure_domains";
   k?: number;
   weighted?: boolean;
   node?: string | null;

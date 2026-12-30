@@ -11,8 +11,10 @@ runs, proposals with the model they rest on, and the registered operation types.
 by the shapes, and the incident-hypothesis and unvalidated-model queries answer on them
 (`tests/integration/test_rdf_records.py`).
 
-What is **not written as RDF**, because nothing stores it: posture answers, failure scenarios and their
-evaluations, resource plans and graph measures are computed on request and returned, not kept. For those the
+What is **not written as RDF**: failure scenarios and their evaluations, resource plans and graph measures are
+computed on request and returned, not kept. Posture answers are stored when an evaluation is kept (migration 0013)
+but are not projected: `u:Assessment` has no property for the answer itself, so a projected answer would carry its
+result only in a label. Adding that property is a vocabulary change and has not been made. For those the
 shapes and the failure-scenario query are exercised on the hand-written module examples only. A hypothesis that
 rests only on a stated symptom is also left out of the projection, since a symptom is not a record.
 

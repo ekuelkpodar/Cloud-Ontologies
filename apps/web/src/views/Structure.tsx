@@ -10,17 +10,19 @@ interface Ranking { ranking: { node: string; class: string; direct_dependents: n
 interface Spectrum { operator: string; components: number; largest_component_nodes: number; largest_component_connectivity: number | null; exact: boolean; caveat: string | null }
 interface Cut { sides: number[]; crossing_statements: number; crossing: { from: string; to: string; predicate: string }[]; meaning: string; exact: boolean }
 interface Topology { bridge_count: number; cut_node_count: number; independent_cycles: number; cut_nodes: string[]; meaning: string }
+interface Domains { domains: number; nodes_without_recorded_placement: number; exact: boolean; meaning: string; ranking: { domain: string; class: string; placed: number; domains_inside: number; relying_from_outside: number; relying_examples: string[] }[] }
 interface Symmetry { cells: number; largest_cell: number; singletons: number; meaning: string; is_orbit_partition: boolean }
 
 export function StructureView() {
   const { scopeKey, times } = useSession();
   const resources = useAsync(() => listResources({}, times, 200, 0), [scopeKey]);
   const all = useAsync(async () => {
-    const [summary, ranking, spectrum, cut, topology, symmetry] = await Promise.all([
+    const [summary, ranking, spectrum, cut, topology, symmetry, domains] = await Promise.all([
       graphAnalytics<Summary>("summary", times), graphAnalytics<Ranking>("dependents_ranking", times), graphAnalytics<Spectrum>("spectrum", times),
       graphAnalytics<Cut>("weakest_cut", times), graphAnalytics<Topology>("topology", times), graphAnalytics<Symmetry>("symmetry", times),
+      graphAnalytics<Domains>("failure_domains", times),
     ]);
-    return { summary, ranking, spectrum, cut, topology, symmetry };
+    return { summary, ranking, spectrum, cut, topology, symmetry, domains };
   }, [scopeKey]);
   const labels = useMemo(() => new Map((resources.data?.items ?? []).map((r) => [r.id, r.label] as const)), [resources.data]);
   const name = (id: string) => labels.get(id) ?? id;
@@ -67,6 +69,20 @@ export function StructureView() {
                   { header: "To", cell: (r) => named(r.to) },
                 ]} />
               <Note>{d.cut.meaning}</Note>
+            </div>
+
+            <div className="panel" data-testid="structure-domains">
+              <h2>Regions and zones</h2>
+              {d.domains.ranking.length === 0 ? <p>No placement in a region or zone is recorded, so nothing can be said about shared location. That is missing information, not an absence of shared location.</p> : (
+                <DataTable<Domains["ranking"][number]> caption={`Recorded failure domains (${d.domains.domains})`} rows={d.domains.ranking} rowKey={(r) => r.domain} empty="None."
+                  columns={[
+                    { header: "Domain", primary: true, cell: (r) => <>{name(r.domain)}<div className="muted">{r.class}{r.domains_inside ? ` · ${r.domains_inside} domains inside` : ""}</div></> },
+                    { header: "Recorded as placed there", cell: (r) => String(r.placed) },
+                    { header: "Rely on those from elsewhere", cell: (r) => (r.relying_from_outside === 0 ? "none recorded" : <>{r.relying_from_outside}<div className="muted">{r.relying_examples.slice(0, 3).map(name).join(", ")}{r.relying_from_outside > 3 ? ", …" : ""}</div></>) },
+                  ]} />
+              )}
+              <p>{d.domains.nodes_without_recorded_placement} resources have no recorded placement. They are not known to be outside these domains.</p>
+              <Note>{d.domains.meaning}</Note>
             </div>
 
             <div className="panel">

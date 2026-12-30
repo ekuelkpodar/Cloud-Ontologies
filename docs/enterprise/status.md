@@ -3,6 +3,19 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Failure-domain query (W05)
+
+- `sparse.failure_domains` and `query: "failure_domains"` on `POST /v1/graph/analytics`: for each recorded
+  region or zone, how many resources are recorded as placed there (directly or through a domain inside it) and
+  how many placed elsewhere or nowhere rely on one of them. Bounded by the time budget; a cut-short answer is
+  marked truncated.
+- It is reachability over recorded statements, and says so: not a prediction of what fails, and a resource
+  with no recorded placement is not known to be outside a domain (88 of 113 on the demo estate).
+- Checked against a hand-worked estate and against NetworkX on a generated one. Shown in the Graph structure
+  view. Not timed at scale.
+- Decision recorded in the crosswalk: kept posture answers are not projected to RDF, because the vocabulary
+  has no property for the answer itself.
+
 ## 2026-12-30 — Kept posture evaluations (W11)
 
 - Migration 0013 `posture_evaluations`. `POST /v1/posture/evaluations/records` evaluates and keeps every answer;

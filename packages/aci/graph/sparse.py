@@ -20,6 +20,7 @@ import time
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from functools import cached_property
+from typing import Any
 
 import numpy as np
 from scipy import sparse
@@ -415,6 +416,58 @@ def dependents_ranking(snapshot: Snapshot, *, layers=("service",), top: int = 20
     return _result(snapshot, "dependents_ranking", started, False, layers=sorted(layers) if layers is not None else None,
                    ranking=[{"node": snapshot.name(int(i)), "class": snapshot.classes[int(snapshot.cls[i])], "direct_dependents": int(degree[i])}
                             for i in order if degree[i] > 0])
+
+
+def _closure(matrix: sparse.csr_array, sources: np.ndarray, n: int, deadline: float) -> tuple[np.ndarray, bool]:
+    """Every node reachable from any of `sources` (the sources included), and whether the time ran out first."""
+    seen = np.zeros(n, dtype=bool)
+    seen[sources] = True
+    frontier = sources
+    while len(frontier):
+        if time.perf_counter() > deadline:
+            return seen, True
+        neighbor, _ = _neighbors(matrix, frontier)
+        frontier = np.unique(neighbor[~seen[neighbor]])
+        seen[frontier] = True
+    return seen, False
+
+
+def failure_domains(snapshot: Snapshot, *, top: int = 20, relies_on=("service", "connectivity"), budget: Budget = Budget()) -> dict:
+    """For each recorded failure domain (a region, a zone, anything something is placed in): how many nodes are recorded
+    as placed in it, directly or through a domain inside it, and how many nodes placed elsewhere or nowhere rely on
+    one of those. It is reachability over recorded statements: it says what could be touched if everything placed in
+    the domain stopped at once, not what would fail, and a node with no recorded placement is not known to be outside."""
+    started = time.perf_counter()
+    deadline = started + budget.max_seconds
+    placed_in = snapshot.adjacency("in", ("failure-domain",))          # row d: the nodes placed directly in d
+    relied_by = snapshot.adjacency("in", relies_on)                    # row x: the nodes that rely directly on x
+    domains = np.flatnonzero(np.diff(placed_in.indptr) > 0)
+    anywhere = np.zeros(snapshot.n, dtype=bool)
+    if len(domains):
+        direct, _ = _neighbors(placed_in, domains)
+        anywhere[direct] = True
+    anywhere[domains] = True
+    rows: list[dict[str, Any]] = []
+    truncated = False
+    for d in domains.tolist():
+        inside, late = _closure(placed_in, np.array([d], dtype=np.int64), snapshot.n, deadline)
+        if late:
+            truncated = True
+            break
+        members = np.flatnonzero(inside)
+        touched, late = _closure(relied_by, members, snapshot.n, deadline)
+        if late:
+            truncated = True
+            break
+        outside = np.flatnonzero(touched & ~inside)
+        sub = int(np.count_nonzero(np.isin(members, domains))) - 1
+        rows.append({"domain": snapshot.name(d), "class": snapshot.classes[int(snapshot.cls[d])], "placed": int(len(members)) - 1 - sub, "domains_inside": sub,
+                     "relying_from_outside": int(len(outside)), "relying_examples": [snapshot.name(int(i)) for i in outside[:10].tolist()]})
+    rows.sort(key=lambda r: (-(int(r["placed"]) + int(r["relying_from_outside"])), str(r["domain"])))
+    return _result(snapshot, "failure_domains", started, truncated, relies_on=sorted(relies_on), domains=len(domains), domains_evaluated=len(rows),
+                   nodes_without_recorded_placement=int(snapshot.n - np.count_nonzero(anywhere)), ranking=rows[:max(1, min(top, 1000))],
+                   meaning="Counts of recorded placements and of recorded reliance on them. Not a prediction of what fails when a domain is lost; "
+                           "redundancy, failover and capacity are not modelled here.")
 
 
 def bottlenecks(snapshot: Snapshot, *, layers=("service",), top: int = 20, samples: int = 200, seed: int = 0) -> dict:

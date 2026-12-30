@@ -227,6 +227,7 @@ SCHEMAS.update({
         {"tenant": _STR, "algorithm_version": _STR, "cached": _BOOL, "count": _INT, "nodes": _STRS, "node_count": _INT, "edge_count": _INT, "per_hop": {"type": "array", "items": _INT},
          "found": _BOOL, "hops": {"type": ["integer", "null"]}, "path": {"type": ["array", "null"], "items": _STR}, "visited": _INT,
          "components": _INT, "cycles": _INT, "ranking": _ARR, "method": _STR, "offset": _INT, "limit": _INT,
+         "domains": _INT, "domains_evaluated": _INT, "nodes_without_recorded_placement": _INT, "relies_on": _STRS,
          "operator": {"type": "string", "description": "which matrix or graph the figures were computed on"}, "meaning": _STR,
          "eigenvalues": {"type": "array", "items": {"type": "number"}}, "zero_eigenvalues": _INT, "algebraic_connectivity": {"type": "number"},
          "numerical_tolerance": {"type": "number"}, "crossing": _ARR, "sides": {"type": "array", "items": _INT}, "sizes": {"type": "array", "items": _INT},

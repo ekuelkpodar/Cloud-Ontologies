@@ -194,6 +194,10 @@ async function walkthrough(viewport) {
     assert.match(structureText, /Separate pieces\s*9/);
     assert.match(await page.getByTestId("structure-ranking").innerText(), /Booking API/);
     assert.match(await page.getByTestId("structure-cut").innerText(), /found by a heuristic; a thinner split may exist/);
+    const domainsText = await page.getByTestId("structure-domains").innerText();
+    assert.match(domainsText, /Recorded failure domains \(4\)/);
+    assert.match(domainsText, /88 resources have no recorded placement\. They are not known to be outside these domains\./);
+    assert.match(domainsText, /Not a prediction of what fails when a domain is lost/);
     await page.getByText(/none of them is a measurement of a system, a risk score or a prediction/).waitFor();
     await noHorizontalOverflow(page, "graph structure");
 

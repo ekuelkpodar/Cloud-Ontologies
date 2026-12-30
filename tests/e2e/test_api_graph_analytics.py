@@ -57,3 +57,15 @@ def test_spectral_topology_and_symmetry_queries_name_their_operator_and_their_me
     assert orbits.status_code == 422 and "refinement" in orbits.json()["detail"]                # the demo graph is past the exact-orbit limit, and says so
     assert ask(api, query="clusters", k=2, layers=["iam"]).status_code == 422                   # nothing to cluster on that layer
     assert ask(api, RIVAL, query="spectrum").json()["snapshot"] != spectrum["snapshot"]
+
+
+def test_failure_domains_are_the_callers_own_and_claim_no_prediction(api):
+    out = ask(api, query="failure_domains").json()
+    assert out["query"] == "failure_domains" and out["exact"] and out["domains"] == len(out["ranking"]) == 4
+    assert {r["class"] for r in out["ranking"]} == {"Region", "Zone"} and out["nodes_without_recorded_placement"] == 88
+    assert out["ranking"][0]["placed"] == 12 and out["ranking"][0]["relying_from_outside"] == 6
+    assert "Not a prediction" in out["meaning"]
+    own = {r["id"] for r in api.get("/v1/resources", params={"limit": 200}, headers=ANALYST).json()["items"]}
+    assert all(r["domain"] in own and set(r["relying_examples"]) <= own for r in out["ranking"])
+    rival = ask(api, RIVAL, query="failure_domains").json()
+    assert not {r["domain"] for r in rival["ranking"]} & own
