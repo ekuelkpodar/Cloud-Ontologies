@@ -1,0 +1,133 @@
+{
+ "what": "generated incidents with one injected condition, replayed through the incident advice",
+ "generated_not_observed": true,
+ "seeds": [
+  100,
+  199
+ ],
+ "cases": 800,
+ "per_case": {
+  "dependency_unavailable": {
+   "cases": 100,
+   "leading_correct": 100,
+   "outcome_correct": 100,
+   "outcomes": {
+    "escalate": 100
+   },
+   "leadings": {
+    "dependency_unavailable": 100
+   }
+  },
+  "workload_not_ready": {
+   "cases": 100,
+   "leading_correct": 100,
+   "outcome_correct": 100,
+   "outcomes": {
+    "recommend": 100
+   },
+   "leadings": {
+    "workload_not_ready": 100
+   }
+  },
+  "insufficient_ready_capacity": {
+   "cases": 100,
+   "leading_correct": 100,
+   "outcome_correct": 100,
+   "outcomes": {
+    "recommend": 100
+   },
+   "leadings": {
+    "insufficient_ready_capacity": 100
+   }
+  },
+  "recent_change": {
+   "cases": 100,
+   "leading_correct": 100,
+   "outcome_correct": 100,
+   "outcomes": {
+    "recommend": 100
+   },
+   "leadings": {
+    "recent_change": 100
+   }
+  },
+  "nothing_recorded": {
+   "cases": 100,
+   "leading_correct": 100,
+   "outcome_correct": 100,
+   "outcomes": {
+    "abstain": 100
+   },
+   "leadings": {
+    "None": 100
+   }
+  },
+  "symptom_only": {
+   "cases": 100,
+   "leading_correct": 100,
+   "outcome_correct": 100,
+   "outcomes": {
+    "abstain": 100
+   },
+   "leadings": {
+    "None": 100
+   }
+  },
+  "cause_out_of_scope": {
+   "cases": 100,
+   "leading_correct": 100,
+   "outcome_correct": 100,
+   "outcomes": {
+    "abstain": 100
+   },
+   "leadings": {
+    "None": 100
+   }
+  },
+  "two_causes": {
+   "cases": 100,
+   "leading_correct": 100,
+   "outcome_correct": 100,
+   "outcomes": {
+    "review": 100
+   },
+   "leadings": {
+    "dependency_unavailable": 100
+   }
+  }
+ },
+ "leading_accuracy": 1.0,
+ "outcome_accuracy": 1.0,
+ "false_attributions": 0,
+ "known_blind_spots": {
+  "cause_without_recorded_health": {
+   "why": "the failed dependency records no health at all",
+   "cases": 100,
+   "cause_missed": 100,
+   "abstained": 100,
+   "named_something_else": 0
+  },
+  "cause_beyond_search_depth": {
+   "why": "the failed dependency is five steps away; the search follows four",
+   "cases": 100,
+   "cause_missed": 100,
+   "abstained": 100,
+   "named_something_else": 0
+  }
+ },
+ "cases_without_a_cause_in_scope": 300,
+ "scoring": {
+  "leading": "the supported leading hypothesis equals the injected condition (for two_causes: is one of the two; for cases with no cause in scope: none is supported)",
+  "outcome": "the outcome is the one the design calls for (for two_causes: anything but abstain)"
+ },
+ "limits": [
+  "Labels come from the generator that injected the condition, so agreement is high by construction.",
+  "Each estate has one service, a handful of dependencies and at most two injected conditions; real incidents are not like this.",
+  "Symptoms are the ones a correct reporter would state for the injected condition; misreported symptoms are not generated.",
+  "The blind-spot cases are not in the accuracy figures: there the cause cannot be found from the records, and the figure of interest is how often it is missed.",
+  "This is not evidence of accuracy on real incidents, which remains NOT EVALUATED."
+ ],
+ "split": "held-out",
+ "measured_at": "2026-12-30T09:31:36Z",
+ "seconds": 1.4
+}

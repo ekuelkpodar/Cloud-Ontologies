@@ -3,6 +3,19 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Incident replay on generated cases (W10, W14)
+
+- `aci.governance.incident_eval` and `scripts/eval_incident_replay.py`: generated incidents with one injected
+  condition, replayed through the incident advice. Result file `docs/enterprise/benchmarks/incident-replay.json`.
+- Held-out run (100 seeds × 8 kinds, run once): leading hypothesis correct 800/800, designed outcome 800/800,
+  0 false attributions in 300 cases with no cause in scope. Blind spots, scored apart: cause missed 200/200
+  (no recorded health; five steps away), abstained in all 200.
+- Agreement is high by construction; this is a regression check on generated data and is labelled synthetic.
+  The W10 target stays NOT EVALUATED. Two corrections were made on the development seeds before the held-out
+  run and are described in the benchmarks README.
+- The roll-up now has 80 results (65 measured, all synthetic; 15 not evaluated); 0 of 9 targets evaluated.
+- Tests: `tests/unit/test_incident_replay.py` (3).
+
 ## 2026-12-30 — Hash chain over the governance audit trail (W13, W15)
 
 - Migration 0014: each new governance audit row stores the hash of the tenant's previous row and its own hash

@@ -84,6 +84,24 @@ def from_committed() -> list[dict]:
     out.append(result("anomaly.false_positives_per_asset_step", "W06", "false positives per asset and step", formula="false positives / (assets × steps)",
                       denominator=str(anomalies["asset_steps"]), unit="per asset-step", value=anomalies["false_positives_per_asset_step"], scope="as above", configuration=cfg,
                       uncertainty="synthetic change mix; a real estate's mix is unknown", source="docs/enterprise/benchmarks/structural-anomalies.json"))
+    replay = json.loads((OUT / "incident-replay.json").read_text())
+    src = "docs/enterprise/benchmarks/incident-replay.json"
+    by_construction = "labels come from the generator that injected the condition, so agreement is high by construction; not evidence about real incidents"
+    cfg = {"held_out_seeds": replay["seeds"], "case_kinds": sorted(replay["per_case"])}
+    out.append(result("incident.replay.leading_accuracy", "W10", "generated incidents whose supported leading hypothesis is the injected condition",
+                      formula="correct leading hypotheses / replayed incidents", denominator=str(replay["cases"]), unit="ratio", value=replay["leading_accuracy"],
+                      scope="generated incidents with one injected condition, held-out seeds", configuration=cfg, source=src, uncertainty=by_construction))
+    out.append(result("incident.replay.outcome_accuracy", "W10", "generated incidents that end in the outcome the design calls for",
+                      formula="expected outcomes / replayed incidents", denominator=str(replay["cases"]), unit="ratio", value=replay["outcome_accuracy"],
+                      scope="as above", configuration=cfg, source=src, uncertainty=by_construction))
+    out.append(result("incident.replay.false_attributions", "W10", "incidents with no recorded cause in scope that did not end in abstention",
+                      formula="count", denominator=str(replay["cases_without_a_cause_in_scope"]), unit="count", value=replay["false_attributions"],
+                      scope="as above", configuration=cfg, source=src, uncertainty=by_construction))
+    for name, spot in sorted(replay["known_blind_spots"].items()):
+        out.append(result(f"incident.replay.blind_spot.{name}.missed", "W10", f"real cause missed when {spot['why']}", formula="causes not found / cases",
+                          denominator=str(spot["cases"]), unit="ratio", value=spot["cause_missed"] / spot["cases"], scope="generated incidents where the records cannot show the cause",
+                          configuration={"abstained": spot["abstained"], "named_something_else": spot["named_something_else"]}, source=src,
+                          uncertainty="a designed limit, shown on generated cases: the advice sees only recorded health within four steps"))
     scale = json.loads((OUT / "graph-scale.json").read_text())
     for tier, t in sorted(scale["tiers"].items(), key=lambda kv: int(kv[0])):
         if t.get("status") != "measured":
@@ -183,7 +201,8 @@ def targets() -> list[dict]:
         not_evaluated("target.security_finding_accuracy", "W11", "posture finding precision and recall", None, formula="against independently labeled findings",
                       needed="An independently labeled posture corpus. The rules are tested for correct answers on fixtures, not for accuracy on an estate."),
         not_evaluated("target.incident_recommendation_accuracy", "W10", "share of incidents with an acceptable recommendation or abstention", None,
-                      formula="acceptable outcomes / replayed incidents", needed="A reviewed incident replay corpus."),
+                      formula="acceptable outcomes / replayed incidents", needed="A reviewed incident replay corpus.",
+                      synthetic_note="The replay of generated incidents is reported separately and is not scored against this."),
         not_evaluated("target.unauthorized_mutations", "W13", "unauthorized mutations observed", "0", unit="count", formula="mutations without a passed admission",
                       needed="A lab run. In the test suite every refused case dispatches nothing, which is a property of the tests, not an observation of a system."),
         not_evaluated("target.ingestion_throughput", "W02", "ingestion throughput and recovery time", None, unit="events/s", formula="events committed / second under load",

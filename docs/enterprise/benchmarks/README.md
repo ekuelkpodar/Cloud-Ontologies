@@ -114,3 +114,24 @@ Read this with its limits:
 ## Roll-up
 
 `make enterprise-benchmarks` writes `report.json` and `report.md` under `result.schema.json`. It copies the figures of the result files above, adds a few timings on the offline demo estate, and lists every target proposed in the brief. All measured values are synthetic; every target reads NOT EVALUATED until independent or measured data exists.
+
+## incident-replay.json — the incident advice on generated incidents with a known injected condition
+
+    .venv/bin/python scripts/eval_incident_replay.py --out docs/enterprise/benchmarks/incident-replay.json
+
+Each case is a small generated estate around one service with one injected condition (a failed dependency, a pod
+that is not ready, a replica shortfall, a new dependency), or with none in the service's scope, plus the symptoms a
+correct reporter would state. 100 held-out seeds for each of 8 kinds, run once after the cases and scoring were
+fixed on 10 development seeds. Two things were corrected on the development seeds before that run: the generated
+"recent change" (it added a new resource, which the structural comparison does not report as a new dependency),
+and the definition of a supported hypothesis (one a record points to, not only the stated symptom).
+
+Result on the held-out seeds: the leading hypothesis was the injected condition in 800 of 800 cases, the outcome
+was the designed one in 800 of 800, and none of the 300 cases without a cause in scope ended in anything but
+abstention. Two blind spots are scored apart, 100 cases each: a failed dependency that records no health, and one
+five steps away. The cause was missed in 200 of 200, and the advice abstained in all of them.
+
+What this shows: the advice reads its own inputs as designed, and where the records cannot show the cause it says
+nothing instead of blaming something else. What it does not show: accuracy on real incidents. The labels come from
+the generator, the estates are tiny, at most two things are wrong at once and symptoms are never misreported. The
+target for incident recommendations stays NOT EVALUATED.

@@ -1,6 +1,6 @@
 {
  "environment": {
-  "commit": "4b7f6f37e43959ec52cf4199c4239c94808a50c4",
+  "commit": "e6eef0e109d8af55b6932662db86f5d8c26715bd",
   "cpus": 4,
   "dependencies": {
    "fastapi": "0.168.3",
@@ -1075,6 +1075,142 @@
   {
    "classification": "synthetic",
    "configuration": {
+    "case_kinds": [
+     "cause_out_of_scope",
+     "dependency_unavailable",
+     "insufficient_ready_capacity",
+     "nothing_recorded",
+     "recent_change",
+     "symptom_only",
+     "two_causes",
+     "workload_not_ready"
+    ],
+    "held_out_seeds": [
+     100,
+     199
+    ]
+   },
+   "denominator": "800",
+   "formula": "correct leading hypotheses / replayed incidents",
+   "id": "incident.replay.leading_accuracy",
+   "metric": "generated incidents whose supported leading hypothesis is the injected condition",
+   "scope": "generated incidents with one injected condition, held-out seeds",
+   "source": "docs/enterprise/benchmarks/incident-replay.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "labels come from the generator that injected the condition, so agreement is high by construction; not evidence about real incidents",
+   "unit": "ratio",
+   "value": 1.0,
+   "verdict": "no target",
+   "workstream": "W10"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "case_kinds": [
+     "cause_out_of_scope",
+     "dependency_unavailable",
+     "insufficient_ready_capacity",
+     "nothing_recorded",
+     "recent_change",
+     "symptom_only",
+     "two_causes",
+     "workload_not_ready"
+    ],
+    "held_out_seeds": [
+     100,
+     199
+    ]
+   },
+   "denominator": "800",
+   "formula": "expected outcomes / replayed incidents",
+   "id": "incident.replay.outcome_accuracy",
+   "metric": "generated incidents that end in the outcome the design calls for",
+   "scope": "as above",
+   "source": "docs/enterprise/benchmarks/incident-replay.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "labels come from the generator that injected the condition, so agreement is high by construction; not evidence about real incidents",
+   "unit": "ratio",
+   "value": 1.0,
+   "verdict": "no target",
+   "workstream": "W10"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "case_kinds": [
+     "cause_out_of_scope",
+     "dependency_unavailable",
+     "insufficient_ready_capacity",
+     "nothing_recorded",
+     "recent_change",
+     "symptom_only",
+     "two_causes",
+     "workload_not_ready"
+    ],
+    "held_out_seeds": [
+     100,
+     199
+    ]
+   },
+   "denominator": "300",
+   "formula": "count",
+   "id": "incident.replay.false_attributions",
+   "metric": "incidents with no recorded cause in scope that did not end in abstention",
+   "scope": "as above",
+   "source": "docs/enterprise/benchmarks/incident-replay.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "labels come from the generator that injected the condition, so agreement is high by construction; not evidence about real incidents",
+   "unit": "count",
+   "value": 0.0,
+   "verdict": "no target",
+   "workstream": "W10"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "abstained": 100,
+    "named_something_else": 0
+   },
+   "denominator": "100",
+   "formula": "causes not found / cases",
+   "id": "incident.replay.blind_spot.cause_beyond_search_depth.missed",
+   "metric": "real cause missed when the failed dependency is five steps away; the search follows four",
+   "scope": "generated incidents where the records cannot show the cause",
+   "source": "docs/enterprise/benchmarks/incident-replay.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "a designed limit, shown on generated cases: the advice sees only recorded health within four steps",
+   "unit": "ratio",
+   "value": 1.0,
+   "verdict": "no target",
+   "workstream": "W10"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "abstained": 100,
+    "named_something_else": 0
+   },
+   "denominator": "100",
+   "formula": "causes not found / cases",
+   "id": "incident.replay.blind_spot.cause_without_recorded_health.missed",
+   "metric": "real cause missed when the failed dependency records no health at all",
+   "scope": "generated incidents where the records cannot show the cause",
+   "source": "docs/enterprise/benchmarks/incident-replay.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "a designed limit, shown on generated cases: the advice sees only recorded health within four steps",
+   "unit": "ratio",
+   "value": 1.0,
+   "verdict": "no target",
+   "workstream": "W10"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
     "seed": 7,
     "truncated": 0
    },
@@ -1492,7 +1628,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 12.739593,
+   "value": 11.542061,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1511,7 +1647,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 17.541138,
+   "value": 15.502532,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1530,7 +1666,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 24.57625,
+   "value": 19.016748,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1549,7 +1685,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 11.20946,
+   "value": 10.431261,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1568,7 +1704,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 14.401566,
+   "value": 14.15412,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1587,7 +1723,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 17.110616,
+   "value": 15.904008,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1606,7 +1742,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 5.401619,
+   "value": 4.875172,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1625,7 +1761,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 7.010722,
+   "value": 6.557261,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1644,7 +1780,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 7.334879,
+   "value": 8.116082,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1663,7 +1799,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 5.956645,
+   "value": 5.225999,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1682,7 +1818,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 8.597344,
+   "value": 6.682018,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1701,7 +1837,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 9.784929,
+   "value": 8.961229,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1718,7 +1854,7 @@
    "target": null,
    "uncertainty": "one sample",
    "unit": "ms",
-   "value": 15.425028,
+   "value": 17.060961,
    "verdict": "no target",
    "workstream": "W11"
   },
@@ -1755,7 +1891,7 @@
    "target": null,
    "uncertainty": "one sample; a runtime, not an accuracy figure",
    "unit": "ms",
-   "value": 5.260265,
+   "value": 4.139,
    "verdict": "no target",
    "workstream": "W08"
   },
@@ -1774,7 +1910,7 @@
    "target": null,
    "uncertainty": "one sample; a runtime, not a savings figure",
    "unit": "ms",
-   "value": 4.715006,
+   "value": 3.344164,
    "verdict": "no target",
    "workstream": "W09"
   },
@@ -1893,7 +2029,7 @@
    "formula": "acceptable outcomes / replayed incidents",
    "id": "target.incident_recommendation_accuracy",
    "metric": "share of incidents with an acceptable recommendation or abstention",
-   "needed": "A reviewed incident replay corpus.",
+   "needed": "A reviewed incident replay corpus. The replay of generated incidents is reported separately and is not scored against this.",
    "scope": "no dataset",
    "source": "none",
    "status": "NOT EVALUATED",
@@ -1947,14 +2083,14 @@
    "lab": 0,
    "none": 15,
    "production": 0,
-   "synthetic": 60
+   "synthetic": 65
   },
   "by_status": {
    "NOT EVALUATED": 15,
    "blocked": 0,
-   "measured": 60
+   "measured": 65
   },
-  "results": 75,
+  "results": 80,
   "targets": 9,
   "targets_not_evaluated": 9,
   "targets_passed": 0
