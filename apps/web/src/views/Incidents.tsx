@@ -24,6 +24,8 @@ export function IncidentsView() {
   const [baseline, setBaseline] = useState("");
   // default: the latest recorded time at least an hour back, so that a comparison spans a meaningful interval
   const chosen = baseline || marks.find((m) => m <= hourEarlier) || marks[marks.length - 1] || "";
+  // up to eight recorded times before the baseline, oldest first: without them a change that builds up over several steps is not seen
+  const earlier = marks.filter((m) => m < chosen).slice(0, 8).reverse();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ProblemBody | null>(null);
   const [last, setLast] = useState<string | null>(null);
@@ -54,8 +56,9 @@ export function IncidentsView() {
     setBusy(true);
     setProblem(null);
     try {
-      const out = await scanStructure(chosen, times);
-      setLast(`Compared the graph at ${fmtTime(out.baseline_valid_at)} with ${fmtTime(out.valid_at)}: ${out.findings.length} finding${out.findings.length === 1 ? "" : "s"}.`);
+      const out = await scanStructure(chosen, times, earlier);
+      setLast(`Compared the graph at ${fmtTime(out.baseline_valid_at)} with ${fmtTime(out.valid_at)}, with ${earlier.length} earlier recorded time${earlier.length === 1 ? "" : "s"} as history: `
+        + `${out.findings.length} finding${out.findings.length === 1 ? "" : "s"}.`);
       findings.reload();
     } catch (e) {
       setProblem(toProblem(e));
@@ -95,6 +98,7 @@ export function IncidentsView() {
         <button type="button" className="btn primary" onClick={scan} disabled={busy || !chosen || !mayRecord}>{busy ? "Comparing…" : "Compare and record findings"}</button>
         <p className="status" role="status" aria-live="polite">{last ?? ""}</p>
         {problem ? <ProblemBanner problem={problem} context="The request was refused" /> : null}
+        <p className="muted">{earlier.length} earlier recorded time{earlier.length === 1 ? " is" : "s are"} sent as history. A change that builds up more slowly than that history covers is not reported.</p>
         <p className="muted">Recording findings needs the operator or security-analyst role. A finding is neither a root cause nor an authorization to change anything.</p>
       </div>
       {mayRead === false ? <Note kind="warn">This identity may not read structural findings (permission findings.read). Nothing was requested.</Note> : null}

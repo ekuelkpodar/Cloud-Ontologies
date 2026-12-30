@@ -93,7 +93,12 @@ async function walkthrough(viewport) {
     assert.match(runbookText, /governed proposal flow \(simulated\)/);
     assert.match(runbookText, /secret access or rotation/);
     assert.equal((runbookText.match(/none: described for a person/g) || []).length, 4, "four runbooks have no execution path");
+    const scanRequest = page.waitForRequest((r) => r.url().includes("/v1/findings/structural/scans") && r.method() === "POST");
     await page.getByRole("button", { name: "Compare and record findings" }).click();
+    const sentHistory = (await scanRequest).postDataJSON().history_valid_at;
+    assert.ok(Array.isArray(sentHistory) && sentHistory.length >= 1 && sentHistory.length <= 8, "earlier recorded times are sent as history");
+    assert.deepEqual([...sentHistory].sort(), sentHistory, "oldest first");
+    await page.getByText(/earlier recorded times? as history/).first().waitFor();
     const findings = page.getByTestId("structural-findings");
     await findings.waitFor();
     assert.match(await findings.innerText(), /ownership_change/);

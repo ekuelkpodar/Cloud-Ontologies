@@ -102,8 +102,9 @@ export const listStructuralFindings = () => request<G.StructuralFindings>("/v1/f
 export const listSuppressions = () => request<G.StructuralSuppressions>("/v1/findings/structural/suppressions");
 export const addSuppression = (detector: string, reason: string, expiresAt: string) =>
   request<G.StructuralSuppression>("/v1/findings/structural/suppressions", { method: "POST", body: { detector, subject: "*", reason, expires_at: expiresAt } });
-export const scanStructure = (baseline: string, times: Times) =>
-  request<G.StructuralScan>("/v1/findings/structural/scans", { method: "POST", body: { baseline_valid_at: baseline, ...t(times) } });
+/** `history`: earlier recorded times, oldest first. They give the usual amount of change and let a slow build-up be seen. */
+export const scanStructure = (baseline: string, times: Times, history: string[] = []) =>
+  request<G.StructuralScan>("/v1/findings/structural/scans", { method: "POST", body: { baseline_valid_at: baseline, history_valid_at: history, ...t(times) } });
 export const listIncidents = () => request<G.Incidents>("/v1/incidents");
 export const getRunbooks = () => request<G.RunbookCatalog>("/v1/runbooks");
 export const simulateCascade = (node: string, horizonS: number, times: Times) =>

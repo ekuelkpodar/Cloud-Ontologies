@@ -53,3 +53,42 @@ def test_suppression_has_an_expiry_and_another_tenant_or_role_sees_nothing(api):
     for bad in ({}, {"baseline_valid_at": "2027-01-01T00:00:00Z"}, {"baseline_valid_at": "2026-01-01T09:00:00Z", "history_valid_at": ["2026-01-01T09:30:00Z"]},
                 {"baseline_valid_at": "2026-01-01T09:00:00Z", "tenant": "demo-rival"}):
         assert api.post(f"{BASE}/scans", json=bad, headers=OPERATOR).status_code == 422, bad
+
+
+def test_a_scan_given_earlier_times_reports_a_concentration_that_built_up_slowly():
+    """Six services start to rely on one database, one a minute. Two points in time show one new dependency; the
+    same two points with the earlier minutes as history show the concentration."""
+    from fastapi.testclient import TestClient
+
+    from aci.api.app import create_app
+    from aci.ingestion.envelope import make_claim
+    from tests.conftest import A, T
+    client = TestClient(create_app(load_demo=True))                    # its own store: this test writes inventory
+
+    def resource(uid, cls, kind):
+        return {"schema_version": "1.0.0", "event_id": f"grad:{uid}", "tenant_id": A, "source": "fixture.kubernetes", "source_scope": "cluster-grad", "observed_at": T("10:31"),
+                "operation": "upsert", "native_kind": kind, "native_id": uid, "identity": {"provider": "kubernetes", "scope": "cluster-grad"}, "canonical_class": cls,
+                "evidence_kind": "observed", "attributes": {"name": uid}, "links": [], "mapping_version": "test"}
+
+    def ref(uid, kind):
+        return {"provider": "kubernetes", "scope": "cluster-grad", "native_kind": kind, "native_id": uid}
+    made = client.post("/v1/ingest/events", headers=OPERATOR, json={"classification": "inventory", "envelopes": [
+        resource("grad-db", "DatabaseInstance", "example/Database"), *[resource(f"grad-svc{i}", "Microservice", "example/Service") for i in range(6)]]})
+    assert made.status_code == 202 and made.json()["applied"]["accepted"] == 7, made.text
+    for i in range(6):
+        claim = make_claim(tenant_id=A, source="fixture.kubernetes", source_scope="cluster-grad", subject=ref(f"grad-svc{i}", "example/Service"), predicate="dependsOn",
+                           obj=ref("grad-db", "example/Database"), observed_at=T(f"10:{32 + i}"), event_id=f"grad:dep{i}", mapping_version="test", strength="soft",
+                           canonical_class="Microservice")
+        sent = client.post("/v1/ingest/events", json={"envelopes": [claim], "classification": "inventory"}, headers=OPERATOR)
+        assert sent.status_code == 202 and sent.json()["applied"]["accepted"] == 1, sent.text
+    step = {"baseline_valid_at": T("10:36:30"), "valid_at": T("10:37:30"), "store": False}
+    two_points = client.post(f"{BASE}/scans", json=step, headers=OPERATOR).json()
+    assert [f["detector"] for f in two_points["findings"]] == ["new_dependency"]
+    with_history = client.post(f"{BASE}/scans", json=step | {"history_valid_at": [T(f"10:{31 + i}:30") for i in range(5)]}, headers=OPERATOR)
+    assert with_history.status_code == 201, with_history.text
+    (slow,) = [f for f in with_history.json()["findings"] if f["detector"] == "dependency_concentration"]
+    assert (slow["baseline_value"], slow["current_value"]) == (0, 6) and "Gradual" in slow["what"] and slow["authorizes_change"] is False
+    assert slow["engine_version"] == "structural-2"
+    short = client.post(f"{BASE}/scans", json=step | {"history_valid_at": [T("10:35:30")]}, headers=OPERATOR).json()
+    assert not [f for f in short["findings"] if f["detector"] == "dependency_concentration"]          # history too short to see where it started
+    assert not [f for f in client.post(f"{BASE}/scans", json=step | {"history_valid_at": [T(f"10:{31 + i}:30") for i in range(5)]}, headers=RIVAL).json()["findings"]]
