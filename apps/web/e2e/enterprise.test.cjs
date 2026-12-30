@@ -71,6 +71,17 @@ async function walkthrough(viewport) {
     assert.match(await page.getByTestId("posture-summary").innerText(), /6\s*fail/, "an accepted failure is still counted as a failure");
     await noHorizontalOverflow(page, "posture");
 
+    // ---- kept evaluations: nothing to compare with at first; a second keep of the same answers makes no new record
+    const history = page.getByTestId("posture-history");
+    await history.getByText("No evaluation has been kept, so there is no earlier one to compare with.").waitFor();
+    await history.getByRole("button", { name: "Keep this evaluation" }).click();
+    await history.getByText(/Kept \d+ answers as they are now\./).waitFor();
+    await history.getByText("Kept evaluations (1), newest first").waitFor();
+    assert.match(await history.innerText(), /not compared: this is the first recorded evaluation/);
+    assert.match(await history.innerText(), /not a compliance statement/);
+    await history.getByRole("button", { name: "Keep this evaluation" }).click();
+    await history.getByText(/already kept; no new record was made|Kept \d+ answers as they are now\./).waitFor();
+
     // ---- incidents & drift: empty states first, then a comparison records findings
     await goTo(page, "Incidents & drift");
     await page.getByText("No structural finding is recorded.").waitFor();

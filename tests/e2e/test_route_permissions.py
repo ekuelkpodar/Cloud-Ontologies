@@ -15,7 +15,7 @@ def app():
 
 def test_every_route_is_declared_and_no_declaration_is_stale(app):
     served = {(method.upper(), path) for path, operations in app.openapi()["paths"].items() for method in operations}      # every route in the published contract
-    assert len(served) == 82
+    assert len(served) == 85
     assert served - set(access.ROUTE_PERMISSIONS) == {("GET", "/v1/health")}          # the only route without an identity
     assert set(access.ROUTE_PERMISSIONS) - served == set()
     assert {p for p in access.ROUTE_PERMISSIONS.values() if p is not None} <= set(auth.PERMISSIONS)

@@ -7275,6 +7275,232 @@
     ],
     "type": "object"
    },
+   "PostureRecord": {
+    "additionalProperties": true,
+    "description": "One kept posture evaluation: rule answers on recorded facts at one time, and what changed since the one before. Not a compliance statement.",
+    "properties": {
+     "answers": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "excepted": {
+         "type": "boolean"
+        },
+        "resource_id": {
+         "type": "string"
+        },
+        "rule_id": {
+         "type": "string"
+        },
+        "status": {
+         "enum": [
+          "pass",
+          "fail",
+          "unknown",
+          "stale"
+         ],
+         "type": "string"
+        }
+       },
+       "required": [
+        "excepted",
+        "resource_id",
+        "rule_id",
+        "status"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "answers_digest": {
+      "type": "string"
+     },
+     "answers_recorded": {
+      "type": "integer"
+     },
+     "evaluation_id": {
+      "type": "string"
+     },
+     "excepted": {
+      "type": "integer"
+     },
+     "known_at": {
+      "type": "string"
+     },
+     "pack": {
+      "additionalProperties": true,
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "version": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "id",
+       "version"
+      ],
+      "type": "object"
+     },
+     "parameters": {
+      "type": "object"
+     },
+     "recorded_at": {
+      "type": "string"
+     },
+     "recorded_by": {
+      "type": "string"
+     },
+     "repeated": {
+      "type": "boolean"
+     },
+     "rule_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "since_previous": {
+      "additionalProperties": true,
+      "properties": {
+       "comparable": {
+        "type": "boolean"
+       },
+       "counts": {
+        "additionalProperties": {
+         "type": "integer"
+        },
+        "type": "object"
+       },
+       "listed_at_most": {
+        "type": "integer"
+       },
+       "meaning": {
+        "type": "object"
+       },
+       "new_failures": {
+        "items": {
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "no_longer_decided": {
+        "items": {
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "no_longer_evaluated": {
+        "items": {
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "previous": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "previous_recorded_at": {
+        "type": "string"
+       },
+       "reason": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "resolved": {
+        "items": {
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "unchanged": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "comparable",
+       "previous",
+       "reason"
+      ],
+      "type": "object"
+     },
+     "totals": {
+      "additionalProperties": true,
+      "properties": {
+       "fail": {
+        "type": "integer"
+       },
+       "pass": {
+        "type": "integer"
+       },
+       "stale": {
+        "type": "integer"
+       },
+       "unknown": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "fail",
+       "pass",
+       "stale",
+       "unknown"
+      ],
+      "type": "object"
+     },
+     "valid_at": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "answers_digest",
+     "answers_recorded",
+     "evaluation_id",
+     "excepted",
+     "known_at",
+     "pack",
+     "parameters",
+     "recorded_at",
+     "recorded_by",
+     "rule_ids",
+     "since_previous",
+     "totals",
+     "valid_at"
+    ],
+    "type": "object"
+   },
+   "PostureRecords": {
+    "additionalProperties": true,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/PostureRecord"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "limit",
+     "offset",
+     "total"
+    ],
+    "type": "object"
+   },
    "PostureRules": {
     "additionalProperties": true,
     "properties": {
@@ -15593,6 +15819,257 @@
      }
     },
     "summary": "Posture Evaluate",
+    "tags": [
+     "posture"
+    ]
+   }
+  },
+  "/v1/posture/evaluations/records": {
+   "get": {
+    "description": "Kept evaluations, newest first, each with what changed since the one before. Answers are on the single record.",
+    "operationId": "posture_records_v1_posture_evaluations_records_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 10000000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PostureRecords"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Posture Records",
+    "tags": [
+     "posture"
+    ]
+   },
+   "post": {
+    "description": "Evaluate and keep the answers, and say what changed since the last kept evaluation. A record is a set of\nrule answers at one time; it is not a compliance statement and changes nothing in the estate.",
+    "operationId": "posture_record_v1_posture_evaluations_records_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PostureRecord"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PostureRecord"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Posture Record",
+    "tags": [
+     "posture"
+    ]
+   }
+  },
+  "/v1/posture/evaluations/records/{evaluation_id}": {
+   "get": {
+    "operationId": "posture_record_one_v1_posture_evaluations_records__evaluation_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "evaluation_id",
+      "required": true,
+      "schema": {
+       "maxLength": 40,
+       "title": "Evaluation Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PostureRecord"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Posture Record One",
     "tags": [
      "posture"
     ]

@@ -122,6 +122,14 @@ class IncidentReport(Strict):
     baseline_valid_at: str | None = None
 
 
+class PostureRecord(Strict):
+    """Evaluate and keep the answers. Every answer is kept, so there is no status filter or paging here."""
+    rule_ids: list[Annotated[str, Field(max_length=80)]] | None = Field(default=None, max_length=50)
+    parameters: dict = Field(default_factory=dict)
+    valid_at: str | None = None
+    known_at: str | None = None
+
+
 class PostureEvaluation(Strict):
     """Evaluate posture rules on the caller's recorded graph. Parameters are the caller's own statements (for
     example which Kubernetes versions it considers supported) and are echoed back as such."""
@@ -630,10 +638,7 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         permit(who, "findings.read")
         return {"pack": posture.PACK, "rules": posture.RULES, "parameters": posture.PARAMETERS, "statuses": list(posture.STATUSES)}
 
-    @v1.post("/posture/evaluations", tags=["posture"])
-    def posture_evaluate(body: PostureEvaluation, who: Who):
-        """Answer each rule for each resource it applies to: pass, fail, unknown or stale. Reads the store only."""
-        permit(who, "findings.read")
+    def run_posture(who: Principal, body) -> dict:
         valid, known = times(body.valid_at, body.known_at)
         view = GraphView(state.db, who.tenant_id, valid, known)
         snapshot = snapshot_at(who.tenant_id, valid, known)
@@ -650,8 +655,41 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
             raise Problem(422, "Invalid request", str(exc)) from None
         except (TypeError, ValueError) as exc:
             raise Problem(422, "Invalid request", f"malformed parameter: {type(exc).__name__}") from None
+        return out
+
+    @v1.post("/posture/evaluations", tags=["posture"])
+    def posture_evaluate(body: PostureEvaluation, who: Who):
+        """Answer each rule for each resource it applies to: pass, fail, unknown or stale. Reads the store only."""
+        permit(who, "findings.read")
+        out = run_posture(who, body)
         rows = [r for r in out["results"] if body.statuses is None or r["status"] in body.statuses]
         return out | {"results": rows[body.offset:body.offset + body.limit], "total": len(rows), "limit": body.limit, "offset": body.offset}
+
+    @v1.post("/posture/evaluations/records", tags=["posture"], status_code=201)
+    def posture_record(body: PostureRecord, who: Who):
+        """Evaluate and keep the answers, and say what changed since the last kept evaluation. A record is a set of
+        rule answers at one time; it is not a compliance statement and changes nothing in the estate."""
+        permit(who, "findings.triage")
+        out = run_posture(who, body)
+        try:
+            return posture.record_evaluation(state.db, who.tenant_id, actor=who.actor, now=state.clock.now(), evaluation=out,
+                                             rule_ids=body.rule_ids if body.rule_ids is not None else [r["id"] for r in posture.RULES])
+        except posture.Refused as exc:
+            raise Problem(422, "Invalid request", str(exc)) from None
+
+    @v1.get("/posture/evaluations/records", tags=["posture"])
+    def posture_records(who: Who, limit: int = Query(50, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0, le=MAX_OFFSET)):
+        """Kept evaluations, newest first, each with what changed since the one before. Answers are on the single record."""
+        permit(who, "findings.read")
+        return service.page(posture.recorded_evaluations(state.db, who.tenant_id), limit, offset)
+
+    @v1.get("/posture/evaluations/records/{evaluation_id}", tags=["posture"])
+    def posture_record_one(evaluation_id: Annotated[str, PathParam(max_length=40)], who: Who):
+        permit(who, "findings.read")
+        found = posture.recorded_evaluation(state.db, who.tenant_id, evaluation_id)
+        if found is None:
+            raise service.NotFound("record not found")
+        return found
 
     @v1.get("/posture/exceptions", tags=["posture"])
     def posture_exceptions(who: Who, limit: int = Query(100, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0, le=MAX_OFFSET)):

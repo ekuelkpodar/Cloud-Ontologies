@@ -19,6 +19,7 @@ and licence to be checked first; a caller may supply its own mapping table, whic
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import timedelta
 
 from ucio.temporal import norm_ts, parse_ts
@@ -200,3 +201,81 @@ def exceptions(db: Database, tenant: str, now: str, *, active_only: bool = False
     rows = db.query("SELECT * FROM posture_exceptions WHERE tenant_id = ? ORDER BY created_at DESC, exception_id", (tenant,))
     out = [{k: v for k, v in r.items() if k != "tenant_id"} | {"active": r["expires_at"] > norm_ts(now)} for r in rows]
     return [r for r in out if r["active"]] if active_only else out
+
+
+# ------------------------------------------------------------------------------------------------ recorded evaluations
+MAX_RECORDED_ANSWERS = 100_000
+_LISTED_CHANGES = 50
+
+
+def _changes(before: dict[tuple[str, str], str], after: dict[tuple[str, str], str]) -> dict:
+    """What differs between two sets of answers. A failure that is no longer evaluated is reported as that, never as resolved."""
+    groups: dict[str, list[dict]] = {"new_failures": [], "resolved": [], "no_longer_evaluated": [], "no_longer_decided": []}
+    for key in sorted(set(before) | set(after)):
+        was, now = before.get(key), after.get(key)
+        item = {"rule_id": key[0], "resource_id": key[1], "was": was or "not evaluated", "now": now or "not evaluated"}
+        if now == "fail" and was != "fail":
+            groups["new_failures"].append(item)
+        elif was == "fail" and now == "pass":
+            groups["resolved"].append(item)
+        elif was == "fail" and now is None:
+            groups["no_longer_evaluated"].append(item)
+        elif was in ("pass", "fail") and now in ("unknown", "stale"):
+            groups["no_longer_decided"].append(item)
+    return {"counts": {k: len(v) for k, v in groups.items()}, **{k: v[:_LISTED_CHANGES] for k, v in groups.items()}, "listed_at_most": _LISTED_CHANGES,
+            "meaning": {"resolved": "a recorded failure now answers pass", "no_longer_evaluated": "a recorded failure has no answer now, because the resource or the rule "
+                        "is no longer in the evaluation; this is not a pass", "no_longer_decided": "an answer that was pass or fail is now unknown or stale"}}
+
+
+def _record(row: dict, *, answers: bool = False) -> dict:
+    doc = json.loads(row["document"])
+    out = {k: row[k] for k in ("evaluation_id", "recorded_at", "recorded_by", "valid_at", "known_at", "answers_digest")}
+    out |= {"pack": {"id": row["pack_id"], "version": row["pack_version"]}, "rule_ids": doc["rule_ids"], "parameters": doc["parameters"], "totals": doc["totals"],
+            "excepted": doc["excepted"], "answers_recorded": len(doc["answers"]), "since_previous": doc["since_previous"]}
+    return out | ({"answers": [dict(zip(("rule_id", "resource_id", "status", "excepted"), a, strict=True)) for a in doc["answers"]]} if answers else {})
+
+
+def record_evaluation(db: Database, tenant: str, *, actor: str, now: str, evaluation: dict, rule_ids: list[str]) -> dict:
+    """Keep one evaluation with every answer, and say what changed since the last kept one. Recording the same
+    answers for the same times again returns the first record."""
+    results = evaluation["results"]
+    if len(results) > MAX_RECORDED_ANSWERS:
+        raise Refused(f"an evaluation with more than {MAX_RECORDED_ANSWERS} answers is not recorded; narrow it by rule")
+    answers: list[list] = sorted([str(r["rule_id"]), str(r["resource_id"]), str(r["status"]), r["exception"] is not None] for r in results)
+    basis = {"pack": evaluation["pack"], "rule_ids": sorted(rule_ids), "parameters": evaluation["parameters"]}
+    digest = hashlib.sha256(json.dumps(basis | {"answers": answers}, sort_keys=True).encode()).hexdigest()
+    valid_at, known_at, now = norm_ts(evaluation["valid_at"]), norm_ts(evaluation["known_at"]), norm_ts(now)
+    evaluation_id = "pev_" + hashlib.sha256(f"{tenant}\x1f{valid_at}\x1f{known_at}\x1f{digest}".encode()).hexdigest()[:20]
+    with db.transaction():
+        known = db.one("SELECT * FROM posture_evaluations WHERE tenant_id = ? AND evaluation_id = ?", (tenant, evaluation_id))
+        if known is not None:
+            return _record(known) | {"repeated": True}
+        previous = db.one("SELECT * FROM posture_evaluations WHERE tenant_id = ? ORDER BY recorded_at DESC, evaluation_id DESC LIMIT 1", (tenant,))
+        since: dict = {"previous": None, "comparable": False, "reason": "this is the first recorded evaluation"}
+        if previous is not None:
+            before = json.loads(previous["document"])
+            same_basis = {"pack": {"id": previous["pack_id"], "version": previous["pack_version"]}, "rule_ids": before["rule_ids"], "parameters": before["parameters"]} \
+                == {"pack": {k: evaluation["pack"][k] for k in ("id", "version")}, "rule_ids": basis["rule_ids"], "parameters": basis["parameters"]}
+            since = {"previous": previous["evaluation_id"], "previous_recorded_at": previous["recorded_at"], "comparable": same_basis,
+                     "reason": None if same_basis else "the pack version, the rules or the parameters differ, so a difference in answers would not be a change in the estate"}
+            if same_basis:
+                since |= {"unchanged": previous["answers_digest"] == digest,
+                          **_changes({(str(a[0]), str(a[1])): str(a[2]) for a in before["answers"]}, {(str(a[0]), str(a[1])): str(a[2]) for a in answers})}
+        document = {"rule_ids": basis["rule_ids"], "parameters": basis["parameters"], "totals": evaluation["summary"]["totals"],
+                    "excepted": evaluation["summary"]["excepted"], "answers": answers, "since_previous": since}
+        db.insert("posture_evaluations", {"tenant_id": tenant, "evaluation_id": evaluation_id, "recorded_at": now, "recorded_by": actor, "valid_at": valid_at,
+                                          "known_at": known_at, "pack_id": evaluation["pack"]["id"], "pack_version": evaluation["pack"]["version"],
+                                          "answers_digest": digest, "document": json.dumps(document, sort_keys=True)})
+    made = db.one("SELECT * FROM posture_evaluations WHERE tenant_id = ? AND evaluation_id = ?", (tenant, evaluation_id))
+    assert made is not None
+    return _record(made) | {"repeated": False}
+
+
+def recorded_evaluations(db: Database, tenant: str) -> list[dict]:
+    """Kept evaluations, newest first, without their answers."""
+    return [_record(r) for r in db.query("SELECT * FROM posture_evaluations WHERE tenant_id = ? ORDER BY recorded_at DESC, evaluation_id DESC", (tenant,))]
+
+
+def recorded_evaluation(db: Database, tenant: str, evaluation_id: str) -> dict | None:
+    row = db.one("SELECT * FROM posture_evaluations WHERE tenant_id = ? AND evaluation_id = ?", (tenant, evaluation_id))
+    return None if row is None else _record(row, answers=True)

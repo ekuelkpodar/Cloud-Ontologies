@@ -123,3 +123,5 @@ export const planResources = (problem: Record<string, unknown>) =>
 export const getEnterpriseBenchmarks = () => request<G.BenchmarkReport>("/v1/benchmarks/enterprise");
 export const calibrateTwin = (dataset: Record<string, unknown>) =>
   request<G.TwinModel>("/v1/twin/calibrations", { method: "POST", body: { dataset } });
+export const recordPosture = (times: Times) => request<G.PostureRecord>("/v1/posture/evaluations/records", { method: "POST", body: { ...t(times) } });
+export const listPostureRecords = () => request<G.PostureRecords>("/v1/posture/evaluations/records");

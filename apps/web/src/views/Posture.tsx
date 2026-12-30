@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { addPostureException, evaluatePosture, listExternalFindings } from "../api/endpoints";
+import { addPostureException, listPostureRecords, recordPosture, evaluatePosture, listExternalFindings } from "../api/endpoints";
 import type { ProblemBody } from "../api/client";
 import type { PostureEvaluation } from "../api/generated";
 import { Async, Empty, Note } from "../components/Async";
@@ -130,6 +130,7 @@ export function PostureView() {
           );
         }}
       </Async>
+      {may ? <History mayRecord={mayAccept === true} /> : null}
       <h2>Findings imported from other systems</h2>
       <Async state={imported} label="imported findings">
         {(d) => (d.items.length === 0 ? <Empty>No finding has been imported for this tenant.</Empty> : (
@@ -148,5 +149,56 @@ export function PostureView() {
         ))}
       </Async>
     </section>
+  );
+}
+
+function History({ mayRecord }: { mayRecord: boolean }) {
+  const { scopeKey, times } = useSession();
+  const records = useAsync(() => listPostureRecords(), [scopeKey]);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<ProblemBody | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  async function keep() {
+    setBusy(true);
+    setProblem(null);
+    try {
+      const made = await recordPosture(times);
+      setDone(made.repeated ? "These answers for this time were already kept; no new record was made." : `Kept ${made.answers_recorded} answers as they are now.`);
+      records.reload();
+    } catch (e) {
+      setDone(null);
+      setProblem(toProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="panel" data-testid="posture-history">
+      <h2>Kept evaluations</h2>
+      <p className="muted">Keeping an evaluation stores every answer as it is now, so that the next one can say what changed. A kept evaluation is a record of rule answers at one time, not a compliance statement.</p>
+      {mayRecord ? <p><button type="button" className="btn" disabled={busy} onClick={keep}>{busy ? "Keeping…" : "Keep this evaluation"}</button></p>
+        : <p className="muted">Keeping an evaluation needs the triage permission.</p>}
+      <p className="status" role="status" aria-live="polite">{done ?? ""}</p>
+      {problem ? <ProblemBanner problem={problem} context="The evaluation was not kept" /> : null}
+      <Async state={records} label="kept evaluations">
+        {(d) => (d.items.length === 0 ? <Empty>No evaluation has been kept, so there is no earlier one to compare with.</Empty> : (
+          <DataTable<(typeof d.items)[number]> caption={`Kept evaluations (${d.total}), newest first`} rows={d.items} rowKey={(r) => r.evaluation_id} empty="None."
+            columns={[
+              { header: "Kept", primary: true, cell: (r) => <>{fmtTime(r.recorded_at)}<div className="muted">by {r.recorded_by}</div></> },
+              { header: "Graph as of", cell: (r) => fmtTime(r.valid_at) },
+              { header: "Answers", cell: (r) => `${r.totals.fail} fail, ${r.totals.pass} pass, ${r.totals.unknown} unknown, ${r.totals.stale} stale` },
+              { header: "Since the one before", cell: (r) => {
+                const s = r.since_previous;
+                if (!s.comparable) return <span className="muted">not compared: {s.reason}</span>;
+                if (s.unchanged) return "no answer changed";
+                const c = s.counts ?? {};
+                return `${c.new_failures ?? 0} new failures, ${c.resolved ?? 0} resolved, ${c.no_longer_evaluated ?? 0} no longer evaluated (not a pass), ${c.no_longer_decided ?? 0} no longer decided`;
+              } },
+            ]} />
+        ))}
+      </Async>
+    </div>
   );
 }

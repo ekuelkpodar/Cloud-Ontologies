@@ -3,6 +3,21 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Kept posture evaluations (W11)
+
+- Migration 0013 `posture_evaluations`. `POST /v1/posture/evaluations/records` evaluates and keeps every answer;
+  `GET` lists the kept ones, and `GET .../{id}` returns one with its answers. Keeping the same answers for the
+  same times again returns the first record.
+- Each record says what changed since the one before: new failures, resolved (a failure that now passes), no
+  longer evaluated (a failure with no answer now, reported as that and never as resolved) and no longer decided.
+  Two records are compared only when pack version, rules and parameters are the same; otherwise the record
+  says why not.
+- Security posture view: a "Keep this evaluation" button and the list of kept evaluations.
+- The browser suite caught a fault before commit: the panel asked for records before the role's permission
+  was known, so an analyst's page made a refused request. Fixed; suite 17 passed, 0 failed.
+- Checks: `make ci` exit 0 (646 tests); PostgreSQL lane 51 passed.
+- Not done: kept evaluations are not projected to RDF, and there is no CLI command to keep one.
+
 ## 2026-12-30 — Credential-pattern check in CI (W15)
 
 - `scripts/secret_scan.py` reads every file git tracks and reports credential-shaped text: provider key

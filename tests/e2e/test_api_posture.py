@@ -70,3 +70,59 @@ def test_an_exception_marks_a_failure_as_accepted_and_never_as_a_pass(api):
     assert rival["tenant"] == "demo-rival" and rival["summary"]["excepted"] == 0 and ids.orders not in {r["resource_id"] for r in rival["results"]}
     assert evaluate(api, ANALYST).status_code == 403 and api.post("/v1/posture/exceptions", json=body, headers=ANALYST).status_code == 403
     assert api.post(URL, json={}).status_code == 401
+
+
+RECORDS = "/v1/posture/evaluations/records"
+
+
+def test_a_recorded_evaluation_keeps_every_answer_and_says_what_changed(api):
+    live = evaluate(api, limit=1000).json()
+    first = api.post(RECORDS, json={}, headers=OPERATOR)
+    assert first.status_code == 201, first.text
+    one = first.json()
+    assert one["repeated"] is False and one["recorded_by"] == "operator@demo-freight" and one["totals"] == live["summary"]["totals"]
+    assert one["answers_recorded"] == live["total"] and one["since_previous"] == {"previous": None, "comparable": False, "reason": "this is the first recorded evaluation"}
+    assert "answers" not in one and one["pack"] == {"id": "baseline", "version": "1"} and len(one["rule_ids"]) == 7
+    kept = api.get(f"{RECORDS}/{one['evaluation_id']}", headers=OPERATOR).json()
+    assert {(a["rule_id"], a["resource_id"], a["status"]) for a in kept["answers"]} == {(r["rule_id"], r["resource_id"], r["status"]) for r in live["results"]}
+    # the same facts at a later moment: a new record, comparable, and nothing changed
+    second = api.post(RECORDS, json={"known_at": "2026-01-01T12:00:00Z", "valid_at": "2026-01-01T12:00:00Z"}, headers=OPERATOR).json()
+    again = api.post(RECORDS, json={"known_at": "2026-01-01T12:00:00Z", "valid_at": "2026-01-01T12:00:00Z"}, headers=OPERATOR).json()
+    assert again["repeated"] is True and again["evaluation_id"] == second["evaluation_id"]
+    # other parameters: answers may differ for a reason that is not a change in the estate, and the record says so
+    other = api.post(RECORDS, json={"parameters": {"supported_kubernetes_minors": ["1.33"]}}, headers=OPERATOR).json()
+    assert other["since_previous"]["comparable"] is False and "parameters differ" in other["since_previous"]["reason"] and "counts" not in other["since_previous"]
+    listed = api.get(RECORDS, headers=OPERATOR).json()
+    assert listed["total"] == 3 and all("answers" not in r for r in listed["items"])
+    assert api.post(RECORDS, json={"rule_ids": ["made.up"]}, headers=OPERATOR).status_code == 422
+    assert api.post(RECORDS, json={}, headers=ANALYST).status_code == 403 and api.get(RECORDS, headers=ANALYST).status_code == 403
+    assert api.get(RECORDS, headers=RIVAL).json()["total"] == 0 and api.get(f"{RECORDS}/{one['evaluation_id']}", headers=RIVAL).status_code == 404
+    assert api.post(RECORDS, json={}).status_code == 401
+
+
+def test_changes_between_records_never_turn_a_missing_answer_into_a_pass(api):
+    from aci.security import posture
+
+    db = api.app.state.aci.db
+
+    def made(answers, known_at):
+        results = [{"rule_id": r, "resource_id": x, "status": s, "exception": None} for r, x, s in answers]
+        totals = {s: sum(a[2] == s for a in answers) for s in ("pass", "fail", "unknown", "stale")}
+        return {"pack": posture.PACK, "valid_at": known_at, "known_at": known_at, "parameters": {}, "results": results, "summary": {"totals": totals, "excepted": 0}}
+
+    rules = ["rule.a", "rule.b"]
+    before = [("rule.a", "r1", "fail"), ("rule.a", "r2", "fail"), ("rule.a", "r3", "pass"), ("rule.b", "r1", "fail"), ("rule.b", "r4", "pass"), ("rule.b", "r5", "unknown")]
+    after = [("rule.a", "r1", "pass"), ("rule.a", "r3", "fail"), ("rule.b", "r1", "fail"), ("rule.b", "r4", "unknown"), ("rule.b", "r5", "fail"), ("rule.b", "r6", "fail")]
+    posture.record_evaluation(db, "t-changes", actor="a@t", now="2026-01-01T00:00:00Z", evaluation=made(before, "2026-01-01T00:00:00Z"), rule_ids=rules)
+    out = posture.record_evaluation(db, "t-changes", actor="a@t", now="2026-01-02T00:00:00Z", evaluation=made(after, "2026-01-02T00:00:00Z"), rule_ids=rules)
+    since = out["since_previous"]
+    assert since["comparable"] and since["unchanged"] is False
+    assert since["counts"] == {"new_failures": 3, "resolved": 1, "no_longer_evaluated": 1, "no_longer_decided": 1}
+    assert [(c["rule_id"], c["resource_id"]) for c in since["resolved"]] == [("rule.a", "r1")]
+    assert since["no_longer_evaluated"] == [{"rule_id": "rule.a", "resource_id": "r2", "was": "fail", "now": "not evaluated"}]      # gone is not fixed
+    assert {(c["resource_id"], c["was"]) for c in since["new_failures"]} == {("r3", "pass"), ("r5", "unknown"), ("r6", "not evaluated")}
+    assert "not a pass" in since["meaning"]["no_longer_evaluated"]
+    same = posture.record_evaluation(db, "t-changes", actor="a@t", now="2026-01-03T00:00:00Z", evaluation=made(after, "2026-01-03T00:00:00Z"), rule_ids=rules)
+    assert same["since_previous"]["unchanged"] is True and same["since_previous"]["counts"] == dict.fromkeys(since["counts"], 0)
+    assert [r["evaluation_id"] for r in posture.recorded_evaluations(db, "t-changes")][0] == same["evaluation_id"]
+    assert posture.recorded_evaluations(db, "demo-rival") == []

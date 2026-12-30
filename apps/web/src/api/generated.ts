@@ -1588,6 +1588,58 @@ export interface PostureExceptions {
   items: PostureExceptionRecord[];
 }
 
+/** One kept posture evaluation: rule answers on recorded facts at one time, and what changed since the one before. Not a compliance statement. */
+export interface PostureRecord {
+  evaluation_id: string;
+  recorded_at: string;
+  recorded_by: string;
+  valid_at: string;
+  known_at: string;
+  answers_digest: string;
+  pack: {
+    id: string;
+    version: string;
+  };
+  rule_ids: string[];
+  parameters: Record<string, unknown>;
+  totals: {
+    pass: number;
+    fail: number;
+    unknown: number;
+    stale: number;
+  };
+  excepted: number;
+  answers_recorded: number;
+  since_previous: {
+    previous: string | null;
+    comparable: boolean;
+    reason: string | null;
+    previous_recorded_at?: string;
+    unchanged?: boolean;
+    counts?: Record<string, number>;
+    new_failures?: (Record<string, unknown>)[];
+    resolved?: (Record<string, unknown>)[];
+    no_longer_evaluated?: (Record<string, unknown>)[];
+    no_longer_decided?: (Record<string, unknown>)[];
+    listed_at_most?: number;
+    meaning?: Record<string, unknown>;
+  };
+  repeated?: boolean;
+  answers?: ({
+    rule_id: string;
+    resource_id: string;
+    status: "pass" | "fail" | "unknown" | "stale";
+    excepted: boolean;
+  })[];
+}
+
+export interface PostureRecords {
+  total: number;
+  limit: number;
+  offset: number;
+  items: PostureRecord[];
+}
+
 export interface PostureRules {
   pack: Record<string, unknown>;
   rules: ({
@@ -2426,6 +2478,9 @@ export interface SuccessResponse {
   "POST /v1/plans/compare": Experiment;
   "POST /v1/plans/resources": ResourcePlan;
   "POST /v1/posture/evaluations": PostureEvaluation;
+  "GET /v1/posture/evaluations/records": PostureRecords;
+  "POST /v1/posture/evaluations/records": PostureRecord;
+  "GET /v1/posture/evaluations/records/{evaluation_id}": PostureRecord;
   "GET /v1/posture/exceptions": PostureExceptions;
   "POST /v1/posture/exceptions": PostureExceptionRecord;
   "GET /v1/posture/rules": PostureRules;
