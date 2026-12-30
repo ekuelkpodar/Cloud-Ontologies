@@ -3,6 +3,15 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Credential-pattern check over the git history (W15)
+
+- `scripts/secret_scan.py --history` reads every line added by a commit reachable from HEAD and reports commit,
+  file and pattern, never the matched text. Without git it says the history was not read and exits non-zero.
+- Run here on a full checkout: 133 commits read, 0 findings. A pattern check: an empty result is not proof.
+- Not in `make ci`: the hosted checkout is shallow, where it would read one commit. Other branches, stashes
+  and unreachable objects are not read.
+- Tests: two more in `tests/unit/test_secret_scan.py` (a value committed and then removed is found in a throwaway repository).
+
 ## 2026-12-30 — A checkpoint for the audit chain (W13, W15)
 
 - `GET /v1/governance/audit/integrity` now returns `head` (newest chained row and its hash) and accepts

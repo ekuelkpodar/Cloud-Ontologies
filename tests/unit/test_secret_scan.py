@@ -52,3 +52,30 @@ def test_the_repository_is_clean_and_the_command_prints_no_match(tmp_path):
     assert " 0 findings" in done.stdout
     for text in FAKES.values():
         assert text not in done.stdout
+
+
+def test_the_history_mode_finds_a_value_that_was_committed_and_later_removed(tmp_path):
+    def git(*args):
+        subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", *args],
+                       check=True, capture_output=True)
+    git("init", "-q")
+    (tmp_path / "settings.py").write_text("region = 'eu'\nkey = '" + FAKES["aws-access-key-id"] + "'\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "add settings")
+    (tmp_path / "settings.py").write_text("region = 'eu'\n")                     # removed again: gone from the tree, not from the history
+    git("add", "-A")
+    git("commit", "-q", "-m", "remove the key")
+    assert scan.scan(tmp_path)["findings"] == []
+    history = scan.scan_history(tmp_path)
+    assert history["available"] is True and history["commits_read"] == 2 and history["shallow"] is False
+    assert [(f["file"], f["pattern"]) for f in history["findings"]] == [("settings.py", "aws-access-key-id")] and len(history["findings"][0]["commit"]) == 12
+    assert FAKES["aws-access-key-id"] not in str(history)                        # the match itself is never returned
+    assert "other branches" in history["note"]
+    done = subprocess.run([sys.executable, str(ROOT / "scripts/secret_scan.py"), "--history", "--json"], capture_output=True, text=True, cwd=ROOT)
+    assert '"history"' in done.stdout and FAKES["aws-access-key-id"] not in done.stdout
+
+
+def test_without_git_the_history_is_reported_as_not_read(tmp_path):
+    (tmp_path / "a.txt").write_text("nothing\n")
+    out = scan.scan_history(tmp_path)
+    assert out["available"] is False and out["commits_read"] == 0 and "not read" in out["note"]      # never an empty result that looks like a clean one

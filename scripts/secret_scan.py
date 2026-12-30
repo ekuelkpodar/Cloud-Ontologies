@@ -10,6 +10,10 @@ the fixed demo bearer names. Each is listed in ALLOWED_VALUES by its exact text;
 
   scripts/secret_scan.py            report and exit 1 on any finding
   scripts/secret_scan.py --json     the same, as JSON
+  scripts/secret_scan.py --history  also read every line any commit reachable from HEAD ever added
+
+`--history` needs a full git checkout. In a shallow one it reads only the commits present and says so. A line that
+was committed and later removed is still in the history, and so is still exposed to anyone who can read it.
 """
 
 from __future__ import annotations
@@ -95,18 +99,53 @@ def scan(root: Path = ROOT) -> dict:
             "note": "a pattern check over tracked files; an empty result is not proof that no secret is present"}
 
 
+def scan_history(root: Path = ROOT) -> dict:
+    """Every line that a commit reachable from HEAD added, in files this check would read. Reported as commit and
+    file; the matched text is never returned."""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True).stdout.decode("utf-8", errors="replace")
+    try:
+        shallow = git("rev-parse", "--is-shallow-repository").strip() == "true"
+        commits = int(git("rev-list", "--count", "HEAD").strip())
+        log = git("log", "-p", "--no-color", "--unified=0", "--no-renames", "--format=commit %H", "HEAD")
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return {"available": False, "commits_read": 0, "shallow": None, "findings": [], "note": "not a git checkout, or git is not installed: the history was not read"}
+    findings, seen, commit, name, lines_read = [], set(), "", "", 0
+    for line in log.splitlines():
+        if line.startswith("commit "):
+            commit = line[7:19]
+        elif line.startswith("+++ "):
+            name = line[6:] if line.startswith("+++ b/") else ""
+        elif line.startswith("+") and name and not name.endswith(SKIP_SUFFIXES) and name not in SKIP_FILES:
+            lines_read += 1
+            for _, pattern in scan_text(line[1:]):
+                if (commit, name, pattern) not in seen:                 # one report per commit, file and pattern
+                    seen.add((commit, name, pattern))
+                    findings.append({"commit": commit, "file": name, "pattern": pattern})
+    return {"available": True, "commits_read": commits, "shallow": shallow, "added_lines_read": lines_read, "findings": findings,
+            "note": ("a shallow checkout: only the commits present were read; " if shallow else "")
+                    + "a pattern check over lines added by commits reachable from HEAD; other branches, stashes and unreachable objects were not read"}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--history", action="store_true", help="also read the lines added by every commit reachable from HEAD")
     args = parser.parse_args()
     report = scan()
+    history = scan_history() if args.history else None
     if args.json:
-        print(json.dumps(report, indent=1))
+        print(json.dumps(report if history is None else report | {"history": history}, indent=1))
     else:
         for f in report["findings"]:
             print(f"{f['file']}:{f['line']}: looks like a credential ({f['pattern']})")
         print(f"secret scan: {report['files_read']} tracked files read, {len(report['findings'])} findings. {report['note']}.")
-    return 1 if report["findings"] else 0
+        if history is not None:
+            for f in history["findings"]:
+                print(f"commit {f['commit']} {f['file']}: a line it added looks like a credential ({f['pattern']})")
+            print(f"history: {history['commits_read']} commits read, {len(history['findings'])} findings. {history['note']}.")
+    failed = bool(report["findings"]) or (history is not None and (bool(history["findings"]) or not history["available"]))
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
