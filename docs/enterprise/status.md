@@ -3,6 +3,16 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — What else relies on an unhealthy dependency (W10)
+
+- `runbooks.correlate` returns `shared_dependencies`: for each dependency recorded as unhealthy, the other
+  resources that reach it within four steps and their owners. An escalation's route names those owners too.
+- It is reach in the recorded graph. How each resource uses the dependency, and any fallback, is not recorded,
+  so it is not a forecast and the answer says so. The W08 cascade model is still not read by incident advice.
+- Incidents recorded earlier do not carry the field; the schema marks it optional and the view tolerates its absence.
+- Tests: one more in `tests/unit/test_runbooks.py`. The lines the Incidents view shows for it are implemented but not
+  exercised by a browser test: no demo incident has an unhealthy dependency. The suite still passes 17 of 17.
+
 ## 2026-12-30 — Credential-pattern check over the git history (W15)
 
 - `scripts/secret_scan.py --history` reads every line added by a commit reachable from HEAD and reports commit,

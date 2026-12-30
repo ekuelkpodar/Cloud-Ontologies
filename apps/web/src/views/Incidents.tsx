@@ -161,6 +161,15 @@ export function IncidentsView() {
               <li key={h.kind}>{h.kind.replace(/_/g, " ")}: share {h.share.toFixed(2)}, from {h.evidence.length} record{h.evidence.length === 1 ? "" : "s"}</li>
             ))}
           </ul>
+          {(reported.incident.correlation.shared_dependencies?.items ?? []).map((d) => (
+            <p key={d.resource} data-testid="shared-dependency">
+              {d.others_relying_count === 0 ? <>Nothing else recorded relies on <code>{d.resource}</code>.</>
+                : <>{d.others_relying_count} other resource{d.others_relying_count === 1 ? "" : "s"} can reach <code>{d.resource}</code>, which is recorded as unhealthy
+                  {d.their_owners.length ? <>; their owners: {d.their_owners.join(", ")}</> : null}.</>}
+            </p>
+          ))}
+          {(reported.incident.correlation.shared_dependencies?.items ?? []).length > 0
+            ? <p className="muted">{reported.incident.correlation.shared_dependencies?.note}</p> : null}
           {reported.incident.correlation.uncertainty.map((u) => <Note key={u}>{u}</Note>)}
         </div>
       ) : null}

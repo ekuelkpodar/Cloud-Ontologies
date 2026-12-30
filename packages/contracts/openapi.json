@@ -5868,6 +5868,53 @@
          "null"
         ]
        },
+       "shared_dependencies": {
+        "additionalProperties": true,
+        "description": "What else reaches a dependency recorded as unhealthy. Reach in the recorded graph, not a forecast. Absent on incidents recorded before this existed.",
+        "properties": {
+         "items": {
+          "items": {
+           "additionalProperties": true,
+           "properties": {
+            "others_relying": {
+             "items": {
+              "type": "string"
+             },
+             "type": "array"
+            },
+            "others_relying_count": {
+             "type": "integer"
+            },
+            "resource": {
+             "type": "string"
+            },
+            "their_owners": {
+             "items": {
+              "type": "string"
+             },
+             "type": "array"
+            }
+           },
+           "required": [
+            "others_relying",
+            "others_relying_count",
+            "resource",
+            "their_owners"
+           ],
+           "type": "object"
+          },
+          "type": "array"
+         },
+         "note": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "items",
+         "note"
+        ],
+        "type": "object"
+       },
        "uncertainty": {
         "items": {
          "type": "string"

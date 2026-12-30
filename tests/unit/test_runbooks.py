@@ -93,3 +93,19 @@ def test_what_is_refused_and_an_incident_is_recorded_once_and_rate_limited():
     assert report("10:01", tenant="other")["outcome"] == "escalate" and len(runbooks.listing(db, "other")) == 1       # another tenant's count is its own
     assert runbooks.get(db, "other", first["incident_id"]) is None                    # an incident id of one tenant finds nothing in another
     assert runbooks.get(db, "t", "inc_nothere") is None
+
+
+def test_what_else_relies_on_an_unhealthy_dependency_is_listed_as_reach_not_as_a_forecast():
+    at = {n: i for i, n in enumerate(NAMES)}
+    edges = [*EDGES, ("other", "dependsOn", "db"), ("other", "ownedBy", "role")]             # long-standing, so no structural change is involved
+    nodes = {n: Node(n, c, {"db": {"status": "failed"}}.get(n, {})) for n, c in zip(NAMES, CLASSES, strict=True)}
+    snap = sparse.from_edges(len(NAMES), [(at[a], at[b], p) for a, p, b in edges], classes=CLASSES, ids=NAMES, tenant_id="t")
+    view = View(nodes, [{"subject_id": a, "predicate": p, "object_id": b} for a, p, b in edges])
+    correlation = runbooks.correlate(view, snap, snap, service_id="svc", symptoms=["errors"])
+    shared = correlation["shared_dependencies"]
+    assert shared["items"] == [{"resource": "db", "others_relying": ["other"], "others_relying_count": 1, "their_owners": ["role"]}]
+    assert "Not a forecast" in shared["note"] and "is not failing" in shared["note"]
+    out = runbooks.recommend(correlation, view)
+    assert out["outcome"] == "escalate" and out["route_to"]["owners_of_others_relying_on_them"] == ["role"] and out["runbook"] is None
+    healthy, _ = decide()                                                                  # nothing unhealthy: nothing to list
+    assert healthy["shared_dependencies"]["items"] == []

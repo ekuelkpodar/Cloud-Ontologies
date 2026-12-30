@@ -168,6 +168,14 @@ def correlate(view, before: sparse.Snapshot, after: sparse.Snapshot, *, service_
     for p in posture_failures or []:
         if p["resource_id"] in scope:
             support("known_weakness", 0.5, {"rule": p["rule_id"], "resource": p["resource_id"], "note": "a standing posture failure; it predates the incident unless shown otherwise"})
+    # What else relies on a dependency recorded as unhealthy: the same question the incident's service answers, asked
+    # from the dependency's side. Reachability in the recorded graph only.
+    shared = []
+    for record in hypotheses.get("dependency_unavailable", {}).get("evidence", []):
+        upstream = sparse.reach(after, record["resource"], direction="in", depth=4, layers=("service", "connectivity"))
+        others = sorted(str(n) for n in upstream["nodes"] if str(n) not in (service_id, record["resource"]))
+        owners = sorted({e["object_id"] for e in view.edges if e["predicate"] == "ownedBy" and e["subject_id"] in others})
+        shared.append({"resource": record["resource"], "others_relying": others[:25], "others_relying_count": len(others), "their_owners": owners[:25]})
     ranked = sorted(hypotheses.values(), key=lambda h: (-h["score"], h["kind"]))
     total = sum(h["score"] for h in ranked)
     for h in ranked:
@@ -178,6 +186,9 @@ def correlate(view, before: sparse.Snapshot, after: sparse.Snapshot, *, service_
     return {"service": service_id, "symptoms": symptoms, "scope_size": len(scope), "hypotheses": ranked, "leading": None if lead is None else lead["kind"],
             "ambiguous": ambiguous, "enough_evidence": lead is not None and lead["score"] >= MIN_SCORE, "resources_with_unknown_health": unknown_health,
             "structural_changes_considered": len(structural["findings"]), "graph_before": before.key, "graph_after": after.key,
+            "shared_dependencies": {"items": shared,
+                                    "note": "Other resources that reach an unhealthy dependency within four steps in the recorded graph. Reaching it is not failing "
+                                            "with it: how each uses the dependency, and whether it has a fallback, is not recorded. Not a forecast."},
             "uncertainty": ["A hypothesis is ranked by recorded evidence. It is not an established cause.",
                             f"{unknown_health} resources in scope record no health this check recognizes; an unhealthy one among them would not be seen.",
                             "Alert streams are not read here; symptoms are those stated in the request."]}
@@ -198,7 +209,10 @@ def recommend(correlation: dict, view) -> dict:
     if kind in ESCALATIONS:
         implicated = sorted({e["resource"] for e in lead["evidence"] if "resource" in e})
         their_owners = sorted({e["object_id"] for e in view.edges if e["predicate"] == "ownedBy" and e["subject_id"] in implicated})
-        return {"outcome": "escalate", "reason": ESCALATIONS[kind], "route_to": route | {"implicated_resources": implicated, "their_owners": their_owners}, "runbook": None,
+        also = sorted({o for item in correlation.get("shared_dependencies", {}).get("items", []) if item["resource"] in implicated for o in item["their_owners"]}
+                      - set(owners) - set(their_owners))
+        return {"outcome": "escalate", "reason": ESCALATIONS[kind],
+                "route_to": route | {"implicated_resources": implicated, "their_owners": their_owners, "owners_of_others_relying_on_them": also}, "runbook": None,
                 "automation": "none: this kind of situation is never handed to a runbook"}
     if not [e for e in lead["evidence"] if "symptom" not in e]:
         # a symptom is what the caller said; a runbook's required evidence is something recorded

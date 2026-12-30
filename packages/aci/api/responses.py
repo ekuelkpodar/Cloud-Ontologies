@@ -263,7 +263,10 @@ SCHEMAS.update({
     "Incident": _obj(
         {"incident_id": _STR, "service_id": _STR, "started_at": _STR, "created_at": _STR, "created_by": _STR,
          "outcome": {"type": "string", "enum": ["recommend", "escalate", "review", "abstain", "rate_limited"]}, "runbook_id": _NULL_STR, "runbook_version": _NULL_STR,
-         "symptoms": _STRS, "correlation": _obj({"hypotheses": _ARR, "leading": _NULL_STR, "ambiguous": _BOOL, "enough_evidence": _BOOL, "uncertainty": _STRS}),
+         "symptoms": _STRS, "correlation": _obj({"hypotheses": _ARR, "leading": _NULL_STR, "ambiguous": _BOOL, "enough_evidence": _BOOL, "uncertainty": _STRS},
+                             {"shared_dependencies": _obj({"note": _STR, "items": {"type": "array", "items": _obj(
+                                 {"resource": _STR, "others_relying": _STRS, "others_relying_count": _INT, "their_owners": _STRS})}},
+                                 description="What else reaches a dependency recorded as unhealthy. Reach in the recorded graph, not a forecast. Absent on incidents recorded before this existed.")}),
          "recommendation": _obj({"outcome": _STR, "reason": _STR, "runbook": {"type": ["object", "null"]}}), "executes_nothing": {"const": True}, "catalog_version": _STR},
         {"repeated": _BOOL},
         description="An incident with ranked hypotheses and a recommendation. Advice only: no proposal is created and nothing is executed."),

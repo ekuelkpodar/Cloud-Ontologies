@@ -1295,6 +1295,16 @@ export interface Incident {
     ambiguous: boolean;
     enough_evidence: boolean;
     uncertainty: string[];
+    /** What else reaches a dependency recorded as unhealthy. Reach in the recorded graph, not a forecast. Absent on incidents recorded before this existed. */
+    shared_dependencies?: {
+      note: string;
+      items: ({
+        resource: string;
+        others_relying: string[];
+        others_relying_count: number;
+        their_owners: string[];
+      })[];
+    };
   };
   recommendation: {
     outcome: string;
