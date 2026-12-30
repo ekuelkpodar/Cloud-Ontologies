@@ -2,9 +2,9 @@
 
 # Enterprise benchmark roll-up
 
-Commit `efbc1b2f4bb8` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3.7, numpy 2.5.5, pydantic 2.14.4, rdflib 7.6.0, scipy 1.18.1
+Commit `fa863441bd4c` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3.7, numpy 2.5.5, pydantic 2.14.4, rdflib 7.6.0, scipy 1.18.1
 
-80 results: 65 measured (all synthetic), 15 not evaluated, 0 blocked. Targets with a verdict: 0 passed, 9 of 9 NOT EVALUATED.
+82 results: 67 measured (all synthetic), 15 not evaluated, 0 blocked. Targets with a verdict: 0 passed, 9 of 9 NOT EVALUATED.
 
 - Every measured value here is synthetic: generated graphs, generated changes, a simulated scenario or the offline demo estate.
 - No target proposed in the brief is evaluated, because each needs independent or measured data that does not exist here.
@@ -33,7 +33,7 @@ Commit `efbc1b2f4bb8` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3
 | W11 | posture finding precision and recall | none set | **NOT EVALUATED** | An independently labeled posture corpus. The rules are tested for correct answers on fixtures, not for accuracy on an estate. |
 | W10 | share of incidents with an acceptable recommendation or abstention | none set | **NOT EVALUATED** | A reviewed incident replay corpus. The replay of generated incidents is reported separately and is not scored against this. |
 | W13 | unauthorized mutations observed | 0 | **NOT EVALUATED** | A lab run. In the test suite every refused case dispatches nothing, which is a property of the tests, not an observation of a system. |
-| W02 | ingestion throughput and recovery time | none set | **NOT EVALUATED** | A load run against a deployed store and broker; none is deployed. |
+| W02 | ingestion throughput and recovery time | none set | **NOT EVALUATED** | A load run against a deployed store and broker; none is deployed. The in-process, single-writer rate on SQLite is reported separately and is not scored against this. |
 
 ## Measured (synthetic)
 
@@ -85,19 +85,21 @@ Commit `efbc1b2f4bb8` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3
 | W05 | relies_on_all_layers at 1,000,000 nodes, 95th percentile | 0.802 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
 | W05 | shortest_path_service_layer at 1,000,000 nodes, 95th percentile | 1.461 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
 | W05 | peak resident memory at 1,000,000 nodes | 215 | MiB |  | generation, adjacency and queries together | docs/enterprise/benchmarks/graph-scale.json |
-| W15 | GET /v1/resources p50, warm | 13.0706 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources p95, warm | 20.9054 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources p99, warm | 55.2061 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources/{id} p50, warm | 11.1894 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources/{id} p95, warm | 15.0193 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources/{id} p99, warm | 16.545 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/posture/rules p50, warm | 5.50681 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/posture/rules p95, warm | 7.04828 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/posture/rules p99, warm | 8.69401 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/runbooks p50, warm | 4.86271 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/runbooks p95, warm | 6.45017 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/runbooks p99, warm | 13.94 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W11 | posture evaluation of the demo estate | 15.264 | ms |  | demo estate, seven rules | this script |
+| W15 | GET /v1/resources p50, warm | 12.1286 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources p95, warm | 14.7034 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources p99, warm | 16.1533 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources/{id} p50, warm | 10.2871 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources/{id} p95, warm | 13.363 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources/{id} p99, warm | 14.9306 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/posture/rules p50, warm | 5.39746 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/posture/rules p95, warm | 6.61442 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/posture/rules p99, warm | 8.59947 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/runbooks p50, warm | 5.24853 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/runbooks p95, warm | 6.72085 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/runbooks p99, warm | 10.2889 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W11 | posture evaluation of the demo estate | 17.1 | ms |  | demo estate, seven rules | this script |
 | W11 | share of applicable checks that reached pass or fail | 0.432432 | ratio | 37 | demo estate | this script |
-| W08 | cascade simulation of a 200-node dependency tree | 3.74288 | ms |  | generated tree, root failure, reachability only | this script |
-| W09 | resource plan for a one-variable problem | 3.52193 | ms |  | hand-written problem | this script |
+| W02 | new envelopes logged and applied, per second | 1507.16 | envelopes/s | 1000 | in-process test client, one writer, a fresh SQLite store holding the demo estate; generated pod observations | this script |
+| W02 | the same envelopes sent again and recognized as repeats, per second | 5935.07 | envelopes/s | 1000 | in-process test client, one writer, a fresh SQLite store holding the demo estate; generated pod observations | this script |
+| W08 | cascade simulation of a 200-node dependency tree | 5.47252 | ms |  | generated tree, root failure, reachability only | this script |
+| W09 | resource plan for a one-variable problem | 3.85872 | ms |  | hand-written problem | this script |

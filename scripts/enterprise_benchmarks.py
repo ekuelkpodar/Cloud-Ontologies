@@ -150,6 +150,33 @@ def from_committed() -> list[dict]:
     return out
 
 
+def ingestion(quick: bool) -> list[dict]:
+    """Envelopes through the HTTP ingestion route into a fresh store: accepted per second, and a repeat of the same batches."""
+    from fastapi.testclient import TestClient
+
+    from aci.api.app import create_app
+    from tests.conftest import T, auth
+    from tests.integration.test_ingest_log import pod
+    api, operator = TestClient(create_app(load_demo=True)), auth("demo-freight-operator")      # its own store: this writes inventory
+    batches, size = (3, 20) if quick else (20, 50)
+    sent = [{"envelopes": [pod(f"bench-{b}-{i}", T("10:00")) for i in range(size)], "classification": "inventory"} for b in range(batches)]
+    scope = "in-process test client, one writer, a fresh SQLite store holding the demo estate; generated pod observations"
+    caveat = "one run on one machine; no network, no broker, no concurrent writers and not PostgreSQL, so this is not a throughput figure for a deployment"
+    out, total = [], batches * size
+    for name, metric, expect in (("first", "new envelopes logged and applied", "published"), ("repeat", "the same envelopes sent again and recognized as repeats", "repeated")):
+        start, counted, waiting = time.perf_counter(), 0, 0
+        for batch in sent:
+            body = api.post("/v1/ingest/events", json=batch, headers=operator)
+            assert body.status_code == 202, body.text
+            counted, waiting = counted + body.json()[expect], body.json()["health"]["waiting"]
+        seconds = time.perf_counter() - start
+        assert counted == total and waiting == 0, (name, counted, waiting)                  # every envelope is accounted for, and none is left waiting
+        out.append(result(f"ingest.http.{name}.rate", "W02", f"{metric}, per second", formula="envelopes / wall seconds, each batch logged and applied before the reply",
+                          denominator=str(total), unit="envelopes/s", value=total / seconds, scope=scope, configuration={"batches": batches, "batch_size": size},
+                          uncertainty=caveat, source="this script"))
+    return out
+
+
 def measured_here(quick: bool) -> list[dict]:
     from fastapi.testclient import TestClient
 
@@ -179,6 +206,7 @@ def measured_here(quick: bool) -> list[dict]:
     out.append(result("posture.decided_share", "W11", "share of applicable checks that reached pass or fail", formula="(pass + fail) / (pass + fail + unknown + stale)",
                       denominator=str(evaluation["total"]), unit="ratio", value=evaluation["summary"]["decided_share"], scope="demo estate",
                       uncertainty="a coverage figure for the fixtures; the rest is unknown because the fact is not recorded", source="this script"))
+    out += ingestion(quick)
     width = 30 if quick else 200
     nodes = [{"id": f"n{i}"} for i in range(width)]
     model = {"schema": cascade.SCHEMA, "nodes": nodes, "groups": [], "dependencies": [{"from": f"n{i}", "to": f"n{i // 2}", "delay_s": 1} for i in range(1, width)]}
@@ -222,7 +250,8 @@ def targets() -> list[dict]:
         not_evaluated("target.unauthorized_mutations", "W13", "unauthorized mutations observed", "0", unit="count", formula="mutations without a passed admission",
                       needed="A lab run. In the test suite every refused case dispatches nothing, which is a property of the tests, not an observation of a system."),
         not_evaluated("target.ingestion_throughput", "W02", "ingestion throughput and recovery time", None, unit="events/s", formula="events committed / second under load",
-                      needed="A load run against a deployed store and broker; none is deployed."),
+                      needed="A load run against a deployed store and broker; none is deployed.",
+                      synthetic_note="The in-process, single-writer rate on SQLite is reported separately and is not scored against this."),
     ]
 
 

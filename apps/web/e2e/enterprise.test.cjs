@@ -180,7 +180,7 @@ async function walkthrough(viewport) {
     assert.match(benchText, /Every measured value here is synthetic/);
     await page.getByLabel("Show results").selectOption("targets");
     const targetRows = await page.getByTestId("benchmark-results").innerText();
-    assert.match(targetRows, /Results \(9 of 80\)/);
+    assert.match(targetRows, /Results \(9 of 82\)/);
     assert.ok(!/\bpass(ed)?\b/i.test(targetRows.replace(/never scored against a target/, "")), "no target row claims a pass");
     assert.match(targetRows, /NOT EVALUATED/);
     await noHorizontalOverflow(page, "benchmarks");

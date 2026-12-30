@@ -3,6 +3,15 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — In-process ingestion rate in the benchmark report (W02, W14)
+
+- The roll-up posts 1,000 generated envelopes (20 batches of 50) through `POST /v1/ingest/events` into a fresh
+  SQLite store, then the same batches again. Recorded run: about 1,507 new envelopes per second logged and
+  applied, about 5,935 per second recognized as repeats. Every envelope is accounted for and none is left waiting.
+- One writer, one machine, in process, no network, no broker, not PostgreSQL: a floor for the code path, not a
+  throughput figure for a deployment. The W02 throughput and recovery target stays NOT EVALUATED.
+- The report now has 82 results (67 measured, all synthetic; 15 not evaluated).
+
 ## 2026-12-30 — Intervals on counted proportions in the benchmark report (W14)
 
 - A result that is a proportion of generated cases now carries a 95% Wilson interval (`interval_95`): the
@@ -22,7 +31,7 @@ The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 - Agreement is high by construction; this is a regression check on generated data and is labelled synthetic.
   The W10 target stays NOT EVALUATED. Two corrections were made on the development seeds before the held-out
   run and are described in the benchmarks README.
-- The roll-up now has 80 results (65 measured, all synthetic; 15 not evaluated); 0 of 9 targets evaluated.
+- The roll-up then had 80 results (65 measured, all synthetic; 15 not evaluated); 0 of 9 targets evaluated.
 - Tests: `tests/unit/test_incident_replay.py` (3).
 
 ## 2026-12-30 — Hash chain over the governance audit trail (W13, W15)

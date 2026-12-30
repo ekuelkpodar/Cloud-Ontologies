@@ -39,6 +39,9 @@ def test_a_fresh_report_follows_the_schema_and_claims_no_target(fresh):
     honest(fresh)
     by_id = {r["id"]: r for r in fresh["results"]}
     assert by_id["planner.plan.wall"]["status"] == "measured" and by_id["cascade.simulate.wall"]["value"] > 0 and by_id["api.inventory.p95"]["unit"] == "ms"
+    first, repeat = by_id["ingest.http.first.rate"], by_id["ingest.http.repeat.rate"]
+    assert first["value"] > 0 and repeat["value"] > 0 and first["unit"] == "envelopes/s" and "not a throughput figure for a deployment" in first["uncertainty"]
+    assert by_id["target.ingestion_throughput"]["status"] == "NOT EVALUATED" and "not scored against this" in by_id["target.ingestion_throughput"]["needed"]
     assert by_id["target.inventory_recall"]["status"] == "NOT EVALUATED" and "independently labeled" in by_id["target.inventory_recall"]["needed"]
     assert by_id["anomaly.symmetry_break.recall"]["status"] == "NOT EVALUATED"          # no labelled case, so no ratio
     if "forecast.wape.300s" in by_id:                                                   # absent where `experiments/` is left out, as in the container image

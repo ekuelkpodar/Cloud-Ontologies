@@ -1,6 +1,6 @@
 {
  "environment": {
-  "commit": "efbc1b2f4bb8f12a607240b38b5f4447d85bebda",
+  "commit": "fa863441bd4c2af821d37680bbb2a8d29ccd4744",
   "cpus": 4,
   "dependencies": {
    "fastapi": "0.168.3",
@@ -1733,7 +1733,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 13.070598,
+   "value": 12.128586,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1752,7 +1752,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 20.90539,
+   "value": 14.703439,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1771,7 +1771,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 55.206128,
+   "value": 16.15333,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1790,7 +1790,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 11.189401,
+   "value": 10.287136,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1809,7 +1809,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 15.019312,
+   "value": 13.363039,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1828,7 +1828,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 16.544982,
+   "value": 14.930634,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1847,7 +1847,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 5.506809,
+   "value": 5.39746,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1866,7 +1866,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 7.048283,
+   "value": 6.614418,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1885,7 +1885,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 8.694011,
+   "value": 8.599473,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1904,7 +1904,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 4.862715,
+   "value": 5.248529,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1923,7 +1923,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 6.450165,
+   "value": 6.720846,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1942,7 +1942,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 13.939997,
+   "value": 10.288914,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1959,7 +1959,7 @@
    "target": null,
    "uncertainty": "one sample",
    "unit": "ms",
-   "value": 15.263992,
+   "value": 17.100038,
    "verdict": "no target",
    "workstream": "W11"
   },
@@ -1983,6 +1983,46 @@
   {
    "classification": "synthetic",
    "configuration": {
+    "batch_size": 50,
+    "batches": 20
+   },
+   "denominator": "1000",
+   "formula": "envelopes / wall seconds, each batch logged and applied before the reply",
+   "id": "ingest.http.first.rate",
+   "metric": "new envelopes logged and applied, per second",
+   "scope": "in-process test client, one writer, a fresh SQLite store holding the demo estate; generated pod observations",
+   "source": "this script",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one run on one machine; no network, no broker, no concurrent writers and not PostgreSQL, so this is not a throughput figure for a deployment",
+   "unit": "envelopes/s",
+   "value": 1507.161763,
+   "verdict": "no target",
+   "workstream": "W02"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "batch_size": 50,
+    "batches": 20
+   },
+   "denominator": "1000",
+   "formula": "envelopes / wall seconds, each batch logged and applied before the reply",
+   "id": "ingest.http.repeat.rate",
+   "metric": "the same envelopes sent again and recognized as repeats, per second",
+   "scope": "in-process test client, one writer, a fresh SQLite store holding the demo estate; generated pod observations",
+   "source": "this script",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one run on one machine; no network, no broker, no concurrent writers and not PostgreSQL, so this is not a throughput figure for a deployment",
+   "unit": "envelopes/s",
+   "value": 5935.071845,
+   "verdict": "no target",
+   "workstream": "W02"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
     "nodes": 200,
     "runs": 1
    },
@@ -1996,7 +2036,7 @@
    "target": null,
    "uncertainty": "one sample; a runtime, not an accuracy figure",
    "unit": "ms",
-   "value": 3.742876,
+   "value": 5.47252,
    "verdict": "no target",
    "workstream": "W08"
   },
@@ -2015,7 +2055,7 @@
    "target": null,
    "uncertainty": "one sample; a runtime, not a savings figure",
    "unit": "ms",
-   "value": 3.521926,
+   "value": 3.858718,
    "verdict": "no target",
    "workstream": "W09"
   },
@@ -2170,7 +2210,7 @@
    "formula": "events committed / second under load",
    "id": "target.ingestion_throughput",
    "metric": "ingestion throughput and recovery time",
-   "needed": "A load run against a deployed store and broker; none is deployed.",
+   "needed": "A load run against a deployed store and broker; none is deployed. The in-process, single-writer rate on SQLite is reported separately and is not scored against this.",
    "scope": "no dataset",
    "source": "none",
    "status": "NOT EVALUATED",
@@ -2188,14 +2228,14 @@
    "lab": 0,
    "none": 15,
    "production": 0,
-   "synthetic": 65
+   "synthetic": 67
   },
   "by_status": {
    "NOT EVALUATED": 15,
    "blocked": 0,
-   "measured": 65
+   "measured": 67
   },
-  "results": 80,
+  "results": 82,
   "targets": 9,
   "targets_not_evaluated": 9,
   "targets_passed": 0
