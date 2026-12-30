@@ -41,7 +41,7 @@ from ..security import imports as finding_imports
 from ..security import posture
 from ..store.db import Database, open_database
 from ..twin import cascade
-from . import questions, service
+from . import access, questions, service
 from . import responses as response_shapes
 from .auth import PERMISSIONS, AuthError, Principal, permit, require, resolve
 
@@ -283,6 +283,7 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
             raise Problem(429, "Quota exceeded", "per-tenant request quota exceeded; retry in the next minute",
                           retry_after_seconds=max(1, int(60 - now % 60)))
         request.state.principal = who
+        access.enforce(who, request.method, getattr(request.scope.get("route"), "path", None))
         return who
 
     Who = Annotated[Principal, Depends(principal)]

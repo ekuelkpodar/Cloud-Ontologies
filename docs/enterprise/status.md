@@ -3,6 +3,20 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Every route declares its permission (W03)
+
+- `packages/aci/api/access.py` holds one table of the permission each of the 80 authenticated routes needs.
+  The identity dependency enforces it before the handler runs; a route missing from the table refuses
+  everyone (503), so a new route cannot be reachable by accident. `/v1/health` is the only route without an
+  identity.
+- Behaviour change: creating a snapshot, scenario, forecast, experiment or plan comparison now needs
+  `scenarios.run`. Before, any authenticated role could (auditor, security-analyst and policy-admin do not
+  hold it). The demo identities all hold it, so the demo is unchanged.
+- Twelve changing routes are still reachable on `inventory.read` because their handler or the governance
+  service applies a stricter role check itself; the table names each, and a test pins that list.
+- Tests: `tests/e2e/test_route_permissions.py` (3): the table matches the published contract exactly; an
+  undeclared route refuses; an auditor and a policy admin are refused and nothing is created.
+
 ## 2026-12-30 — CLI: plan and calibrate
 
 - `aci plan PROBLEM.json` plans over several resources or abstains, and says that no hard constraint was

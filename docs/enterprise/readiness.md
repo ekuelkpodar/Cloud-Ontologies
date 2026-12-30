@@ -11,7 +11,7 @@ and the test suites are fit for evaluation on a workstation.
 | Area | Evidence that exists | State | What blocks a "go" |
 |---|---|---|---|
 | Identity | OIDC bearer verification with a local key set in tests (`tests/unit/test_auth_oidc.py`); demo identities otherwise | fixture-tested | no identity provider was ever contacted; no browser login; no mutual TLS between services |
-| Authorization | every versioned route refuses a request without credentials and with a bad token (`tests/e2e/test_enterprise_hardening.py`); per-route permission and cross-tenant tests | tested locally | an access review by the operator; not every older route names a fine-grained permission |
+| Authorization | every versioned route refuses a request without credentials and with a bad token (`tests/e2e/test_enterprise_hardening.py`); one table of the permission each route needs, enforced before the handler, with undeclared routes refused (`tests/e2e/test_route_permissions.py`); cross-tenant tests | tested locally | an access review by the operator; not every older route names a fine-grained permission |
 | Tenant isolation | cross-tenant tests per route; `tests/integration/test_offboard.py` covers every tenant table | tested locally | an independent review; no test on a shared production store |
 | Input handling | hostile identifiers, oversized and deeply nested bodies give 404/422 and never a server error; property tests on the typed checks | tested locally | fuzzing of the provider parsers on real payloads |
 | Policy | fail-closed policy tests; OPA on loopback (`tests/integration/test_opa.py`, skipped without the pinned binary) | tested locally | policy review by the operator; the policy engine stays loopback-only (ADR 0005) |
