@@ -8,6 +8,7 @@ import { DEMO_IDENTITIES, SessionProvider, useSession } from "./session";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { DependencyMapView } from "./views/DependencyMap";
 import { ExplorerView } from "./views/Explorer";
+import { StructureView } from "./views/Structure";
 import { TelemetryView } from "./views/Telemetry";
 import { FailureScenariosView } from "./views/FailureScenarios";
 import { HistoryView } from "./views/History";
@@ -39,6 +40,7 @@ const ROUTES: Route[] = [
   { pattern: "/explorer", nav: "Cloud explorer", base: "/explorer", group: "Model", icon: "list", render: () => <ExplorerView /> },
   { pattern: "/map/:id?", nav: "Dependency map", base: "/map", group: "Model", icon: "graph", render: (p) => <DependencyMapView id={p.id} /> },
   { pattern: "/history", nav: "History", base: "/history", group: "Model", icon: "clock", render: () => <HistoryView /> },
+  { pattern: "/structure", nav: "Graph structure", base: "/structure", group: "Model", icon: "grid", render: () => <StructureView /> },
   { pattern: "/twin/:id?", nav: "Twin studio", base: "/twin", group: "Plan", icon: "sliders", render: (p) => <Gate feature="twin"><TwinStudioView id={p.id} /></Gate> },
   { pattern: "/simulation/:id?", nav: "Simulation lab", base: "/simulation", group: "Plan", icon: "chart", render: (p) => <Gate feature="simulation"><SimulationLabView id={p.id} /></Gate> },
   { pattern: "/failure-scenarios", nav: "Failure scenarios", base: "/failure-scenarios", group: "Plan", icon: "graph", render: () => <FailureScenariosView /> },

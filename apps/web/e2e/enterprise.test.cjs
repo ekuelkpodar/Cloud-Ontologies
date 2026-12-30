@@ -102,6 +102,18 @@ async function walkthrough(viewport) {
     await noHorizontalOverflow(page, "failure scenarios");
     await goTo(page, "Incidents & drift");
 
+    // ---- graph structure: computed from the recorded graph, with names, and said not to be a risk score
+    await goTo(page, "Graph structure");
+    const structure = page.getByTestId("structure-summary");
+    await structure.waitFor();
+    const structureText = await structure.innerText();
+    assert.match(structureText, /113 resources, 164 recorded relationships/);
+    assert.match(structureText, /Separate pieces\s*9/);
+    assert.match(await page.getByTestId("structure-ranking").innerText(), /Booking API/);
+    assert.match(await page.getByTestId("structure-cut").innerText(), /found by a heuristic; a thinner split may exist/);
+    await page.getByText(/none of them is a measurement of a system, a risk score or a prediction/).waitFor();
+    await noHorizontalOverflow(page, "graph structure");
+
     // ---- ingestion and calibration: an empty queue is not presented as complete data, and no model is presented as calibrated
     await goTo(page, "Ingestion & calibration");
     const queue = page.getByTestId("ingest-health");

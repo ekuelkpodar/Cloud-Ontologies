@@ -3,6 +3,15 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Graph structure view (brief §4, item 5)
+
+- New view on `POST /v1/graph/analytics`: size, separate pieces, connectivity of the largest piece, single
+  points, loops, resources wired alike, the ten most relied upon and the thinnest place with the
+  relationships that cross it. Each figure is described as a property of the recorded graph, not a
+  measurement, risk score or prediction. No route was added. Not on the page: reach, shortest path, clusters,
+  layer filters and weights.
+- Browser suite: 17 passed, 0 failed.
+
 ## 2026-12-30 — Stored enterprise records as RDF
 
 - `packages/aci/graph/rdf_records.py` projects one tenant's stored findings, posture exceptions, incidents

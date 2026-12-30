@@ -111,3 +111,5 @@ export const reportIncident = (serviceId: string, startedAt: string, symptoms: s
   request<G.Incident>("/v1/incidents", { method: "POST", body: { service_id: serviceId, started_at: startedAt, symptoms, baseline_valid_at: baseline } });
 export const getIngestHealth = () => request<G.IngestHealth>("/v1/ingest/health");
 export const listTwinModels = () => request<G.TwinModels>("/v1/twin/models");
+export const graphAnalytics = <R,>(query: string, times: Times) =>
+  request<R>("/v1/graph/analytics", { method: "POST", body: { query, ...t(times) } });

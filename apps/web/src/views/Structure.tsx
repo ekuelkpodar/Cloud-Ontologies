@@ -1,0 +1,82 @@
+import { useMemo } from "react";
+import { graphAnalytics, listResources } from "../api/endpoints";
+import { Async, Note } from "../components/Async";
+import { DataTable, KeyValues } from "../components/DataTable";
+import { useAsync } from "../lib/useAsync";
+import { useSession } from "../session";
+
+interface Summary { node_count: number; edge_count: number; max_in_degree: number; edges_by_layer: Record<string, number> }
+interface Ranking { ranking: { node: string; class: string; direct_dependents: number }[]; limitations: string[] }
+interface Spectrum { operator: string; components: number; largest_component_nodes: number; largest_component_connectivity: number | null; exact: boolean; caveat: string | null }
+interface Cut { sides: number[]; crossing_statements: number; crossing: { from: string; to: string; predicate: string }[]; meaning: string; exact: boolean }
+interface Topology { bridge_count: number; cut_node_count: number; independent_cycles: number; cut_nodes: string[]; meaning: string }
+interface Symmetry { cells: number; largest_cell: number; singletons: number; meaning: string; is_orbit_partition: boolean }
+
+export function StructureView() {
+  const { scopeKey, times } = useSession();
+  const resources = useAsync(() => listResources({}, times, 200, 0), [scopeKey]);
+  const all = useAsync(async () => {
+    const [summary, ranking, spectrum, cut, topology, symmetry] = await Promise.all([
+      graphAnalytics<Summary>("summary", times), graphAnalytics<Ranking>("dependents_ranking", times), graphAnalytics<Spectrum>("spectrum", times),
+      graphAnalytics<Cut>("weakest_cut", times), graphAnalytics<Topology>("topology", times), graphAnalytics<Symmetry>("symmetry", times),
+    ]);
+    return { summary, ranking, spectrum, cut, topology, symmetry };
+  }, [scopeKey]);
+  const labels = useMemo(() => new Map((resources.data?.items ?? []).map((r) => [r.id, r.label] as const)), [resources.data]);
+  const name = (id: string) => labels.get(id) ?? id;
+  const classes = useMemo(() => new Map((resources.data?.items ?? []).map((r) => [r.id, r.class] as const)), [resources.data]);
+  const named = (id: string) => <>{name(id)} <span className="muted">{classes.get(id) ?? ""}</span></>;   // two resources can share a display name
+
+  return (
+    <section>
+      <h1>Graph structure</h1>
+      <p className="lede">Quantities computed from the shape of the recorded graph at the chosen times. They describe what has been recorded: none of them is a measurement of a system, a risk score or a prediction, and a relationship that was never recorded cannot appear in any of them.</p>
+      <Async state={all} label="graph structure">
+        {(d) => (
+          <>
+            <div className="panel" data-testid="structure-summary">
+              <h2>Size and connectedness</h2>
+              <KeyValues rows={[
+                ["Resources and relationships", `${d.summary.node_count} resources, ${d.summary.edge_count} recorded relationships`],
+                ["Separate pieces", `${d.spectrum.components} (the largest holds ${d.spectrum.largest_component_nodes} resources)`],
+                ["Connectivity of the largest piece", d.spectrum.largest_component_connectivity === null ? "not computed" : `${d.spectrum.largest_component_connectivity.toFixed(4)} (0 means it falls apart; larger is more tightly joined)`],
+                ["Single points in the structure", `${d.topology.cut_node_count} resources and ${d.topology.bridge_count} relationships whose removal splits a piece`],
+                ["Independent loops", String(d.topology.independent_cycles)],
+                ["Resources wired alike", `${d.symmetry.cells} groups; the largest has ${d.symmetry.largest_cell}; ${d.symmetry.singletons} resources are wired like no other`],
+              ]} />
+              <Note>{d.topology.meaning}</Note>
+              <p className="muted">Computed on: {d.spectrum.operator}. {d.spectrum.exact ? "Exact for this graph." : "Approximate."} {d.spectrum.caveat ?? ""}</p>
+            </div>
+
+            <div className="panel" data-testid="structure-ranking">
+              <DataTable<Ranking["ranking"][number]> caption="Most relied upon, by recorded direct dependents (service relationships)" rows={d.ranking.ranking.slice(0, 10)} rowKey={(r) => r.node} empty="No service relationship is recorded."
+                columns={[
+                  { header: "Resource", primary: true, cell: (r) => <>{name(r.node)} <span className="muted">{r.class}</span></> },
+                  { header: "Direct dependents", cell: (r) => String(r.direct_dependents) },
+                ]} />
+              {d.ranking.limitations.slice(0, 2).map((line) => <Note key={line}>{line}</Note>)}
+            </div>
+
+            <div className="panel" data-testid="structure-cut">
+              <h2>Where the largest piece is thinnest</h2>
+              <p>A split into {d.cut.sides[0]} and {d.cut.sides[1]} resources is joined by {d.cut.crossing_statements} recorded relationship{d.cut.crossing_statements === 1 ? "" : "s"}{d.cut.exact ? "" : " (found by a heuristic; a thinner split may exist)"}.</p>
+              <DataTable<Cut["crossing"][number]> caption="Relationships that join the two sides" rows={d.cut.crossing} rowKey={(r) => `${r.from}|${r.predicate}|${r.to}`} empty="None."
+                columns={[
+                  { header: "From", primary: true, cell: (r) => named(r.from) },
+                  { header: "Relationship", cell: (r) => r.predicate },
+                  { header: "To", cell: (r) => named(r.to) },
+                ]} />
+              <Note>{d.cut.meaning}</Note>
+            </div>
+
+            <div className="panel">
+              <h2>Resources wired alike</h2>
+              <p>{d.symmetry.meaning}</p>
+              {d.symmetry.is_orbit_partition ? null : <p className="muted">These groups are an upper bound: resources in one group look alike to this method but may still differ.</p>}
+            </div>
+          </>
+        )}
+      </Async>
+    </section>
+  );
+}
