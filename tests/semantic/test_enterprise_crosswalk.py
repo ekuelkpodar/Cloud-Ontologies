@@ -30,7 +30,7 @@ def test_every_term_the_crosswalk_names_exists_and_the_page_says_what_is_not_don
     defined = {t.name for t in terms()}
     named = set(re.findall(r"`u:([A-Za-z]+)`", DOC))
     assert len(named) >= 35 and named <= defined, sorted(named - defined)
-    assert NEW <= named and "not serialized as RDF" in DOC and "hand-written module examples only" in DOC
+    assert NEW <= named and "not written as RDF" in DOC and "hand-written module examples only" in DOC
 
 
 def test_the_new_terms_are_additions_marked_with_their_release():

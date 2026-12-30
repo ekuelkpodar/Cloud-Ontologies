@@ -5,9 +5,16 @@ UCIO term each contract object corresponds to. Six of those terms were added in 
 (see `ontology/CHANGELOG.md`); the rest existed before. `tests/semantic/test_enterprise_crosswalk.py` checks
 that every term named here exists in the Turtle files, so this page cannot drift silently.
 
-The correspondence is a reading aid. The API objects are **not serialized as RDF**: they are not validated by
-the SHACL shapes and are not reachable by the competency queries. The new shapes and the three new queries (`ontology/queries/enterprise-*.rq`) are
-exercised on the hand-written module examples only. Projecting the API objects is the open work at the bottom.
+What is written as RDF (`packages/aci/graph/rdf_records.py`, included in `aci validate` for a tenant):
+structural findings, posture exceptions, incidents with the hypotheses that rest on a record, calibration
+runs, proposals with the model they rest on, and the registered operation types. Those records are validated
+by the shapes, and the incident-hypothesis and unvalidated-model queries answer on them
+(`tests/integration/test_rdf_records.py`).
+
+What is **not written as RDF**, because nothing stores it: posture answers, failure scenarios and their
+evaluations, resource plans and graph measures are computed on request and returned, not kept. For those the
+shapes and the failure-scenario query are exercised on the hand-written module examples only. A hypothesis that
+rests only on a stated symptom is also left out of the projection, since a symptom is not a record.
 
 ## Objects that correspond to an existing term
 
@@ -47,7 +54,8 @@ objective values; a model's parameters and validity envelope; the parameter boun
 
 ## Open work
 
-1. Project findings, posture answers, incidents with their hypotheses, scenarios, plans and model records as
-   RDF with provenance and bitemporal history, like the rest of the graph, and validate them with the shapes.
-2. Run the three new queries on that projection instead of on hand-written examples.
+1. Decide whether scenarios, plans, posture answers and graph measures should be stored. Until they are, there
+   is nothing to project and their terms describe objects that exist only in a response.
+2. The projected records carry a tenant and a recorded time, but not the full assertion form (both time axes,
+   evidence kind, source) that the inventory graph has.
 3. Decide whether the parts listed as not modelled deserve terms.

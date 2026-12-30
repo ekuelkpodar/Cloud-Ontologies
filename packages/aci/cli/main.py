@@ -16,6 +16,7 @@ from ucio.temporal import FixedClock, SystemClock
 from ..api import questions, service
 from ..graph.projection import Projector
 from ..graph.rdf import to_rdf
+from ..graph.rdf_records import records_to_rdf
 from ..graph.view import GraphView
 from ..ingestion.loader import FixtureLoader
 from ..store.db import Database, open_database
@@ -105,7 +106,11 @@ def cmd_validate(args) -> int:
     else:
         db, loader = open_store(args)
         ensure_loaded(db, loader)
-        graph = to_rdf(GraphView(db, args.tenant, loader.clock.now()))
+        now = loader.clock.now()
+        graph = to_rdf(GraphView(db, args.tenant, now))
+        records, _ = records_to_rdf(db, args.tenant, now)                    # stored findings, incidents, models and proposals are validated too
+        for triple in records:
+            graph.add(triple)
     report, _ = validate_two_phase(graph)
     emit(report.as_dict() if args.json else f"conforms: {report.conforms} (phases: {', '.join(report.phases)}; {report.triples_checked} triples)"
          + "".join(f"\n  - {v.message} [{v.focus_node}]" for v in report.violations), args)

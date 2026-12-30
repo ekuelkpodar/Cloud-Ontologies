@@ -3,6 +3,18 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Stored enterprise records as RDF
+
+- `packages/aci/graph/rdf_records.py` projects one tenant's stored findings, posture exceptions, incidents
+  (with the hypotheses that rest on a record), calibration runs, proposals (with the model they rest on) and
+  the registered operation types, limited to what was recorded by the time asked for.
+- `aci validate --tenant` now validates these records together with the inventory graph.
+- `tests/integration/test_rdf_records.py` (2 tests): the records conform in both validation phases; the
+  incident-hypothesis and unvalidated-model queries return the real incident and proposal; another tenant
+  and an earlier time see nothing. The calibration run in that test is inserted into the registry directly.
+- Not projected: posture answers, failure scenarios, plans and graph measures. They are computed on request
+  and not stored, so the failure-scenario query still returns nothing on real records.
+
 ## 2026-12-29 — Vocabulary release 0.2.0 (owner approved 2026-12-29)
 
 - Six classes added: `u:FailureScenario`, `u:ResourcePlan`, `u:CalibratedModel`, `u:IncidentHypothesis`,
