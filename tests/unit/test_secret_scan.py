@@ -1,5 +1,6 @@
 """The credential-pattern check: what it catches, what it lets through on purpose, and that it never echoes a match."""
 import importlib.util
+import shutil
 import subprocess
 import sys
 
@@ -54,6 +55,7 @@ def test_the_repository_is_clean_and_the_command_prints_no_match(tmp_path):
         assert text not in done.stdout
 
 
+@pytest.mark.skipif(shutil.which("git") is None, reason="needs git to build a throwaway repository; the container image has none")
 def test_the_history_mode_finds_a_value_that_was_committed_and_later_removed(tmp_path):
     def git(*args):
         subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", *args],

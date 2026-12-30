@@ -21,6 +21,8 @@ The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 - Not in `make ci`: the hosted checkout is shallow, where it would read one commit. Other branches, stashes
   and unreachable objects are not read.
 - Tests: two more in `tests/unit/test_secret_scan.py` (a value committed and then removed is found in a throwaway repository).
+  The throwaway-repository test is skipped where git is not installed (the container image); the hosted compose job
+  failed on it once (commit `4b1e305`) before that condition was added. The no-git path has its own test.
 
 ## 2026-12-30 — A checkpoint for the audit chain (W13, W15)
 
