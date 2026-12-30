@@ -3,6 +3,16 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Kept resource plans (W09)
+
+- Migration 0015 `resource_plans`; `twin/kept_plans.py`; routes `POST/GET /v1/plans/resources/records` and
+  `GET …/records/{plan_id}`. A kept record holds the problem as answered (model gate included) and the answer,
+  plan or abstention. Keeping the same problem again returns the first record and stores nothing.
+- A kept plan is advice that was given: it creates no proposal and approves nothing, and its figures are the
+  stated problem's, not measurements. Kept plans are not projected to RDF.
+- Planning studio: "Plan and keep the answer" and a list of kept plans.
+- Tests: one more in `tests/e2e/test_api_resource_plan.py`, one on PostgreSQL (53 passed there), browser suite 17 passed, 0 failed.
+
 ## 2026-12-30 — What else relies on an unhealthy dependency (W10)
 
 - `runbooks.correlate` returns `shared_dependencies`: for each dependency recorded as unhealthy, the other

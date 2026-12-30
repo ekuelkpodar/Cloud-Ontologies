@@ -163,6 +163,15 @@ async function walkthrough(viewport) {
     assert.match(steps, /db\.tier: m → l/);
     assert.match(steps, /needs approval/);
     assert.match(steps, /Nothing here is a proposal/);
+    // keeping the answer stores it once; keeping the same problem again stores nothing new
+    const keptPlans = page.getByTestId("kept-plans");
+    await keptPlans.getByText("No plan has been kept for this tenant.").waitFor();
+    await page.getByRole("button", { name: "Plan and keep the answer" }).click();
+    await page.getByText("Kept with its problem. A kept plan is advice that was given, not a proposal.").waitFor();
+    await keptPlans.getByText("2.40", { exact: true }).waitFor();          // the recommended allocation's cost, not the cheapest feasible one
+    await page.getByRole("button", { name: "Plan and keep the answer" }).click();
+    await page.getByText(/This problem was already kept on .* nothing new was stored/).waitFor();
+    assert.equal(await keptPlans.locator("tbody tr").count(), 1);
     const box = page.getByLabel(/Problem/);
     await box.fill((await box.inputValue()).replace('"coef": 40', '"coef": 60'));
     await page.getByRole("button", { name: "Plan", exact: true }).click();

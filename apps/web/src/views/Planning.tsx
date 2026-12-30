@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { planResources } from "../api/endpoints";
+import { keepResourcePlan, listKeptResourcePlans, planResources } from "../api/endpoints";
 import type { ProblemBody } from "../api/client";
-import type { ResourcePlan } from "../api/generated";
-import { Empty, Note } from "../components/Async";
+import type { KeptResourcePlan, ResourcePlan } from "../api/generated";
+import { Async, Empty, Note } from "../components/Async";
 import { DataTable, KeyValues } from "../components/DataTable";
 import { ProblemBanner } from "../components/ProblemBanner";
-import { toProblem } from "../lib/useAsync";
+import { fmtTime } from "../lib/time";
+import { toProblem, useAsync } from "../lib/useAsync";
 import { usePermission, useSession } from "../session";
 
 // An illustration of the problem format. Every figure in it is made up; none comes from this tenant's records.
@@ -41,7 +42,10 @@ export function PlanningView() {
   const [out, setOut] = useState<{ scope: string; plan: ResourcePlan } | null>(null);
   const shown = out && out.scope === scopeKey ? out.plan : null;
 
-  async function run() {
+  const [keptNote, setKeptNote] = useState<string | null>(null);
+  const kept = useAsync(may ? () => listKeptResourcePlans() : null, [scopeKey, may]);
+
+  async function run(keep = false) {
     let parsed: Record<string, unknown>;
     try {
       parsed = JSON.parse(text) as Record<string, unknown>;
@@ -53,7 +57,16 @@ export function PlanningView() {
     setBusy(true);
     setProblem(null);
     try {
-      setOut({ scope: scopeKey, plan: await planResources(parsed) });
+      setKeptNote(null);
+      if (keep) {
+        const record = await keepResourcePlan(parsed);
+        setOut({ scope: scopeKey, plan: record.result as ResourcePlan });
+        setKeptNote(record.repeated ? `This problem was already kept on ${fmtTime(record.recorded_at)}; that first answer is shown and nothing new was stored.`
+          : "Kept with its problem. A kept plan is advice that was given, not a proposal.");
+        kept.reload();
+      } else {
+        setOut({ scope: scopeKey, plan: await planResources(parsed) });
+      }
     } catch (e) {
       setOut(null);
       setProblem(toProblem(e));
@@ -78,13 +91,32 @@ export function PlanningView() {
         <label htmlFor="plan-problem"><strong>Problem</strong> (plan-problem/1, JSON)</label>
         <Note kind="warn">The problem shown at first is an example of the format. Its figures are made up and are not this tenant's capacities, costs or demand; replace them with your own.</Note>
         <textarea id="plan-problem" value={text} onChange={(e) => setText(e.target.value)} rows={14} spellCheck={false} style={{ width: "100%", fontFamily: "monospace", fontSize: "0.85rem" }} />
-        <button type="button" className="btn primary" disabled={busy || !text.trim()} onClick={run}>{busy ? "Planning…" : "Plan"}</button>{" "}
+        <button type="button" className="btn primary" disabled={busy || !text.trim()} onClick={() => run()}>{busy ? "Planning…" : "Plan"}</button>{" "}
+        <button type="button" className="btn" disabled={busy || !text.trim()} onClick={() => run(true)}>Plan and keep the answer</button>{" "}
         <button type="button" className="btn" disabled={busy} onClick={() => setText(JSON.stringify(EXAMPLE, null, 1))}>Reset to the example</button>
         {parseError ? <Note kind="warn">{parseError}</Note> : null}
       </div>
       <p className="status" role="status" aria-live="polite">{shown ? (shown.status === "plan" ? "A plan was found." : "No plan: the planner abstained.") : ""}</p>
       {problem ? <ProblemBanner problem={problem} context="The problem was refused" /> : null}
+      {keptNote ? <Note>{keptNote}</Note> : null}
       {shown ? <Result plan={shown} /> : (!problem ? <Empty>No plan has been computed yet.</Empty> : null)}
+      <div className="panel" data-testid="kept-plans">
+        <h2>Kept plans</h2>
+        <Async state={kept} label="kept plans">
+          {(d) => (
+            <DataTable<KeptResourcePlan> caption="Plans and abstentions kept for this tenant, newest first" rows={d.items} rowKey={(r) => r.plan_id}
+              empty="No plan has been kept for this tenant."
+              columns={[
+                { header: "Kept", primary: true, cell: (r) => fmtTime(r.recorded_at) },
+                { header: "By", cell: (r) => r.recorded_by },
+                { header: "Answer", cell: (r) => (r.status === "plan" ? "plan" : `no plan: ${(r.abstention_reason ?? "abstained").replace(/_/g, " ")}`) },
+                { header: "Cost per hour", cell: (r) => (r.cost_per_hour == null ? "—" : r.cost_per_hour.toFixed(2)) },
+                { header: "Variables", cell: (r) => r.variables },
+              ]} />
+          )}
+        </Async>
+        <p className="muted">A kept plan answers the problem as it was stated then. Its figures are the problem's, not measurements, and it is not a proposal.</p>
+      </div>
     </section>
   );
 }

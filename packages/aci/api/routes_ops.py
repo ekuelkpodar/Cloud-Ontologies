@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from ..agent import capabilities
 from ..governance import policy as pol
 from ..governance import service as gov
-from ..twin import calibrate, experiments, optimize, plans, scenario
+from ..twin import calibrate, experiments, kept_plans, optimize, plans, scenario
 from ..twin import config as twin_config
 from ..twin import forecast as fc
 from ..twin.des import INTERVENTIONS
@@ -170,10 +170,8 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
             return stored
         return guarded(run)
 
-    @app.post("/v1/plans/resources", tags=["twin"])
-    def resource_plan(body: ResourcePlanRequest, who: Who):
-        """Plan over several resources at once, or abstain with the reason. Hard constraints are never relaxed. The
-        answer is advice: it creates no proposal, approves nothing and changes nothing."""
+    def plan_for(body: ResourcePlanRequest, who) -> tuple[dict, dict]:
+        """The problem as answered (the model gate included) and the answer."""
         permit(who, "scenarios.run")
         problem = dict(body.problem)
         gate_source = "problem" if isinstance((problem.get("evidence") or {}).get("model_gate"), dict) else None
@@ -198,7 +196,36 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
             raise Problem(422, "Invalid planning problem", str(exc)[:300]) from None
         except (TypeError, ValueError, KeyError, AttributeError) as exc:
             raise Problem(422, "Invalid planning problem", f"malformed value: {type(exc).__name__}") from None
-        return result | {"model_gate_source": gate_source, "executes_nothing": True, "creates_proposal": False}
+        return problem, result | {"model_gate_source": gate_source, "executes_nothing": True, "creates_proposal": False}
+
+    @app.post("/v1/plans/resources", tags=["twin"])
+    def resource_plan(body: ResourcePlanRequest, who: Who):
+        """Plan over several resources at once, or abstain with the reason. Hard constraints are never relaxed. The
+        answer is advice: it creates no proposal, approves nothing and changes nothing."""
+        return plan_for(body, who)[1]
+
+    @app.post("/v1/plans/resources/records", tags=["twin"], status_code=201)
+    def resource_plan_keep(body: ResourcePlanRequest, who: Who):
+        """Plan as above and keep the answer with its problem. Keeping the same problem again returns the first
+        record. A kept plan is advice that was given: it is not a proposal and approves nothing."""
+        problem, result = plan_for(body, who)
+        try:
+            return kept_plans.keep(state.db, who.tenant_id, actor=who.actor, now=state.clock.now(), problem=problem, result=result,
+                                   model_gate_source=result["model_gate_source"])
+        except kept_plans.Refused as exc:
+            raise Problem(422, "Invalid request", str(exc)) from None
+
+    @app.get("/v1/plans/resources/records", tags=["twin"])
+    def resource_plans_kept(who: Who, limit: int = Query(50, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0, le=10_000_000)):
+        """Kept plans, newest first. The problem and the full answer are on the single record."""
+        return service.page(kept_plans.listing(state.db, who.tenant_id), limit, offset)
+
+    @app.get("/v1/plans/resources/records/{plan_id}", tags=["twin"])
+    def resource_plan_kept(plan_id: str, who: Who):
+        found = kept_plans.find(state.db, who.tenant_id, plan_id[:40])
+        if found is None:
+            raise service.NotFound("kept plan not found")
+        return found
 
     @app.get("/v1/twin/models", tags=["twin"])
     def twin_models(who: Who, limit: int = Query(100, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0, le=10_000_000)):

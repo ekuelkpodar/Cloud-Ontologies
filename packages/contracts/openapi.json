@@ -6369,6 +6369,108 @@
     ],
     "type": "object"
    },
+   "KeptResourcePlan": {
+    "additionalProperties": true,
+    "description": "A plan or abstention that was kept, with the problem it answered. Advice given once: not a proposal, and its figures are those of the stated problem.",
+    "properties": {
+     "abstention_reason": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "authorizes_change": {
+      "const": false
+     },
+     "cost_per_hour": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "is_proposal": {
+      "const": false
+     },
+     "model_gate_source": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "plan_id": {
+      "type": "string"
+     },
+     "problem": {
+      "type": "object"
+     },
+     "problem_digest": {
+      "type": "string"
+     },
+     "recorded_at": {
+      "type": "string"
+     },
+     "recorded_by": {
+      "type": "string"
+     },
+     "repeated": {
+      "type": "boolean"
+     },
+     "result": {
+      "$ref": "#/components/schemas/ResourcePlan"
+     },
+     "status": {
+      "enum": [
+       "plan",
+       "abstain"
+      ],
+      "type": "string"
+     },
+     "variables": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "abstention_reason",
+     "authorizes_change",
+     "cost_per_hour",
+     "is_proposal",
+     "model_gate_source",
+     "plan_id",
+     "problem_digest",
+     "recorded_at",
+     "recorded_by",
+     "status",
+     "variables"
+    ],
+    "type": "object"
+   },
+   "KeptResourcePlans": {
+    "additionalProperties": true,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/KeptResourcePlan"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "limit",
+     "offset",
+     "total"
+    ],
+    "type": "object"
+   },
    "Mappings": {
     "additionalProperties": true,
     "description": "Mapper coverage is fixture-tested; it says nothing about a live connector.",
@@ -16067,6 +16169,256 @@
      }
     },
     "summary": "Resource Plan",
+    "tags": [
+     "twin"
+    ]
+   }
+  },
+  "/v1/plans/resources/records": {
+   "get": {
+    "description": "Kept plans, newest first. The problem and the full answer are on the single record.",
+    "operationId": "resource_plans_kept_v1_plans_resources_records_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 10000000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KeptResourcePlans"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Resource Plans Kept",
+    "tags": [
+     "twin"
+    ]
+   },
+   "post": {
+    "description": "Plan as above and keep the answer with its problem. Keeping the same problem again returns the first\nrecord. A kept plan is advice that was given: it is not a proposal and approves nothing.",
+    "operationId": "resource_plan_keep_v1_plans_resources_records_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResourcePlanRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KeptResourcePlan"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Resource Plan Keep",
+    "tags": [
+     "twin"
+    ]
+   }
+  },
+  "/v1/plans/resources/records/{plan_id}": {
+   "get": {
+    "operationId": "resource_plan_kept_v1_plans_resources_records__plan_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "plan_id",
+      "required": true,
+      "schema": {
+       "title": "Plan Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KeptResourcePlan"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Resource Plan Kept",
     "tags": [
      "twin"
     ]

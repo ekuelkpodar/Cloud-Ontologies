@@ -309,6 +309,13 @@ SCHEMAS.update({
         {"solver": _OBJ, "baselines": _OBJ, "rejected": _ARR, "rejected_by_constraint": _OBJ, "decision_record": _OBJ, "frontier": _ARR, "frontier_size": _INT,
          "feasible_candidates": _INT, "cheapest_feasible": _OBJ, "sensitivity": _OBJ, "infeasibility": _OBJ, "target": _OBJ},
         description="A plan over several resources, or an abstention with its reason. Advice only: no constraint was relaxed and nothing was changed."),
+    "KeptResourcePlan": _obj(
+        {"plan_id": _STR, "recorded_at": _STR, "recorded_by": _STR, "status": {"type": "string", "enum": ["plan", "abstain"]}, "problem_digest": _STR,
+         "model_gate_source": _NULL_STR, "variables": _INT, "abstention_reason": _NULL_STR, "cost_per_hour": {"type": ["number", "null"]},
+         "is_proposal": {"const": False}, "authorizes_change": {"const": False}},
+        {"problem": _OBJ, "result": _ref("ResourcePlan"), "repeated": _BOOL},
+        description="A plan or abstention that was kept, with the problem it answered. Advice given once: not a proposal, and its figures are those of the stated problem."),
+    "KeptResourcePlans": _obj({"total": _INT, "limit": _INT, "offset": _INT, "items": {"type": "array", "items": _ref("KeptResourcePlan")}}),
     "CascadeSimulation": _obj(
         {"model": _obj({"from": {"type": "string", "enum": ["request", "graph"]}, "nodes": _INT, "groups": _INT, "dependencies": _INT, "unreviewed_inferred": _INT}),
          "result": _obj({"schema": _STR, "conditional_on_scenario": {"const": True}, "mechanisms": _STRS, "horizon_s": {"type": "number"}, "stochastic": _BOOL, "runs": _INT,
@@ -673,6 +680,9 @@ SUCCESS: dict[tuple[str, str], str] = {
     ("post", "/v1/posture/exceptions"): "PostureExceptionRecord",
     ("post", "/v1/cascades/simulations"): "CascadeSimulation",
     ("post", "/v1/plans/resources"): "ResourcePlan",
+    ("post", "/v1/plans/resources/records"): "KeptResourcePlan",
+    ("get", "/v1/plans/resources/records"): "KeptResourcePlans",
+    ("get", "/v1/plans/resources/records/{plan_id}"): "KeptResourcePlan",
     ("post", "/v1/findings/structural/scans"): "StructuralScan",
     ("get", "/v1/findings/structural"): "StructuralFindings",
     ("get", "/v1/findings/structural/suppressions"): "StructuralSuppressions",

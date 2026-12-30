@@ -1393,6 +1393,31 @@ export interface Integrations {
   })[];
 }
 
+/** A plan or abstention that was kept, with the problem it answered. Advice given once: not a proposal, and its figures are those of the stated problem. */
+export interface KeptResourcePlan {
+  plan_id: string;
+  recorded_at: string;
+  recorded_by: string;
+  status: "plan" | "abstain";
+  problem_digest: string;
+  model_gate_source: string | null;
+  variables: number;
+  abstention_reason: string | null;
+  cost_per_hour: number | null;
+  is_proposal: false;
+  authorizes_change: false;
+  problem?: Record<string, unknown>;
+  result?: ResourcePlan;
+  repeated?: boolean;
+}
+
+export interface KeptResourcePlans {
+  total: number;
+  limit: number;
+  offset: number;
+  items: KeptResourcePlan[];
+}
+
 /** Mapper coverage is fixture-tested; it says nothing about a live connector. */
 export interface Mappings {
   note: string;
@@ -2510,6 +2535,9 @@ export interface SuccessResponse {
   "GET /v1/ontology/terms": TermPage;
   "POST /v1/plans/compare": Experiment;
   "POST /v1/plans/resources": ResourcePlan;
+  "GET /v1/plans/resources/records": KeptResourcePlans;
+  "POST /v1/plans/resources/records": KeptResourcePlan;
+  "GET /v1/plans/resources/records/{plan_id}": KeptResourcePlan;
   "POST /v1/posture/evaluations": PostureEvaluation;
   "GET /v1/posture/evaluations/records": PostureRecords;
   "POST /v1/posture/evaluations/records": PostureRecord;

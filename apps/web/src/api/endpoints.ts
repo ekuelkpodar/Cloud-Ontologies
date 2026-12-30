@@ -121,6 +121,9 @@ export const addPostureException = (ruleId: string, resourceId: string, owner: s
   request<Record<string, unknown>>("/v1/posture/exceptions", { method: "POST", body: { rule_id: ruleId, resource_id: resourceId, owner, justification, expires_at: expiresAt } });
 export const planResources = (problem: Record<string, unknown>) =>
   request<G.ResourcePlan>("/v1/plans/resources", { method: "POST", body: { problem, time_budget_s: 5 } });
+export const keepResourcePlan = (problem: Record<string, unknown>) =>
+  request<G.KeptResourcePlan>("/v1/plans/resources/records", { method: "POST", body: { problem, time_budget_s: 5 } });
+export const listKeptResourcePlans = () => request<G.KeptResourcePlans>("/v1/plans/resources/records");
 export const getEnterpriseBenchmarks = () => request<G.BenchmarkReport>("/v1/benchmarks/enterprise");
 export const calibrateTwin = (dataset: Record<string, unknown>) =>
   request<G.TwinModel>("/v1/twin/calibrations", { method: "POST", body: { dataset } });

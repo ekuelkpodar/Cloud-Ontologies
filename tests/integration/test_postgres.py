@@ -211,3 +211,17 @@ def test_the_audit_chain_and_kept_posture_evaluations_on_postgresql(pg):
     later = posture.record_evaluation(pg, A, actor="a", now=T("12:10"), evaluation=made("pass", T("12:10")), rule_ids=["rule.a"])
     assert again["repeated"] and again["evaluation_id"] == first["evaluation_id"] and later["since_previous"]["counts"]["resolved"] == 1
     assert [r["evaluation_id"] for r in posture.recorded_evaluations(pg, A)] == [later["evaluation_id"], first["evaluation_id"]] and posture.recorded_evaluations(pg, B) == []
+
+
+def test_kept_resource_plans_on_postgresql(pg):
+    from aci.twin import kept_plans
+
+    problem = {"schema": "plan-problem/1", "variables": [{"id": "api.replicas"}]}
+    result = {"status": "plan", "recommended": {"objectives": {"cost_per_hour": 1.5}}, "abstention": None}
+    first = kept_plans.keep(pg, A, actor="a", now=T("12:00"), problem=problem, result=result, model_gate_source=None)
+    again = kept_plans.keep(pg, A, actor="b", now=T("12:05"), problem=problem, result=result | {"status": "abstain"}, model_gate_source=None)
+    assert first["repeated"] is False and again["repeated"] is True and again["status"] == "plan" and again["recorded_by"] == "a"    # the first answer stands
+    other = kept_plans.keep(pg, B, actor="c", now=T("12:06"), problem=problem, result=result, model_gate_source=None)
+    assert other["plan_id"] != first["plan_id"]                                          # the same problem in another tenant is another record
+    assert [p["plan_id"] for p in kept_plans.listing(pg, A)] == [first["plan_id"]] and kept_plans.find(pg, B, first["plan_id"]) is None
+    assert kept_plans.find(pg, A, first["plan_id"])["cost_per_hour"] == 1.5
