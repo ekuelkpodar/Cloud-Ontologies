@@ -1,11 +1,13 @@
 """Command-line access to the enterprise capabilities: posture answers, structural drift, the runbook catalog,
-incident hypotheses and failure scenarios. Every command reads the local store and prints advice. None of them
+incident hypotheses, failure scenarios, resource planning and twin calibration. Every command reads the local store and prints advice. None of them
 stores a finding, opens an incident, creates a proposal or changes anything.
 """
 
 from __future__ import annotations
 
+import json
 from datetime import timedelta
+from pathlib import Path
 
 import numpy as np
 
@@ -15,7 +17,8 @@ from ..governance import runbooks
 from ..graph import anomaly, sparse
 from ..graph.view import GraphView
 from ..security import posture
-from ..twin import cascade
+from ..twin import calibrate, cascade, optimize
+from ..twin import config as twin_config
 from . import main as cli
 
 
@@ -131,6 +134,62 @@ def cmd_cascade(args) -> int:
     return 0
 
 
+def _read_json(path: str, what: str):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise SystemExit(f"cannot read the {what} file: {exc.strerror}") from None
+    except ValueError:
+        raise SystemExit(f"the {what} file is not JSON") from None
+
+
+def cmd_plan(args) -> int:
+    """Plan over several resources from a problem file, or abstain. Reads no store and records nothing."""
+    try:
+        out = optimize.plan(_read_json(args.problem, "problem"), time_budget_s=args.time_budget)
+    except optimize.Invalid as exc:
+        raise SystemExit(f"invalid planning problem: {exc}") from None
+    except (TypeError, ValueError, KeyError, AttributeError) as exc:
+        raise SystemExit(f"invalid planning problem: malformed value ({type(exc).__name__})") from None
+    if args.json:
+        cli.emit(out, args)
+        return 0
+    if out["status"] != "plan":
+        print(f"no plan: {out['abstention']['reason']} — {out['abstention']['detail']}")
+        print(f"next: {out['abstention']['escalate']}")
+    else:
+        best = out["recommended"]
+        print(f"plan: cost {best['objectives']['cost_per_hour']:.2f} per hour, highest utilization {best['objectives']['max_utilization']:.2f} "
+              f"({out['solver']['method']}, {'exact' if out['solver']['exact'] else 'not exact'})")
+        for step in best["steps"]:
+            approval = "  needs approval" if step["requires_approval"] else ""
+            show = lambda v: f"{v:g}" if isinstance(v, (int, float)) else str(v)      # noqa: E731
+            print(f"  step {step['step']}: {step['variable']} {show(step['from'])} -> {show(step['to'])}{approval}")
+        if not best["steps"]:
+            print("  no change: the current allocation already satisfies every hard constraint")
+    print("Hard constraints were not relaxed. This is advice: it creates no proposal and changes nothing.")
+    return 0
+
+
+def cmd_calibrate(args) -> int:
+    """Fit the twin to a dataset file and report the model's state and what the gate says. Nothing is recorded."""
+    dataset = _read_json(args.dataset, "dataset")
+    try:
+        model = calibrate.calibrate(dataset, twin_config.reference_config(), seeds=args.seeds)
+    except calibrate.DatasetError as exc:
+        raise SystemExit(f"invalid dataset: {exc}") from None
+    gate = calibrate.gate(model, arrival_rate_rps=args.rate, api_pods=args.pods, heldout=None)
+    if args.json:
+        cli.emit({"model": model, "gate": gate, "recorded": False}, args)
+        return 0
+    origin = "measurements" if model["data"]["origin"] == "measured" else "generated data, not measurements"
+    print(f"model {model['model_id']}: {model['state']}, fitted to {origin}; nothing was recorded")
+    print(f"at {args.rate:g} requests/s on {args.pods} pods a change outside simulation is {'supported' if gate['high_risk_recommendations_allowed'] else 'not supported'}:")
+    for reason in gate["reasons"]:
+        print(f"  - {reason}")
+    return 0
+
+
 def register(sub, common) -> None:
     def add(name, fn, help_):
         p = sub.add_parser(name, parents=[common], help=help_)
@@ -149,6 +208,16 @@ def register(sub, common) -> None:
     p.add_argument("--service", required=True, help="resource id of the service")
     p.add_argument("--symptom", action="append", required=True, choices=runbooks.SYMPTOMS)
     p.add_argument("--since", help="baseline time for structural changes; default: one hour before")
+    p = sub.add_parser("plan", parents=[common], help="plan over several resources from a problem file, or abstain; reads no store and changes nothing")
+    p.add_argument("problem", help="JSON file with a plan-problem/1 document")
+    p.add_argument("--time-budget", type=float, default=2.0, help="seconds allowed for the search")
+    p.set_defaults(fn=cmd_plan)
+    p = sub.add_parser("calibrate", parents=[common], help="fit the twin to a dataset file and report what the model may support; records nothing")
+    p.add_argument("dataset", help="JSON file with a calibration dataset")
+    p.add_argument("--seeds", type=int, default=9)
+    p.add_argument("--rate", type=float, required=True, help="arrival rate, requests per second, to ask the gate about")
+    p.add_argument("--pods", type=int, required=True, help="API pods to ask the gate about")
+    p.set_defaults(fn=cmd_calibrate)
     p = add("cascade", cmd_cascade, "what is affected if the named resources stop, on a model derived from the graph; changes nothing")
     p.add_argument("--stop", action="append", required=True, help="resource id that stops (repeatable)")
     p.add_argument("--horizon", type=float, default=600.0, help="seconds simulated")

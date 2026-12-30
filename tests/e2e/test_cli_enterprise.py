@@ -57,3 +57,31 @@ def test_what_the_commands_refuse(data, capsys):
         assert refused.value.code not in (0, None), argv
     with pytest.raises(SystemExit):
         main(["incident", "--data-dir", data, "--service", ids.booking, "--symptom", "it feels slow"])
+
+
+def test_plan_and_calibrate_from_files_record_nothing(data, capsys, tmp_path):
+    from aci.twin import calibrate
+    from aci.twin.config import apply_overrides, reference_config
+    from tests.unit.test_optimize import problem
+    from tests.unit.test_twin_calibration import TRUE
+
+    before = rows(data)
+    hard, easier = problem(), problem()
+    easier["constraints"][0]["terms"][0]["coef"] = 40
+    (tmp_path / "hard.json").write_text(json.dumps(hard))
+    (tmp_path / "easier.json").write_text(json.dumps(easier))
+    code, out = run(capsys, "plan", str(tmp_path / "hard.json"))
+    assert code == 0 and "no plan: no_feasible_plan" in out and "no constraint was relaxed" in out and "creates no proposal" in out
+    code, out = run(capsys, "plan", str(tmp_path / "easier.json"))
+    assert code == 0 and "plan: cost 2.40 per hour" in out and "db.tier m -> l  needs approval" in out and "api.replicas 10 -> 12" in out and "Hard constraints were not relaxed" in out
+    (tmp_path / "data.json").write_text(json.dumps(calibrate.generate_observations(apply_overrides(reference_config(), TRUE), seed=1)))
+    code, out = run(capsys, "calibrate", str(tmp_path / "data.json"), "--seeds", "3", "--rate", "60", "--pods", "4", "--data-dir", data)
+    assert code == 0 and "generated data, not measurements" in out and "nothing was recorded" in out and "is not supported" in out
+    assert "the model was fitted to generated data, not to measurements" in out
+    assert rows(data) == before and open_database(f"sqlite:///{data}/ucio.sqlite").scalar("SELECT COUNT(*) FROM twin_models") == 0
+    (tmp_path / "bad.json").write_text("{not json")
+    for argv in (["plan", str(tmp_path / "bad.json")], ["plan", str(tmp_path / "missing.json")], ["plan", str(tmp_path / "data.json")],
+                 ["calibrate", str(tmp_path / "hard.json"), "--rate", "60", "--pods", "4"]):
+        with pytest.raises(SystemExit) as refused:
+            main(argv)
+        assert refused.value.code not in (0, None), argv

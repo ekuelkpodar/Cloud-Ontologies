@@ -3,6 +3,14 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — CLI: plan and calibrate
+
+- `aci plan PROBLEM.json` plans over several resources or abstains, and says that no hard constraint was
+  relaxed. `aci calibrate DATASET.json --rate R --pods N` fits the twin to a dataset file and prints the
+  model's state, whether the data were generated or measured, and the gate's reasons. Neither reads a store
+  for its answer and neither records anything (a test compares row counts).
+- Recording a calibration run still goes through `POST /v1/twin/calibrations`.
+
 ## 2026-12-30 — Exception and dismissal controls
 
 - Security posture: an operator can accept one failing answer for 30, 90 or 180 days with an owner and a
