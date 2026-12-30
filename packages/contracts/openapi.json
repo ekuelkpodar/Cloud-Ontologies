@@ -231,7 +231,21 @@
      "chained_rows": {
       "type": "integer"
      },
+     "checkpoint": {
+      "description": "Whether the row named in the request still has the hash given; null when none was given.",
+      "type": [
+       "object",
+       "null"
+      ]
+     },
      "first_break": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "head": {
+      "description": "The newest chained row and its hash; null when no row is chained. Keep it outside this service to use as a checkpoint.",
       "type": [
        "object",
        "null"
@@ -258,7 +272,9 @@
     },
     "required": [
      "chained_rows",
+     "checkpoint",
      "first_break",
+     "head",
      "intact",
      "limits",
      "method",
@@ -13931,9 +13947,43 @@
   },
   "/v1/governance/audit/integrity": {
    "get": {
-    "description": "Recompute the hash chain over the tenant's audit trail and report the first break, if any. Reads only. An\nintact chain shows that no covered row was changed, removed or inserted by someone unable to rewrite all of it.",
+    "description": "Recompute the hash chain over the tenant's audit trail and report the first break, if any. Reads only. An\nintact chain shows that no covered row was changed, removed or inserted by someone unable to rewrite all of it.\n`head` is the newest row and its hash: note it somewhere this service cannot write, and pass it back later as\n`checkpoint_row` and `checkpoint_hash` to learn whether the trail up to that row is still the one you saw.",
     "operationId": "governance_audit_integrity_v1_governance_audit_integrity_get",
     "parameters": [
+     {
+      "in": "query",
+      "name": "checkpoint_row",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "minimum": 1,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Checkpoint Row"
+      }
+     },
+     {
+      "in": "query",
+      "name": "checkpoint_hash",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[0-9a-fA-F]{64}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Checkpoint Hash"
+      }
+     },
      {
       "in": "header",
       "name": "authorization",

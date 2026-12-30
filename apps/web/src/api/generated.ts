@@ -61,6 +61,10 @@ export interface AuditIntegrity {
   first_break: Record<string, unknown> | null;
   method: string;
   limits: string[];
+  /** The newest chained row and its hash; null when no row is chained. Keep it outside this service to use as a checkpoint. */
+  head: Record<string, unknown> | null;
+  /** Whether the row named in the request still has the hash given; null when none was given. */
+  checkpoint: Record<string, unknown> | null;
 }
 
 /** A list returned whole. */

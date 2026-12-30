@@ -212,6 +212,19 @@ async function governance(ctx, shots) {
   const auditText = await auditPanel.innerText();
   assert.match(auditText, /refused/);
   assert.match(auditText, /does not prevent it/);
+  // the newest row's hash is shown to be noted elsewhere; checking it against the trail agrees, and a wrong one does not
+  const checkpoint = page.getByTestId("audit-checkpoint");
+  const noted = (await checkpoint.locator("code").innerText()).trim();
+  const notedRow = (await checkpoint.locator("strong").first().innerText()).trim();
+  assert.match(noted, /^[0-9a-f]{64}$/);
+  assert.equal(await checkpoint.getByRole("button", { name: "Check against the trail" }).isDisabled(), true);
+  await checkpoint.getByLabel("Row noted earlier").fill(notedRow);
+  await checkpoint.getByLabel("Its hash").fill(noted);
+  await checkpoint.getByRole("button", { name: "Check against the trail" }).click();
+  await checkpoint.getByText(/still has that hash/).waitFor();
+  await checkpoint.getByLabel("Its hash").fill("0".repeat(64));
+  await checkpoint.getByRole("button", { name: "Check against the trail" }).click();
+  await checkpoint.getByText(/Not the same: the row has a different hash/).waitFor();
 
   // the form starts empty each time a proposal is opened, so every proposal is filled in again
   const propose = async () => {

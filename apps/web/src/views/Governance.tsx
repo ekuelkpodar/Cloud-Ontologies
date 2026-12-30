@@ -402,6 +402,7 @@ function AuditPanel({ tick }: { tick: number }) {
               {c.rows_without_a_hash > 0 ? ` ${c.rows_without_a_hash} rows have no hash and are not covered.` : ""}
             </p>
             <p className="muted">{c.limits[1]}</p>
+            {c.head ? <CheckpointCheck head={c.head as { row: number; hash: string }} /> : null}
           </>
         )}
       </Async>
@@ -416,6 +417,37 @@ function AuditPanel({ tick }: { tick: number }) {
             ]} />
         )}
       </Async>
+    </div>
+  );
+}
+
+/** The newest row's hash, to be noted outside this service, and a check of a hash noted earlier. */
+function CheckpointCheck({ head }: { head: { row: number; hash: string } }) {
+  const [row, setRow] = useState("");
+  const [hash, setHash] = useState("");
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [problem, setProblem] = useState<ProblemBody | null>(null);
+  const usable = /^[1-9][0-9]*$/.test(row.trim()) && /^[0-9a-fA-F]{64}$/.test(hash.trim());
+  async function check() {
+    setProblem(null);
+    setAnswer(null);
+    try {
+      const out = await getAuditIntegrity({ row: Number(row.trim()), hash: hash.trim() });
+      const c = out.checkpoint as { matches: boolean; problem: string | null } | null;
+      setAnswer(c?.matches ? `Row ${row.trim()} still has that hash: the trail up to it is the one that was noted.` : `Not the same: ${c?.problem ?? "no answer"}.`);
+    } catch (e) {
+      setProblem(toProblem(e));
+    }
+  }
+  return (
+    <div data-testid="audit-checkpoint">
+      <p>Newest row: <strong>{head.row}</strong>, hash <code>{head.hash}</code></p>
+      <p className="muted">Note this pair somewhere this service cannot write. A rewrite of the whole trail keeps the chain consistent, and only a pair noted earlier shows it.</p>
+      <label>Row noted earlier <input value={row} onChange={(e) => setRow(e.target.value)} inputMode="numeric" size={8} /></label>{" "}
+      <label>Its hash <input value={hash} onChange={(e) => setHash(e.target.value)} size={40} spellCheck={false} /></label>{" "}
+      <button type="button" className="btn" onClick={check} disabled={!usable}>Check against the trail</button>
+      <p className="status" role="status" aria-live="polite">{answer ?? ""}</p>
+      {problem ? <ProblemBanner problem={problem} context="The check was refused" /> : null}
     </div>
   );
 }

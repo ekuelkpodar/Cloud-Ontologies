@@ -60,3 +60,41 @@ def test_removed_newest_rows_an_inserted_row_and_another_tenants_trail(client):
     assert client.put("/v1/governance", json={"kill_switch": True}, headers=RIVAL).status_code == 200
     rival = client.get(URL, headers=RIVAL).json()
     assert rival["intact"] is True and rival["chained_rows"] == 1 and B
+
+
+def test_a_checkpoint_kept_elsewhere_catches_a_rewrite_that_the_chain_alone_cannot(client):
+    noted = client.get(URL, headers=OPERATOR).json()["head"]                       # what an operator would write down somewhere else
+    assert set(noted) == {"row", "hash"} and len(noted["hash"]) == 64
+    check = {"checkpoint_row": noted["row"], "checkpoint_hash": noted["hash"]}
+    assert client.get(URL, params=check, headers=OPERATOR).json()["checkpoint"] == {"row": noted["row"], "matches": True, "problem": None}
+    assert client.put("/v1/governance", json={"kill_switch": True}, headers=OPERATOR).status_code == 200
+    later = client.get(URL, params=check, headers=OPERATOR).json()
+    assert later["checkpoint"]["matches"] is True and later["head"]["row"] > noted["row"]            # rows written since do not disturb it
+
+    # Someone with the database rewrites one early row and then rebuilds every hash after it, and the head: a consistent chain.
+    db = client.app.state.aci.db
+    fields = ", ".join(gov._AUDIT_FIELDS)
+    first = rows(client)[0]["id"]
+    db.execute("UPDATE governance_audit SET actor = ? WHERE tenant_id = ? AND id = ?", ("someone-else", A, first))
+    prev = gov.AUDIT_GENESIS
+    for row in db.query(f"SELECT id, {fields} FROM governance_audit WHERE tenant_id = ? ORDER BY id", (A,)):
+        new = gov._audit_hash(prev, row)
+        db.execute("UPDATE governance_audit SET prev_hash = ?, row_hash = ? WHERE tenant_id = ? AND id = ?", (prev, new, A, row["id"]))
+        prev = new
+    db.execute("UPDATE audit_chain_heads SET last_hash = ? WHERE tenant_id = ?", (prev, A))
+    rebuilt = client.get(URL, headers=OPERATOR).json()
+    assert rebuilt["intact"] is True                                                   # the limit the answer states: the chain alone is fooled
+    caught = client.get(URL, params=check, headers=OPERATOR).json()
+    assert caught["intact"] is True and caught["checkpoint"]["matches"] is False and "rewritten" in caught["checkpoint"]["problem"]
+    assert any("checkpoint" in line for line in caught["limits"])
+
+
+def test_a_checkpoint_is_for_the_callers_trail_only_and_must_be_whole(client):
+    noted = client.get(URL, headers=OPERATOR).json()["head"]
+    other = client.get(URL, params={"checkpoint_row": noted["row"], "checkpoint_hash": noted["hash"]}, headers=RIVAL).json()
+    assert other["checkpoint"]["matches"] is False and "no row with that number" in other["checkpoint"]["problem"]     # another tenant's row is not visible
+    assert client.get(URL, params={"checkpoint_row": 10**9, "checkpoint_hash": noted["hash"]}, headers=OPERATOR).json()["checkpoint"]["matches"] is False
+    for bad in ({"checkpoint_row": noted["row"]}, {"checkpoint_hash": noted["hash"]}, {"checkpoint_row": noted["row"], "checkpoint_hash": "abc"},
+                {"checkpoint_row": 0, "checkpoint_hash": noted["hash"]}):
+        assert client.get(URL, params=bad, headers=OPERATOR).status_code == 422, bad
+    assert client.get(URL, headers=OPERATOR).json()["checkpoint"] is None

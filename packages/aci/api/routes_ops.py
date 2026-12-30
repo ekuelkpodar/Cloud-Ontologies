@@ -335,10 +335,15 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
         return {"items": gov.audit_trail(state.db, who.tenant_id, limit)}
 
     @app.get("/v1/governance/audit/integrity", tags=["governance"])
-    def governance_audit_integrity(who: Who):
+    def governance_audit_integrity(who: Who, checkpoint_row: Annotated[int | None, Query(ge=1)] = None,
+                                   checkpoint_hash: Annotated[str | None, Query(pattern="^[0-9a-fA-F]{64}$")] = None):
         """Recompute the hash chain over the tenant's audit trail and report the first break, if any. Reads only. An
-        intact chain shows that no covered row was changed, removed or inserted by someone unable to rewrite all of it."""
-        return gov.audit_integrity(state.db, who.tenant_id)
+        intact chain shows that no covered row was changed, removed or inserted by someone unable to rewrite all of it.
+        `head` is the newest row and its hash: note it somewhere this service cannot write, and pass it back later as
+        `checkpoint_row` and `checkpoint_hash` to learn whether the trail up to that row is still the one you saw."""
+        if (checkpoint_row is None) != (checkpoint_hash is None):
+            raise Problem(422, "Invalid request", "checkpoint_row and checkpoint_hash go together")
+        return gov.audit_integrity(state.db, who.tenant_id, None if checkpoint_row is None or checkpoint_hash is None else (checkpoint_row, checkpoint_hash))
 
     @app.put("/v1/governance", tags=["governance"])
     def governance_put(body: GovernanceUpdate, who: Who):

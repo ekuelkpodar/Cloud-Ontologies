@@ -251,7 +251,9 @@ SCHEMAS.update({
         description="The enterprise benchmark report committed with the code. Recorded, not live; every measured value is synthetic."),
     "AuditIntegrity": _obj(
         {"rows": _INT, "chained_rows": _INT, "rows_without_a_hash": _INT, "intact": _BOOL,
-         "first_break": {"type": ["object", "null"]}, "method": _STR, "limits": _STRS},
+         "first_break": {"type": ["object", "null"]}, "method": _STR, "limits": _STRS,
+         "head": {"type": ["object", "null"], "description": "The newest chained row and its hash; null when no row is chained. Keep it outside this service to use as a checkpoint."},
+         "checkpoint": {"type": ["object", "null"], "description": "Whether the row named in the request still has the hash given; null when none was given."}},
         description="The result of recomputing the hash chain over the caller's governance audit trail. Tamper-evidence, not tamper-prevention."),
     "RunbookCatalog": _obj({"version": _STR, "never_automated": _STRS, "escalations": _OBJ, "note": _STR,
                             "runbooks": {"type": "array", "items": _obj({"id": _STR, "version": _STR, "title": _STR, "risk_class": _STR, "owner": _STR, "addresses": _STRS,

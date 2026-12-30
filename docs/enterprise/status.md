@@ -3,6 +3,17 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — A checkpoint for the audit chain (W13, W15)
+
+- `GET /v1/governance/audit/integrity` now returns `head` (newest chained row and its hash) and accepts
+  `checkpoint_row` with `checkpoint_hash`: whether that row still has the hash noted earlier.
+- Why: someone able to rewrite the whole table and its head row can rebuild a chain that checks out. A test does
+  exactly that and shows the chain alone reports intact while the checkpoint reports the rewrite.
+- Still manual: a person has to note the pair and keep it elsewhere. Nothing signs, exports or anchors it.
+  A matching checkpoint says nothing about rows written after it.
+- Governance & audit view shows the pair and has a check control. Tests: two more in
+  `tests/e2e/test_api_audit_chain.py`; browser suite 17 passed, 0 failed.
+
 ## 2026-12-30 — A concentration that builds up slowly (W06, W14)
 
 - Found by a probe on development seeds: nine new callers of one database arriving over 3 or 9 steps were never

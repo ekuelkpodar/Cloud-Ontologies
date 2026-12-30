@@ -127,4 +127,5 @@ export const calibrateTwin = (dataset: Record<string, unknown>) =>
 export const recordPosture = (times: Times) => request<G.PostureRecord>("/v1/posture/evaluations/records", { method: "POST", body: { ...t(times) } });
 export const listPostureRecords = () => request<G.PostureRecords>("/v1/posture/evaluations/records");
 export const getAuditTrail = () => request<G.AuditTrail>("/v1/governance/audit", { params: { limit: 20 } });
-export const getAuditIntegrity = () => request<G.AuditIntegrity>("/v1/governance/audit/integrity");
+export const getAuditIntegrity = (checkpoint?: { row: number; hash: string }) =>
+  request<G.AuditIntegrity>("/v1/governance/audit/integrity", checkpoint ? { params: { checkpoint_row: checkpoint.row, checkpoint_hash: checkpoint.hash } } : {});

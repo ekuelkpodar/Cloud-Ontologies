@@ -166,13 +166,22 @@ def _audit_hash(prev: str, row: dict) -> str:
     return hashlib.sha256(json.dumps([prev, *(row[k] for k in _AUDIT_FIELDS)], separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
 
 
-def audit_integrity(db: Database, tenant: str) -> dict:
-    """Recompute the tenant's audit chain and say where it first fails, if it does. Reads only."""
+def audit_integrity(db: Database, tenant: str, checkpoint: tuple[int, str] | None = None) -> dict:
+    """Recompute the tenant's audit chain and say where it first fails, if it does. Reads only.
+
+    `checkpoint` is a (row, hash) pair that the caller noted earlier, from `head` in an earlier answer, and kept
+    somewhere this database cannot reach. A chain rebuilt after a rewrite is consistent with itself but gives a
+    different hash at that row, so the comparison shows a rewrite that the chain alone cannot."""
     rows = db.query(f"SELECT id, {', '.join(_AUDIT_FIELDS)}, prev_hash, row_hash FROM governance_audit WHERE tenant_id = ? ORDER BY id", (tenant,))
     head = db.one("SELECT last_id, last_hash, chained_rows FROM audit_chain_heads WHERE tenant_id = ?", (tenant,))
     unchained = chained = 0
     prev, first_break = AUDIT_GENESIS, None
+    at_checkpoint: dict | None = None if checkpoint is None else {"row": checkpoint[0], "matches": False, "problem": "no row with that number is in this tenant's trail"}
     for row in rows:
+        if checkpoint is not None and row["id"] == checkpoint[0]:
+            same = row["row_hash"] is not None and row["row_hash"] == checkpoint[1].lower()
+            at_checkpoint = {"row": row["id"], "matches": same,
+                             "problem": None if same else "the row has a different hash than the one noted: it or an earlier row was rewritten after the note was taken"}
         if row["row_hash"] is None:
             if chained and first_break is None:
                 first_break = {"row": row["id"], "problem": "a row without a hash follows rows that have one"}
@@ -188,11 +197,15 @@ def audit_integrity(db: Database, tenant: str) -> dict:
     if first_break is None and (head is not None or chained):
         if head is None or head["last_hash"] != prev or int(head["chained_rows"]) != chained:
             first_break = {"row": rows[-1]["id"] if rows else None, "problem": "the end of the trail does not match its recorded head: the newest rows were removed or the head was changed"}
+    newest = next((r for r in reversed(rows) if r["row_hash"] is not None), None)
     return {"rows": len(rows), "chained_rows": chained, "rows_without_a_hash": unchained, "intact": first_break is None, "first_break": first_break,
+            "head": None if newest is None else {"row": newest["id"], "hash": newest["row_hash"]}, "checkpoint": at_checkpoint,
             "method": "SHA-256 over the previous row's hash and this row's fields, per tenant",
             "limits": ["Rows written before the chain existed have no hash and are not covered.",
                        "This shows tampering to a reader; it does not prevent it. Someone able to rewrite the whole table and its head row can rebuild a consistent chain.",
-                       "The head is stored in the same database. There is no external anchor, signature or append-only storage."]}
+                       "The head is stored in the same database. Nothing here signs it or stores it elsewhere: a rewrite of the whole chain is caught only "
+                       "if someone noted `head` earlier, kept it outside this database and passes it back as a checkpoint.",
+                       "A checkpoint that matches says the rows up to it are as they were when it was noted. It says nothing about rows written after it."]}
 
 
 def audit_trail(db: Database, tenant: str, limit: int = 100) -> list[dict]:
