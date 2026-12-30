@@ -103,6 +103,8 @@ export interface BenchmarkReport {
     uncertainty: string;
     source: string;
     needed: string | null;
+    /** 95% Wilson interval where the value is a proportion of generated cases */
+    interval_95: number[] | null;
   })[];
 }
 

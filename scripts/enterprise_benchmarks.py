@@ -42,15 +42,29 @@ SCHEMA = {
                            "denominator": {"type": ["string", "null"]}, "unit": {"type": "string"}, "value": {"type": ["number", "null"]},
                            "classification": {"enum": ["synthetic", "lab", "production", "none"]}, "scope": {"type": "string"}, "uncertainty": {"type": "string"},
                            "configuration": {"type": "object"}, "status": {"enum": list(STATUSES)}, "target": {"type": ["string", "null"]}, "verdict": {"enum": list(VERDICTS)},
-                           "source": {"type": "string"}, "needed": {"type": "string"}}}},
+                           "source": {"type": "string"}, "needed": {"type": "string"},
+                           "interval_95": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 2, "maxItems": 2,
+                                           "description": "Wilson score interval for a proportion, treating the cases as independent draws from the generator"}}}},
         "summary": {"type": "object"}, "notes": {"type": "array", "items": {"type": "string"}}}}
 
 
+def wilson(successes: float, n: int, z: float = 1.959964) -> list[float]:
+    """The Wilson score interval for a proportion of n independent cases, at 95% by default."""
+    if n <= 0:
+        raise ValueError("an interval needs at least one case")
+    p = successes / n
+    centre, half = p + z * z / (2 * n), z * ((p * (1 - p) + z * z / (4 * n)) / n) ** 0.5
+    return [round(max(0.0, (centre - half) / (1 + z * z / n)), 6), round(min(1.0, (centre + half) / (1 + z * z / n)), 6)]
+
+
 def result(id_, workstream, metric, *, formula, unit, value=None, denominator=None, classification="synthetic", scope, uncertainty, configuration=None,
-           status="measured", target=None, verdict="no target", source, needed=None) -> dict:
+           status="measured", target=None, verdict="no target", source, needed=None, proportion_of: int | None = None) -> dict:
+    """`proportion_of` is the number of cases a ratio was counted over; with it the result carries a 95% Wilson interval."""
     out = {"id": id_, "workstream": workstream, "metric": metric, "formula": formula, "denominator": denominator, "unit": unit,
            "value": None if value is None else round(float(value), 6), "classification": classification, "scope": scope, "uncertainty": uncertainty,
            "configuration": configuration or {}, "status": status, "target": target, "verdict": verdict, "source": source}
+    if proportion_of is not None and value is not None:
+        out["interval_95"] = wilson(float(value) * proportion_of, proportion_of)
     return out | ({"needed": needed} if needed else {})
 
 
@@ -80,7 +94,9 @@ def from_committed() -> list[dict]:
             out.append(result(f"anomaly.{name}.{metric}", "W06", f"{metric} of detector {name}", formula="tp / (tp + fp)" if metric == "precision" else "tp / (tp + fn)",
                               denominator=str(d["tp"] + (d["fp"] if metric == "precision" else d["fn"])), unit="ratio", value=d[metric],
                               scope="generated estates with injected changes, held-out seeds", configuration=cfg, source="docs/enterprise/benchmarks/structural-anomalies.json",
-                              uncertainty="labels come from the generator that made the changes, so recall is high by construction; no interval computed"))
+                              proportion_of=d["tp"] + (d["fp"] if metric == "precision" else d["fn"]),
+                              uncertainty="labels come from the generator that made the changes, so recall is high by construction; the interval treats the cases as "
+                                          "independent draws from that generator and says nothing about a real estate"))
     out.append(result("anomaly.false_positives_per_asset_step", "W06", "false positives per asset and step", formula="false positives / (assets × steps)",
                       denominator=str(anomalies["asset_steps"]), unit="per asset-step", value=anomalies["false_positives_per_asset_step"], scope="as above", configuration=cfg,
                       uncertainty="synthetic change mix; a real estate's mix is unknown", source="docs/enterprise/benchmarks/structural-anomalies.json"))
@@ -89,17 +105,17 @@ def from_committed() -> list[dict]:
     by_construction = "labels come from the generator that injected the condition, so agreement is high by construction; not evidence about real incidents"
     cfg = {"held_out_seeds": replay["seeds"], "case_kinds": sorted(replay["per_case"])}
     out.append(result("incident.replay.leading_accuracy", "W10", "generated incidents whose supported leading hypothesis is the injected condition",
-                      formula="correct leading hypotheses / replayed incidents", denominator=str(replay["cases"]), unit="ratio", value=replay["leading_accuracy"],
+                      formula="correct leading hypotheses / replayed incidents", denominator=str(replay["cases"]), unit="ratio", value=replay["leading_accuracy"], proportion_of=replay["cases"],
                       scope="generated incidents with one injected condition, held-out seeds", configuration=cfg, source=src, uncertainty=by_construction))
     out.append(result("incident.replay.outcome_accuracy", "W10", "generated incidents that end in the outcome the design calls for",
-                      formula="expected outcomes / replayed incidents", denominator=str(replay["cases"]), unit="ratio", value=replay["outcome_accuracy"],
+                      formula="expected outcomes / replayed incidents", denominator=str(replay["cases"]), unit="ratio", value=replay["outcome_accuracy"], proportion_of=replay["cases"],
                       scope="as above", configuration=cfg, source=src, uncertainty=by_construction))
     out.append(result("incident.replay.false_attributions", "W10", "incidents with no recorded cause in scope that did not end in abstention",
                       formula="count", denominator=str(replay["cases_without_a_cause_in_scope"]), unit="count", value=replay["false_attributions"],
                       scope="as above", configuration=cfg, source=src, uncertainty=by_construction))
     for name, spot in sorted(replay["known_blind_spots"].items()):
         out.append(result(f"incident.replay.blind_spot.{name}.missed", "W10", f"real cause missed when {spot['why']}", formula="causes not found / cases",
-                          denominator=str(spot["cases"]), unit="ratio", value=spot["cause_missed"] / spot["cases"], scope="generated incidents where the records cannot show the cause",
+                          denominator=str(spot["cases"]), unit="ratio", value=spot["cause_missed"] / spot["cases"], proportion_of=spot["cases"], scope="generated incidents where the records cannot show the cause",
                           configuration={"abstained": spot["abstained"], "named_something_else": spot["named_something_else"]}, source=src,
                           uncertainty="a designed limit, shown on generated cases: the advice sees only recorded health within four steps"))
     scale = json.loads((OUT / "graph-scale.json").read_text())
@@ -235,6 +251,7 @@ def build(quick: bool = False) -> dict:
             "notes": ["Every measured value here is synthetic: generated graphs, generated changes, a simulated scenario or the offline demo estate.",
                       "No target proposed in the brief is evaluated, because each needs independent or measured data that does not exist here.",
                       "Figures from other benchmark commands are copied from their committed result files, at the commit those files were made; rerun those commands to refresh them.",
+                      "Where a ratio was counted over generated cases it carries a 95% Wilson interval. The interval describes sampling from the generator only.",
                       "Timings are from one machine and one run and are not service-level measurements."]}
 
 
@@ -252,7 +269,8 @@ def markdown(report: dict) -> str:
     lines += ["", "## Measured (synthetic)", "", "| Workstream | Metric | Value | Unit | n | Scope | Source |", "|---|---|---|---|---|---|---|"]
     for r in report["results"]:
         if r["status"] == "measured" and r["verdict"] != "NOT EVALUATED":
-            lines.append(f"| {r['workstream']} | {r['metric']} | {r['value']:g} | {r['unit']} | {r['denominator'] or ''} | {r['scope']} | {r['source']} |")
+            interval = f" (95% interval {r['interval_95'][0]:.3g} to {r['interval_95'][1]:.3g})" if "interval_95" in r else ""
+            lines.append(f"| {r['workstream']} | {r['metric']} | {r['value']:g}{interval} | {r['unit']} | {r['denominator'] or ''} | {r['scope']} | {r['source']} |")
     return "\n".join(lines) + "\n"
 
 

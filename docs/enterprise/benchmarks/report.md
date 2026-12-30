@@ -2,13 +2,14 @@
 
 # Enterprise benchmark roll-up
 
-Commit `e6eef0e109d8` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3.7, numpy 2.5.5, pydantic 2.14.4, rdflib 7.6.0, scipy 1.18.1
+Commit `efbc1b2f4bb8` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3.7, numpy 2.5.5, pydantic 2.14.4, rdflib 7.6.0, scipy 1.18.1
 
 80 results: 65 measured (all synthetic), 15 not evaluated, 0 blocked. Targets with a verdict: 0 passed, 9 of 9 NOT EVALUATED.
 
 - Every measured value here is synthetic: generated graphs, generated changes, a simulated scenario or the offline demo estate.
 - No target proposed in the brief is evaluated, because each needs independent or measured data that does not exist here.
 - Figures from other benchmark commands are copied from their committed result files, at the commit those files were made; rerun those commands to refresh them.
+- Where a ratio was counted over generated cases it carries a 95% Wilson interval. The interval describes sampling from the generator only.
 - Timings are from one machine and one run and are not service-level measurements.
 
 ## Targets
@@ -38,34 +39,34 @@ Commit `e6eef0e109d8` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3
 
 | Workstream | Metric | Value | Unit | n | Scope | Source |
 |---|---|---|---|---|---|---|
-| W06 | precision of detector coverage_gap | 1 | ratio | 80 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | recall of detector coverage_gap | 1 | ratio | 80 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | precision of detector dependency_concentration | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | recall of detector dependency_concentration | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | precision of detector dependency_cycle | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | recall of detector dependency_cycle | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | precision of detector fragmentation | 0.283688 | ratio | 141 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | recall of detector fragmentation | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | precision of detector layer_mismatch | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | recall of detector layer_mismatch | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | precision of detector new_dependency | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | recall of detector new_dependency | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | precision of detector ownership_change | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | recall of detector ownership_change | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | precision of detector privilege_relationship | 0.5 | ratio | 80 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | recall of detector privilege_relationship | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | precision of detector redundancy_loss | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | recall of detector redundancy_loss | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | precision of detector unexpected_relationship_type | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | recall of detector unexpected_relationship_type | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | precision of detector vanished_dependency | 0.283688 | ratio | 141 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
-| W06 | recall of detector vanished_dependency | 1 | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | precision of detector coverage_gap | 1 (95% interval 0.954 to 1) | ratio | 80 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | recall of detector coverage_gap | 1 (95% interval 0.954 to 1) | ratio | 80 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | precision of detector dependency_concentration | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | recall of detector dependency_concentration | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | precision of detector dependency_cycle | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | recall of detector dependency_cycle | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | precision of detector fragmentation | 0.283688 (95% interval 0.216 to 0.363) | ratio | 141 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | recall of detector fragmentation | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | precision of detector layer_mismatch | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | recall of detector layer_mismatch | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | precision of detector new_dependency | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | recall of detector new_dependency | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | precision of detector ownership_change | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | recall of detector ownership_change | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | precision of detector privilege_relationship | 0.5 (95% interval 0.393 to 0.607) | ratio | 80 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | recall of detector privilege_relationship | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | precision of detector redundancy_loss | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | recall of detector redundancy_loss | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | precision of detector unexpected_relationship_type | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | recall of detector unexpected_relationship_type | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | precision of detector vanished_dependency | 0.283688 (95% interval 0.216 to 0.363) | ratio | 141 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
+| W06 | recall of detector vanished_dependency | 1 (95% interval 0.912 to 1) | ratio | 40 | generated estates with injected changes, held-out seeds | docs/enterprise/benchmarks/structural-anomalies.json |
 | W06 | false positives per asset and step | 0.000229 | per asset-step | 1056720 | as above | docs/enterprise/benchmarks/structural-anomalies.json |
-| W10 | generated incidents whose supported leading hypothesis is the injected condition | 1 | ratio | 800 | generated incidents with one injected condition, held-out seeds | docs/enterprise/benchmarks/incident-replay.json |
-| W10 | generated incidents that end in the outcome the design calls for | 1 | ratio | 800 | as above | docs/enterprise/benchmarks/incident-replay.json |
+| W10 | generated incidents whose supported leading hypothesis is the injected condition | 1 (95% interval 0.995 to 1) | ratio | 800 | generated incidents with one injected condition, held-out seeds | docs/enterprise/benchmarks/incident-replay.json |
+| W10 | generated incidents that end in the outcome the design calls for | 1 (95% interval 0.995 to 1) | ratio | 800 | as above | docs/enterprise/benchmarks/incident-replay.json |
 | W10 | incidents with no recorded cause in scope that did not end in abstention | 0 | count | 300 | as above | docs/enterprise/benchmarks/incident-replay.json |
-| W10 | real cause missed when the failed dependency is five steps away; the search follows four | 1 | ratio | 100 | generated incidents where the records cannot show the cause | docs/enterprise/benchmarks/incident-replay.json |
-| W10 | real cause missed when the failed dependency records no health at all | 1 | ratio | 100 | generated incidents where the records cannot show the cause | docs/enterprise/benchmarks/incident-replay.json |
+| W10 | real cause missed when the failed dependency is five steps away; the search follows four | 1 (95% interval 0.963 to 1) | ratio | 100 | generated incidents where the records cannot show the cause | docs/enterprise/benchmarks/incident-replay.json |
+| W10 | real cause missed when the failed dependency records no health at all | 1 (95% interval 0.963 to 1) | ratio | 100 | generated incidents where the records cannot show the cause | docs/enterprise/benchmarks/incident-replay.json |
 | W05 | neighborhood_2_hops_any_layer at 10,000 nodes, 95th percentile | 0.181 | ms | 300 | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
 | W05 | relied_on_by_service_layer at 10,000 nodes, 95th percentile | 0.109 | ms | 300 | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
 | W05 | relied_on_by_top_hubs_all_layers at 10,000 nodes, 95th percentile | 0.292 | ms | 50 | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
@@ -84,19 +85,19 @@ Commit `e6eef0e109d8` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3
 | W05 | relies_on_all_layers at 1,000,000 nodes, 95th percentile | 0.802 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
 | W05 | shortest_path_service_layer at 1,000,000 nodes, 95th percentile | 1.461 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
 | W05 | peak resident memory at 1,000,000 nodes | 215 | MiB |  | generation, adjacency and queries together | docs/enterprise/benchmarks/graph-scale.json |
-| W15 | GET /v1/resources p50, warm | 11.5421 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources p95, warm | 15.5025 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources p99, warm | 19.0167 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources/{id} p50, warm | 10.4313 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources/{id} p95, warm | 14.1541 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources/{id} p99, warm | 15.904 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/posture/rules p50, warm | 4.87517 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/posture/rules p95, warm | 6.55726 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/posture/rules p99, warm | 8.11608 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/runbooks p50, warm | 5.226 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/runbooks p95, warm | 6.68202 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/runbooks p99, warm | 8.96123 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W11 | posture evaluation of the demo estate | 17.061 | ms |  | demo estate, seven rules | this script |
+| W15 | GET /v1/resources p50, warm | 13.0706 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources p95, warm | 20.9054 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources p99, warm | 55.2061 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources/{id} p50, warm | 11.1894 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources/{id} p95, warm | 15.0193 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources/{id} p99, warm | 16.545 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/posture/rules p50, warm | 5.50681 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/posture/rules p95, warm | 7.04828 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/posture/rules p99, warm | 8.69401 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/runbooks p50, warm | 4.86271 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/runbooks p95, warm | 6.45017 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/runbooks p99, warm | 13.94 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W11 | posture evaluation of the demo estate | 15.264 | ms |  | demo estate, seven rules | this script |
 | W11 | share of applicable checks that reached pass or fail | 0.432432 | ratio | 37 | demo estate | this script |
-| W08 | cascade simulation of a 200-node dependency tree | 4.139 | ms |  | generated tree, root failure, reachability only | this script |
-| W09 | resource plan for a one-variable problem | 3.34416 | ms |  | hand-written problem | this script |
+| W08 | cascade simulation of a 200-node dependency tree | 3.74288 | ms |  | generated tree, root failure, reachability only | this script |
+| W09 | resource plan for a one-variable problem | 3.52193 | ms |  | hand-written problem | this script |

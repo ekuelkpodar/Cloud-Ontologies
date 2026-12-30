@@ -58,7 +58,8 @@ export function BenchmarksView() {
                 <DataTable<Row> caption={`Results (${rows.length} of ${data.results.length})`} rows={rows} rowKey={(r) => r.id} empty="No result matches this filter."
                   columns={[
                     { header: "Metric", primary: true, cell: (r) => <><strong>{r.metric}</strong><div className="muted">{r.workstream} · {r.id}</div></> },
-                    { header: "Value", cell: (r) => (r.status === "measured" ? figure(r) : <strong>{r.status}</strong>) },
+                    { header: "Value", cell: (r) => (r.status !== "measured" ? <strong>{r.status}</strong>
+                      : <>{figure(r)}{r.interval_95 ? <div className="muted">95% interval {Number(r.interval_95[0].toPrecision(3))} to {Number(r.interval_95[1].toPrecision(3))}, over generated cases</div> : null}</>) },
                     { header: "Data", cell: (r) => (r.classification === "none" ? "none" : r.classification) },
                     { header: "Target", cell: (r) => (r.target === null ? "none set" : <>{r.target}<div><strong>{r.verdict}</strong></div></>) },
                     { header: "Scope and caveat", cell: (r) => <>{r.scope}<div className="muted">{r.needed ?? r.uncertainty}</div></> },

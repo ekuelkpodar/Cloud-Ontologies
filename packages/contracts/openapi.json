@@ -378,6 +378,16 @@
         "id": {
          "type": "string"
         },
+        "interval_95": {
+         "description": "95% Wilson interval where the value is a proportion of generated cases",
+         "items": {
+          "type": "number"
+         },
+         "type": [
+          "array",
+          "null"
+         ]
+        },
         "metric": {
          "type": "string"
         },
@@ -429,6 +439,7 @@
        "required": [
         "classification",
         "id",
+        "interval_95",
         "metric",
         "needed",
         "scope",

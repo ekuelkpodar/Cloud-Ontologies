@@ -55,3 +55,17 @@ def test_the_committed_report_and_schema_are_the_generated_ones():
     committed = json.loads((COMMITTED / "report.json").read_text())
     honest(committed)
     assert committed["environment"]["quick"] is False and (COMMITTED / "report.md").read_text() == bench.markdown(committed)
+
+
+def test_wilson_intervals_match_known_values_and_sit_only_on_counted_proportions():
+    assert bench.wilson(50, 100) == [0.403832, 0.596168]                               # the textbook case: 50 of 100
+    assert bench.wilson(40, 40) == [0.912378, 1.0] and bench.wilson(0, 40) == [0.0, 0.087622]   # all or none of 40 is not certainty
+    low, high = bench.wilson(40, 141)
+    assert low < 40 / 141 < high
+    with pytest.raises(ValueError):
+        bench.wilson(0, 0)
+    committed = json.loads((COMMITTED / "report.json").read_text())
+    with_interval = [r for r in committed["results"] if "interval_95" in r]
+    assert len(with_interval) >= 20 and all(r["unit"] == "ratio" and r["interval_95"][0] <= r["value"] <= r["interval_95"][1] for r in with_interval)
+    assert not [r for r in with_interval if r["id"].startswith(("forecast.", "posture.")) or r["status"] != "measured"]   # an error measure or a census gets none
+    assert any("Wilson" in n and "generator only" in n for n in committed["notes"])

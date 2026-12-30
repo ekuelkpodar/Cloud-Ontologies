@@ -28,6 +28,6 @@ def benchmark_report() -> dict:
         return empty | {"reason": "the recorded report is not readable"}
     if not isinstance(report, dict) or report.get("schema") != SCHEMA or not isinstance(report.get("results"), list):
         return empty | {"reason": "the recorded report has an unexpected format"}
-    results = [{k: row.get(k) for k in FIELDS} | {"needed": row.get("needed")} for row in report["results"] if isinstance(row, dict)]
+    results = [{k: row.get(k) for k in FIELDS} | {"needed": row.get("needed"), "interval_95": row.get("interval_95")} for row in report["results"] if isinstance(row, dict)]
     return empty | {"available": True, "reason": None, "environment": report.get("environment"), "summary": report.get("summary"),
                     "notes": [str(n) for n in report.get("notes") or []], "results": results}

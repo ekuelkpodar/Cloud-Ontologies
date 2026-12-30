@@ -3,6 +3,15 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Intervals on counted proportions in the benchmark report (W14)
+
+- A result that is a proportion of generated cases now carries a 95% Wilson interval (`interval_95`): the
+  detector precision and recall figures and the incident replay ratios, 26 results. Example: 40 of 40 reads
+  1 with an interval of 0.912 to 1, so a clean sweep of 40 is not shown as certainty.
+- The interval describes sampling from the generator only and says nothing about a real estate; the report,
+  the API and the Benchmarks view say so. Error measures (forecast WAPE) and the posture census get none.
+- Tests: one more in `tests/unit/test_enterprise_benchmarks.py`; expected values checked by a separate calculation.
+
 ## 2026-12-30 — Incident replay on generated cases (W10, W14)
 
 - `aci.governance.incident_eval` and `scripts/eval_incident_replay.py`: generated incidents with one injected

@@ -246,7 +246,8 @@ SCHEMAS.update({
          "results": {"type": "array", "items": _obj({
              "id": _STR, "workstream": _STR, "metric": _STR, "status": {"type": "string", "enum": ["measured", "NOT EVALUATED", "blocked"]},
              "classification": {"type": "string", "enum": ["synthetic", "lab", "production", "none"]}, "value": {"type": ["number", "null"]}, "unit": _STR,
-             "target": {"type": ["string", "null"]}, "verdict": _STR, "scope": _STR, "uncertainty": _STR, "source": _STR, "needed": {"type": ["string", "null"]}})}},
+             "target": {"type": ["string", "null"]}, "verdict": _STR, "scope": _STR, "uncertainty": _STR, "source": _STR, "needed": {"type": ["string", "null"]},
+             "interval_95": {"type": ["array", "null"], "items": {"type": "number"}, "description": "95% Wilson interval where the value is a proportion of generated cases"}})}},
         description="The enterprise benchmark report committed with the code. Recorded, not live; every measured value is synthetic."),
     "AuditIntegrity": _obj(
         {"rows": _INT, "chained_rows": _INT, "rows_without_a_hash": _INT, "intact": _BOOL,

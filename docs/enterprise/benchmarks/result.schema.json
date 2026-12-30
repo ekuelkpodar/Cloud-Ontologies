@@ -145,6 +145,17 @@
      },
      "needed": {
       "type": "string"
+     },
+     "interval_95": {
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 1
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Wilson score interval for a proportion, treating the cases as independent draws from the generator"
      }
     }
    }
