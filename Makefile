@@ -75,6 +75,7 @@ docs:             ## regenerate derived documentation (coverage, competency answ
 ci: lint typecheck validate test
 	$(PY) scripts/build_docs.py --check
 	$(PY) scripts/dependency_inventory.py --check
+	$(PY) scripts/secret_scan.py
 
 dependency-inventory:
 	$(PY) scripts/dependency_inventory.py

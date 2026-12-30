@@ -3,6 +3,17 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Credential-pattern check in CI (W15)
+
+- `scripts/secret_scan.py` reads every file git tracks and reports credential-shaped text: provider key
+  formats, private key blocks, tokens, signed JWTs, URLs with a password, and a quoted value assigned to a name
+  such as password or token. It prints file, line and pattern name, never the match. `make ci` runs it.
+- The deliberate fake values (ingestion canaries in fixtures, demo bearer names) are allowed by exact text in
+  the script; no path is exempt. Result on the repository: 0 findings.
+- Limits: the working tree only, not git history; a pattern check, not proof that no secret is present.
+- Also corrected the W06 row: its findings have a web view, and incident ranking reads structural changes.
+- Tests: `tests/unit/test_secret_scan.py` (3).
+
 ## 2026-12-30 — Suppression control and calibration form
 
 - Incidents & drift: a suppression of one kind of finding for 7, 30 or 90 days, with a reason. Suppressed
