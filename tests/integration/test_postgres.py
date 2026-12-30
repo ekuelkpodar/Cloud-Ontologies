@@ -185,3 +185,29 @@ def test_the_twin_model_registry_on_postgresql(pg):
     after = calibrate.record_heldout(pg, A, "m1", {"passed": False, "state_after": "degraded"})
     assert after["state"] == "degraded" and after["heldout"]["passed"] is False and calibrate.get(pg, B, "m1") is None
     assert [m["model_id"] for m in calibrate.listing(pg, A)] == ["m1"]
+
+
+def test_the_audit_chain_and_kept_posture_evaluations_on_postgresql(pg):
+    from aci.api.auth import Principal
+    from aci.governance import service as gov
+    from aci.security import posture
+
+    who, other = Principal(A, f"op@{A}", ("analyst", "operator")), Principal(B, f"op@{B}", ("analyst", "operator"))
+    for i in range(4):
+        gov.audit(pg, who, T(f"12:0{i}"), action="settings", outcome="changed", detail={"n": i})
+    gov.audit(pg, other, T("12:05"), action="settings", outcome="refused", code="forbidden")
+    intact = gov.audit_integrity(pg, A)
+    assert intact["intact"] and intact["chained_rows"] == 4 and gov.audit_integrity(pg, B)["chained_rows"] == 1
+    third = pg.query("SELECT id FROM governance_audit WHERE tenant_id = ? ORDER BY id", (A,))[2]["id"]
+    pg.execute("UPDATE governance_audit SET actor = 'someone-else' WHERE id = ?", (third,))
+    broken = gov.audit_integrity(pg, A)
+    assert not broken["intact"] and broken["first_break"]["row"] == third and gov.audit_integrity(pg, B)["intact"]
+
+    def made(status, at):
+        return {"pack": posture.PACK, "valid_at": at, "known_at": at, "parameters": {}, "summary": {"totals": {"pass": 0, "fail": 1, "unknown": 0, "stale": 0}, "excepted": 0},
+                "results": [{"rule_id": "rule.a", "resource_id": "r1", "status": status, "exception": None}]}
+    first = posture.record_evaluation(pg, A, actor="a", now=T("12:00"), evaluation=made("fail", T("12:00")), rule_ids=["rule.a"])
+    again = posture.record_evaluation(pg, A, actor="a", now=T("12:01"), evaluation=made("fail", T("12:00")), rule_ids=["rule.a"])
+    later = posture.record_evaluation(pg, A, actor="a", now=T("12:10"), evaluation=made("pass", T("12:10")), rule_ids=["rule.a"])
+    assert again["repeated"] and again["evaluation_id"] == first["evaluation_id"] and later["since_previous"]["counts"]["resolved"] == 1
+    assert [r["evaluation_id"] for r in posture.recorded_evaluations(pg, A)] == [later["evaluation_id"], first["evaluation_id"]] and posture.recorded_evaluations(pg, B) == []

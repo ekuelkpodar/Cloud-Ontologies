@@ -79,6 +79,7 @@ ROUTE_PERMISSIONS: dict[tuple[str, str], str | None] = {
     ("GET", "/v1/explanations/replica-rejection"): "inventory.read",
     ("GET", "/v1/governance"): "inventory.read",
     ("GET", "/v1/governance/audit"): "inventory.read",
+    ("GET", "/v1/governance/audit/integrity"): "inventory.read",
     ("PUT", "/v1/governance"): "inventory.read",  # role and human checks in the governance service
     ("POST", "/v1/proposals"): "inventory.read",  # role and human checks in the governance service
     ("GET", "/v1/proposals"): "inventory.read",

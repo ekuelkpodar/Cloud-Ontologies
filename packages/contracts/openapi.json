@@ -224,6 +224,49 @@
     ],
     "type": "object"
    },
+   "AuditIntegrity": {
+    "additionalProperties": true,
+    "description": "The result of recomputing the hash chain over the caller's governance audit trail. Tamper-evidence, not tamper-prevention.",
+    "properties": {
+     "chained_rows": {
+      "type": "integer"
+     },
+     "first_break": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "intact": {
+      "type": "boolean"
+     },
+     "limits": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "method": {
+      "type": "string"
+     },
+     "rows": {
+      "type": "integer"
+     },
+     "rows_without_a_hash": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "chained_rows",
+     "first_break",
+     "intact",
+     "limits",
+     "method",
+     "rows",
+     "rows_without_a_hash"
+    ],
+    "type": "object"
+   },
    "AuditTrail": {
     "additionalProperties": true,
     "description": "A list returned whole.",
@@ -13870,6 +13913,76 @@
      }
     },
     "summary": "Governance Audit",
+    "tags": [
+     "governance"
+    ]
+   }
+  },
+  "/v1/governance/audit/integrity": {
+   "get": {
+    "description": "Recompute the hash chain over the tenant's audit trail and report the first break, if any. Reads only. An\nintact chain shows that no covered row was changed, removed or inserted by someone unable to rewrite all of it.",
+    "operationId": "governance_audit_integrity_v1_governance_audit_integrity_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuditIntegrity"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Governance Audit Integrity",
     "tags": [
      "governance"
     ]

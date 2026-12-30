@@ -3,6 +3,18 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Hash chain over the governance audit trail (W13, W15)
+
+- Migration 0014: each new governance audit row stores the hash of the tenant's previous row and its own hash
+  (SHA-256 from the standard library; nothing custom). A head row per tenant records the newest hash and count.
+- `GET /v1/governance/audit/integrity` recomputes the chain and reports the first break: a row whose content
+  changed, a row removed or inserted, or newest rows removed. It reads only.
+- Limits, stated in the answer itself: rows from before the migration have no hash; this shows tampering, it
+  does not prevent it; the head is in the same database, with no external anchor or signature.
+- On PostgreSQL a per-tenant advisory lock keeps two writers from naming the same predecessor.
+- Tests: `tests/e2e/test_api_audit_chain.py` (6, each damaging its own store) and one PostgreSQL test.
+  `make ci` exit 0 (656 tests); PostgreSQL lane 52 passed.
+
 ## 2026-12-30 — CloudEvents wrapper for ingestion (W02)
 
 - `POST /v1/ingest/cloudevents`: a CloudEvents 1.0 event in the JSON format, or a batch, whose `data` is the

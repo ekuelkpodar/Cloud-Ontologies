@@ -334,6 +334,12 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
         Policy decisions, approvals and executions are on each decision (`GET /v1/decisions/{id}`)."""
         return {"items": gov.audit_trail(state.db, who.tenant_id, limit)}
 
+    @app.get("/v1/governance/audit/integrity", tags=["governance"])
+    def governance_audit_integrity(who: Who):
+        """Recompute the hash chain over the tenant's audit trail and report the first break, if any. Reads only. An
+        intact chain shows that no covered row was changed, removed or inserted by someone unable to rewrite all of it."""
+        return gov.audit_integrity(state.db, who.tenant_id)
+
     @app.put("/v1/governance", tags=["governance"])
     def governance_put(body: GovernanceUpdate, who: Who):
         """Change the tenant's mode or kill switch. Human operators only; lab modes are refused."""

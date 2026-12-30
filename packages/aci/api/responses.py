@@ -248,6 +248,10 @@ SCHEMAS.update({
              "classification": {"type": "string", "enum": ["synthetic", "lab", "production", "none"]}, "value": {"type": ["number", "null"]}, "unit": _STR,
              "target": {"type": ["string", "null"]}, "verdict": _STR, "scope": _STR, "uncertainty": _STR, "source": _STR, "needed": {"type": ["string", "null"]}})}},
         description="The enterprise benchmark report committed with the code. Recorded, not live; every measured value is synthetic."),
+    "AuditIntegrity": _obj(
+        {"rows": _INT, "chained_rows": _INT, "rows_without_a_hash": _INT, "intact": _BOOL,
+         "first_break": {"type": ["object", "null"]}, "method": _STR, "limits": _STRS},
+        description="The result of recomputing the hash chain over the caller's governance audit trail. Tamper-evidence, not tamper-prevention."),
     "RunbookCatalog": _obj({"version": _STR, "never_automated": _STRS, "escalations": _OBJ, "note": _STR,
                             "runbooks": {"type": "array", "items": _obj({"id": _STR, "version": _STR, "title": _STR, "risk_class": _STR, "owner": _STR, "addresses": _STRS,
                                                                          "allowed_actions": _STRS, "allowed_targets": _STRS, "prerequisites": _STRS, "required_evidence": _STRS,
@@ -647,6 +651,7 @@ SUCCESS: dict[tuple[str, str], str] = {
     ("get", "/v1/twin/models/{model_id}"): "TwinModel",
     ("post", "/v1/graph/analytics"): "GraphAnalytics",
     ("get", "/v1/runbooks"): "RunbookCatalog",
+    ("get", "/v1/governance/audit/integrity"): "AuditIntegrity",
     ("get", "/v1/benchmarks/enterprise"): "BenchmarkReport",
     ("post", "/v1/incidents"): "Incident",
     ("get", "/v1/incidents"): "Incidents",

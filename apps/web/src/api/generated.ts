@@ -52,6 +52,17 @@ export interface AssertionDetail {
   explanation: unknown[];
 }
 
+/** The result of recomputing the hash chain over the caller's governance audit trail. Tamper-evidence, not tamper-prevention. */
+export interface AuditIntegrity {
+  rows: number;
+  chained_rows: number;
+  rows_without_a_hash: number;
+  intact: boolean;
+  first_break: Record<string, unknown> | null;
+  method: string;
+  limits: string[];
+}
+
 /** A list returned whole. */
 export interface AuditTrail {
   items: ({
@@ -2460,6 +2471,7 @@ export interface SuccessResponse {
   "GET /v1/governance": Governance;
   "PUT /v1/governance": GovernanceSettings;
   "GET /v1/governance/audit": AuditTrail;
+  "GET /v1/governance/audit/integrity": AuditIntegrity;
   "POST /v1/graph/analytics": GraphAnalytics;
   "GET /v1/graph/impact": Impact;
   "GET /v1/graph/neighborhood": Neighborhood;

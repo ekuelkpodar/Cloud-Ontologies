@@ -7,6 +7,7 @@ Every step reloads state and re-evaluates policy; a denial leaves the executor c
 
 from __future__ import annotations
 
+import hashlib
 import json
 from typing import Any
 
@@ -139,9 +140,59 @@ def set_settings(db: Database, who: Principal, now: str, *, mode: str | None = N
 
 def audit(db: Database, who: Principal, now: str, *, action: str, outcome: str, code: str | None = None, subject: str | None = None,
           detail: dict | None = None) -> None:
-    """Append one row to the governance audit trail. Never raises into the caller's decision path for bad detail."""
-    db.insert("governance_audit", {"tenant_id": who.tenant_id, "at": now, "actor": who.actor, "actor_kind": who.kind, "action": action,
-                                   "outcome": outcome, "code": code, "subject": subject, "detail": json.dumps(detail or {}, sort_keys=True, default=str)})
+    """Append one row to the governance audit trail, chained to the tenant's previous row by hash. Never raises into
+    the caller's decision path for bad detail."""
+    row = {"tenant_id": who.tenant_id, "at": now, "actor": who.actor, "actor_kind": who.kind, "action": action,
+           "outcome": outcome, "code": code, "subject": subject, "detail": json.dumps(detail or {}, sort_keys=True, default=str)}
+    with db.transaction():
+        if db.dialect == "postgresql":                  # one writer per tenant at a time, so that two rows never name the same predecessor
+            db.query("SELECT pg_advisory_xact_lock(hashtext(?))", (f"audit-chain:{who.tenant_id}",))
+        head = db.one("SELECT last_hash, chained_rows FROM audit_chain_heads WHERE tenant_id = ?", (who.tenant_id,))
+        prev = head["last_hash"] if head else AUDIT_GENESIS
+        row_hash = _audit_hash(prev, row)
+        new_id = db.insert("governance_audit", row | {"prev_hash": prev, "row_hash": row_hash}, pk="id")
+        if head:
+            db.execute("UPDATE audit_chain_heads SET last_id = ?, last_hash = ?, chained_rows = ? WHERE tenant_id = ?",
+                       (new_id, row_hash, int(head["chained_rows"]) + 1, who.tenant_id))
+        else:
+            db.insert("audit_chain_heads", {"tenant_id": who.tenant_id, "last_id": new_id, "last_hash": row_hash, "chained_rows": 1})
+
+
+AUDIT_GENESIS = "0" * 64
+_AUDIT_FIELDS = ("tenant_id", "at", "actor", "actor_kind", "action", "outcome", "code", "subject", "detail")
+
+
+def _audit_hash(prev: str, row: dict) -> str:
+    return hashlib.sha256(json.dumps([prev, *(row[k] for k in _AUDIT_FIELDS)], separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()
+
+
+def audit_integrity(db: Database, tenant: str) -> dict:
+    """Recompute the tenant's audit chain and say where it first fails, if it does. Reads only."""
+    rows = db.query(f"SELECT id, {', '.join(_AUDIT_FIELDS)}, prev_hash, row_hash FROM governance_audit WHERE tenant_id = ? ORDER BY id", (tenant,))
+    head = db.one("SELECT last_id, last_hash, chained_rows FROM audit_chain_heads WHERE tenant_id = ?", (tenant,))
+    unchained = chained = 0
+    prev, first_break = AUDIT_GENESIS, None
+    for row in rows:
+        if row["row_hash"] is None:
+            if chained and first_break is None:
+                first_break = {"row": row["id"], "problem": "a row without a hash follows rows that have one"}
+            unchained += 1
+            continue
+        chained += 1
+        if first_break is None:
+            if row["prev_hash"] != prev:
+                first_break = {"row": row["id"], "problem": "this row does not follow the row before it: a row was removed, inserted or reordered"}
+            elif _audit_hash(prev, row) != row["row_hash"]:
+                first_break = {"row": row["id"], "problem": "this row's content does not match its hash: it was changed after it was written"}
+        prev = row["row_hash"]
+    if first_break is None and (head is not None or chained):
+        if head is None or head["last_hash"] != prev or int(head["chained_rows"]) != chained:
+            first_break = {"row": rows[-1]["id"] if rows else None, "problem": "the end of the trail does not match its recorded head: the newest rows were removed or the head was changed"}
+    return {"rows": len(rows), "chained_rows": chained, "rows_without_a_hash": unchained, "intact": first_break is None, "first_break": first_break,
+            "method": "SHA-256 over the previous row's hash and this row's fields, per tenant",
+            "limits": ["Rows written before the chain existed have no hash and are not covered.",
+                       "This shows tampering to a reader; it does not prevent it. Someone able to rewrite the whole table and its head row can rebuild a consistent chain.",
+                       "The head is stored in the same database. There is no external anchor, signature or append-only storage."]}
 
 
 def audit_trail(db: Database, tenant: str, limit: int = 100) -> list[dict]:
