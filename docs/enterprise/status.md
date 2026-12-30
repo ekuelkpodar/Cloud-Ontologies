@@ -3,6 +3,14 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — A weekly advisory check on GitHub (W15)
+
+- `.github/workflows/advisories.yml`: `pip-audit` on `requirements.lock` and `npm audit` on the web lock file,
+  on Mondays, on demand, and when a lock file or the workflow changes. Kept apart from `ci.yml` so that a newly
+  published advisory does not fail an unrelated push.
+- It sends package names and versions to the public PyPI and npm advisory services. No secret is used.
+- A pass means no advisory was known that day. The scheduled run only happens on the default branch.
+
 ## 2026-12-30 — Pinned dependencies checked against public advisories (W15)
 
 - Run by hand, with tools installed outside the project: `pip-audit 2.10.1 -r requirements.lock` found no known

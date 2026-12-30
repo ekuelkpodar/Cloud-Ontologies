@@ -1,0 +1,31 @@
+# Checks the two lock files against public advisory databases. Separate from ci.yml on purpose: a newly published
+# advisory should show here, weekly, without turning an unrelated push red.
+# It sends package names and versions from the lock files to the PyPI and npm advisory services and nothing else.
+# No secrets, no cloud credentials, no deployment. A pass means no advisory was known on the day it ran.
+name: advisories
+on:
+  schedule:
+    - cron: "17 5 * * 1"        # Mondays 05:17 UTC; scheduled runs happen on the default branch only
+  workflow_dispatch:
+  push:
+    paths: ["requirements.lock", "apps/web/package-lock.json", ".github/workflows/advisories.yml"]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: python -m pip install --quiet pip-audit==2.10.1     # a tool for this job only; not a project dependency
+      - run: pip-audit -r requirements.lock --no-deps --disable-pip
+  npm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: cd apps/web && npm audit --audit-level=low        # reads package-lock.json; installs nothing
