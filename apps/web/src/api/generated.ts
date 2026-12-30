@@ -68,6 +68,33 @@ export interface AuditTrail {
   })[];
 }
 
+/** The enterprise benchmark report committed with the code. Recorded, not live; every measured value is synthetic. */
+export interface BenchmarkReport {
+  available: boolean;
+  reason: string | null;
+  schema: string;
+  recorded_not_live: true;
+  regenerate_with: string;
+  environment: Record<string, unknown> | null;
+  summary: Record<string, unknown> | null;
+  notes: string[];
+  results: ({
+    id: string;
+    workstream: string;
+    metric: string;
+    status: "measured" | "NOT EVALUATED" | "blocked";
+    classification: "synthetic" | "lab" | "production" | "none";
+    value: number | null;
+    unit: string;
+    target: string | null;
+    verdict: string;
+    scope: string;
+    uncertainty: string;
+    source: string;
+    needed: string | null;
+  })[];
+}
+
 /** Every controller on the same workload and seeds. Differences are properties of the model, not measured savings. */
 export interface BenchmarkResult {
   kind: "benchmark";
@@ -2349,6 +2376,7 @@ export interface SuccessResponse {
   "POST /v1/aliases/lookup": AliasLookupResult;
   "GET /v1/assertions/{assertion_id}": AssertionDetail;
   "GET /v1/assertions/{assertion_id}/evidence": EvidenceBundle;
+  "GET /v1/benchmarks/enterprise": BenchmarkReport;
   "GET /v1/capabilities": Capabilities;
   "POST /v1/capabilities/{name}": CapabilityResult;
   "POST /v1/cascades/simulations": CascadeSimulation;

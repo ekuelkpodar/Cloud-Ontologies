@@ -239,6 +239,14 @@ SCHEMAS.update({
          "report": _OBJ, "heldout": {"type": ["object", "null"]}},
         {"gate": _obj({"high_risk_recommendations_allowed": _BOOL, "reasons": _STRS})},
         description="One calibration run of the twin: parameters with intervals, data provenance and split, validation, validity envelope and state."),
+    "BenchmarkReport": _obj(
+        {"available": _BOOL, "reason": {"type": ["string", "null"]}, "schema": _STR, "recorded_not_live": {"const": True}, "regenerate_with": _STR,
+         "environment": {"type": ["object", "null"]}, "summary": {"type": ["object", "null"]}, "notes": _STRS,
+         "results": {"type": "array", "items": _obj({
+             "id": _STR, "workstream": _STR, "metric": _STR, "status": {"type": "string", "enum": ["measured", "NOT EVALUATED", "blocked"]},
+             "classification": {"type": "string", "enum": ["synthetic", "lab", "production", "none"]}, "value": {"type": ["number", "null"]}, "unit": _STR,
+             "target": {"type": ["string", "null"]}, "verdict": _STR, "scope": _STR, "uncertainty": _STR, "source": _STR, "needed": {"type": ["string", "null"]}})}},
+        description="The enterprise benchmark report committed with the code. Recorded, not live; every measured value is synthetic."),
     "RunbookCatalog": _obj({"version": _STR, "never_automated": _STRS, "escalations": _OBJ, "note": _STR,
                             "runbooks": {"type": "array", "items": _obj({"id": _STR, "version": _STR, "title": _STR, "risk_class": _STR, "owner": _STR, "addresses": _STRS,
                                                                          "allowed_actions": _STRS, "allowed_targets": _STRS, "prerequisites": _STRS, "required_evidence": _STRS,
@@ -625,6 +633,7 @@ SUCCESS: dict[tuple[str, str], str] = {
     ("get", "/v1/twin/models/{model_id}"): "TwinModel",
     ("post", "/v1/graph/analytics"): "GraphAnalytics",
     ("get", "/v1/runbooks"): "RunbookCatalog",
+    ("get", "/v1/benchmarks/enterprise"): "BenchmarkReport",
     ("post", "/v1/incidents"): "Incident",
     ("get", "/v1/incidents"): "Incidents",
     ("get", "/v1/incidents/{incident_id}"): "Incident",

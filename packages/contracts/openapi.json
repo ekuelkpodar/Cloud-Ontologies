@@ -288,6 +288,143 @@
     ],
     "type": "object"
    },
+   "BenchmarkReport": {
+    "additionalProperties": true,
+    "description": "The enterprise benchmark report committed with the code. Recorded, not live; every measured value is synthetic.",
+    "properties": {
+     "available": {
+      "type": "boolean"
+     },
+     "environment": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "reason": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "recorded_not_live": {
+      "const": true
+     },
+     "regenerate_with": {
+      "type": "string"
+     },
+     "results": {
+      "items": {
+       "additionalProperties": true,
+       "properties": {
+        "classification": {
+         "enum": [
+          "synthetic",
+          "lab",
+          "production",
+          "none"
+         ],
+         "type": "string"
+        },
+        "id": {
+         "type": "string"
+        },
+        "metric": {
+         "type": "string"
+        },
+        "needed": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "scope": {
+         "type": "string"
+        },
+        "source": {
+         "type": "string"
+        },
+        "status": {
+         "enum": [
+          "measured",
+          "NOT EVALUATED",
+          "blocked"
+         ],
+         "type": "string"
+        },
+        "target": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "uncertainty": {
+         "type": "string"
+        },
+        "unit": {
+         "type": "string"
+        },
+        "value": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "verdict": {
+         "type": "string"
+        },
+        "workstream": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "classification",
+        "id",
+        "metric",
+        "needed",
+        "scope",
+        "source",
+        "status",
+        "target",
+        "uncertainty",
+        "unit",
+        "value",
+        "verdict",
+        "workstream"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "schema": {
+      "type": "string"
+     },
+     "summary": {
+      "type": [
+       "object",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "available",
+     "environment",
+     "notes",
+     "reason",
+     "recorded_not_live",
+     "regenerate_with",
+     "results",
+     "schema",
+     "summary"
+    ],
+    "type": "object"
+   },
    "BenchmarkResult": {
     "additionalProperties": true,
     "description": "Every controller on the same workload and seeds. Differences are properties of the model, not measured savings.",
@@ -11094,6 +11231,76 @@
     "summary": "Assertion Evidence",
     "tags": [
      "graph"
+    ]
+   }
+  },
+  "/v1/benchmarks/enterprise": {
+   "get": {
+    "description": "The benchmark report committed with the code: recorded once, on one machine, and not rerun by this call.\nEvery measured value in it is synthetic, and a target without measured data reads NOT EVALUATED.",
+    "operationId": "enterprise_benchmarks_v1_benchmarks_enterprise_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BenchmarkReport"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Enterprise Benchmarks",
+    "tags": [
+     "meta"
     ]
    }
   },

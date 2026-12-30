@@ -29,6 +29,7 @@ ROUTE_PERMISSIONS: dict[tuple[str, str], str | None] = {
     ("POST", "/v1/graph/analytics"): "inventory.read",
     ("POST", "/v1/cascades/simulations"): "scenarios.run",
     ("GET", "/v1/runbooks"): "inventory.read",
+    ("GET", "/v1/benchmarks/enterprise"): "inventory.read",
     ("POST", "/v1/incidents"): "changes.propose",
     ("GET", "/v1/incidents"): "inventory.read",
     ("GET", "/v1/incidents/{incident_id}"): "inventory.read",

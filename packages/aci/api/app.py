@@ -41,7 +41,7 @@ from ..security import imports as finding_imports
 from ..security import posture
 from ..store.db import Database, open_database
 from ..twin import cascade
-from . import access, questions, service
+from . import access, evidence, questions, service
 from . import responses as response_shapes
 from .auth import PERMISSIONS, AuthError, Principal, permit, require, resolve
 
@@ -566,6 +566,12 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
         """The versioned runbook catalog, what is never automated, and which entries are connected to an execution path."""
         permit(who, "inventory.read")
         return runbooks.catalog()
+
+    @v1.get("/benchmarks/enterprise", tags=["meta"])
+    def enterprise_benchmarks(who: Who):
+        """The benchmark report committed with the code: recorded once, on one machine, and not rerun by this call.
+        Every measured value in it is synthetic, and a target without measured data reads NOT EVALUATED."""
+        return evidence.benchmark_report()
 
     @v1.post("/incidents", tags=["incidents"], status_code=201)
     def incident_open(body: IncidentReport, who: Who):

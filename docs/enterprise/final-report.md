@@ -12,7 +12,7 @@ Nothing here was verified against a real cloud, cluster, identity provider or co
 
 | Suite | Command | Baseline (`ba9fb79`) | Now |
 |---|---|---|---|
-| Lint, types, tests on SQLite, generated-docs check | `make ci` | 478 tests, exit 0 | 639 tests, exit 0 |
+| Lint, types, tests on SQLite, generated-docs check | `make ci` | 478 tests, exit 0 | 641 tests, exit 0 |
 | PostgreSQL lane (throwaway local server) | `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start \| tail -1) pytest tests -m postgres` | 49 passed | 51 passed (last run after migration 0012) |
 | Browser tests | `cd apps/web && npm run build && npm run e2e` | 15 passed | 17 passed |
 | Original offline demo | `make demo` | all checks passed | all checks passed, unchanged |
@@ -60,11 +60,11 @@ improvement, ingestion throughput, anything on a deployed system.
 
 ## Web client
 
-Eighteen views. Added: "Planning studio" (a stated problem in, a plan or an abstention out; its opening example is labelled as made-up figures), "Graph structure" (size, pieces, single points, most relied upon and the thinnest
+Nineteen views. Added: "Benchmarks" (the committed benchmark report as recorded, served by `GET /v1/benchmarks/enterprise`; no target is shown as met), "Planning studio" (a stated problem in, a plan or an abstention out; its opening example is labelled as made-up figures), "Graph structure" (size, pieces, single points, most relied upon and the thinnest
 place of the recorded graph, each said not to be a risk score), "Ingestion & calibration" (the event queue and the twin model registry, both empty on
 the demo estate and said to be so), "Security posture" (with a form to accept a failure for a limited time), "Incidents & drift" (with acknowledge,
 dismiss-with-reason and reopen for findings, and a form to record an incident and read the advice) and
-"Failure scenarios" (one stopped resource on the model derived from the graph). Not built: a view for benchmarks/readiness; a planning problem built from the tenant's own records; a form to run a calibration; custom cascade models
+"Failure scenarios" (one stopped resource on the model derived from the graph). Not built: a readiness view (the readiness page is a document, not data the API serves); a planning problem built from the tenant's own records; a form to run a calibration; custom cascade models
 and interventions; and a control for suppressions. Those are
 reachable through the API only.
 

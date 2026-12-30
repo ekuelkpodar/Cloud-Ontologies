@@ -7,6 +7,7 @@ import { Link, matchPath, navigate, usePath } from "./lib/router";
 import { DEMO_IDENTITIES, SessionProvider, useSession } from "./session";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { DependencyMapView } from "./views/DependencyMap";
+import { BenchmarksView } from "./views/Benchmarks";
 import { ExplorerView } from "./views/Explorer";
 import { PlanningView } from "./views/Planning";
 import { StructureView } from "./views/Structure";
@@ -52,6 +53,7 @@ const ROUTES: Route[] = [
   { pattern: "/posture", nav: "Security posture", base: "/posture", group: "Assure", icon: "shield", render: () => <PostureView /> },
   { pattern: "/incidents", nav: "Incidents & drift", base: "/incidents", group: "Assure", icon: "clock", render: () => <IncidentsView /> },
   { pattern: "/ingestion", nav: "Ingestion & calibration", base: "/ingestion", group: "Assure", icon: "check", render: () => <TelemetryView /> },
+  { pattern: "/benchmarks", nav: "Benchmarks", base: "/benchmarks", group: "Assure", icon: "check", render: () => <BenchmarksView /> },
   { pattern: "/integrations", nav: "Integrations", base: "/integrations", group: "Platform", icon: "plug", render: () => <IntegrationsView /> },
   { pattern: "/capabilities", nav: "Capabilities", base: "/capabilities", group: "Platform", icon: "grid", render: () => <CapabilitiesView /> },
 ];

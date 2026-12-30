@@ -117,3 +117,4 @@ export const addPostureException = (ruleId: string, resourceId: string, owner: s
   request<Record<string, unknown>>("/v1/posture/exceptions", { method: "POST", body: { rule_id: ruleId, resource_id: resourceId, owner, justification, expires_at: expiresAt } });
 export const planResources = (problem: Record<string, unknown>) =>
   request<G.ResourcePlan>("/v1/plans/resources", { method: "POST", body: { problem, time_budget_s: 5 } });
+export const getEnterpriseBenchmarks = () => request<G.BenchmarkReport>("/v1/benchmarks/enterprise");

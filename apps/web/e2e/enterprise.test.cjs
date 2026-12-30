@@ -144,6 +144,21 @@ async function walkthrough(viewport) {
     await page.getByText("The problem is not valid JSON. Nothing was sent.").waitFor();
     await noHorizontalOverflow(page, "planning studio");
 
+    // ---- benchmarks: the recorded report, with no target shown as met
+    await goTo(page, "Benchmarks");
+    const benchSummary = page.getByTestId("benchmark-summary");
+    await benchSummary.waitFor();
+    const benchText = await benchSummary.innerText();
+    assert.match(benchText, /9: 0 passed, 9 NOT EVALUATED/);
+    assert.match(benchText, /production 0/);
+    assert.match(benchText, /Every measured value here is synthetic/);
+    await page.getByLabel("Show results").selectOption("targets");
+    const targetRows = await page.getByTestId("benchmark-results").innerText();
+    assert.match(targetRows, /Results \(9 of 75\)/);
+    assert.ok(!/\bpass(ed)?\b/i.test(targetRows.replace(/never scored against a target/, "")), "no target row claims a pass");
+    assert.match(targetRows, /NOT EVALUATED/);
+    await noHorizontalOverflow(page, "benchmarks");
+
     // ---- graph structure: computed from the recorded graph, with names, and said not to be a risk score
     await goTo(page, "Graph structure");
     const structure = page.getByTestId("structure-summary");

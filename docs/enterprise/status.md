@@ -3,6 +3,15 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Benchmarks route and view (brief §4, W14)
+
+- `GET /v1/benchmarks/enterprise` serves the committed `docs/enterprise/benchmarks/report.json` unchanged. It
+  runs nothing. Where the file is absent (the container image does not ship `docs/`), unreadable or in another
+  format, it answers `available: false` with the reason and no figures.
+- `/benchmarks` shows the summary, the report's own notes and the 75 results with filters. All 9 targets read
+  NOT EVALUATED and none is shown as met; the page says it is not a readiness assessment.
+- Tests: `tests/e2e/test_api_benchmarks.py` (2). The route table now has 81 authenticated routes.
+
 ## 2026-12-30 — Planning studio view (brief §4)
 
 - `/planning` sends a stated problem to `POST /v1/plans/resources` and shows the recommended allocation, the
