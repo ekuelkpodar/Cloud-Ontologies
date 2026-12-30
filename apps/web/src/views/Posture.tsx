@@ -1,9 +1,12 @@
-import { evaluatePosture, listExternalFindings } from "../api/endpoints";
+import { useState } from "react";
+import { addPostureException, evaluatePosture, listExternalFindings } from "../api/endpoints";
+import type { ProblemBody } from "../api/client";
 import type { PostureEvaluation } from "../api/generated";
 import { Async, Empty, Note } from "../components/Async";
 import { DataTable } from "../components/DataTable";
+import { ProblemBanner } from "../components/ProblemBanner";
 import { fmtTime } from "../lib/time";
-import { useAsync } from "../lib/useAsync";
+import { toProblem, useAsync } from "../lib/useAsync";
 import { usePermission, useSession } from "../session";
 
 type Result = PostureEvaluation["results"][number];
@@ -16,10 +19,37 @@ const MEANING: Record<string, string> = {
 };
 
 export function PostureView() {
-  const { scopeKey, times } = useSession();
+  const { scopeKey, times, clock } = useSession();
   const may = usePermission("findings.read");
   const evaluation = useAsync(may ? () => evaluatePosture(times) : null, [scopeKey, may]);
   const imported = useAsync(may ? () => listExternalFindings() : null, [scopeKey, may]);
+  const mayAccept = usePermission("findings.triage");
+  const [target, setTarget] = useState("");
+  const [owner, setOwner] = useState("");
+  const [why, setWhy] = useState("");
+  const [days, setDays] = useState(30);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<ProblemBody | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  async function accept() {
+    if (!clock.data) return;
+    const [ruleId, resourceId] = target.split("|");
+    setBusy(true);
+    setProblem(null);
+    try {
+      const until = new Date(Date.parse(clock.data.now) + days * 86_400_000).toISOString();
+      await addPostureException(ruleId, resourceId, owner.trim(), why.trim(), until);
+      setDone(`Exception recorded until ${fmtTime(until)}. The answer is still a failure; it is now shown as accepted by ${owner.trim()}.`);
+      setTarget("");
+      setWhy("");
+      evaluation.reload();
+    } catch (e) {
+      setProblem(toProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  }
   if (may === false) {
     return (
       <section>
@@ -72,6 +102,30 @@ export function PostureView() {
                   ]} />
                 <p className="muted">A suggestion is text for a person. It is not a proposal and authorizes nothing.</p>
               </div>
+              {mayAccept ? (
+                <fieldset className="panel" data-testid="posture-exception-form">
+                  <legend>Accept a failure for a limited time</legend>
+                  <label>Failure{" "}
+                    <select aria-label="Failure to accept" value={target} onChange={(e) => setTarget(e.target.value)}>
+                      <option value="">choose a failing answer…</option>
+                      {d.results.filter((r) => r.status === "fail" && !r.exception).map((r) => (
+                        <option key={r.rule_id + r.resource_id} value={`${r.rule_id}|${r.resource_id}`}>{r.rule_id} on {r.label}</option>
+                      ))}
+                    </select>
+                  </label>{" "}
+                  <label>Owner <input type="text" aria-label="Exception owner" value={owner} maxLength={120} onChange={(e) => setOwner(e.target.value)} /></label>{" "}
+                  <label>For{" "}
+                    <select aria-label="Exception length" value={days} onChange={(e) => setDays(Number(e.target.value))}>
+                      {[30, 90, 180].map((n) => <option key={n} value={n}>{n} days</option>)}
+                    </select>
+                  </label>
+                  <div><label>Justification <input type="text" aria-label="Exception justification" value={why} maxLength={500} size={60} onChange={(e) => setWhy(e.target.value)} /></label></div>
+                  <button type="button" className="btn primary" disabled={busy || !target || !owner.trim() || !why.trim()} onClick={accept}>{busy ? "Recording…" : "Record exception"}</button>
+                  <p className="muted">An exception does not turn a failure into a pass. It records who accepted it, why and until when, for at most 180 days; after that the failure is shown without it again.</p>
+                </fieldset>
+              ) : null}
+              <p className="status" role="status" aria-live="polite">{done ?? ""}</p>
+              {problem ? <ProblemBanner problem={problem} context="The exception was refused" /> : null}
             </>
           );
         }}

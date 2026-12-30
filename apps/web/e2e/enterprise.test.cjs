@@ -56,6 +56,16 @@ async function walkthrough(viewport) {
     assert.match(results, /authorizes nothing/);
     assert.match(await page.getByTestId("posture-gaps").innerText(), /access_denied/);
     await page.getByText("No finding has been imported for this tenant.").waitFor();
+    // ---- an exception: the failure stays a failure and is shown as accepted, with its owner and end
+    const exceptionForm = page.getByTestId("posture-exception-form");
+    assert.ok(await exceptionForm.getByRole("button", { name: "Record exception" }).isDisabled(), "an exception needs a failure, an owner and a justification");
+    await exceptionForm.getByLabel("Failure to accept", { exact: true }).selectOption({ label: "database.multi-zone on orders-db" });
+    await exceptionForm.getByLabel("Exception owner", { exact: true }).fill("data-platform");
+    await exceptionForm.getByLabel("Exception justification", { exact: true }).fill("single-zone until the migration window");
+    await exceptionForm.getByRole("button", { name: "Record exception" }).click();
+    await page.getByText(/Exception recorded until .* The answer is still a failure/).waitFor();
+    await page.getByTestId("posture-results").getByText(/owner data-platform/).waitFor();
+    assert.match(await page.getByTestId("posture-summary").innerText(), /6\s*fail/, "an accepted failure is still counted as a failure");
     await noHorizontalOverflow(page, "posture");
 
     // ---- incidents & drift: empty states first, then a comparison records findings
@@ -81,6 +91,13 @@ async function walkthrough(viewport) {
     await page.getByText("Finding acknowledged.").waitFor();
     await page.getByRole("button", { name: "Reopen the ownership_change finding" }).waitFor();
     assert.match(await findings.innerText(), /acknowledged/);
+    await page.getByRole("button", { name: "Reopen the ownership_change finding" }).click();
+    await page.getByText("Finding reopened.").waitFor();
+    assert.ok(await page.getByRole("button", { name: "Dismiss the ownership_change finding" }).isDisabled(), "a finding cannot be dismissed without a reason");
+    await page.getByLabel("Reason for dismissing", { exact: true }).fill("planned team reorganisation");
+    await page.getByRole("button", { name: "Dismiss the ownership_change finding" }).click();
+    await page.getByText(/Finding dismissed\. .* not a statement that the change was safe/).waitFor();
+    assert.match(await findings.innerText(), /dismissed/);
 
     // ---- failure scenarios: a calculation on a model, with what it means and how the model was derived
     await goTo(page, "Failure scenarios");

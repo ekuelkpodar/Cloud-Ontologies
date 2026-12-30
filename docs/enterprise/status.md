@@ -3,6 +3,14 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Exception and dismissal controls
+
+- Security posture: an operator can accept one failing answer for 30, 90 or 180 days with an owner and a
+  justification. The answer stays a failure and is still counted as one; it is shown as accepted.
+- Incidents & drift: a finding can be dismissed, only with a reason (the server refuses otherwise and the
+  button stays disabled until one is typed). The page says dismissing is not a statement that the change was safe.
+- Browser suite: 17 passed, 0 failed. Suppressions still have no control.
+
 ## 2026-12-30 — Graph structure view (brief §4, item 5)
 
 - New view on `POST /v1/graph/analytics`: size, separate pieces, connectivity of the largest piece, single

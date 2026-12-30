@@ -62,11 +62,11 @@ improvement, ingestion throughput, anything on a deployed system.
 
 Seventeen views. Added: "Graph structure" (size, pieces, single points, most relied upon and the thinnest
 place of the recorded graph, each said not to be a risk score), "Ingestion & calibration" (the event queue and the twin model registry, both empty on
-the demo estate and said to be so), "Security posture", "Incidents & drift" (with acknowledge and reopen for findings, and a
-form to record an incident and read the advice) and
+the demo estate and said to be so), "Security posture" (with a form to accept a failure for a limited time), "Incidents & drift" (with acknowledge,
+dismiss-with-reason and reopen for findings, and a form to record an incident and read the advice) and
 "Failure scenarios" (one stopped resource on the model derived from the graph). Not built: views for the planning
 studio and benchmarks/readiness; a form to run a calibration; custom cascade models
-and interventions; and controls for dismissal, suppression and exceptions. Those are
+and interventions; and a control for suppressions. Those are
 reachable through the API only.
 
 ## Not done against the brief's definition of done

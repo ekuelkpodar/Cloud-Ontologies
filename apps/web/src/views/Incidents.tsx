@@ -27,6 +27,7 @@ export function IncidentsView() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ProblemBody | null>(null);
   const [last, setLast] = useState<string | null>(null);
+  const [reason, setReason] = useState("");
   const mayReport = usePermission("changes.propose");
   const services = useAsync(mayReport ? () => listResources({ type: "Microservice" }, times, 200, 0) : null, [scopeKey, mayReport]);
   const [service, setService] = useState("");
@@ -63,12 +64,14 @@ export function IncidentsView() {
     }
   }
 
-  async function triage(id: string, state: "acknowledged" | "open") {
+  async function triage(id: string, state: "acknowledged" | "dismissed" | "open") {
     setBusy(true);
     setProblem(null);
     try {
-      await triageFinding(id, state);
-      setLast(state === "acknowledged" ? "Finding acknowledged. Acknowledging records that a person has seen it; it changes nothing else." : "Finding reopened.");
+      await triageFinding(id, state, state === "dismissed" ? reason.trim() : undefined);
+      if (state === "dismissed") setReason("");
+      setLast(state === "acknowledged" ? "Finding acknowledged. Acknowledging records that a person has seen it; it changes nothing else."
+        : state === "dismissed" ? "Finding dismissed. It stays in the record as dismissed and can be reopened; dismissing is not a statement that the change was safe." : "Finding reopened.");
       findings.reload();
     } catch (e) {
       setProblem(toProblem(e));
@@ -98,6 +101,8 @@ export function IncidentsView() {
       <Async state={findings} label="structural findings">
         {(d) => (d.items.length === 0 ? <Empty>No structural finding is recorded. Compare two times to look for changes.</Empty> : (
           <div className="panel" data-testid="structural-findings">
+            {mayRecord ? <p><label>Reason for dismissing <input type="text" aria-label="Reason for dismissing" value={reason} maxLength={500} size={50} onChange={(e) => setReason(e.target.value)} /></label>{" "}
+              <span className="muted">A finding can be dismissed only with a reason, which is kept with it.</span></p> : null}
             <DataTable<StructuralFinding> caption={`Recorded findings (${d.total})`} rows={d.items} rowKey={(r) => r.finding_id} empty="No finding."
               columns={[
                 { header: "Severity", primary: true, cell: (r) => <strong>{r.severity}</strong> },
@@ -107,8 +112,12 @@ export function IncidentsView() {
                 { header: "State", cell: (r) => r.state + (r.suppressed_by ? " (suppressed)" : "") },
                 { header: "Seen", cell: (r) => `${r.occurrences}×, last ${fmtTime(r.last_seen)}` },
                 { header: "Triage", cell: (r) => (!mayRecord ? <span className="muted">needs the triage permission</span> : (
+                  <>
                   <button type="button" className="btn" disabled={busy} onClick={() => triage(r.finding_id, r.state === "open" ? "acknowledged" : "open")}
-                    aria-label={`${r.state === "open" ? "Acknowledge" : "Reopen"} the ${r.detector} finding`}>{r.state === "open" ? "Acknowledge" : "Reopen"}</button>
+                    aria-label={`${r.state === "open" ? "Acknowledge" : "Reopen"} the ${r.detector} finding`}>{r.state === "open" ? "Acknowledge" : "Reopen"}</button>{" "}
+                  {r.state === "open" ? <button type="button" className="btn" onClick={() => triage(r.finding_id, "dismissed")} aria-label={`Dismiss the ${r.detector} finding`}
+                    disabled={busy || !reason.trim()} title={reason.trim() ? undefined : "Give a reason for dismissing first"}>Dismiss</button> : null}
+                  </>
                 )) },
               ]} />
             {d.limitations.map((line) => <Note key={line}>{line}</Note>)}
