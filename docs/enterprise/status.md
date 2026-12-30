@@ -3,6 +3,17 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Planning studio view (brief §4)
+
+- `/planning` sends a stated problem to `POST /v1/plans/resources` and shows the recommended allocation, the
+  cheapest allocation that satisfies every constraint, the ordered steps with which need approval, and how
+  many candidates each constraint ruled out; or the abstention with its reason.
+- The problem the page opens with is an example of the format and is labelled as made-up figures, not the
+  tenant's. The page does not build a problem from the tenant's inventory: nothing stored holds capacities or
+  unit costs.
+- Browser test: a plan, an abstention after one coefficient is changed, and invalid JSON that is not sent.
+  Suite: 17 passed, 0 failed. The client now has eighteen views.
+
 ## 2026-12-30 — Every route declares its permission (W03)
 
 - `packages/aci/api/access.py` holds one table of the permission each of the 80 authenticated routes needs.

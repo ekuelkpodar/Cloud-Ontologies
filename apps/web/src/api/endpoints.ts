@@ -115,3 +115,5 @@ export const graphAnalytics = <R,>(query: string, times: Times) =>
   request<R>("/v1/graph/analytics", { method: "POST", body: { query, ...t(times) } });
 export const addPostureException = (ruleId: string, resourceId: string, owner: string, justification: string, expiresAt: string) =>
   request<Record<string, unknown>>("/v1/posture/exceptions", { method: "POST", body: { rule_id: ruleId, resource_id: resourceId, owner, justification, expires_at: expiresAt } });
+export const planResources = (problem: Record<string, unknown>) =>
+  request<G.ResourcePlan>("/v1/plans/resources", { method: "POST", body: { problem, time_budget_s: 5 } });

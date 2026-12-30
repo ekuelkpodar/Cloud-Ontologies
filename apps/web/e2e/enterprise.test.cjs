@@ -119,6 +119,31 @@ async function walkthrough(viewport) {
     await noHorizontalOverflow(page, "failure scenarios");
     await goTo(page, "Incidents & drift");
 
+    // ---- planning studio: the example is labelled as made up; a plan, then an abstention when a constraint cannot be met
+    await goTo(page, "Planning studio");
+    await page.getByText(/Its figures are made up and are not this tenant's capacities/).waitFor();
+    await page.getByRole("button", { name: "Plan", exact: true }).click();
+    const recommended = page.getByTestId("plan-recommended");
+    await recommended.waitFor();
+    const recommendedText = await recommended.innerText();
+    assert.match(recommendedText, /api\.replicas = 9, db\.tier = l at 2\.10 per hour/);
+    assert.match(recommendedText, /exact/);
+    const steps = await page.getByTestId("plan-steps").innerText();
+    assert.match(steps, /db\.tier: m → l/);
+    assert.match(steps, /needs approval/);
+    assert.match(steps, /Nothing here is a proposal/);
+    const box = page.getByLabel(/Problem/);
+    await box.fill((await box.inputValue()).replace('"coef": 40', '"coef": 60'));
+    await page.getByRole("button", { name: "Plan", exact: true }).click();
+    const abstention = page.getByTestId("plan-abstention");
+    await abstention.waitFor();
+    assert.match(await abstention.innerText(), /No plan: no feasible plan/);
+    assert.match(await abstention.innerText(), /No constraint was relaxed/);
+    await box.fill("{not json");
+    await page.getByRole("button", { name: "Plan", exact: true }).click();
+    await page.getByText("The problem is not valid JSON. Nothing was sent.").waitFor();
+    await noHorizontalOverflow(page, "planning studio");
+
     // ---- graph structure: computed from the recorded graph, with names, and said not to be a risk score
     await goTo(page, "Graph structure");
     const structure = page.getByTestId("structure-summary");

@@ -8,6 +8,7 @@ import { DEMO_IDENTITIES, SessionProvider, useSession } from "./session";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { DependencyMapView } from "./views/DependencyMap";
 import { ExplorerView } from "./views/Explorer";
+import { PlanningView } from "./views/Planning";
 import { StructureView } from "./views/Structure";
 import { TelemetryView } from "./views/Telemetry";
 import { FailureScenariosView } from "./views/FailureScenarios";
@@ -44,6 +45,7 @@ const ROUTES: Route[] = [
   { pattern: "/twin/:id?", nav: "Twin studio", base: "/twin", group: "Plan", icon: "sliders", render: (p) => <Gate feature="twin"><TwinStudioView id={p.id} /></Gate> },
   { pattern: "/simulation/:id?", nav: "Simulation lab", base: "/simulation", group: "Plan", icon: "chart", render: (p) => <Gate feature="simulation"><SimulationLabView id={p.id} /></Gate> },
   { pattern: "/failure-scenarios", nav: "Failure scenarios", base: "/failure-scenarios", group: "Plan", icon: "graph", render: () => <FailureScenariosView /> },
+  { pattern: "/planning", nav: "Planning studio", base: "/planning", group: "Plan", icon: "sliders", render: () => <PlanningView /> },
   { pattern: "/governance/:id?", nav: "Governance & audit", base: "/governance", group: "Plan", icon: "shield", render: (p) => <Gate feature="governance"><GovernanceView id={p.id} /></Gate> },
   { pattern: "/questions/:n?", nav: "Questions", base: "/questions", group: "Assure", icon: "question", render: (p) => <QuestionsView n={p.n} /> },
   { pattern: "/quality", nav: "Coverage & quality", base: "/quality", group: "Assure", icon: "check", render: () => <QualityView /> },
