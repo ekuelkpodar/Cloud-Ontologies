@@ -13,6 +13,9 @@ The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
   earlier steps given (median: when 5 or 6 of 9 callers had arrived); 0 of 20 for 18 steps with 4 earlier steps.
 - One-step held-out cases rerun after the rule change: every count unchanged, 242 false positives as before.
 - Limit: the rule sees only the history a caller supplies. One shape of gradual change, generated data.
+- Not connected in the web client: the scan route accepts earlier times (`history_valid_at`), but the Incidents &
+  drift view sends none, so a scan started there compares two points only and cannot report a slow build-up.
+  The route with supplied history is not exercised end to end on stored inventory; the rule is unit-tested.
 - Tests: two more in `tests/unit/test_graph_anomaly.py`.
 
 ## 2026-12-30 — In-process ingestion rate in the benchmark report (W02, W14)
