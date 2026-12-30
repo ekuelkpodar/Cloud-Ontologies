@@ -2468,6 +2468,7 @@ export interface SuccessResponse {
   "GET /v1/incidents": Incidents;
   "POST /v1/incidents": Incident;
   "GET /v1/incidents/{incident_id}": Incident;
+  "POST /v1/ingest/cloudevents": EventBatchResult;
   "POST /v1/ingest/events": EventBatchResult;
   "GET /v1/ingest/health": IngestHealth;
   "POST /v1/ingestions": IngestionResult;

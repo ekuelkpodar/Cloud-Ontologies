@@ -19,6 +19,7 @@ ROUTE_PERMISSIONS: dict[tuple[str, str], str | None] = {
     ("POST", "/v1/validation"): "inventory.read",
     ("POST", "/v1/ingestions"): "inventory.read",  # operator role, in the route
     ("POST", "/v1/ingest/events"): "connectors.manage",
+    ("POST", "/v1/ingest/cloudevents"): "connectors.manage",
     ("GET", "/v1/ingest/health"): "inventory.read",
     ("GET", "/v1/resources"): "inventory.read",
     ("GET", "/v1/resources/{resource_id}"): "inventory.read",

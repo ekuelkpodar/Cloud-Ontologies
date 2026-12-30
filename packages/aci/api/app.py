@@ -12,7 +12,7 @@ from typing import Annotated, Any, Literal
 from urllib.parse import unquote
 
 import numpy as np
-from fastapi import APIRouter, Depends, FastAPI, Header, Query, Request, Response
+from fastapi import APIRouter, Body, Depends, FastAPI, Header, Query, Request, Response
 from fastapi import Path as PathParam
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.utils import get_openapi
@@ -35,6 +35,7 @@ from ..governance import runbooks
 from ..graph import anomaly, sparse, spectral
 from ..graph import findings as structural
 from ..graph.view import GraphView
+from ..ingestion import cloudevents
 from ..ingestion.bus import Backpressure, IngestLog, Refused, materialize
 from ..ingestion.loader import FixtureLoader
 from ..security import imports as finding_imports
@@ -398,6 +399,29 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
                 _, new = state.log.publish(who.tenant_id, envelope, classification=body.classification)
             except Refused as exc:
                 raise Problem(422, "Envelope refused", f"envelope {index}: {exc}", published=added, repeated=repeated) from None
+            except Backpressure as exc:
+                raise Problem(429, "Ingestion log full", str(exc), retry_after_seconds=5, published=added, repeated=repeated) from None
+            added, repeated = added + new, repeated + (not new)
+        report = materialize(state.log, state.loader.pipeline, limit=1000, actor=who.actor)
+        return {"published": added, "repeated": repeated, "applied": {k: getattr(report, k) for k in ("received", "accepted", "duplicates", "conflicts", "quarantined", "unchanged", "tombstones")},
+                "quarantine_reasons": report.quarantine_reasons, "health": state.log.health("materializer", who.tenant_id)}
+
+    @v1.post("/ingest/cloudevents", tags=["ingestion"], status_code=202)
+    def ingest_cloudevents(who: Who, body: Annotated[dict | list, Body(description="One CloudEvents 1.0 event in the JSON format, or a batch: a JSON array of events.")]):
+        """Envelopes wrapped as CloudEvents 1.0 (structured mode, JSON). Only this platform's own event type is
+        accepted, and the tenant is the caller's. The same log, checks and idempotency as `/v1/ingest/events`."""
+        permit(who, "connectors.manage")
+        added = repeated = 0
+        try:
+            events = cloudevents.events_of(body)
+        except Refused as exc:
+            raise Problem(422, "Event refused", str(exc)) from None
+        for index, event in enumerate(events):
+            try:
+                envelope, classification = cloudevents.unwrap(event, who.tenant_id)
+                _, new = state.log.publish(who.tenant_id, envelope, classification=classification)
+            except Refused as exc:
+                raise Problem(422, "Event refused", f"event {index}: {exc}", published=added, repeated=repeated) from None
             except Backpressure as exc:
                 raise Problem(429, "Ingestion log full", str(exc), retry_after_seconds=5, published=added, repeated=repeated) from None
             added, repeated = added + new, repeated + (not new)

@@ -669,6 +669,7 @@ SUCCESS: dict[tuple[str, str], str] = {
     ("get", "/v1/findings/structural/{finding_id}"): "StructuralFinding",
     ("post", "/v1/findings/structural/{finding_id}/triage"): "StructuralFinding",
     ("post", "/v1/ingest/events"): "EventBatchResult",
+    ("post", "/v1/ingest/cloudevents"): "EventBatchResult",
     ("get", "/v1/ingest/health"): "IngestHealth",
     ("get", "/v1/capabilities"): "Capabilities",
     ("get", "/v1/drift"): "Drift",

@@ -3,6 +3,18 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — CloudEvents wrapper for ingestion (W02)
+
+- `POST /v1/ingest/cloudevents`: a CloudEvents 1.0 event in the JSON format, or a batch, whose `data` is the
+  ingestion envelope. It goes into the same log through the same checks. The event's `source` and `id` are the
+  envelope's, so a repeat is a duplicate whichever route it arrived by.
+- Only this platform's event type (`org.ucio.ingestion.envelope.v1`) is accepted. The tenant is the caller's:
+  an envelope without one gets it, and one naming another tenant is refused.
+- Read from the specification text at tag v1.0.2 before writing it (`docs/sources.md`). Not implemented:
+  binary content mode, `data_base64`, other bindings. No conformance suite was run and no outside producer has
+  used the route: implemented and tested locally, not interoperability-tested.
+- Tests: two more in `tests/e2e/test_api_ingest.py`.
+
 ## 2026-12-30 — Failure-domain query (W05)
 
 - `sparse.failure_domains` and `query: "failure_domains"` on `POST /v1/graph/analytics`: for each recorded

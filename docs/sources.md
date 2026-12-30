@@ -156,3 +156,19 @@ as not verified in `docs/enterprise/live-collection.md`.
   already a dependency, so no package was added. The installed wheel carries no bundled-licence text to compare with.
   https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html ·
   https://raw.githubusercontent.com/ERGO-Code/HiGHS/master/LICENSE.txt
+
+## CloudEvents, for the ingestion wrapper (read 2026-12-30)
+
+- CloudEvents specification, version 1.0.2, and its JSON event format, read at the `v1.0.2` tag. Taken from the text:
+  the required attributes `id`, `source`, `specversion` (value `1.0`) and `type`, each a non-empty string; the
+  optional `datacontenttype`, `dataschema`, `subject` and `time`; attribute names of lower-case letters and digits;
+  `source` and `id` together identify an event, and a consumer may treat a repeat as a duplicate; a batch is a JSON
+  array, and an empty one is valid; `data` holds a JSON value when the content type is JSON or absent, and
+  `data_base64` holds binary data; media types `application/cloudevents+json` and `application/cloudevents-batch+json`.
+  https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/spec.md ·
+  https://github.com/cloudevents/spec/blob/v1.0.2/cloudevents/formats/json-format.md
+- Caveats: only structured mode in JSON is implemented, for one event type of this platform's own. Binary content
+  mode, `data_base64`, other protocol bindings and the documented extensions are not. `time` and `source` are checked
+  as non-empty strings, not parsed as RFC 3339 or as a URI reference. No conformance suite was run and no other
+  producer has sent an event to this route. The pages read state no licence; no text or code from the specification
+  is copied into the repository.
