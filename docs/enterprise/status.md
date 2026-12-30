@@ -3,6 +3,16 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Kept failure scenarios (W08)
+
+- Migration 0016 `cascade_simulations`; `twin/kept_cascades.py`; routes `POST/GET /v1/cascades/simulations/records`
+  and `GET …/records/{simulation_id}`. A record holds the request as run and the answer. For a model derived from
+  the graph it names the graph snapshot, so the same scenario on a later graph is a separate record; keeping the
+  same request on the same graph again stores nothing.
+- A record is a conditional what-if on a model: not a forecast, nothing injected, nothing authorized. Not projected to RDF.
+- Failure scenarios view: "Run and keep the result" and a list of kept scenarios.
+- Tests: one more in `tests/e2e/test_api_cascade.py`, one on PostgreSQL (54 passed there), browser suite 17 passed, 0 failed.
+
 ## 2026-12-30 — A weekly advisory check on GitHub (W15)
 
 - `.github/workflows/advisories.yml`: `pip-audit` on `requirements.lock` and `npm audit` on the web lock file,
@@ -10,6 +20,7 @@ The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
   published advisory does not fail an unrelated push.
 - It sends package names and versions to the public PyPI and npm advisory services. No secret is used.
 - A pass means no advisory was known that day. The scheduled run only happens on the default branch.
+- First hosted run, on the push that added it (`b22a6c1`): both jobs passed.
 
 ## 2026-12-30 — Pinned dependencies checked against public advisories (W15)
 

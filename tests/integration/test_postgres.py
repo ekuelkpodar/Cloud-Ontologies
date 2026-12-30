@@ -225,3 +225,17 @@ def test_kept_resource_plans_on_postgresql(pg):
     assert other["plan_id"] != first["plan_id"]                                          # the same problem in another tenant is another record
     assert [p["plan_id"] for p in kept_plans.listing(pg, A)] == [first["plan_id"]] and kept_plans.find(pg, B, first["plan_id"]) is None
     assert kept_plans.find(pg, A, first["plan_id"])["cost_per_hour"] == 1.5
+
+
+def test_kept_failure_scenarios_on_postgresql(pg):
+    from aci.twin import kept_cascades
+
+    request = {"scenario": {"shocks": [{"node": "db"}], "horizon_s": 60}, "seeds": 1, "interventions": [], "criticality": False, "model": {"derived_from_graph_snapshot": "k1"}}
+    answer = {"model": {"from": "graph", "snapshot": "k1", "nodes": 3, "dependencies": 2, "unreviewed_inferred": 0}, "result": {"horizon_s": 60, "runs": 1, "blast_radius": {"mean": 2}}}
+    first = kept_cascades.keep(pg, A, actor="a", now=T("12:00"), request=request, answer=answer)
+    again = kept_cascades.keep(pg, A, actor="b", now=T("12:05"), request=request, answer=answer)
+    assert first["repeated"] is False and again["repeated"] is True and again["recorded_by"] == "a" and first["shocks"] == ["db"]
+    later = kept_cascades.keep(pg, A, actor="a", now=T("12:06"), request=request | {"model": {"derived_from_graph_snapshot": "k2"}}, answer=answer)
+    assert later["simulation_id"] != first["simulation_id"]                              # the same scenario on a later graph is another record
+    assert kept_cascades.listing(pg, B) == [] and kept_cascades.find(pg, B, first["simulation_id"]) is None
+    assert [s["simulation_id"] for s in kept_cascades.listing(pg, A)] == [later["simulation_id"], first["simulation_id"]]

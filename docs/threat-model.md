@@ -45,6 +45,6 @@ use would need this redone.
 - A reviewer of a proposed equation is shown the tool's claimed fit, which is not verified by this system.
 - Web client dev tooling had two published advisories in the Vite/esbuild development server (not part of the built
   client); Vite was moved to 6.4.6 on 2026-12-30 and `npm audit` reported none that day. The dev server must still
-  not be exposed, and no scanner runs in CI to notice a later advisory.
+  not be exposed. A weekly workflow (`advisories.yml`) checks the lock files for later advisories.
 - The compose profile is run by `scripts/compose-smoke.sh` (unprivileged user, read-only root and no network in its
   test mode); the kind manifests were never applied, so their hardening settings are untested.

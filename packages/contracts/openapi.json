@@ -6369,6 +6369,131 @@
     ],
     "type": "object"
    },
+   "KeptCascadeSimulation": {
+    "additionalProperties": true,
+    "description": "A failure scenario that was kept, with the request as run. A conditional what-if on a model: not a forecast of an outage.",
+    "properties": {
+     "answer": {
+      "$ref": "#/components/schemas/CascadeSimulation"
+     },
+     "authorizes_change": {
+      "const": false
+     },
+     "blast_radius": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "conditional_on_scenario": {
+      "const": true
+     },
+     "dependencies": {
+      "type": "integer"
+     },
+     "graph_snapshot": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "horizon_s": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "is_forecast": {
+      "const": false
+     },
+     "model_from": {
+      "enum": [
+       "request",
+       "graph"
+      ],
+      "type": "string"
+     },
+     "nodes": {
+      "type": "integer"
+     },
+     "recorded_at": {
+      "type": "string"
+     },
+     "recorded_by": {
+      "type": "string"
+     },
+     "repeated": {
+      "type": "boolean"
+     },
+     "request": {
+      "type": "object"
+     },
+     "request_digest": {
+      "type": "string"
+     },
+     "runs": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "shocks": {
+      "type": "array"
+     },
+     "simulation_id": {
+      "type": "string"
+     },
+     "unreviewed_inferred": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "authorizes_change",
+     "blast_radius",
+     "conditional_on_scenario",
+     "dependencies",
+     "graph_snapshot",
+     "horizon_s",
+     "is_forecast",
+     "model_from",
+     "nodes",
+     "recorded_at",
+     "recorded_by",
+     "request_digest",
+     "runs",
+     "shocks",
+     "simulation_id",
+     "unreviewed_inferred"
+    ],
+    "type": "object"
+   },
+   "KeptCascadeSimulations": {
+    "additionalProperties": true,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/KeptCascadeSimulation"
+      },
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "offset": {
+      "type": "integer"
+     },
+     "total": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "limit",
+     "offset",
+     "total"
+    ],
+    "type": "object"
+   },
    "KeptResourcePlan": {
     "additionalProperties": true,
     "description": "A plan or abstention that was kept, with the problem it answered. Advice given once: not a proposal, and its figures are those of the stated problem.",
@@ -11998,6 +12123,257 @@
      }
     },
     "summary": "Cascade Simulation",
+    "tags": [
+     "twin"
+    ]
+   }
+  },
+  "/v1/cascades/simulations/records": {
+   "get": {
+    "description": "Kept simulations, newest first. The request and the full answer are on the single record.",
+    "operationId": "cascade_simulations_kept_v1_cascades_simulations_records_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 10000000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KeptCascadeSimulations"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Cascade Simulations Kept",
+    "tags": [
+     "twin"
+    ]
+   },
+   "post": {
+    "description": "Run as above and keep the answer with the request as run. Keeping the same request on the same model again\nreturns the first record. A record is a conditional what-if, not a forecast; nothing is injected or changed.",
+    "operationId": "cascade_simulation_keep_v1_cascades_simulations_records_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CascadeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KeptCascadeSimulation"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Cascade Simulation Keep",
+    "tags": [
+     "twin"
+    ]
+   }
+  },
+  "/v1/cascades/simulations/records/{simulation_id}": {
+   "get": {
+    "operationId": "cascade_simulation_kept_v1_cascades_simulations_records__simulation_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "simulation_id",
+      "required": true,
+      "schema": {
+       "maxLength": 40,
+       "title": "Simulation Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KeptCascadeSimulation"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "401": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "No valid bearer token"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "The request does not match the schema; `errors` lists each field"
+     },
+     "default": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Any other refusal or failure (400, 403, 404, 409, 429, 503)"
+     }
+    },
+    "summary": "Cascade Simulation Kept",
     "tags": [
      "twin"
     ]

@@ -41,7 +41,7 @@ from ..ingestion.loader import FixtureLoader
 from ..security import imports as finding_imports
 from ..security import posture
 from ..store.db import Database, open_database
-from ..twin import cascade
+from ..twin import cascade, kept_cascades
 from . import access, evidence, questions, service
 from . import responses as response_shapes
 from .auth import PERMISSIONS, AuthError, Principal, permit, require, resolve
@@ -565,10 +565,8 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
                          "limitations": ["Paths and reach are counted in hops over recorded statements; a path is not proof of dependency.",
                                          "A truncated answer is a lower bound.", "Direct-dependents ranking does not see indirect reliance."]}
 
-    @v1.post("/cascades/simulations", tags=["twin"])
-    def cascade_simulation(body: CascadeRequest, who: Who):
-        """Run a failure scenario on a model: the one given, or one derived from the caller's graph. The answer is
-        conditional on the scenario and the model. Nothing is stored, injected or changed."""
+    def run_cascade(body: CascadeRequest, who) -> tuple[dict, dict]:
+        """What was run (for a record) and the answer."""
         permit(who, "scenarios.run")
         valid, known = times(body.valid_at, body.known_at)
         try:
@@ -593,7 +591,37 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
             raise Problem(422, "Invalid model or scenario", str(exc)[:300]) from None
         except (TypeError, ValueError, KeyError, AttributeError) as exc:
             raise Problem(422, "Invalid model or scenario", f"malformed value: {type(exc).__name__}") from None
-        return out | {"executes_nothing": True}
+        ran = {"scenario": body.scenario, "seeds": body.seeds, "interventions": body.interventions, "criticality": body.criticality,
+               "model": body.model if body.model is not None else {"derived_from_graph_snapshot": source["snapshot"]}}
+        return ran, out | {"executes_nothing": True}
+
+    @v1.post("/cascades/simulations", tags=["twin"])
+    def cascade_simulation(body: CascadeRequest, who: Who):
+        """Run a failure scenario on a model: the one given, or one derived from the caller's graph. The answer is
+        conditional on the scenario and the model. Nothing is stored, injected or changed."""
+        return run_cascade(body, who)[1]
+
+    @v1.post("/cascades/simulations/records", tags=["twin"], status_code=201)
+    def cascade_simulation_keep(body: CascadeRequest, who: Who):
+        """Run as above and keep the answer with the request as run. Keeping the same request on the same model again
+        returns the first record. A record is a conditional what-if, not a forecast; nothing is injected or changed."""
+        ran, answer = run_cascade(body, who)
+        try:
+            return kept_cascades.keep(state.db, who.tenant_id, actor=who.actor, now=state.clock.now(), request=ran, answer=answer)
+        except kept_cascades.Refused as exc:
+            raise Problem(422, "Invalid request", str(exc)) from None
+
+    @v1.get("/cascades/simulations/records", tags=["twin"])
+    def cascade_simulations_kept(who: Who, limit: int = Query(50, ge=1, le=service.LIST_MAX), offset: int = Query(0, ge=0, le=MAX_OFFSET)):
+        """Kept simulations, newest first. The request and the full answer are on the single record."""
+        return service.page(kept_cascades.listing(state.db, who.tenant_id), limit, offset)
+
+    @v1.get("/cascades/simulations/records/{simulation_id}", tags=["twin"])
+    def cascade_simulation_kept(simulation_id: Annotated[str, PathParam(max_length=40)], who: Who):
+        found = kept_cascades.find(state.db, who.tenant_id, simulation_id)
+        if found is None:
+            raise service.NotFound("kept simulation not found")
+        return found
 
     @v1.get("/runbooks", tags=["incidents"])
     def runbook_catalog(who: Who):

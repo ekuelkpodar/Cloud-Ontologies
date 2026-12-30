@@ -145,6 +145,15 @@ async function walkthrough(viewport) {
     assert.match(affected, /Booking API/);
     assert.match(affected, /orders-db → Booking API/);
     assert.match(await page.getByTestId("scenario-ranking").innerText(), /not thereby safe/);
+    // keeping the scenario stores it once for this graph
+    const keptScenarios = page.getByTestId("kept-scenarios");
+    await page.getByRole("button", { name: "Run and keep the result" }).click();
+    await page.getByText(/Kept with the scenario as run|already kept on/).first().waitFor();
+    await keptScenarios.getByText("orders-db").first().waitFor();
+    const keptRows = await keptScenarios.locator("tbody tr").count();
+    await page.getByRole("button", { name: "Run and keep the result" }).click();
+    await page.getByText(/This scenario on this graph was already kept on .* nothing new was stored/).waitFor();
+    assert.equal(await keptScenarios.locator("tbody tr").count(), keptRows);
     await page.getByText(/How the model was derived from the graph/).click();
     await page.getByText("dependsOn: a hard, declared dependency").waitFor();
     await noHorizontalOverflow(page, "failure scenarios");

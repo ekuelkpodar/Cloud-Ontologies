@@ -1393,6 +1393,36 @@ export interface Integrations {
   })[];
 }
 
+/** A failure scenario that was kept, with the request as run. A conditional what-if on a model: not a forecast of an outage. */
+export interface KeptCascadeSimulation {
+  simulation_id: string;
+  recorded_at: string;
+  recorded_by: string;
+  model_from: "request" | "graph";
+  request_digest: string;
+  graph_snapshot: string | null;
+  nodes: number;
+  dependencies: number;
+  unreviewed_inferred: number;
+  shocks: unknown[];
+  horizon_s: number | null;
+  runs: number | null;
+  blast_radius: Record<string, unknown> | null;
+  conditional_on_scenario: true;
+  is_forecast: false;
+  authorizes_change: false;
+  request?: Record<string, unknown>;
+  answer?: CascadeSimulation;
+  repeated?: boolean;
+}
+
+export interface KeptCascadeSimulations {
+  total: number;
+  limit: number;
+  offset: number;
+  items: KeptCascadeSimulation[];
+}
+
 /** A plan or abstention that was kept, with the problem it answered. Advice given once: not a proposal, and its figures are those of the stated problem. */
 export interface KeptResourcePlan {
   plan_id: string;
@@ -2488,6 +2518,9 @@ export interface SuccessResponse {
   "GET /v1/capabilities": Capabilities;
   "POST /v1/capabilities/{name}": CapabilityResult;
   "POST /v1/cascades/simulations": CascadeSimulation;
+  "GET /v1/cascades/simulations/records": KeptCascadeSimulations;
+  "POST /v1/cascades/simulations/records": KeptCascadeSimulation;
+  "GET /v1/cascades/simulations/records/{simulation_id}": KeptCascadeSimulation;
   "GET /v1/conflicts/{conflict_id}": Conflict;
   "POST /v1/conflicts/{conflict_id}/decisions": Conflict;
   "GET /v1/decisions/{decision_id}": Decision;
