@@ -62,11 +62,11 @@ improvement, ingestion throughput, anything on a deployed system.
 
 Nineteen views. Added: "Benchmarks" (the committed benchmark report as recorded, served by `GET /v1/benchmarks/enterprise`; no target is shown as met), "Planning studio" (a stated problem in, a plan or an abstention out; its opening example is labelled as made-up figures), "Graph structure" (size, pieces, single points, most relied upon and the thinnest
 place of the recorded graph, each said not to be a risk score), "Ingestion & calibration" (the event queue and the twin model registry, both empty on
-the demo estate and said to be so), "Security posture" (with a form to accept a failure for a limited time), "Incidents & drift" (with acknowledge,
-dismiss-with-reason and reopen for findings, and a form to record an incident and read the advice) and
-"Failure scenarios" (one stopped resource on the model derived from the graph). Not built: a readiness view (the readiness page is a document, not data the API serves); a planning problem built from the tenant's own records; a form to run a calibration; custom cascade models
-and interventions; and a control for suppressions. Those are
-reachable through the API only.
+the demo estate and said to be so, with a form that fits the twin to an observations file and records the run), "Security posture" (with a form to accept a failure for a limited time), "Incidents & drift" (with acknowledge,
+dismiss-with-reason and reopen for findings, time-limited suppressions of one kind of finding, and a form to record an incident and read the advice) and
+"Failure scenarios" (one stopped resource on the model derived from the graph). Not built: a readiness view (the readiness page is a document, not data the API serves); a planning problem built from
+the tenant's own records; custom cascade models and interventions; a suppression of one subject instead of a whole kind.
+Those are reachable through the API only.
 
 ## Not done against the brief's definition of done
 

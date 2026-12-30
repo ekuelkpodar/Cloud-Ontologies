@@ -3,6 +3,15 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Suppression control and calibration form
+
+- Incidents & drift: a suppression of one kind of finding for 7, 30 or 90 days, with a reason. Suppressed
+  findings stay in the list, marked; the page says a suppression deletes nothing and stops no detection.
+- Ingestion & calibration: a form takes an observations file, fits the twin and records the run. A generated
+  dataset is recorded and shown as generated; a file that is not JSON is not sent.
+- Browser suite: 17 passed, 0 failed. Every web control named in the brief's remainders now exists except a
+  suppression of a single subject and custom cascade models.
+
 ## 2026-12-30 — Benchmarks route and view (brief §4, W14)
 
 - `GET /v1/benchmarks/enterprise` serves the committed `docs/enterprise/benchmarks/report.json` unchanged. It

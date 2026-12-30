@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getRunbooks, listIncidents, listResources, listStructuralFindings, reportIncident, scanStructure, triageFinding } from "../api/endpoints";
+import { addSuppression, getRunbooks, listIncidents, listResources, listStructuralFindings, listSuppressions, reportIncident, scanStructure, triageFinding } from "../api/endpoints";
 import type { ProblemBody } from "../api/client";
 import type { Incident, RunbookCatalog, StructuralFinding } from "../api/generated";
 import { Async, Empty, Note } from "../components/Async";
@@ -124,6 +124,7 @@ export function IncidentsView() {
           </div>
         ))}
       </Async>
+      {mayRead ? <Suppressions detectors={[...new Set((findings.data?.items ?? []).map((f) => f.detector))].sort()} mayRecord={mayRecord === true} onChange={() => findings.reload()} /> : null}
 
       <h2>Incidents</h2>
       {mayReport ? (
@@ -193,5 +194,66 @@ export function IncidentsView() {
         )}
       </Async>
     </section>
+  );
+}
+
+
+function Suppressions({ detectors, mayRecord, onChange }: { detectors: string[]; mayRecord: boolean; onChange: () => void }) {
+  const { scopeKey, clock } = useSession();
+  const list = useAsync(() => listSuppressions(), [scopeKey]);
+  const [detector, setDetector] = useState("");
+  const [days, setDays] = useState(7);
+  const [why, setWhy] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<ProblemBody | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const kind = detector || detectors[0] || "";
+
+  async function add() {
+    if (!clock.data || !kind) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      const until = new Date(Date.parse(clock.data.now) + days * 86_400_000).toISOString();
+      const made = await addSuppression(kind, why.trim(), until);
+      setDone(`Findings of kind ${made.detector} are marked suppressed until ${fmtTime(made.expires_at)}. They are still recorded and still listed here.`);
+      setWhy("");
+      list.reload();
+      onChange();
+    } catch (e) {
+      setDone(null);
+      setProblem(toProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="panel" data-testid="suppressions">
+      <h2>Suppressions</h2>
+      <p className="muted">A suppression marks one kind of finding as expected for a limited time, at most 90 days. It deletes nothing and stops no detection; it is not a statement that the changes are safe.</p>
+      <Async state={list} label="suppressions">
+        {(d) => (d.items.length === 0 ? <Empty>No suppression is recorded.</Empty> : (
+          <DataTable caption={`Recorded suppressions (${d.total})`} rows={d.items} rowKey={(r) => r.suppression_id} empty="No suppression."
+            columns={[
+              { header: "Kind", primary: true, cell: (r) => r.detector },
+              { header: "Applies to", cell: (r) => (r.subject === "*" ? "every subject" : r.subject) },
+              { header: "Reason", cell: (r) => r.reason },
+              { header: "By", cell: (r) => r.created_by },
+              { header: "Until", cell: (r) => `${fmtTime(r.expires_at)}${r.active ? "" : " (ended)"}` },
+            ]} />
+        ))}
+      </Async>
+      {!mayRecord ? <p className="muted">Recording a suppression needs the triage permission.</p> : detectors.length === 0 ? <p className="muted">A suppression names a kind of finding; none is recorded yet.</p> : (
+        <p>
+          <label>Kind <select aria-label="Kind to suppress" value={kind} onChange={(e) => setDetector(e.target.value)}>{detectors.map((x) => <option key={x} value={x}>{x}</option>)}</select></label>{" "}
+          <label>For <select aria-label="Suppression length" value={days} onChange={(e) => setDays(Number(e.target.value))}>{[7, 30, 90].map((n) => <option key={n} value={n}>{n} days</option>)}</select></label>{" "}
+          <label>Reason <input type="text" aria-label="Suppression reason" value={why} maxLength={500} size={40} onChange={(e) => setWhy(e.target.value)} /></label>{" "}
+          <button type="button" className="btn" disabled={busy || !why.trim()} onClick={add}>Suppress this kind</button>
+        </p>
+      )}
+      <p className="status" role="status" aria-live="polite">{done ?? ""}</p>
+      {problem ? <ProblemBanner problem={problem} context="The suppression was refused" /> : null}
+    </div>
   );
 }

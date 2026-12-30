@@ -4,6 +4,9 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const { startServer } = require("./helper.cjs");
+const { execFileSync } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
 
 async function goTo(page, name) {
   const toggle = page.getByRole("button", { name: "Menu" });
@@ -99,6 +102,18 @@ async function walkthrough(viewport) {
     await page.getByText(/Finding dismissed\. .* not a statement that the change was safe/).waitFor();
     assert.match(await findings.innerText(), /dismissed/);
 
+    // ---- a suppression: needs a reason, has an end, and the findings stay listed, marked
+    const suppressions = page.getByTestId("suppressions");
+    await suppressions.getByText("No suppression is recorded.").waitFor();
+    assert.ok(await suppressions.getByRole("button", { name: "Suppress this kind" }).isDisabled(), "a suppression needs a reason");
+    await suppressions.getByLabel("Kind to suppress").selectOption("ownership_change");
+    await suppressions.getByLabel("Suppression reason").fill("team reorganisation this week");
+    await suppressions.getByRole("button", { name: "Suppress this kind" }).click();
+    await suppressions.getByText(/Findings of kind ownership_change are marked suppressed until .* still recorded and still listed here/).waitFor();
+    await suppressions.getByText("Recorded suppressions (1)").waitFor();
+    await page.getByTestId("structural-findings").getByText(/\(suppressed\)/).first().waitFor();
+    assert.match(await suppressions.innerText(), /not a statement that the changes are safe/);
+
     // ---- failure scenarios: a calculation on a model, with what it means and how the model was derived
     await goTo(page, "Failure scenarios");
     await page.getByText("No scenario has been calculated yet.").waitFor();
@@ -179,6 +194,29 @@ async function walkthrough(viewport) {
     assert.match(queueText, /Accepting events\s*yes/);
     assert.match(queueText, /does not say that any source is sending/);
     await page.getByText(/No twin model has been calibrated for this tenant\. Every prediction .* is uncalibrated/).waitFor();
+    // ---- a calibration run from a file: a generated dataset is recorded as generated, and a bad file is not sent
+    const calibration = page.getByTestId("calibration-form");
+    assert.ok(await calibration.getByRole("button", { name: "Fit and record" }).isDisabled(), "nothing to fit without a file");
+    const bad = path.join(server.dataDir, "bad.json");
+    fs.writeFileSync(bad, "{not json");
+    await calibration.getByLabel("Observations file").setInputFiles(bad);
+    await calibration.getByRole("button", { name: "Fit and record" }).click();
+    await calibration.getByText("The file is not JSON. Nothing was sent.").waitFor();
+    const observations = path.join(server.dataDir, "observations.json");
+    execFileSync(server.python, ["-c", [
+      "import json, sys",
+      "from aci.twin import calibrate",
+      "from aci.twin.config import apply_overrides, reference_config",
+      "truth = apply_overrides(reference_config(), {'api.cpu_ms': 38, 'database.write_ms': 55})",
+      "json.dump(calibrate.generate_observations(truth, seed=1), open(sys.argv[1], 'w'))",
+    ].join("\n"), observations]);
+    await calibration.getByLabel("Observations file").setInputFiles(observations);
+    await calibration.getByRole("button", { name: "Fit and record" }).click();
+    await calibration.getByText(/Recorded model \S+: \w+, fitted to generated data, not measurements\./).waitFor({ timeout: 60000 });
+    const models = page.getByTestId("twin-models");
+    await models.waitFor();
+    assert.match(await models.innerText(), /generated data \(not measurements\)/);
+    assert.match(await models.innerText(), /cannot support a change outside simulation/);
     await noHorizontalOverflow(page, "ingestion and calibration");
     await goTo(page, "Incidents & drift");
 

@@ -1,9 +1,12 @@
-import { getIngestHealth, listTwinModels } from "../api/endpoints";
+import { useState } from "react";
+import { calibrateTwin, getIngestHealth, listTwinModels } from "../api/endpoints";
+import type { ProblemBody } from "../api/client";
 import { Async, Empty, Note } from "../components/Async";
 import { DataTable, KeyValues } from "../components/DataTable";
 import { fmtTime } from "../lib/time";
-import { useAsync } from "../lib/useAsync";
-import { useSession } from "../session";
+import { ProblemBanner } from "../components/ProblemBanner";
+import { toProblem, useAsync } from "../lib/useAsync";
+import { usePermission, useSession } from "../session";
 
 export function TelemetryView() {
   const { scopeKey } = useSession();
@@ -55,6 +58,57 @@ export function TelemetryView() {
           </div>
         ))}
       </Async>
+      <CalibrationForm onRecorded={() => models.reload()} />
     </section>
+  );
+}
+
+function CalibrationForm({ onRecorded }: { onRecorded: () => void }) {
+  const may = usePermission("connectors.manage");
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<ProblemBody | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  async function run() {
+    if (!file) return;
+    setProblem(null);
+    setDone(null);
+    let dataset: Record<string, unknown>;
+    try {
+      dataset = JSON.parse(await file.text()) as Record<string, unknown>;
+    } catch {
+      setDone("The file is not JSON. Nothing was sent.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const model = await calibrateTwin(dataset);
+      const origin = model.data_origin === "measured" ? "measurements" : "generated data, not measurements";
+      setDone(`Recorded model ${model.model_id}: ${model.state}, fitted to ${origin}.`);
+      onRecorded();
+    } catch (e) {
+      setProblem(toProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="panel" data-testid="calibration-form">
+      <h2>Fit the twin to a dataset</h2>
+      {may === false ? <p className="muted">Recording a calibration run needs the operator role (permission connectors.manage).</p> : (
+        <>
+          <p>Choose a JSON file of observations (schema twin-observations/1): load windows with arrival rate, pods, throughput and latency. The file states whether it was measured or generated, and the model carries that label.</p>
+          <p>
+            <input type="file" accept="application/json,.json" aria-label="Observations file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />{" "}
+            <button type="button" className="btn" disabled={busy || !file} onClick={run}>{busy ? "Fitting…" : "Fit and record"}</button>
+          </p>
+          <Note>This fits the simulation's parameters to the file and records the run for this tenant. It measures nothing, runs no load test and changes no scenario. The file is sent to this service only.</Note>
+        </>
+      )}
+      <p className="status" role="status" aria-live="polite">{done ?? ""}</p>
+      {problem ? <ProblemBanner problem={problem} context="The dataset was refused" /> : null}
+    </div>
   );
 }

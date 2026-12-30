@@ -98,7 +98,10 @@ export const injectSimulated = (targetUid: string, body: { fault?: Record<string
 // ---- enterprise views: posture, structural findings, incidents and runbooks (types generated from the API contract)
 export const evaluatePosture = (times: Times) => request<G.PostureEvaluation>("/v1/posture/evaluations", { method: "POST", body: { limit: 500, ...t(times) } });
 export const listExternalFindings = () => request<G.ExternalFindings>("/v1/findings/external");
-export const listStructuralFindings = () => request<G.StructuralFindings>("/v1/findings/structural");
+export const listStructuralFindings = () => request<G.StructuralFindings>("/v1/findings/structural", { params: { include_suppressed: true } });
+export const listSuppressions = () => request<G.StructuralSuppressions>("/v1/findings/structural/suppressions");
+export const addSuppression = (detector: string, reason: string, expiresAt: string) =>
+  request<G.StructuralSuppression>("/v1/findings/structural/suppressions", { method: "POST", body: { detector, subject: "*", reason, expires_at: expiresAt } });
 export const scanStructure = (baseline: string, times: Times) =>
   request<G.StructuralScan>("/v1/findings/structural/scans", { method: "POST", body: { baseline_valid_at: baseline, ...t(times) } });
 export const listIncidents = () => request<G.Incidents>("/v1/incidents");
@@ -118,3 +121,5 @@ export const addPostureException = (ruleId: string, resourceId: string, owner: s
 export const planResources = (problem: Record<string, unknown>) =>
   request<G.ResourcePlan>("/v1/plans/resources", { method: "POST", body: { problem, time_budget_s: 5 } });
 export const getEnterpriseBenchmarks = () => request<G.BenchmarkReport>("/v1/benchmarks/enterprise");
+export const calibrateTwin = (dataset: Record<string, unknown>) =>
+  request<G.TwinModel>("/v1/twin/calibrations", { method: "POST", body: { dataset } });
