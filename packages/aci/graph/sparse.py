@@ -470,6 +470,56 @@ def failure_domains(snapshot: Snapshot, *, top: int = 20, relies_on=("service", 
                            "redundancy, failover and capacity are not modelled here.")
 
 
+REPLICA_MEMBER_CLASSES = ("Pod", "VirtualHost")     # members whose `partOf` group is a set of interchangeable copies; other `partOf` is composition
+PLACEMENTS = ("hostedOn", "locatedIn", "inZone")
+
+
+def redundancy(snapshot: Snapshot, *, top: int = 20, member_classes=REPLICA_MEMBER_CLASSES, budget: Budget = Budget()) -> dict:
+    """For each recorded set of interchangeable copies: how many copies are recorded, and on how many distinct hosts,
+    regions or zones they are recorded as placed. Two kinds of set are counted: the `partOf` group of members of a
+    replica-like class (the pods of a replica set, the hosts of a cluster), and a store with the stores it
+    `replicatesTo` (the source counts as a copy). Other `partOf` is composition, not redundancy, and is left out.
+    Listed first are sets with one copy, then sets whose copies all share one placement. It counts recorded
+    statements: a copy that is not recorded is not counted, a copy with no recorded placement is not known to share
+    one, and whether a copy can actually take over is not recorded at all."""
+    started = time.perf_counter()
+    deadline = started + budget.max_seconds
+    wanted = {i for i, name in enumerate(snapshot.classes) if name in member_classes}
+    members: dict[tuple[int, str], set[int]] = {}
+    placed: dict[int, set[int]] = {}
+    truncated = False
+    names = [snapshot.predicates[int(code)] for code in snapshot.predicate.tolist()] if snapshot.m else []
+    classes = snapshot.cls.tolist()
+    for i, (a, b, predicate) in enumerate(zip(snapshot.src.tolist(), snapshot.dst.tolist(), names, strict=True)):
+        if i % 20_000 == 0 and time.perf_counter() > deadline:
+            truncated = True
+            break
+        if predicate == "partOf" and classes[a] in wanted:
+            members.setdefault((b, "partOf"), set()).add(a)
+        elif predicate == "replicatesTo":
+            members.setdefault((a, "replicatesTo"), {a}).add(b)
+        elif predicate in PLACEMENTS:
+            placed.setdefault(a, set()).add(b)
+    rows: list[dict[str, Any]] = []
+    for (group, predicate), ms in members.items():
+        places: set[int] = set().union(*(placed.get(m, set()) for m in ms))
+        unplaced = sum(1 for m in ms if m not in placed)
+        shared = len(ms) > 1 and unplaced == 0 and len(places) == 1
+        rows.append({"group": snapshot.name(group), "class": snapshot.classes[int(snapshot.cls[group])], "by": predicate, "copies": len(ms),
+                     "distinct_placements": len(places), "copies_without_recorded_placement": unplaced,
+                     "concern": "single_copy" if len(ms) == 1 else "all_copies_share_one_placement" if shared else None,
+                     "shared_placement": snapshot.name(next(iter(places))) if shared else None})
+    order = {"single_copy": 0, "all_copies_share_one_placement": 1, None: 2}
+    rows.sort(key=lambda r: (order[r["concern"]], int(r["copies"]), str(r["group"]), str(r["by"])))
+    return _result(snapshot, "redundancy", started, truncated, sets=len(rows), single_copy=sum(1 for r in rows if r["concern"] == "single_copy"),
+                   sharing_one_placement=sum(1 for r in rows if r["concern"] == "all_copies_share_one_placement"),
+                   counted={"partOf_members_of_class": sorted(member_classes), "replicatesTo": "a store and the stores it replicates to"},
+                   placements=list(PLACEMENTS), ranking=rows[:max(1, min(top, 1000))],
+                   meaning="Counts of recorded copies and of their recorded placements. A set with several copies in several places is not thereby "
+                           "resilient: whether a copy can take over, and whether the capacity left would be enough, is not recorded here. "
+                           "A placement is the nearest one recorded for the copy: two hosts in one zone count as two placements.")
+
+
 def bottlenecks(snapshot: Snapshot, *, layers=("service",), top: int = 20, samples: int = 200, seed: int = 0) -> dict:
     """Betweenness centrality on the chosen layers. Exact up to EXACT_CENTRALITY_MAX_NODES nodes; estimated from
     `samples` source nodes up to SAMPLED_CENTRALITY_MAX_NODES and labelled as an estimate; refused above that."""

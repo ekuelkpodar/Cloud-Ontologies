@@ -5593,7 +5593,8 @@
        "topology",
        "symmetry",
        "orbits",
-       "failure_domains"
+       "failure_domains",
+       "redundancy"
       ],
       "title": "Query",
       "type": "string"

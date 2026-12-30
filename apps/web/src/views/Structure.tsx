@@ -11,18 +11,20 @@ interface Spectrum { operator: string; components: number; largest_component_nod
 interface Cut { sides: number[]; crossing_statements: number; crossing: { from: string; to: string; predicate: string }[]; meaning: string; exact: boolean }
 interface Topology { bridge_count: number; cut_node_count: number; independent_cycles: number; cut_nodes: string[]; meaning: string }
 interface Domains { domains: number; nodes_without_recorded_placement: number; exact: boolean; meaning: string; ranking: { domain: string; class: string; placed: number; domains_inside: number; relying_from_outside: number; relying_examples: string[] }[] }
+interface Redundancy { sets: number; single_copy: number; sharing_one_placement: number; meaning: string;
+  ranking: { group: string; class: string; by: string; copies: number; distinct_placements: number; copies_without_recorded_placement: number; concern: string | null; shared_placement: string | null }[] }
 interface Symmetry { cells: number; largest_cell: number; singletons: number; meaning: string; is_orbit_partition: boolean }
 
 export function StructureView() {
   const { scopeKey, times } = useSession();
   const resources = useAsync(() => listResources({}, times, 200, 0), [scopeKey]);
   const all = useAsync(async () => {
-    const [summary, ranking, spectrum, cut, topology, symmetry, domains] = await Promise.all([
+    const [summary, ranking, spectrum, cut, topology, symmetry, domains, redundancy] = await Promise.all([
       graphAnalytics<Summary>("summary", times), graphAnalytics<Ranking>("dependents_ranking", times), graphAnalytics<Spectrum>("spectrum", times),
       graphAnalytics<Cut>("weakest_cut", times), graphAnalytics<Topology>("topology", times), graphAnalytics<Symmetry>("symmetry", times),
-      graphAnalytics<Domains>("failure_domains", times),
+      graphAnalytics<Domains>("failure_domains", times), graphAnalytics<Redundancy>("redundancy", times),
     ]);
-    return { summary, ranking, spectrum, cut, topology, symmetry, domains };
+    return { summary, ranking, spectrum, cut, topology, symmetry, domains, redundancy };
   }, [scopeKey]);
   const labels = useMemo(() => new Map((resources.data?.items ?? []).map((r) => [r.id, r.label] as const)), [resources.data]);
   const name = (id: string) => labels.get(id) ?? id;
@@ -83,6 +85,22 @@ export function StructureView() {
               )}
               <p>{d.domains.nodes_without_recorded_placement} resources have no recorded placement. They are not known to be outside these domains.</p>
               <Note>{d.domains.meaning}</Note>
+            </div>
+
+            <div className="panel" data-testid="structure-redundancy">
+              <h2>Copies and where they are placed</h2>
+              {d.redundancy.ranking.length === 0 ? <p>No set of interchangeable copies is recorded (pods of a replica set, hosts of a cluster, a store and its replicas). That is missing information, not a statement that nothing is replicated.</p> : (
+                <DataTable<Redundancy["ranking"][number]> caption={`Recorded sets of copies (${d.redundancy.sets}); those with one copy or one shared placement first`}
+                  rows={d.redundancy.ranking} rowKey={(r) => `${r.group}|${r.by}`} empty="None."
+                  columns={[
+                    { header: "Set", primary: true, cell: (r) => <>{name(r.group)}<div className="muted">{r.class}{r.by === "replicatesTo" ? " and its replicas" : ""}</div></> },
+                    { header: "Copies recorded", cell: (r) => String(r.copies) },
+                    { header: "Distinct placements", cell: (r) => (r.copies_without_recorded_placement === r.copies ? "none recorded" : <>{r.distinct_placements}{r.copies_without_recorded_placement ? <div className="muted">{r.copies_without_recorded_placement} with none recorded</div> : null}</>) },
+                    { header: "To look at", cell: (r) => (r.concern === "single_copy" ? <strong>only one copy recorded</strong>
+                      : r.concern === "all_copies_share_one_placement" ? <strong>all copies in {name(r.shared_placement ?? "")}</strong> : "—") },
+                  ]} />
+              )}
+              <Note>{d.redundancy.meaning}</Note>
             </div>
 
             <div className="panel">

@@ -217,6 +217,10 @@ async function walkthrough(viewport) {
     assert.match(structureText, /Separate pieces\s*9/);
     assert.match(await page.getByTestId("structure-ranking").innerText(), /Booking API/);
     assert.match(await page.getByTestId("structure-cut").innerText(), /found by a heuristic; a thinner split may exist/);
+    const redundancyText = await page.getByTestId("structure-redundancy").innerText();
+    assert.match(redundancyText, /Recorded sets of copies \(5\)/);
+    assert.match(redundancyText, /all copies in /);
+    assert.match(redundancyText, /not thereby resilient/);
     const domainsText = await page.getByTestId("structure-domains").innerText();
     assert.match(domainsText, /Recorded failure domains \(4\)/);
     assert.match(domainsText, /88 resources have no recorded placement\. They are not known to be outside these domains\./);

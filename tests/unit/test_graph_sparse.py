@@ -170,3 +170,28 @@ def test_failure_domains_agree_with_networkx_on_a_generated_estate():
         touched = set().union(*(nx.ancestors(relies, x) for x in inside)) - inside
         domains_inside = sum(1 for x in inside - {row["domain"]} if placed.in_degree(x) > 0)
         assert (row["placed"], row["domains_inside"], row["relying_from_outside"]) == (len(inside) - 1 - domains_inside, domains_inside, len(touched)), row["domain"]
+
+
+def test_redundancy_counts_recorded_copies_and_their_placements_on_a_hand_worked_estate():
+    # 0 replica set A with pods 1,2 on hosts 3,4 · 5 replica set B with pods 6,7 both on host 3 · 8 replica set C with one pod 9, placement not recorded
+    # 10 database replicating to 11 and 12, all in region 13 · 14 network with one subnet 15 (composition, not redundancy)
+    classes = ["ReplicaSet", "Pod", "Pod", "VirtualHost", "VirtualHost", "ReplicaSet", "Pod", "Pod", "ReplicaSet", "Pod",
+               "DatabaseInstance", "Replica", "Replica", "Region", "VirtualNetwork", "Subnet"]
+    snapshot = sparse.from_edges(16, [(1, 0, "partOf"), (2, 0, "partOf"), (1, 3, "hostedOn"), (2, 4, "hostedOn"), (6, 5, "partOf"), (7, 5, "partOf"), (6, 3, "hostedOn"),
+                                      (7, 3, "hostedOn"), (9, 8, "partOf"), (10, 11, "replicatesTo"), (10, 12, "replicatesTo"), (10, 13, "locatedIn"),
+                                      (11, 13, "locatedIn"), (12, 13, "locatedIn"), (15, 14, "partOf")], classes=classes)
+    out = sparse.redundancy(snapshot)
+    by_group = {r["group"]: r for r in out["ranking"]}
+    assert out["exact"] and out["sets"] == 4 and set(by_group) == {0, 5, 8, 10}                     # the network and its subnet are not a set of copies
+    assert (by_group[0]["copies"], by_group[0]["distinct_placements"], by_group[0]["concern"]) == (2, 2, None)
+    assert (by_group[5]["concern"], by_group[5]["shared_placement"]) == ("all_copies_share_one_placement", 3)
+    assert (by_group[8]["copies"], by_group[8]["concern"], by_group[8]["copies_without_recorded_placement"]) == (1, "single_copy", 1)
+    assert (by_group[10]["copies"], by_group[10]["by"], by_group[10]["concern"], by_group[10]["shared_placement"]) == (3, "replicatesTo", "all_copies_share_one_placement", 13)
+    assert [r["group"] for r in out["ranking"]] == [8, 5, 10, 0] and (out["single_copy"], out["sharing_one_placement"]) == (1, 2)
+    assert "not thereby resilient" in out["meaning"]
+    unplaced = sparse.redundancy(sparse.from_edges(3, [(1, 0, "partOf"), (2, 0, "partOf")], classes=["ReplicaSet", "Pod", "Pod"]))
+    assert unplaced["ranking"][0]["concern"] is None and unplaced["ranking"][0]["copies_without_recorded_placement"] == 2      # unknown placement is not a shared one
+    partly = sparse.redundancy(sparse.from_edges(4, [(1, 0, "partOf"), (2, 0, "partOf"), (1, 3, "hostedOn")], classes=["ReplicaSet", "Pod", "Pod", "VirtualHost"]))
+    assert partly["ranking"][0]["concern"] is None
+    cut = sparse.redundancy(snapshot, budget=Budget(max_seconds=1e-9))
+    assert cut["truncated"] and not cut["exact"]

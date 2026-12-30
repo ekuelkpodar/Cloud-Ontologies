@@ -69,3 +69,14 @@ def test_failure_domains_are_the_callers_own_and_claim_no_prediction(api):
     assert all(r["domain"] in own and set(r["relying_examples"]) <= own for r in out["ranking"])
     rival = ask(api, RIVAL, query="failure_domains").json()
     assert not {r["domain"] for r in rival["ranking"]} & own
+
+
+def test_redundancy_lists_the_callers_sets_of_copies_and_claims_no_resilience(api):
+    out = ask(api, query="redundancy").json()
+    assert out["query"] == "redundancy" and out["exact"] and out["sets"] == len(out["ranking"]) == 5 and out["single_copy"] == 0
+    first = out["ranking"][0]
+    assert (first["class"], first["by"], first["copies"], first["concern"]) == ("DatabaseInstance", "replicatesTo", 3, "all_copies_share_one_placement")   # the demo database and both replicas are in one region
+    assert {r["class"] for r in out["ranking"]} == {"DatabaseInstance", "ReplicaSet", "Cluster"} and "not thereby resilient" in out["meaning"]
+    own = {r["id"] for r in api.get("/v1/resources", params={"limit": 200}, headers=ANALYST).json()["items"]}
+    assert all(r["group"] in own for r in out["ranking"])
+    assert not {r["group"] for r in ask(api, RIVAL, query="redundancy").json()["ranking"]} & own

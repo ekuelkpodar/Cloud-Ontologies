@@ -3,6 +3,19 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-30 — Redundancy query (W05)
+
+- `sparse.redundancy`, `query: "redundancy"` on `/v1/graph/analytics`, and a panel in the Graph structure view: for
+  each recorded set of copies, the number of copies and of distinct recorded placements; sets with one copy or
+  with all copies in one placement come first.
+- A first version treated every `partOf` as a redundancy group and flagged a network with one subnet. The rule now
+  counts `partOf` only for members of class Pod or VirtualHost, plus a store with the stores it replicates to.
+- On the demo estate: 5 sets, none with a single copy, one with all copies in one placement (the database and its
+  two replicas are recorded in one region).
+- It counts recorded statements. A copy with no recorded placement is not treated as sharing one, and nothing here
+  says a copy can take over or that the remaining capacity would do. Not timed at scale.
+- Tests: one in `tests/unit/test_graph_sparse.py` (hand-worked), one in `tests/e2e/test_api_graph_analytics.py`; browser suite 17 passed, 0 failed.
+
 ## 2026-12-30 — Kept failure scenarios (W08)
 
 - Migration 0016 `cascade_simulations`; `twin/kept_cascades.py`; routes `POST/GET /v1/cascades/simulations/records`
