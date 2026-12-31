@@ -3,6 +3,16 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-31 — Shared unhealthy dependencies tested through the API (W10)
+
+- `tests/e2e/test_api_incidents.py`: the demo database is recorded again by its own source as unavailable; an
+  incident on the booking service then leads with `dependency_unavailable`, escalates, and names the 4 other
+  resources that can reach the database and their owners. Until now only a unit test covered this.
+- Not covered in a browser: the lines in the Incidents view that show it. A browser test would need a way to record
+  the database as unavailable from the page, and the envelope it needs is not exposed over the API.
+- Noted while writing it: an upsert for a native kind with no mapping pack keeps no attributes (by design), so a
+  test that needs a status has to use a mapped kind.
+
 ## 2026-12-31 — Community query (W05)
 
 - `spectral.communities`, `query: "communities"` on `/v1/graph/analytics`, and a panel in the Graph structure view:

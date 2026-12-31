@@ -37,3 +37,37 @@ def test_the_catalog_says_what_is_never_automated_and_what_is_connected(api):
     assert "secret access or rotation" in catalog["never_automated"] and "data deletion" in catalog["never_automated"]
     assert all(r["rollback"] and r["verification"] and r["approval_class"] and r["owner"] and r["version"] for r in catalog["runbooks"])
     assert api.get("/v1/runbooks").status_code == 401
+
+
+def test_an_unhealthy_dependency_names_who_else_relies_on_it_and_their_owners():
+    """The demo database is recorded again by its own source, now as unavailable. An incident on the booking service
+    then says who else can reach that database and who owns them, from the store through the API."""
+    import json
+
+    from fastapi.testclient import TestClient
+
+    from aci.api.app import create_app
+    from tests.conftest import A, T
+    app = create_app(load_demo=True)                                    # its own store: this test writes inventory
+    client, ids = TestClient(app), Ids()
+    (row,) = app.state.aci.db.query("SELECT envelope FROM events WHERE tenant_id = ? AND operation = 'upsert' AND envelope LIKE '%orders-db%' "
+                                    "AND envelope LIKE '%AWS::RDS::DBInstance%'", (A,))
+    first = json.loads(dict(row)["envelope"])
+    again = first | {"event_id": "test:orders-db-down", "observed_at": T("10:33"), "attributes": first["attributes"] | {"status": "unavailable"}}
+    sent = client.post("/v1/ingest/events", headers=OPERATOR, json={"classification": "inventory", "envelopes": [again]})
+    assert sent.status_code == 202 and sent.json()["applied"]["accepted"] == 1, sent.text
+    body = {"service_id": ids.booking, "started_at": T("10:35"), "symptoms": ["errors"], "baseline_valid_at": T("10:30")}
+    made = client.post("/v1/incidents", json=body, headers=OPERATOR)
+    assert made.status_code == 201, made.text
+    out = made.json()
+    assert out["correlation"]["leading"] == "dependency_unavailable" and out["outcome"] == "escalate" and out["executes_nothing"] is True
+    (shared,) = out["correlation"]["shared_dependencies"]["items"]
+    assert shared["resource"] == ids.orders and shared["others_relying_count"] == len(shared["others_relying"]) == 4
+    assert ids.booking not in shared["others_relying"] and len(shared["their_owners"]) == 2
+    assert "Reaching it is not failing" in out["correlation"]["shared_dependencies"]["note"]
+    route = out["recommendation"]["route_to"]
+    assert route["implicated_resources"] == [ids.orders] and len(route["their_owners"]) == 1 and len(route["owners_of_others_relying_on_them"]) == 1
+    assert not set(route["owners_of_others_relying_on_them"]) & set(route["service_owners"])            # the reporting service's own owner is not repeated
+    own = {r["id"] for r in client.get("/v1/resources", params={"limit": 200}, headers=ANALYST).json()["items"]}
+    assert set(shared["others_relying"]) | set(shared["their_owners"]) <= own
+    assert client.post("/v1/incidents", json=body, headers=RIVAL).status_code == 404                    # another tenant cannot name this service

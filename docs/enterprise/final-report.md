@@ -12,7 +12,7 @@ Nothing here was verified against a real cloud, cluster, identity provider or co
 
 | Suite | Command | Baseline (`ba9fb79`) | Now |
 |---|---|---|---|
-| Lint, types, tests on SQLite, generated-docs check | `make ci` | 478 tests, exit 0 | 676 tests, exit 0 |
+| Lint, types, tests on SQLite, generated-docs check | `make ci` | 478 tests, exit 0 | 677 tests, exit 0 |
 | PostgreSQL lane (throwaway local server) | `ACI_TEST_POSTGRES_URL=$(scripts/pg-local.sh start \| tail -1) pytest tests -m postgres` | 49 passed | 51 passed (last run after migration 0012) |
 | Browser tests | `cd apps/web && npm run build && npm run e2e` | 15 passed | 17 passed |
 | Original offline demo | `make demo` | all checks passed | all checks passed, unchanged |
