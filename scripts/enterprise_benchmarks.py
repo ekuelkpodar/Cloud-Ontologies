@@ -57,6 +57,17 @@ def wilson(successes: float, n: int, z: float = 1.959964) -> list[float]:
     return [round(max(0.0, (centre - half) / (1 + z * z / n)), 6), round(min(1.0, (centre + half) / (1 + z * z / n)), 6)]
 
 
+def repeated(fn, runs: int = 7) -> tuple[float, str, object]:
+    """The median wall time of `runs` calls in ms, a sentence giving the range, and the last call's return value."""
+    samples, last = [], None
+    for _ in range(runs):
+        start = time.perf_counter()
+        last = fn()
+        samples.append((time.perf_counter() - start) * 1000)
+    samples.sort()
+    return samples[len(samples) // 2], f"median of {runs} runs on one machine, range {samples[0]:.3g} to {samples[-1]:.3g} ms", last
+
+
 def result(id_, workstream, metric, *, formula, unit, value=None, denominator=None, classification="synthetic", scope, uncertainty, configuration=None,
            status="measured", target=None, verdict="no target", source, needed=None, proportion_of: int | None = None) -> dict:
     """`proportion_of` is the number of cases a ratio was counted over; with it the result carries a 95% Wilson interval."""
@@ -208,10 +219,10 @@ def measured_here(quick: bool) -> list[dict]:
             out.append(result(f"api.{name}.{q}", "W15", f"GET {url.replace(ids.booking, '{id}')} {q}, warm", formula=f"{q} of wall time per request", denominator=str(n), unit="ms",
                               value=v, scope="in-process test client on the demo estate (SQLite, no network, no concurrency)", configuration={"samples": n},
                               uncertainty="in-process timing excludes network, TLS and a real server; not a service-level measurement", source="this script"))
-    start = time.perf_counter()
-    evaluation = api.post("/v1/posture/evaluations", json={}, headers=operator).json()
-    out.append(result("posture.evaluation.wall", "W11", "posture evaluation of the demo estate", formula="wall time of one evaluation", unit="ms",
-                      value=(time.perf_counter() - start) * 1000, scope="demo estate, eight rules", uncertainty="one sample", source="this script"))
+    took, spread, response = repeated(lambda: api.post("/v1/posture/evaluations", json={}, headers=operator))
+    evaluation = response.json()
+    out.append(result("posture.evaluation.wall", "W11", "posture evaluation of the demo estate", formula="median wall time of one evaluation", unit="ms",
+                      value=took, scope="demo estate, eight rules", uncertainty=spread, configuration={"runs": 7}, source="this script"))
     out.append(result("posture.decided_share", "W11", "share of applicable checks that reached pass or fail", formula="(pass + fail) / (pass + fail + unknown + stale)",
                       denominator=str(evaluation["total"]), unit="ratio", value=evaluation["summary"]["decided_share"], scope="demo estate",
                       uncertainty="a coverage figure for the fixtures; the rest is unknown because the fact is not recorded", source="this script"))
@@ -219,20 +230,18 @@ def measured_here(quick: bool) -> list[dict]:
     width = 30 if quick else 200
     nodes = [{"id": f"n{i}"} for i in range(width)]
     model = {"schema": cascade.SCHEMA, "nodes": nodes, "groups": [], "dependencies": [{"from": f"n{i}", "to": f"n{i // 2}", "delay_s": 1} for i in range(1, width)]}
-    start = time.perf_counter()
-    sim = cascade.simulate(model, {"horizon_s": 600, "mechanisms": ["reachability"], "shocks": [{"node": "n0", "at_s": 10}]})
-    out.append(result("cascade.simulate.wall", "W08", f"cascade simulation of a {width}-node dependency tree", formula="wall time of one deterministic run", unit="ms",
-                      value=(time.perf_counter() - start) * 1000, scope="generated tree, root failure, reachability only", configuration={"nodes": width, "runs": sim["runs"]},
-                      uncertainty="one sample; a runtime, not an accuracy figure", source="this script"))
+    took, spread, sim = repeated(lambda: cascade.simulate(model, {"horizon_s": 600, "mechanisms": ["reachability"], "shocks": [{"node": "n0", "at_s": 10}]}))
+    out.append(result("cascade.simulate.wall", "W08", f"cascade simulation of a {width}-node dependency tree", formula="median wall time of one deterministic run", unit="ms",
+                      value=took, scope="generated tree, root failure, reachability only", configuration={"nodes": width, "runs": sim["runs"], "timed_runs": 7},
+                      uncertainty=f"{spread}; a runtime, not an accuracy figure", source="this script"))
     problem = {"schema": optimize.SCHEMA, "currency": "USD",
                "variables": [{"id": "api.replicas", "type": "replicas", "current": 6, "min": 2, "max": 14, "step": 1, "unit_cost": 0.10, "max_step": 4}],
                "stages": [{"id": "api", "capacity": [{"variable": "api.replicas", "coef": 50}], "service_time_s": 0.02, "max_utilization": 0.8, "unit": "api.replicas"}],
                "demand": {"rate": 300, "scenarios": [{"name": "nominal", "factor": 1.0}, {"name": "+20%", "factor": 1.2}]}, "constraints": []}
-    start = time.perf_counter()
     try:
-        plan = optimize.plan(problem)
-        out.append(result("planner.plan.wall", "W09", "resource plan for a one-variable problem", formula="wall time of one plan", unit="ms", value=(time.perf_counter() - start) * 1000,
-                          scope="hand-written problem", configuration={"status": plan["status"]}, uncertainty="one sample; a runtime, not a savings figure", source="this script"))
+        took, spread, plan = repeated(lambda: optimize.plan(problem))
+        out.append(result("planner.plan.wall", "W09", "resource plan for a one-variable problem", formula="median wall time of one plan", unit="ms", value=took,
+                          scope="hand-written problem", configuration={"status": plan["status"], "timed_runs": 7}, uncertainty=f"{spread}; a runtime, not a savings figure", source="this script"))
     except optimize.Invalid as exc:
         out.append(result("planner.plan.wall", "W09", "resource plan for a one-variable problem", formula="wall time of one plan", unit="ms", status="blocked", classification="none",
                           scope="hand-written problem", uncertainty="not applicable", source="this script", needed=f"the benchmark problem was refused: {exc}"))
@@ -290,7 +299,7 @@ def build(quick: bool = False) -> dict:
                       "No target proposed in the brief is evaluated, because each needs independent or measured data that does not exist here.",
                       "Figures from other benchmark commands are copied from their committed result files, at the commit those files were made; rerun those commands to refresh them.",
                       "Where a ratio was counted over generated cases it carries a 95% Wilson interval. The interval describes sampling from the generator only.",
-                      "Timings are from one machine and one run and are not service-level measurements."]}
+                      "Timings are from one machine and are not service-level measurements. Three are medians of 7 runs with their range; the scale and ingestion timings are single runs."]}
 
 
 def markdown(report: dict) -> str:

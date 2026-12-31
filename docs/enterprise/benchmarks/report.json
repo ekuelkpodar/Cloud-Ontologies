@@ -1,6 +1,6 @@
 {
  "environment": {
-  "commit": "135db947dc2077f01d51a61fb12f191db7985c88",
+  "commit": "b8862cd1042ebd32b18a6b958fb06d51ab4c1fad",
   "cpus": 4,
   "dependencies": {
    "fastapi": "0.168.3",
@@ -19,7 +19,7 @@
   "No target proposed in the brief is evaluated, because each needs independent or measured data that does not exist here.",
   "Figures from other benchmark commands are copied from their committed result files, at the commit those files were made; rerun those commands to refresh them.",
   "Where a ratio was counted over generated cases it carries a 95% Wilson interval. The interval describes sampling from the generator only.",
-  "Timings are from one machine and one run and are not service-level measurements."
+  "Timings are from one machine and are not service-level measurements. Three are medians of 7 runs with their range; the scale and ingestion timings are single runs."
  ],
  "results": [
   {
@@ -1933,7 +1933,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 10.755812,
+   "value": 11.005408,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1952,7 +1952,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 12.86761,
+   "value": 13.647225,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1971,7 +1971,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 13.561857,
+   "value": 15.305009,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1990,7 +1990,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 9.646693,
+   "value": 10.331872,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2009,7 +2009,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 10.984795,
+   "value": 12.90322,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2028,7 +2028,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 11.771856,
+   "value": 13.354652,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2047,7 +2047,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 4.767417,
+   "value": 5.772584,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2066,7 +2066,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 5.832484,
+   "value": 7.194971,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2085,7 +2085,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 6.14537,
+   "value": 8.308279,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2104,7 +2104,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 4.709491,
+   "value": 5.219214,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2123,7 +2123,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 5.572447,
+   "value": 6.590449,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2142,24 +2142,26 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 6.245775,
+   "value": 7.546838,
    "verdict": "no target",
    "workstream": "W15"
   },
   {
    "classification": "synthetic",
-   "configuration": {},
+   "configuration": {
+    "runs": 7
+   },
    "denominator": null,
-   "formula": "wall time of one evaluation",
+   "formula": "median wall time of one evaluation",
    "id": "posture.evaluation.wall",
    "metric": "posture evaluation of the demo estate",
    "scope": "demo estate, eight rules",
    "source": "this script",
    "status": "measured",
    "target": null,
-   "uncertainty": "one sample",
+   "uncertainty": "median of 7 runs on one machine, range 10.6 to 15.9 ms",
    "unit": "ms",
-   "value": 16.255973,
+   "value": 11.563515,
    "verdict": "no target",
    "workstream": "W11"
   },
@@ -2196,7 +2198,7 @@
    "target": null,
    "uncertainty": "one run on one machine; no network, no broker, no concurrent writers and not PostgreSQL, so this is not a throughput figure for a deployment",
    "unit": "envelopes/s",
-   "value": 1576.198115,
+   "value": 1622.632433,
    "verdict": "no target",
    "workstream": "W02"
   },
@@ -2216,7 +2218,7 @@
    "target": null,
    "uncertainty": "one run on one machine; no network, no broker, no concurrent writers and not PostgreSQL, so this is not a throughput figure for a deployment",
    "unit": "envelopes/s",
-   "value": 6584.892747,
+   "value": 5689.660797,
    "verdict": "no target",
    "workstream": "W02"
   },
@@ -2224,38 +2226,40 @@
    "classification": "synthetic",
    "configuration": {
     "nodes": 200,
-    "runs": 1
+    "runs": 1,
+    "timed_runs": 7
    },
    "denominator": null,
-   "formula": "wall time of one deterministic run",
+   "formula": "median wall time of one deterministic run",
    "id": "cascade.simulate.wall",
    "metric": "cascade simulation of a 200-node dependency tree",
    "scope": "generated tree, root failure, reachability only",
    "source": "this script",
    "status": "measured",
    "target": null,
-   "uncertainty": "one sample; a runtime, not an accuracy figure",
+   "uncertainty": "median of 7 runs on one machine, range 3.06 to 4.54 ms; a runtime, not an accuracy figure",
    "unit": "ms",
-   "value": 4.612192,
+   "value": 3.251944,
    "verdict": "no target",
    "workstream": "W08"
   },
   {
    "classification": "synthetic",
    "configuration": {
-    "status": "plan"
+    "status": "plan",
+    "timed_runs": 7
    },
    "denominator": null,
-   "formula": "wall time of one plan",
+   "formula": "median wall time of one plan",
    "id": "planner.plan.wall",
    "metric": "resource plan for a one-variable problem",
    "scope": "hand-written problem",
    "source": "this script",
    "status": "measured",
    "target": null,
-   "uncertainty": "one sample; a runtime, not a savings figure",
+   "uncertainty": "median of 7 runs on one machine, range 1.95 to 4.5 ms; a runtime, not a savings figure",
    "unit": "ms",
-   "value": 3.279605,
+   "value": 2.004778,
    "verdict": "no target",
    "workstream": "W09"
   },

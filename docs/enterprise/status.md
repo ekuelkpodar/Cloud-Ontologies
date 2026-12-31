@@ -3,6 +3,13 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-31 — Three benchmark timings repeated (W14)
+
+- `scripts/enterprise_benchmarks.py`: the posture evaluation, the cascade run and the plan are each timed 7 times;
+  the report gives the median and says the range. They were single samples before.
+- Still single runs: the scale timings and the ingestion rates. Still one machine, in-process; no interval is
+  claimed for any timing, and no target is evaluated (0 of 9).
+
 ## 2026-12-31 — A plan can carry what is recorded about the resources it concerns (W06 → W09)
 
 - `POST /v1/plans/resources` accepts `concerns` (up to 50 of the caller's resource ids). The answer then has
