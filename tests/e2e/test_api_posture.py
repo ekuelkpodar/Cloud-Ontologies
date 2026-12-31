@@ -82,7 +82,7 @@ def test_a_recorded_evaluation_keeps_every_answer_and_says_what_changed(api):
     one = first.json()
     assert one["repeated"] is False and one["recorded_by"] == "operator@demo-freight" and one["totals"] == live["summary"]["totals"]
     assert one["answers_recorded"] == live["total"] and one["since_previous"] == {"previous": None, "comparable": False, "reason": "this is the first recorded evaluation"}
-    assert "answers" not in one and one["pack"] == {"id": "baseline", "version": "2"} and len(one["rule_ids"]) == 8
+    assert "answers" not in one and one["pack"] == {"id": "baseline", "version": "3"} and len(one["rule_ids"]) == 9
     kept = api.get(f"{RECORDS}/{one['evaluation_id']}", headers=OPERATOR).json()
     assert {(a["rule_id"], a["resource_id"], a["status"]) for a in kept["answers"]} == {(r["rule_id"], r["resource_id"], r["status"]) for r in live["results"]}
     # the same facts at a later moment: a new record, comparable, and nothing changed

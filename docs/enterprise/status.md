@@ -3,6 +3,14 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-31 — Posture rule for single-replica deployments (W11)
+
+- New rule `workload.more-than-one-replica` (low severity; pack version 3, nine rules): fails when a deployment's
+  recorded `spec_replicas` is below 2; unknown when it is missing or not a number (a string or a flag is not read
+  as a count). The remediation says more than one replica is not by itself spread across hosts or zones.
+- Demo estate: 44 answers (was 41): 7 fail, 24 unknown, 13 pass. All three demo deployments pass.
+- Tests: one more in `tests/unit/test_posture.py`; counts updated in two existing tests.
+
 ## 2026-12-31 — Three benchmark timings repeated (W14)
 
 - `scripts/enterprise_benchmarks.py`: the posture evaluation, the cascade run and the plan are each timed 7 times;

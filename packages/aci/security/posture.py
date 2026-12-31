@@ -26,7 +26,7 @@ from ucio.temporal import norm_ts, parse_ts
 
 from ..store.db import Database
 
-PACK = {"id": "baseline", "version": "2", "control_mappings": "none: no published catalogue has been verified for this pack"}
+PACK = {"id": "baseline", "version": "3", "control_mappings": "none: no published catalogue has been verified for this pack"}
 STATUSES = ("pass", "fail", "unknown", "stale", "not_applicable")
 SEVERITY_WEIGHT = {"high": 3.0, "medium": 2.0, "low": 1.0}
 DEFAULT_STALE_AFTER_S = 24 * 3600
@@ -58,6 +58,9 @@ RULES: list[dict] = [
      "applies_to": ["Microservice", "DatabaseInstance"],
      "check": {"kind": "relation", "predicate": "ownedBy", "direction": "out", "absence": "fail"},
      "remediation": "Record the owning team; ownership decides who approves changes and who is paged."},
+    {"id": "workload.more-than-one-replica", "version": "1", "title": "Deployments ask for more than one replica", "severity": "low", "applies_to": ["Deployment"],
+     "check": {"kind": "number-at-least", "attribute": "spec_replicas", "minimum": 2},
+     "remediation": "Ask the owner whether one replica is intended. More than one replica is not by itself spread across hosts or zones."},
     {"id": "kubernetes.version-supported", "version": "1", "title": "Clusters run a supported Kubernetes version", "severity": "medium", "applies_to": ["Cluster"],
      "check": {"kind": "parameter-list", "attributes": ["kubernetes_version", "version"], "parameter": "supported_kubernetes_minors", "match": "minor"},
      "remediation": "Plan an upgrade with the cluster's owner."},
@@ -135,6 +138,14 @@ def evaluate(view, *, rule_ids: list[str] | None = None, parameters: dict | None
                     status, why = "pass", f"{len(others)} recorded"
                 evidence = [{"related": o.id, "label": o.label, "class": o.cls} for o in others[:5]]
                 newest = max([newest or "", *[s["recorded_from"] for o in others for s in o.sources]]) or None
+            elif check["kind"] == "number-at-least":
+                raw = node.attrs.get(check["attribute"])
+                if raw is None or isinstance(raw, bool) or not isinstance(raw, (int, float)):
+                    status, why = "unknown", f"{check['attribute']} is not recorded as a number"
+                else:
+                    status = "pass" if raw >= check["minimum"] else "fail"
+                    why = f"{check['attribute']} is recorded as {raw:g}; the rule asks for at least {check['minimum']}"
+                evidence = [{"source": s["source"], "assertion_id": s["assertion_id"], "recorded_from": s["recorded_from"]} for s in node.sources[:5]]
             elif check["kind"] == "replica-placement":
                 replicas = [o for o in (view.nodes.get(e["object_id"]) for e in outgoing.get((node.id, check["predicate"]), [])) if o is not None and o.present]
                 copies = [node, *replicas]

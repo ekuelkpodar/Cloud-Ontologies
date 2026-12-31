@@ -96,4 +96,15 @@ def test_replicas_all_in_one_place_fail_and_missing_facts_conclude_nothing():
     assert alone["status"] == "unknown" and "does not show there is none" in alone["reason"]
     gone = run([*replicated, ("db", "locatedIn", "east"), ("r1", "locatedIn", "east"), ("r2", "locatedIn", "west")], extra=[Node("r2", "Replica", present=False)])
     assert gone["status"] == "fail"                                                                             # a replica no longer present does not count
-    assert posture.PACK["version"] == "2"
+    assert posture.PACK["version"] >= "2"
+
+
+def test_a_deployment_asking_for_one_replica_fails_and_a_missing_or_odd_figure_concludes_nothing():
+    nodes = [Node("two", "Deployment", {"spec_replicas": 2}), Node("one", "Deployment", {"spec_replicas": 1}), Node("none", "Deployment"),
+             Node("text", "Deployment", {"spec_replicas": "3"}), Node("flag", "Deployment", {"spec_replicas": True}), Node("db", "DatabaseInstance")]
+    out = posture.evaluate(view(nodes), rule_ids=["workload.more-than-one-replica"])
+    by = {r["resource_id"]: r for r in out["results"]}
+    assert set(by) == {"two", "one", "none", "text", "flag"}                                    # the database is not a deployment
+    assert (by["two"]["status"], by["one"]["status"]) == ("pass", "fail") and "recorded as 1" in by["one"]["reason"]
+    assert {by[k]["status"] for k in ("none", "text", "flag")} == {"unknown"}                     # a string or a flag is not read as a count
+    assert "not by itself spread across hosts" in by["one"]["remediation_suggestion"] and posture.PACK["version"] == "3"

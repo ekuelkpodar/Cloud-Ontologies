@@ -51,7 +51,7 @@ async function walkthrough(viewport) {
     const summaryText = await summary.innerText();
     assert.match(summaryText, /7 fail/);
     assert.match(summaryText, /24 unknown/);
-    assert.match(summaryText, /10 pass/);
+    assert.match(summaryText, /13 pass/);
     assert.match(summaryText, /Not a compliance statement/);
     assert.match(summaryText, /the fact the rule needs is not recorded/);
     const results = await page.getByTestId("posture-results").innerText();
