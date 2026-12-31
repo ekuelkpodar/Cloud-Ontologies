@@ -200,6 +200,39 @@ def clusters(snapshot: Snapshot, *, k: int = 4, layers=None, seed: int = 0) -> d
                  exact=False, meaning="Groups of nodes more tied to each other than to the rest, by a heuristic with a random start.")
 
 
+def communities(snapshot: Snapshot, *, layers=None, weighted: bool = False, seed: int = 0, top: int = 20) -> dict:
+    """Groups found by modularity maximization (Louvain, as implemented in NetworkX) on the undirected graph of the
+    chosen layers: unlike `clusters`, the number of groups is not chosen by the caller and every connected piece is
+    covered. Direction is dropped, which the answer says. The method is a heuristic with a random start: another
+    seed can give another grouping of similar modularity, so groups are compared by membership, never by number."""
+    import networkx as nx
+
+    started = time.perf_counter()
+    matrix = sp.triu(undirected(snapshot, layers=layers, weighted=weighted)).tocoo()
+    graph = nx.Graph()
+    graph.add_nodes_from(range(snapshot.n))
+    graph.add_weighted_edges_from(zip(matrix.row.tolist(), matrix.col.tolist(), matrix.data.tolist(), strict=True))
+    if graph.number_of_edges() == 0:
+        raise Unsupported("no relationship on the chosen layers joins two nodes, so there is nothing to group")
+    found = sorted((sorted(g) for g in nx.community.louvain_communities(graph, weight="weight", seed=seed)), key=lambda g: (-len(g), g[0]))
+    labels = np.full(snapshot.n, -1, dtype=int)
+    for number, group in enumerate(found):
+        labels[group] = number
+    between = int(np.count_nonzero(labels[matrix.row] != labels[matrix.col]))
+    rows = []
+    for number, group in enumerate(found[:max(1, min(top, 1000))]):
+        counts = np.bincount(snapshot.cls[group], minlength=len(snapshot.classes))
+        rows.append({"community": number, "nodes": len(group), "examples": [snapshot.name(i) for i in group[:5]],
+                     "classes": {snapshot.classes[int(c)]: int(counts[c]) for c in np.argsort(-counts)[:4] if counts[c]}})
+    return _meta(snapshot, "communities", started, operator=_operator(layers, weighted, False), method=f"Louvain modularity maximization (NetworkX), seed {seed}",
+                 communities=len(found), single_node_communities=sum(1 for g in found if len(g) == 1),
+                 modularity=round(float(nx.community.modularity(graph, found, weight="weight")), 6),
+                 joined_pairs=int(matrix.nnz), pairs_between_communities=between, sizes=[len(g) for g in found[:200]], ranking=rows,
+                 labels=labels.tolist() if snapshot.n <= 5000 else None, exact=False, direction="dropped: a pair is joined if either relies on the other",
+                 meaning="Groups of nodes more tied to each other than to the rest, by a heuristic with a random start. A group is not a team, "
+                         "an application or a failure domain unless something else recorded says so.")
+
+
 def drift(before: Snapshot, after: Snapshot, *, k: int = 8, layers=None, seed: int = 0) -> dict:
     """Distance between the k smallest normalized-Laplacian eigenvalues of two snapshots. Zero for graphs with the
     same spectrum (in particular the same graph relabelled); a larger value means the overall shape changed more.

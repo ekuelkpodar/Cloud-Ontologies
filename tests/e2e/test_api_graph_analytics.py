@@ -80,3 +80,13 @@ def test_redundancy_lists_the_callers_sets_of_copies_and_claims_no_resilience(ap
     own = {r["id"] for r in api.get("/v1/resources", params={"limit": 200}, headers=ANALYST).json()["items"]}
     assert all(r["group"] in own for r in out["ranking"])
     assert not {r["group"] for r in ask(api, RIVAL, query="redundancy").json()["ranking"]} & own
+
+
+def test_communities_cover_the_callers_graph_only_and_say_they_are_a_heuristic(api):
+    out = ask(api, query="communities").json()
+    assert out["query"] == "communities" and out["exact"] is False and sum(out["sizes"]) == len(out["labels"]) and "Louvain" in out["method"]
+    assert out["communities"] == len(out["sizes"]) > 1 and 0 < out["modularity"] < 1 and out["pairs_between_communities"] < out["joined_pairs"]
+    own = {r["id"] for r in api.get("/v1/resources", params={"limit": 200}, headers=ANALYST).json()["items"]}
+    assert all(set(r["examples"]) <= own for r in out["ranking"]) and "not a team" in out["meaning"]
+    assert not {e for r in ask(api, RIVAL, query="communities").json()["ranking"] for e in r["examples"]} & own
+    assert ask(api, query="communities", layers=["iam"]).status_code == 422

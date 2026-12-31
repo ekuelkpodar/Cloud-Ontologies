@@ -217,6 +217,10 @@ async function walkthrough(viewport) {
     assert.match(structureText, /Separate pieces\s*9/);
     assert.match(await page.getByTestId("structure-ranking").innerText(), /Booking API/);
     assert.match(await page.getByTestId("structure-cut").innerText(), /found by a heuristic; a thinner split may exist/);
+    const communitiesText = await page.getByTestId("structure-communities").innerText();
+    assert.match(communitiesText, /\d+ groups, \d+ of them a single resource/);
+    assert.match(communitiesText, /Louvain/);
+    assert.match(communitiesText, /not a team/);
     const redundancyText = await page.getByTestId("structure-redundancy").innerText();
     assert.match(redundancyText, /Recorded sets of copies \(5\)/);
     assert.match(redundancyText, /all copies in /);

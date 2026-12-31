@@ -13,18 +13,20 @@ interface Topology { bridge_count: number; cut_node_count: number; independent_c
 interface Domains { domains: number; nodes_without_recorded_placement: number; exact: boolean; meaning: string; ranking: { domain: string; class: string; placed: number; domains_inside: number; relying_from_outside: number; relying_examples: string[] }[] }
 interface Redundancy { sets: number; single_copy: number; sharing_one_placement: number; meaning: string;
   ranking: { group: string; class: string; by: string; copies: number; distinct_placements: number; copies_without_recorded_placement: number; concern: string | null; shared_placement: string | null }[] }
+interface Communities { communities: number; single_node_communities: number; modularity: number; joined_pairs: number; pairs_between_communities: number; method: string; meaning: string;
+  ranking: { community: number; nodes: number; examples: string[]; classes: Record<string, number> }[] }
 interface Symmetry { cells: number; largest_cell: number; singletons: number; meaning: string; is_orbit_partition: boolean }
 
 export function StructureView() {
   const { scopeKey, times } = useSession();
   const resources = useAsync(() => listResources({}, times, 200, 0), [scopeKey]);
   const all = useAsync(async () => {
-    const [summary, ranking, spectrum, cut, topology, symmetry, domains, redundancy] = await Promise.all([
+    const [summary, ranking, spectrum, cut, topology, symmetry, domains, redundancy, communities] = await Promise.all([
       graphAnalytics<Summary>("summary", times), graphAnalytics<Ranking>("dependents_ranking", times), graphAnalytics<Spectrum>("spectrum", times),
       graphAnalytics<Cut>("weakest_cut", times), graphAnalytics<Topology>("topology", times), graphAnalytics<Symmetry>("symmetry", times),
-      graphAnalytics<Domains>("failure_domains", times), graphAnalytics<Redundancy>("redundancy", times),
+      graphAnalytics<Domains>("failure_domains", times), graphAnalytics<Redundancy>("redundancy", times), graphAnalytics<Communities>("communities", times),
     ]);
-    return { summary, ranking, spectrum, cut, topology, symmetry, domains, redundancy };
+    return { summary, ranking, spectrum, cut, topology, symmetry, domains, redundancy, communities };
   }, [scopeKey]);
   const labels = useMemo(() => new Map((resources.data?.items ?? []).map((r) => [r.id, r.label] as const)), [resources.data]);
   const name = (id: string) => labels.get(id) ?? id;
@@ -101,6 +103,19 @@ export function StructureView() {
                   ]} />
               )}
               <Note>{d.redundancy.meaning}</Note>
+            </div>
+
+            <div className="panel" data-testid="structure-communities">
+              <h2>Groups tied closely together</h2>
+              <p>{d.communities.communities} groups, {d.communities.single_node_communities} of them a single resource joined to nothing. {d.communities.pairs_between_communities} of {d.communities.joined_pairs} joined pairs cross between groups (modularity {d.communities.modularity.toFixed(2)}).</p>
+              <DataTable<Communities["ranking"][number]> caption="Largest groups" rows={d.communities.ranking.filter((r) => r.nodes > 1).slice(0, 8)} rowKey={(r) => String(r.community)} empty="No group has more than one resource."
+                columns={[
+                  { header: "Resources", primary: true, cell: (r) => String(r.nodes) },
+                  { header: "Mostly", cell: (r) => Object.entries(r.classes).map(([c, n]) => `${n} ${c}`).join(", ") },
+                  { header: "For example", cell: (r) => r.examples.slice(0, 3).map(name).join(", ") },
+                ]} />
+              <p className="muted">{d.communities.method}. Direction of reliance is ignored. Another starting point can give a different grouping.</p>
+              <Note>{d.communities.meaning}</Note>
             </div>
 
             <div className="panel">

@@ -5594,7 +5594,8 @@
        "symmetry",
        "orbits",
        "failure_domains",
-       "redundancy"
+       "redundancy",
+       "communities"
       ],
       "title": "Query",
       "type": "string"

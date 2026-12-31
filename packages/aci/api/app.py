@@ -86,7 +86,7 @@ class EventBatch(Strict):
 class GraphQuery(Strict):
     """One bounded analytics query on the caller's graph at a valid time and a knowledge time."""
     query: Literal["summary", "reach", "shortest_path", "components", "dependents_ranking", "bottlenecks",
-                   "spectrum", "weakest_cut", "clusters", "topology", "symmetry", "orbits", "failure_domains", "redundancy"]
+                   "spectrum", "weakest_cut", "clusters", "topology", "symmetry", "orbits", "failure_domains", "redundancy", "communities"]
     k: int = Field(default=8, ge=2, le=32)
     weighted: bool = False
     node: str | None = Field(default=None, max_length=80)
@@ -550,6 +550,7 @@ def create_app(db_url: str = ":memory:", *, clock=None, load_demo: bool = False,
                 run = {"spectrum": lambda: spectral.spectrum(snapshot, k=body.k, layers=layers, weighted=body.weighted),
                        "weakest_cut": lambda: spectral.weakest_cut(snapshot, layers=layers, weighted=body.weighted),
                        "clusters": lambda: spectral.clusters(snapshot, k=body.k, layers=layers),
+                       "communities": lambda: spectral.communities(snapshot, layers=layers, weighted=body.weighted, top=body.top),
                        "topology": lambda: spectral.topology(snapshot, layers=layers),
                        "symmetry": lambda: spectral.refinement(snapshot, layers=layers),
                        "orbits": lambda: spectral.orbits(snapshot, layers=layers)}[body.query]

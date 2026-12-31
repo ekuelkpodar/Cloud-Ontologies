@@ -1215,7 +1215,7 @@ export interface GraphPath {
 
 /** One bounded analytics query on the caller's graph at a valid time and a knowledge time. */
 export interface GraphQuery {
-  query: "summary" | "reach" | "shortest_path" | "components" | "dependents_ranking" | "bottlenecks" | "spectrum" | "weakest_cut" | "clusters" | "topology" | "symmetry" | "orbits" | "failure_domains" | "redundancy";
+  query: "summary" | "reach" | "shortest_path" | "components" | "dependents_ranking" | "bottlenecks" | "spectrum" | "weakest_cut" | "clusters" | "topology" | "symmetry" | "orbits" | "failure_domains" | "redundancy" | "communities";
   k?: number;
   weighted?: boolean;
   node?: string | null;

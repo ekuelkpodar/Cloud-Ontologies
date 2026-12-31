@@ -3,6 +3,18 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-31 — Community query (W05)
+
+- `spectral.communities`, `query: "communities"` on `/v1/graph/analytics`, and a panel in the Graph structure view:
+  Louvain modularity maximization as implemented in NetworkX (already a dependency) on the undirected graph of the
+  chosen layers. Every connected piece is covered and the caller does not choose the number of groups.
+- Direction is dropped and the answer says so. The method is a heuristic with a random start: `exact` is false and
+  another seed can give another grouping. A group is not a team, an application or a failure domain.
+- Answered in the request only up to 5,000 nodes, like the other spectral queries. Not timed at scale and not
+  compared with any labelled grouping, so nothing is claimed about how well the groups match real boundaries.
+- On the demo estate, all layers: 12 groups, 4 of them a single resource, modularity 0.72, 16 of 160 joined pairs between groups.
+- Tests: one in `tests/unit/test_graph_spectral.py` (two cliques and a lone node), one in `tests/e2e/test_api_graph_analytics.py`; browser suite 17 passed, 0 failed.
+
 ## 2026-12-30 — Posture rule for replicas in one place; context listed after causes (W11, W10)
 
 - New rule `database.replica-elsewhere` (pack version 2, eight rules): fails when a database and all its recorded

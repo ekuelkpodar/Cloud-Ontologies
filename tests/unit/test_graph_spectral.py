@@ -179,3 +179,21 @@ def test_signal_smoothness_separates_agreeing_and_alternating_signals():
     for bad in ([1.0] * 9, [float("nan")] * 10):
         with pytest.raises(ValueError):
             spectral.signal_smoothness(line, bad)
+
+
+def test_communities_find_two_cliques_joined_by_one_edge_and_cover_every_piece():
+    # two six-node cliques joined by 5-6, and a lone node 12
+    edges = clique(6) + clique(6, offset=6) + [(5, 6)]
+    snapshot = sparse.from_edges(13, edges)
+    out = spectral.communities(snapshot)
+    assert out["communities"] == 3 and out["sizes"] == [6, 6, 1] and out["single_node_communities"] == 1 and not out["exact"]
+    labels = out["labels"]
+    assert len(set(labels[:6])) == 1 and len(set(labels[6:12])) == 1 and len({labels[0], labels[6], labels[12]}) == 3
+    assert (out["joined_pairs"], out["pairs_between_communities"]) == (31, 1) and 0.45 < out["modularity"] < 0.5      # 2 * (15/31 - (31/62)^2) = 0.4677
+    again = spectral.communities(snapshot, seed=7)["labels"]
+    assert [x == again[0] for x in again] == [x == labels[0] for x in labels]                  # same grouping under another seed, here
+    assert "dropped" in out["direction"] and "not a team" in out["meaning"] and out["ranking"][0]["nodes"] == 6
+    reversed_edges = sparse.from_edges(13, [(e[1], e[0], *e[2:]) for e in edges])
+    assert spectral.communities(reversed_edges)["sizes"] == [6, 6, 1]                          # direction is dropped, and the answer says so
+    with pytest.raises(Unsupported, match="nothing to group"):
+        spectral.communities(snapshot, layers=["iam"])
