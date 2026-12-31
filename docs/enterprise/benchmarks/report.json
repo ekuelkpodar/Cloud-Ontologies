@@ -1,6 +1,6 @@
 {
  "environment": {
-  "commit": "675f715bad02465f197a53c96e80a38a9b6e45c2",
+  "commit": "9e660941599e7df8409a27fd686014b18e8ffb4b",
   "cpus": 4,
   "dependencies": {
    "fastapi": "0.168.3",
@@ -1529,7 +1529,7 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 0.181,
+   "value": 0.383,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1549,7 +1549,7 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 0.109,
+   "value": 0.203,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1569,7 +1569,7 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 0.292,
+   "value": 0.52,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1589,7 +1589,7 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 0.225,
+   "value": 0.435,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1609,7 +1609,51 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 0.204,
+   "value": 0.383,
+   "verdict": "no target",
+   "workstream": "W05"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "budget_s": 60.0,
+    "found": 3,
+    "seed": 7,
+    "truncated": false
+   },
+   "denominator": null,
+   "formula": "wall time of one whole-graph answer",
+   "id": "graph.10000.failure_domains.wall",
+   "metric": "failure domains query at 10,000 nodes",
+   "scope": "generated graph, 23,180 edges, one process, 4 CPUs",
+   "source": "docs/enterprise/benchmarks/graph-scale.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one machine, one run; generated graph, not an observed estate; a runtime, not a statement about resilience",
+   "unit": "ms",
+   "value": 3.0,
+   "verdict": "no target",
+   "workstream": "W05"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "budget_s": 60.0,
+    "found": 1419,
+    "seed": 7,
+    "truncated": false
+   },
+   "denominator": null,
+   "formula": "wall time of one whole-graph answer",
+   "id": "graph.10000.redundancy.wall",
+   "metric": "redundancy query at 10,000 nodes",
+   "scope": "generated graph, 23,180 edges, one process, 4 CPUs",
+   "source": "docs/enterprise/benchmarks/graph-scale.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one machine, one run; generated graph, not an observed estate; a runtime, not a statement about resilience",
+   "unit": "ms",
+   "value": 12.0,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1626,7 +1670,7 @@
    "target": null,
    "uncertainty": "one run",
    "unit": "MiB",
-   "value": 76.6,
+   "value": 77.3,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1646,7 +1690,7 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 0.26,
+   "value": 0.248,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1666,7 +1710,7 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 0.129,
+   "value": 0.123,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1686,7 +1730,7 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 1.704,
+   "value": 1.725,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1706,7 +1750,7 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 0.415,
+   "value": 0.378,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1726,7 +1770,51 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 0.414,
+   "value": 0.4,
+   "verdict": "no target",
+   "workstream": "W05"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "budget_s": 60.0,
+    "found": 20,
+    "seed": 7,
+    "truncated": false
+   },
+   "denominator": null,
+   "formula": "wall time of one whole-graph answer",
+   "id": "graph.100000.failure_domains.wall",
+   "metric": "failure domains query at 100,000 nodes",
+   "scope": "generated graph, 232,290 edges, one process, 4 CPUs",
+   "source": "docs/enterprise/benchmarks/graph-scale.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one machine, one run; generated graph, not an observed estate; a runtime, not a statement about resilience",
+   "unit": "ms",
+   "value": 26.0,
+   "verdict": "no target",
+   "workstream": "W05"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "budget_s": 60.0,
+    "found": 14219,
+    "seed": 7,
+    "truncated": false
+   },
+   "denominator": null,
+   "formula": "wall time of one whole-graph answer",
+   "id": "graph.100000.redundancy.wall",
+   "metric": "redundancy query at 100,000 nodes",
+   "scope": "generated graph, 232,290 edges, one process, 4 CPUs",
+   "source": "docs/enterprise/benchmarks/graph-scale.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one machine, one run; generated graph, not an observed estate; a runtime, not a statement about resilience",
+   "unit": "ms",
+   "value": 68.0,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1743,7 +1831,7 @@
    "target": null,
    "uncertainty": "one run",
    "unit": "MiB",
-   "value": 82.2,
+   "value": 87.9,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1763,7 +1851,7 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 0.631,
+   "value": 0.488,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1783,7 +1871,7 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 0.178,
+   "value": 0.141,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1803,7 +1891,7 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 13.23,
+   "value": 11.22,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1823,7 +1911,7 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 0.802,
+   "value": 0.621,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1843,7 +1931,51 @@
    "target": null,
    "uncertainty": "one machine, one run; generated graph, not an observed estate",
    "unit": "ms",
-   "value": 1.461,
+   "value": 1.056,
+   "verdict": "no target",
+   "workstream": "W05"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "budget_s": 60.0,
+    "found": 60,
+    "seed": 7,
+    "truncated": false
+   },
+   "denominator": null,
+   "formula": "wall time of one whole-graph answer",
+   "id": "graph.1000000.failure_domains.wall",
+   "metric": "failure domains query at 1,000,000 nodes",
+   "scope": "generated graph, 2,320,445 edges, one process, 4 CPUs",
+   "source": "docs/enterprise/benchmarks/graph-scale.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one machine, one run; generated graph, not an observed estate; a runtime, not a statement about resilience",
+   "unit": "ms",
+   "value": 493.0,
+   "verdict": "no target",
+   "workstream": "W05"
+  },
+  {
+   "classification": "synthetic",
+   "configuration": {
+    "budget_s": 60.0,
+    "found": 142482,
+    "seed": 7,
+    "truncated": false
+   },
+   "denominator": null,
+   "formula": "wall time of one whole-graph answer",
+   "id": "graph.1000000.redundancy.wall",
+   "metric": "redundancy query at 1,000,000 nodes",
+   "scope": "generated graph, 2,320,445 edges, one process, 4 CPUs",
+   "source": "docs/enterprise/benchmarks/graph-scale.json",
+   "status": "measured",
+   "target": null,
+   "uncertainty": "one machine, one run; generated graph, not an observed estate; a runtime, not a statement about resilience",
+   "unit": "ms",
+   "value": 700.0,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1860,7 +1992,7 @@
    "target": null,
    "uncertainty": "one run",
    "unit": "MiB",
-   "value": 215.0,
+   "value": 296.1,
    "verdict": "no target",
    "workstream": "W05"
   },
@@ -1933,7 +2065,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 10.370395,
+   "value": 11.722749,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1952,7 +2084,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 13.036328,
+   "value": 14.141704,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1971,7 +2103,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 16.334545,
+   "value": 21.870339,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -1990,7 +2122,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 9.707574,
+   "value": 10.528002,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2009,7 +2141,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 12.705197,
+   "value": 13.087056,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2028,7 +2160,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 13.085563,
+   "value": 14.141315,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2047,7 +2179,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 5.00411,
+   "value": 5.496288,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2066,7 +2198,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 6.378473,
+   "value": 7.436208,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2085,7 +2217,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 6.887029,
+   "value": 8.215741,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2104,7 +2236,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 4.540642,
+   "value": 5.120792,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2123,7 +2255,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 5.558111,
+   "value": 6.402712,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2142,7 +2274,7 @@
    "target": null,
    "uncertainty": "in-process timing excludes network, TLS and a real server; not a service-level measurement",
    "unit": "ms",
-   "value": 5.989176,
+   "value": 7.58096,
    "verdict": "no target",
    "workstream": "W15"
   },
@@ -2159,9 +2291,9 @@
    "source": "this script",
    "status": "measured",
    "target": null,
-   "uncertainty": "median of 7 runs on one machine, range 9.6 to 15.4 ms",
+   "uncertainty": "median of 7 runs on one machine, range 10.4 to 14.5 ms",
    "unit": "ms",
-   "value": 10.478124,
+   "value": 11.09702,
    "verdict": "no target",
    "workstream": "W11"
   },
@@ -2198,7 +2330,7 @@
    "target": null,
    "uncertainty": "one run on one machine; no network, no broker, no concurrent writers and not PostgreSQL, so this is not a throughput figure for a deployment",
    "unit": "envelopes/s",
-   "value": 1943.412534,
+   "value": 1421.533293,
    "verdict": "no target",
    "workstream": "W02"
   },
@@ -2218,7 +2350,7 @@
    "target": null,
    "uncertainty": "one run on one machine; no network, no broker, no concurrent writers and not PostgreSQL, so this is not a throughput figure for a deployment",
    "unit": "envelopes/s",
-   "value": 6571.8369,
+   "value": 5591.777975,
    "verdict": "no target",
    "workstream": "W02"
   },
@@ -2237,9 +2369,9 @@
    "source": "this script",
    "status": "measured",
    "target": null,
-   "uncertainty": "median of 7 runs on one machine, range 2.97 to 4.04 ms; a runtime, not an accuracy figure",
+   "uncertainty": "median of 7 runs on one machine, range 3.02 to 5.9 ms; a runtime, not an accuracy figure",
    "unit": "ms",
-   "value": 3.043048,
+   "value": 3.17026,
    "verdict": "no target",
    "workstream": "W08"
   },
@@ -2257,9 +2389,9 @@
    "source": "this script",
    "status": "measured",
    "target": null,
-   "uncertainty": "median of 7 runs on one machine, range 1.94 to 3.23 ms; a runtime, not a savings figure",
+   "uncertainty": "median of 7 runs on one machine, range 1.94 to 3.69 ms; a runtime, not a savings figure",
    "unit": "ms",
-   "value": 2.003974,
+   "value": 1.98142,
    "verdict": "no target",
    "workstream": "W09"
   },
@@ -2432,14 +2564,14 @@
    "lab": 0,
    "none": 15,
    "production": 0,
-   "synthetic": 75
+   "synthetic": 81
   },
   "by_status": {
    "NOT EVALUATED": 15,
    "blocked": 0,
-   "measured": 75
+   "measured": 81
   },
-  "results": 90,
+  "results": 96,
   "targets": 9,
   "targets_not_evaluated": 9,
   "targets_passed": 0

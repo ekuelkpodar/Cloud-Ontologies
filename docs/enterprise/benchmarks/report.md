@@ -2,9 +2,9 @@
 
 # Enterprise benchmark roll-up
 
-Commit `675f715bad02` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3.7, numpy 2.5.5, pydantic 2.14.4, rdflib 7.6.0, scipy 1.18.1
+Commit `9e660941599e` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3.7, numpy 2.5.5, pydantic 2.14.4, rdflib 7.6.0, scipy 1.18.1
 
-90 results: 75 measured (all synthetic), 15 not evaluated, 0 blocked. Targets with a verdict: 0 passed, 9 of 9 NOT EVALUATED.
+96 results: 81 measured (all synthetic), 15 not evaluated, 0 blocked. Targets with a verdict: 0 passed, 9 of 9 NOT EVALUATED.
 
 - Every measured value here is synthetic: generated graphs, generated changes, a simulated scenario or the offline demo estate.
 - No target proposed in the brief is evaluated, because each needs independent or measured data that does not exist here.
@@ -75,39 +75,45 @@ Commit `675f715bad02` · Python 3.13.18 · 4 CPUs · fastapi 0.168.3, networkx 3
 | W10 | incidents with no recorded cause in scope that did not end in abstention | 0 | count | 300 | as above | docs/enterprise/benchmarks/incident-replay.json |
 | W10 | real cause missed when the failed dependency is five steps away; the search follows four | 1 (95% interval 0.963 to 1) | ratio | 100 | generated incidents where the records cannot show the cause | docs/enterprise/benchmarks/incident-replay.json |
 | W10 | real cause missed when the failed dependency records no health at all | 1 (95% interval 0.963 to 1) | ratio | 100 | generated incidents where the records cannot show the cause | docs/enterprise/benchmarks/incident-replay.json |
-| W05 | neighborhood_2_hops_any_layer at 10,000 nodes, 95th percentile | 0.181 | ms | 300 | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | relied_on_by_service_layer at 10,000 nodes, 95th percentile | 0.109 | ms | 300 | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | relied_on_by_top_hubs_all_layers at 10,000 nodes, 95th percentile | 0.292 | ms | 50 | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | relies_on_all_layers at 10,000 nodes, 95th percentile | 0.225 | ms | 300 | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | shortest_path_service_layer at 10,000 nodes, 95th percentile | 0.204 | ms | 300 | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | peak resident memory at 10,000 nodes | 76.6 | MiB |  | generation, adjacency and queries together | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | neighborhood_2_hops_any_layer at 100,000 nodes, 95th percentile | 0.26 | ms | 300 | generated graph, 232,290 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | relied_on_by_service_layer at 100,000 nodes, 95th percentile | 0.129 | ms | 300 | generated graph, 232,290 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | relied_on_by_top_hubs_all_layers at 100,000 nodes, 95th percentile | 1.704 | ms | 50 | generated graph, 232,290 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | relies_on_all_layers at 100,000 nodes, 95th percentile | 0.415 | ms | 300 | generated graph, 232,290 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | shortest_path_service_layer at 100,000 nodes, 95th percentile | 0.414 | ms | 300 | generated graph, 232,290 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | peak resident memory at 100,000 nodes | 82.2 | MiB |  | generation, adjacency and queries together | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | neighborhood_2_hops_any_layer at 1,000,000 nodes, 95th percentile | 0.631 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | relied_on_by_service_layer at 1,000,000 nodes, 95th percentile | 0.178 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | relied_on_by_top_hubs_all_layers at 1,000,000 nodes, 95th percentile | 13.23 | ms | 50 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | relies_on_all_layers at 1,000,000 nodes, 95th percentile | 0.802 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | shortest_path_service_layer at 1,000,000 nodes, 95th percentile | 1.461 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
-| W05 | peak resident memory at 1,000,000 nodes | 215 | MiB |  | generation, adjacency and queries together | docs/enterprise/benchmarks/graph-scale.json |
-| W15 | GET /v1/resources p50, warm | 10.3704 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources p95, warm | 13.0363 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources p99, warm | 16.3345 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources/{id} p50, warm | 9.70757 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources/{id} p95, warm | 12.7052 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/resources/{id} p99, warm | 13.0856 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/posture/rules p50, warm | 5.00411 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/posture/rules p95, warm | 6.37847 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/posture/rules p99, warm | 6.88703 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/runbooks p50, warm | 4.54064 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/runbooks p95, warm | 5.55811 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W15 | GET /v1/runbooks p99, warm | 5.98918 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
-| W11 | posture evaluation of the demo estate | 10.4781 | ms |  | demo estate, nine rules | this script |
+| W05 | neighborhood_2_hops_any_layer at 10,000 nodes, 95th percentile | 0.383 | ms | 300 | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | relied_on_by_service_layer at 10,000 nodes, 95th percentile | 0.203 | ms | 300 | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | relied_on_by_top_hubs_all_layers at 10,000 nodes, 95th percentile | 0.52 | ms | 50 | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | relies_on_all_layers at 10,000 nodes, 95th percentile | 0.435 | ms | 300 | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | shortest_path_service_layer at 10,000 nodes, 95th percentile | 0.383 | ms | 300 | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | failure domains query at 10,000 nodes | 3 | ms |  | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | redundancy query at 10,000 nodes | 12 | ms |  | generated graph, 23,180 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | peak resident memory at 10,000 nodes | 77.3 | MiB |  | generation, adjacency and queries together | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | neighborhood_2_hops_any_layer at 100,000 nodes, 95th percentile | 0.248 | ms | 300 | generated graph, 232,290 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | relied_on_by_service_layer at 100,000 nodes, 95th percentile | 0.123 | ms | 300 | generated graph, 232,290 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | relied_on_by_top_hubs_all_layers at 100,000 nodes, 95th percentile | 1.725 | ms | 50 | generated graph, 232,290 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | relies_on_all_layers at 100,000 nodes, 95th percentile | 0.378 | ms | 300 | generated graph, 232,290 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | shortest_path_service_layer at 100,000 nodes, 95th percentile | 0.4 | ms | 300 | generated graph, 232,290 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | failure domains query at 100,000 nodes | 26 | ms |  | generated graph, 232,290 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | redundancy query at 100,000 nodes | 68 | ms |  | generated graph, 232,290 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | peak resident memory at 100,000 nodes | 87.9 | MiB |  | generation, adjacency and queries together | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | neighborhood_2_hops_any_layer at 1,000,000 nodes, 95th percentile | 0.488 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | relied_on_by_service_layer at 1,000,000 nodes, 95th percentile | 0.141 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | relied_on_by_top_hubs_all_layers at 1,000,000 nodes, 95th percentile | 11.22 | ms | 50 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | relies_on_all_layers at 1,000,000 nodes, 95th percentile | 0.621 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | shortest_path_service_layer at 1,000,000 nodes, 95th percentile | 1.056 | ms | 300 | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | failure domains query at 1,000,000 nodes | 493 | ms |  | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | redundancy query at 1,000,000 nodes | 700 | ms |  | generated graph, 2,320,445 edges, one process, 4 CPUs | docs/enterprise/benchmarks/graph-scale.json |
+| W05 | peak resident memory at 1,000,000 nodes | 296.1 | MiB |  | generation, adjacency and queries together | docs/enterprise/benchmarks/graph-scale.json |
+| W15 | GET /v1/resources p50, warm | 11.7227 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources p95, warm | 14.1417 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources p99, warm | 21.8703 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources/{id} p50, warm | 10.528 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources/{id} p95, warm | 13.0871 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/resources/{id} p99, warm | 14.1413 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/posture/rules p50, warm | 5.49629 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/posture/rules p95, warm | 7.43621 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/posture/rules p99, warm | 8.21574 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/runbooks p50, warm | 5.12079 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/runbooks p95, warm | 6.40271 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W15 | GET /v1/runbooks p99, warm | 7.58096 | ms | 100 | in-process test client on the demo estate (SQLite, no network, no concurrency) | this script |
+| W11 | posture evaluation of the demo estate | 11.097 | ms |  | demo estate, nine rules | this script |
 | W11 | share of applicable checks that reached pass or fail | 0.454545 | ratio | 44 | demo estate | this script |
-| W02 | new envelopes logged and applied, per second | 1943.41 | envelopes/s | 1000 | in-process test client, one writer, a fresh SQLite store holding the demo estate; generated pod observations | this script |
-| W02 | the same envelopes sent again and recognized as repeats, per second | 6571.84 | envelopes/s | 1000 | in-process test client, one writer, a fresh SQLite store holding the demo estate; generated pod observations | this script |
-| W08 | cascade simulation of a 200-node dependency tree | 3.04305 | ms |  | generated tree, root failure, reachability only | this script |
-| W09 | resource plan for a one-variable problem | 2.00397 | ms |  | hand-written problem | this script |
+| W02 | new envelopes logged and applied, per second | 1421.53 | envelopes/s | 1000 | in-process test client, one writer, a fresh SQLite store holding the demo estate; generated pod observations | this script |
+| W02 | the same envelopes sent again and recognized as repeats, per second | 5591.78 | envelopes/s | 1000 | in-process test client, one writer, a fresh SQLite store holding the demo estate; generated pod observations | this script |
+| W08 | cascade simulation of a 200-node dependency tree | 3.17026 | ms |  | generated tree, root failure, reachability only | this script |
+| W09 | resource plan for a one-variable problem | 1.98142 | ms |  | hand-written problem | this script |

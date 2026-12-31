@@ -79,6 +79,13 @@ def one_tier(n: int, seed: int, queries: int) -> dict:
     t = time.perf_counter()
     ranking = sparse.dependents_ranking(s, top=10)
     ranking_s = time.perf_counter() - t
+    whole = Budget(max_nodes=s.n, max_seconds=60.0)                                              # whole-graph answers get a minute, and say if that cut them short
+    t = time.perf_counter()
+    domains = sparse.failure_domains(s, budget=whole)
+    domains_s = time.perf_counter() - t
+    t = time.perf_counter()
+    copies = sparse.redundancy(s, member_classes=("Pod",), budget=whole)                           # the generator's interchangeable members are its pods
+    copies_s = time.perf_counter() - t
     try:
         sparse.bottlenecks(s)
         betweenness = "offered"
@@ -94,7 +101,10 @@ def one_tier(n: int, seed: int, queries: int) -> dict:
                         for name, values in timings.items()},
             "paths_found": found, "budget": {"max_nodes": budget.max_nodes, "max_seconds": budget.max_seconds},
             "whole_graph": {"components_s": round(components_s, 3), "components": parts["components"], "cycles": parts["cycles"],
-                            "dependents_ranking_s": round(ranking_s, 3), "top_direct_dependents": ranking["ranking"][0]["direct_dependents"]},
+                            "dependents_ranking_s": round(ranking_s, 3), "top_direct_dependents": ranking["ranking"][0]["direct_dependents"],
+                            "failure_domains_s": round(domains_s, 3), "failure_domains": domains["domains"], "failure_domains_truncated": domains["truncated"],
+                            "redundancy_s": round(copies_s, 3), "redundancy_sets": copies["sets"], "redundancy_truncated": copies["truncated"],
+                            "whole_graph_budget_s": whole.max_seconds},
             "betweenness": betweenness, "exactness": "all queries exact unless counted under truncated; betweenness as stated"}
 
 

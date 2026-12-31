@@ -484,37 +484,45 @@ def redundancy(snapshot: Snapshot, *, top: int = 20, member_classes=REPLICA_MEMB
     one, and whether a copy can actually take over is not recorded at all."""
     started = time.perf_counter()
     deadline = started + budget.max_seconds
-    wanted = {i for i, name in enumerate(snapshot.classes) if name in member_classes}
-    members: dict[tuple[int, str], set[int]] = {}
-    placed: dict[int, set[int]] = {}
-    truncated = False
-    names = [snapshot.predicates[int(code)] for code in snapshot.predicate.tolist()] if snapshot.m else []
-    classes = snapshot.cls.tolist()
-    for i, (a, b, predicate) in enumerate(zip(snapshot.src.tolist(), snapshot.dst.tolist(), names, strict=True)):
-        if i % 20_000 == 0 and time.perf_counter() > deadline:
-            truncated = True
-            break
-        if predicate == "partOf" and classes[a] in wanted:
-            members.setdefault((b, "partOf"), set()).add(a)
-        elif predicate == "replicatesTo":
-            members.setdefault((a, "replicatesTo"), {a}).add(b)
-        elif predicate in PLACEMENTS:
-            placed.setdefault(a, set()).add(b)
+    code = {name: i for i, name in enumerate(snapshot.predicates)}
+    src, dst, predicate = snapshot.src.astype(np.int64), snapshot.dst.astype(np.int64), snapshot.predicate
+    replica_class = np.isin(snapshot.cls, [i for i, name in enumerate(snapshot.classes) if name in member_classes])
+    part = (predicate == code.get("partOf", -1)) & replica_class[src]
+    repl = predicate == code.get("replicatesTo", -1)
+    # one row per (set, copy); a set is a group node and how it was found: 2 * node for partOf, 2 * node + 1 for replicatesTo
+    keys = np.concatenate([2 * dst[part], 2 * src[repl] + 1, 2 * src[repl] + 1])
+    copies = np.concatenate([src[part], dst[repl], src[repl]])                      # the replicating store counts as a copy of itself
+    pairs = np.unique(np.stack([keys, copies], axis=1), axis=0) if len(keys) else np.empty((0, 2), dtype=np.int64)
+    placing = np.isin(predicate, [code[name] for name in PLACEMENTS if name in code])
+    places = np.unique(np.stack([src[placing], dst[placing]], axis=1), axis=0) if placing.any() else np.empty((0, 2), dtype=np.int64)
     rows: list[dict[str, Any]] = []
-    for (group, predicate), ms in members.items():
-        places: set[int] = set().union(*(placed.get(m, set()) for m in ms))
-        unplaced = sum(1 for m in ms if m not in placed)
-        shared = len(ms) > 1 and unplaced == 0 and len(places) == 1
-        rows.append({"group": snapshot.name(group), "class": snapshot.classes[int(snapshot.cls[group])], "by": predicate, "copies": len(ms),
-                     "distinct_placements": len(places), "copies_without_recorded_placement": unplaced,
-                     "concern": "single_copy" if len(ms) == 1 else "all_copies_share_one_placement" if shared else None,
-                     "shared_placement": snapshot.name(next(iter(places))) if shared else None})
-    order = {"single_copy": 0, "all_copies_share_one_placement": 1, None: 2}
-    rows.sort(key=lambda r: (order[r["concern"]], int(r["copies"]), str(r["group"]), str(r["by"])))
-    return _result(snapshot, "redundancy", started, truncated, sets=len(rows), single_copy=sum(1 for r in rows if r["concern"] == "single_copy"),
-                   sharing_one_placement=sum(1 for r in rows if r["concern"] == "all_copies_share_one_placement"),
+    truncated = time.perf_counter() > deadline
+    if len(pairs) and not truncated:
+        sets, which, size = np.unique(pairs[:, 0], return_inverse=True, return_counts=True)
+        first, last = np.searchsorted(places[:, 0], pairs[:, 1], "left"), np.searchsorted(places[:, 0], pairs[:, 1], "right")
+        unplaced = np.bincount(which, weights=(last == first), minlength=len(sets)).astype(np.int64)
+        spans = last - first                                                         # for each (set, copy), its run of rows in `places`
+        offsets = np.arange(int(spans.sum())) - np.repeat(np.cumsum(spans) - spans, spans)
+        seen = np.unique(np.stack([np.repeat(which, spans), places[np.repeat(first, spans) + offsets, 1]], axis=1), axis=0)
+        distinct = np.bincount(seen[:, 0], minlength=len(sets))
+        one_place = np.full(len(sets), -1, dtype=np.int64)
+        one_place[seen[:, 0]] = seen[:, 1]                                           # meaningful only where distinct == 1
+        truncated = time.perf_counter() > deadline
+        sharing = (size > 1) & (unplaced == 0) & (distinct == 1)
+        concern = np.where(size == 1, 0, np.where(sharing, 1, 2))                    # single copy, then one shared placement, then the rest
+        total, single, shared_count = len(sets), int(np.count_nonzero(size == 1)), int(np.count_nonzero(sharing))
+        ranked = np.lexsort((sets, size, concern))[:0 if truncated else max(1, min(top, 1000))]
+        for k in ranked.tolist():                                                   # only the rows returned are built
+            group, by = int(sets[k]) // 2, "replicatesTo" if int(sets[k]) % 2 else "partOf"
+            rows.append({"group": snapshot.name(group), "class": snapshot.classes[int(snapshot.cls[group])], "by": by, "copies": int(size[k]),
+                         "distinct_placements": int(distinct[k]), "copies_without_recorded_placement": int(unplaced[k]),
+                         "concern": ("single_copy", "all_copies_share_one_placement", None)[int(concern[k])],
+                         "shared_placement": snapshot.name(int(one_place[k])) if sharing[k] else None})
+    else:
+        total = single = shared_count = 0
+    return _result(snapshot, "redundancy", started, truncated, sets=total, single_copy=single, sharing_one_placement=shared_count,
                    counted={"partOf_members_of_class": sorted(member_classes), "replicatesTo": "a store and the stores it replicates to"},
-                   placements=list(PLACEMENTS), ranking=rows[:max(1, min(top, 1000))],
+                   placements=list(PLACEMENTS), ranking=rows,
                    meaning="Counts of recorded copies and of their recorded placements. A set with several copies in several places is not thereby "
                            "resilient: whether a copy can take over, and whether the capacity left would be enough, is not recorded here. "
                            "A placement is the nearest one recorded for the copy: two hosts in one zone count as two placements.")

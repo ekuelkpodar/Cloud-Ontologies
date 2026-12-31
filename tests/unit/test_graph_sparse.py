@@ -195,3 +195,23 @@ def test_redundancy_counts_recorded_copies_and_their_placements_on_a_hand_worked
     assert partly["ranking"][0]["concern"] is None
     cut = sparse.redundancy(snapshot, budget=Budget(max_seconds=1e-9))
     assert cut["truncated"] and not cut["exact"]
+
+
+def test_redundancy_agrees_with_a_plain_recount_on_a_generated_estate():
+    snapshot = sparse.synthetic(3000, seed=11)
+    out = sparse.redundancy(snapshot, top=1000, member_classes=("Pod",))
+    names = [snapshot.predicates[int(c)] for c in snapshot.predicate.tolist()]
+    pod = snapshot.classes.index("Pod")
+    members: dict = {}
+    placed: dict = {}
+    for a, b, p in zip(snapshot.src.tolist(), snapshot.dst.tolist(), names, strict=True):
+        if p == "partOf" and snapshot.cls[a] == pod:
+            members.setdefault(b, set()).add(a)
+        elif p in sparse.PLACEMENTS:
+            placed.setdefault(a, set()).add(b)
+    assert out["sets"] == len(members) and out["exact"] and out["single_copy"] == sum(1 for ms in members.values() if len(ms) == 1)
+    for row in out["ranking"]:
+        ms = members[row["group"]]
+        where = set().union(*(placed.get(m, set()) for m in ms))
+        assert (row["copies"], row["distinct_placements"], row["copies_without_recorded_placement"]) == (len(ms), len(where), sum(1 for m in ms if m not in placed))
+        assert (row["concern"] == "all_copies_share_one_placement") == (len(ms) > 1 and len(where) == 1 and all(m in placed for m in ms))

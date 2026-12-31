@@ -3,6 +3,20 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-31 — Failure-domain and redundancy queries timed on generated graphs; redundancy made faster (W05)
+
+- `scripts/bench_graph_scale.py` now times both whole-graph answers with a 60 s budget; `graph-scale.json` was
+  regenerated for all three tiers (one run, one process, 4 CPUs, generated graphs).
+- First run: redundancy took 2.9 s at 1,000,000 nodes, more than the API's default budget of 1 s per answer
+  (5 s at most), so over the API it would have been cut short. It looped over every statement in Python.
+- `sparse.redundancy` now counts with array operations and builds only the rows it returns. A new test compares it
+  with a plain recount on a generated estate; the hand-worked test is unchanged. Ties in the listing are now broken
+  by node index instead of name.
+- Wall time now at 10,000 / 100,000 / 1,000,000 nodes: failure domains 0.003 / 0.03 / 0.49 s (3 / 20 / 60
+  domains); redundancy 0.012 / 0.07 / 0.70 s (1,419 / 14,219 / 142,482 sets). None was cut short.
+- These are runtimes on a generated shape, one run each. They say nothing about a real estate or about resilience.
+- Roll-up: 96 results (81 measured synthetic, 15 NOT EVALUATED), 0 of 9 targets evaluated.
+
 ## 2026-12-31 — Posture rule for single-replica deployments (W11)
 
 - New rule `workload.more-than-one-replica` (low severity; pack version 3, nine rules): fails when a deployment's

@@ -149,6 +149,14 @@ def from_committed() -> list[dict]:
                               denominator=str(q["count"]), unit="ms", value=q["p95_ms"], scope=f"generated graph, {t['edges']:,} edges, one process, {scale['machine']['cpus']} CPUs",
                               uncertainty="one machine, one run; generated graph, not an observed estate", configuration={"seed": t["seed"], "truncated": q["truncated"]},
                               source="docs/enterprise/benchmarks/graph-scale.json"))
+        for name, count in (("failure_domains", "failure_domains"), ("redundancy", "redundancy_sets")):
+            whole = t.get("whole_graph", {})
+            if f"{name}_s" in whole:
+                out.append(result(f"graph.{tier}.{name}.wall", "W05", f"{name.replace('_', ' ')} query at {int(tier):,} nodes", formula="wall time of one whole-graph answer", unit="ms",
+                                  value=whole[f"{name}_s"] * 1000, scope=f"generated graph, {t['edges']:,} edges, one process, {scale['machine']['cpus']} CPUs",
+                                  uncertainty="one machine, one run; generated graph, not an observed estate; a runtime, not a statement about resilience",
+                                  configuration={"seed": t["seed"], "truncated": whole[f"{name}_truncated"], "found": whole[count], "budget_s": whole["whole_graph_budget_s"]},
+                                  source="docs/enterprise/benchmarks/graph-scale.json"))
         out.append(result(f"graph.{tier}.peak_rss", "W05", f"peak resident memory at {int(tier):,} nodes", formula="peak RSS of the benchmark process", unit="MiB",
                           value=t["peak_rss_mb"], scope="generation, adjacency and queries together", uncertainty="one run", source="docs/enterprise/benchmarks/graph-scale.json"))
     report = ROOT / "experiments/benchmarks/report.json"
