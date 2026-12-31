@@ -32,6 +32,12 @@ export function IncidentsView() {
   const [reason, setReason] = useState("");
   const mayReport = usePermission("changes.propose");
   const services = useAsync(mayReport ? () => listResources({ type: "Microservice" }, times, 200, 0) : null, [scopeKey, mayReport]);
+  const everything = useAsync(mayRead ? () => listResources({}, times, 200, 0) : null, [scopeKey, mayRead]);
+  // a subject is a resource id, or several joined; every id in it is shown by its label and class, the rest as recorded
+  const subjectName = (subject: string) => subject.replace(/r_[a-z0-9]+/g, (id) => {
+    const found = (everything.data?.items ?? []).find((r) => r.id === id);
+    return found ? `${found.label} (${found.class})` : id;
+  });
   const [service, setService] = useState("");
   const [symptoms, setSymptoms] = useState<string[]>([]);
   const [reported, setReported] = useState<{ scope: string; incident: Incident } | null>(null);
@@ -128,7 +134,8 @@ export function IncidentsView() {
           </div>
         ))}
       </Async>
-      {mayRead ? <Suppressions detectors={[...new Set((findings.data?.items ?? []).map((f) => f.detector))].sort()} mayRecord={mayRecord === true} onChange={() => findings.reload()} /> : null}
+      {mayRead ? <Suppressions detectors={[...new Set((findings.data?.items ?? []).map((f) => f.detector))].sort()}
+        subjects={(findings.data?.items ?? []).map((f) => ({ detector: f.detector, subject: f.subject }))} name={subjectName} mayRecord={mayRecord === true} onChange={() => findings.reload()} /> : null}
 
       <h2>Incidents</h2>
       {mayReport ? (
@@ -211,7 +218,8 @@ export function IncidentsView() {
 }
 
 
-function Suppressions({ detectors, mayRecord, onChange }: { detectors: string[]; mayRecord: boolean; onChange: () => void }) {
+function Suppressions({ detectors, subjects, name, mayRecord, onChange }: { detectors: string[]; subjects: { detector: string; subject: string }[]; name: (id: string) => string;
+  mayRecord: boolean; onChange: () => void }) {
   const { scopeKey, clock } = useSession();
   const list = useAsync(() => listSuppressions(), [scopeKey]);
   const [detector, setDetector] = useState("");
@@ -221,6 +229,9 @@ function Suppressions({ detectors, mayRecord, onChange }: { detectors: string[];
   const [problem, setProblem] = useState<ProblemBody | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const kind = detector || detectors[0] || "";
+  const [subject, setSubject] = useState("*");
+  const choices = [...new Set(subjects.filter((x) => x.detector === kind).map((x) => x.subject))].sort();
+  const about = choices.includes(subject) ? subject : "*";                       // a subject of another kind never carries over
 
   async function add() {
     if (!clock.data || !kind) return;
@@ -228,8 +239,8 @@ function Suppressions({ detectors, mayRecord, onChange }: { detectors: string[];
     setProblem(null);
     try {
       const until = new Date(Date.parse(clock.data.now) + days * 86_400_000).toISOString();
-      const made = await addSuppression(kind, why.trim(), until);
-      setDone(`Findings of kind ${made.detector} are marked suppressed until ${fmtTime(made.expires_at)}. They are still recorded and still listed here.`);
+      const made = await addSuppression(kind, why.trim(), until, about);
+      setDone(`Findings of kind ${made.detector}${made.subject === "*" ? "" : ` about ${name(made.subject)}`} are marked suppressed until ${fmtTime(made.expires_at)}. They are still recorded and still listed here.`);
       setWhy("");
       list.reload();
       onChange();
@@ -250,7 +261,7 @@ function Suppressions({ detectors, mayRecord, onChange }: { detectors: string[];
           <DataTable caption={`Recorded suppressions (${d.total})`} rows={d.items} rowKey={(r) => r.suppression_id} empty="No suppression."
             columns={[
               { header: "Kind", primary: true, cell: (r) => r.detector },
-              { header: "Applies to", cell: (r) => (r.subject === "*" ? "every subject" : r.subject) },
+              { header: "Applies to", cell: (r) => (r.subject === "*" ? "every subject" : name(r.subject)) },
               { header: "Reason", cell: (r) => r.reason },
               { header: "By", cell: (r) => r.created_by },
               { header: "Until", cell: (r) => `${fmtTime(r.expires_at)}${r.active ? "" : " (ended)"}` },
@@ -260,9 +271,11 @@ function Suppressions({ detectors, mayRecord, onChange }: { detectors: string[];
       {!mayRecord ? <p className="muted">Recording a suppression needs the triage permission.</p> : detectors.length === 0 ? <p className="muted">A suppression names a kind of finding; none is recorded yet.</p> : (
         <p>
           <label>Kind <select aria-label="Kind to suppress" value={kind} onChange={(e) => setDetector(e.target.value)}>{detectors.map((x) => <option key={x} value={x}>{x}</option>)}</select></label>{" "}
+          <label>About <select aria-label="Subject to suppress" value={about} onChange={(e) => setSubject(e.target.value)}>
+            <option value="*">every subject</option>{choices.map((x) => <option key={x} value={x}>{name(x)}</option>)}</select></label>{" "}
           <label>For <select aria-label="Suppression length" value={days} onChange={(e) => setDays(Number(e.target.value))}>{[7, 30, 90].map((n) => <option key={n} value={n}>{n} days</option>)}</select></label>{" "}
           <label>Reason <input type="text" aria-label="Suppression reason" value={why} maxLength={500} size={40} onChange={(e) => setWhy(e.target.value)} /></label>{" "}
-          <button type="button" className="btn" disabled={busy || !why.trim()} onClick={add}>Suppress this kind</button>
+          <button type="button" className="btn" disabled={busy || !why.trim()} onClick={add}>{about === "*" ? "Suppress this kind" : "Suppress for this subject"}</button>
         </p>
       )}
       <p className="status" role="status" aria-live="polite">{done ?? ""}</p>

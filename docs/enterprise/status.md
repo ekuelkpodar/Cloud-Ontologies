@@ -3,6 +3,13 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-31 — Suppress a finding for one subject from the web client (W06)
+
+- Incidents view: the suppression form has an "About" choice listing the subjects of findings of the chosen kind,
+  shown by label and class. The API already accepted a subject; the page could only suppress a whole kind.
+- A suppression still deletes nothing, stops no detection and ends by itself, at most 90 days ahead.
+- Browser test: a single-subject suppression is recorded and listed by the subject's name; suite 17 passed, 0 failed.
+
 ## 2026-12-31 — Failure-domain and redundancy queries timed on generated graphs; redundancy made faster (W05)
 
 - `scripts/bench_graph_scale.py` now times both whole-graph answers with a 60 s budget; `graph-scale.json` was

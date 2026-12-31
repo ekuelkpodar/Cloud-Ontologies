@@ -129,6 +129,18 @@ async function walkthrough(viewport) {
     await suppressions.getByText("Recorded suppressions (1)").waitFor();
     await page.getByTestId("structural-findings").getByText(/\(suppressed\)/).first().waitFor();
     assert.match(await suppressions.innerText(), /not a statement that the changes are safe/);
+    // one subject only: the choice is among the subjects of findings of that kind, shown by name
+    await suppressions.getByLabel("Kind to suppress").selectOption("ownership_change");
+    const subjectChoice = suppressions.getByLabel("Subject to suppress");
+    const subjectLabels = await subjectChoice.locator("option").allInnerTexts();
+    assert.equal(subjectLabels[0], "every subject");
+    assert.ok(subjectLabels.length > 1 && !/^r_/.test(subjectLabels[1]), "a subject is shown by its name, not its id: " + subjectLabels[1]);
+    await subjectChoice.selectOption({ index: 1 });
+    await suppressions.getByLabel("Suppression reason").fill("this one moved teams");
+    await suppressions.getByRole("button", { name: "Suppress for this subject" }).click();
+    await suppressions.getByText(/Findings of kind ownership_change about .+ are marked suppressed until/).waitFor();
+    await suppressions.getByText("Recorded suppressions (2)").waitFor();
+    assert.ok((await suppressions.innerText()).includes(subjectLabels[1]), "the list names the subject");
 
     // ---- failure scenarios: a calculation on a model, with what it means and how the model was derived
     await goTo(page, "Failure scenarios");
