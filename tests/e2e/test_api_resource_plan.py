@@ -64,3 +64,37 @@ def test_a_kept_plan_is_the_answer_with_its_problem_for_its_tenant_only():
     assert client.post(f"{URL}/records", json={"problem": {}}, headers=ANALYST).status_code == 422                                   # an invalid problem keeps nothing
     assert client.get(f"{URL}/records", headers=ANALYST).json()["total"] == 2
     assert len(client.get("/v1/proposals", headers=ANALYST).json()["items"]) == proposals                                           # keeping proposes nothing
+
+
+def test_a_plan_can_carry_what_is_recorded_about_the_resources_it_concerns_and_that_changes_nothing():
+    from fastapi.testclient import TestClient
+
+    from aci.api.app import create_app
+    from tests.conftest import Ids, T
+    client, ids = TestClient(create_app(load_demo=True)), Ids()          # its own store: this test stores findings
+    plain = client.post(URL, json={"problem": easier()}, headers=OPERATOR).json()
+    assert "context" not in plain
+    scan = client.post("/v1/findings/structural/scans", json={"baseline_valid_at": T("09:00")}, headers=OPERATOR).json()
+    finding = scan["findings"][0]
+    out = client.post(URL, json={"problem": easier(), "concerns": [ids.orders, finding["subject"]]}, headers=OPERATOR)
+    assert out.status_code == 200, out.text
+    body = out.json()
+    context = body.pop("context")
+    drop = ("solver",)                                                    # holds a duration
+    assert {k: v for k, v in body.items() if k not in drop} == {k: v for k, v in plain.items() if k not in drop}      # the plan itself is the same plan
+    assert context["changes_the_plan"] is False and context["authorizes_nothing"] is True and context["resources"] == sorted([ids.orders, finding["subject"]])
+    assert finding["finding_id"] in {f["finding_id"] for f in context["open_structural_findings"]}
+    rules = {f["rule_id"] for f in context["standing_posture_failures"] if f["resource_id"] == ids.orders}
+    assert {"database.multi-zone", "database.replica-elsewhere"} <= rules and "does not show the resources are sound" in context["note"]
+    assert isinstance(context["review_suggested"], bool)
+    # a dismissed finding is no longer listed; the failures are still there
+    assert client.post(f"/v1/findings/structural/{finding['finding_id']}/triage", json={"state": "dismissed", "note": "expected"}, headers=OPERATOR).status_code == 200
+    later = client.post(URL, json={"problem": easier(), "concerns": [finding["subject"]]}, headers=OPERATOR).json()["context"]
+    assert finding["finding_id"] not in {f["finding_id"] for f in later["open_structural_findings"]}
+    # another tenant's resource is not found, and context is not kept with a plan
+    assert client.post(URL, json={"problem": easier(), "concerns": [ids.orders]}, headers=auth("demo-rival-operator")).status_code == 404
+    assert client.post(URL, json={"problem": easier(), "concerns": [ids.orders]}, headers=ANALYST).status_code == 403      # reading findings is its own permission
+    assert client.post(URL, json={"problem": easier(), "concerns": ["nope"]}, headers=OPERATOR).status_code == 404
+    assert client.post(URL, json={"problem": easier(), "concerns": []}, headers=OPERATOR).status_code == 422
+    kept = client.post(URL + "/records", json={"problem": easier(), "concerns": [ids.orders]}, headers=OPERATOR)
+    assert kept.status_code == 422 and "not kept" in kept.json()["detail"]

@@ -3,6 +3,19 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2026-12-31 — A plan can carry what is recorded about the resources it concerns (W06 → W09)
+
+- `POST /v1/plans/resources` accepts `concerns` (up to 50 of the caller's resource ids). The answer then has
+  `context`: open structural findings that name those resources and standing posture failures on them, with
+  `review_suggested` when one is of high severity (a failure accepted by an exception does not count).
+- The context changes no figure of the plan and adds or relaxes no constraint (`changes_the_plan: false`,
+  `authorizes_nothing: true`); a test compares the plan with and without it. An empty context is not a statement
+  that the resources are sound.
+- It needs `findings.read` as well as `scenarios.run`; an analyst without it gets 403. Another tenant's id is 404.
+- Context is read at the time asked and is refused on the keep route (422), so a kept plan never carries a stale copy.
+- Planning view: an optional resource choice and a panel listing what is recorded.
+- Tests: one more in `tests/e2e/test_api_resource_plan.py`; browser suite 17 passed, 0 failed.
+
 ## 2026-12-31 — Shared unhealthy dependencies tested through the API (W10)
 
 - `tests/e2e/test_api_incidents.py`: the demo database is recorded again by its own source as unavailable; an

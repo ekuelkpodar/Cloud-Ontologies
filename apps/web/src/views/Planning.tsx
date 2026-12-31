@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { keepResourcePlan, listKeptResourcePlans, planResources } from "../api/endpoints";
+import { keepResourcePlan, listKeptResourcePlans, listResources, planResources } from "../api/endpoints";
 import type { ProblemBody } from "../api/client";
 import type { KeptResourcePlan, ResourcePlan } from "../api/generated";
 import { Async, Empty, Note } from "../components/Async";
@@ -33,8 +33,11 @@ const show = (v: string | number) => (typeof v === "number" ? String(Number(v.to
 const assignment = (c: Candidate) => Object.entries(c.assignment).map(([k, v]) => `${k} = ${show(v)}`).join(", ");
 
 export function PlanningView() {
-  const { scopeKey } = useSession();
+  const { scopeKey, times } = useSession();
   const may = usePermission("scenarios.run");
+  const mayReadFindings = usePermission("findings.read");
+  const resources = useAsync(mayReadFindings ? () => listResources({}, times, 200, 0) : null, [scopeKey, mayReadFindings]);
+  const [concern, setConcern] = useState("");
   const [text, setText] = useState(JSON.stringify(EXAMPLE, null, 1));
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<ProblemBody | null>(null);
@@ -65,7 +68,7 @@ export function PlanningView() {
           : "Kept with its problem. A kept plan is advice that was given, not a proposal.");
         kept.reload();
       } else {
-        setOut({ scope: scopeKey, plan: await planResources(parsed) });
+        setOut({ scope: scopeKey, plan: await planResources(parsed, concern ? [concern] : undefined) });
       }
     } catch (e) {
       setOut(null);
@@ -91,6 +94,16 @@ export function PlanningView() {
         <label htmlFor="plan-problem"><strong>Problem</strong> (plan-problem/1, JSON)</label>
         <Note kind="warn">The problem shown at first is an example of the format. Its figures are made up and are not this tenant's capacities, costs or demand; replace them with your own.</Note>
         <textarea id="plan-problem" value={text} onChange={(e) => setText(e.target.value)} rows={14} spellCheck={false} style={{ width: "100%", fontFamily: "monospace", fontSize: "0.85rem" }} />
+        {mayReadFindings ? (
+          <p>
+            <label htmlFor="plan-concern">Resource this plan concerns (optional)</label>{" "}
+            <select id="plan-concern" value={concern} onChange={(e) => setConcern(e.target.value)}>
+              <option value="">none</option>
+              {(resources.data?.items ?? []).map((r) => <option key={r.id} value={r.id}>{r.class}: {r.label}</option>)}
+            </select>
+            <span className="muted"> With a resource chosen, the answer also lists open findings and standing posture failures recorded about it. They do not change the plan, and they are not kept with it.</span>
+          </p>
+        ) : null}
         <button type="button" className="btn primary" disabled={busy || !text.trim()} onClick={() => run()}>{busy ? "Planning…" : "Plan"}</button>{" "}
         <button type="button" className="btn" disabled={busy || !text.trim()} onClick={() => run(true)}>Plan and keep the answer</button>{" "}
         <button type="button" className="btn" disabled={busy} onClick={() => setText(JSON.stringify(EXAMPLE, null, 1))}>Reset to the example</button>
@@ -140,6 +153,7 @@ function Result({ plan }: { plan: ResourcePlan }) {
   const cheapest = plan.cheapest_feasible as unknown as Candidate | undefined;
   return (
     <>
+      {plan.context ? <PlanContext context={plan.context as unknown as Context} /> : null}
       <div className="panel" data-testid="plan-recommended">
         <h2>Recommended allocation</h2>
         <KeyValues rows={[
@@ -164,5 +178,25 @@ function Result({ plan }: { plan: ResourcePlan }) {
         <p className="muted">Latency in the planner is a queueing proxy from the stated service times, not a measurement and not the calibrated twin.</p>
       </div>
     </>
+  );
+}
+
+interface Context { resources: string[]; review_suggested: boolean; note: string;
+  open_structural_findings: { finding_id: string; detector: string; severity: string; what: string | null }[];
+  standing_posture_failures: { rule_id: string; resource_id: string; severity: string; accepted_by_exception: boolean }[] }
+
+function PlanContext({ context }: { context: Context }) {
+  return (
+    <div className="panel" data-testid="plan-context">
+      <h2>Recorded about the resource this plan concerns</h2>
+      {context.review_suggested ? <Note kind="warn">Something of high severity is recorded here. Look at it before acting on this plan. This is a prompt for a person; the plan was not changed.</Note> : null}
+      {context.open_structural_findings.length === 0 ? <p>No open structural finding names it.</p> : (
+        <ul>{context.open_structural_findings.map((f) => <li key={f.finding_id}>{f.detector.replace(/_/g, " ")} ({f.severity}){f.what ? `: ${f.what}` : ""}</li>)}</ul>
+      )}
+      {context.standing_posture_failures.length === 0 ? <p>No standing posture failure is recorded on it.</p> : (
+        <ul>{context.standing_posture_failures.map((f) => <li key={f.rule_id + f.resource_id}>{f.rule_id} ({f.severity}){f.accepted_by_exception ? ", accepted by an exception" : ""}</li>)}</ul>
+      )}
+      <p className="muted">{context.note}</p>
+    </div>
   );
 }

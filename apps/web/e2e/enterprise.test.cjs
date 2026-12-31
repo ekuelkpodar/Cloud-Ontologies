@@ -167,6 +167,16 @@ async function walkthrough(viewport) {
     await recommended.waitFor();
     const recommendedText = await recommended.innerText();
     assert.match(recommendedText, /api\.replicas = 9, db\.tier = l at 2\.10 per hour/);
+    // with a resource named, the same plan also lists what is recorded about it
+    assert.equal(await page.getByTestId("plan-context").count(), 0);
+    await page.getByLabel("Resource this plan concerns (optional)").selectOption({ label: "DatabaseInstance: orders-db" });
+    await page.getByRole("button", { name: "Plan", exact: true }).click();
+    const planContext = page.getByTestId("plan-context");
+    await planContext.waitFor();
+    assert.match(await planContext.innerText(), /database\.replica-elsewhere \(medium\)/);
+    assert.match(await planContext.innerText(), /changed no figure and no constraint of this plan/);
+    assert.match(await page.getByTestId("plan-recommended").innerText(), /api\.replicas = 9, db\.tier = l at 2\.10 per hour/);
+    await page.getByLabel("Resource this plan concerns (optional)").selectOption("");
     assert.match(recommendedText, /exact/);
     const steps = await page.getByTestId("plan-steps").innerText();
     assert.match(steps, /db\.tier: m → l/);

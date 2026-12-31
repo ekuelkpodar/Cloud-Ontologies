@@ -9,6 +9,9 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from ..agent import capabilities
 from ..governance import policy as pol
 from ..governance import service as gov
+from ..graph import findings as structural
+from ..graph.view import GraphView
+from ..security import posture
 from ..twin import calibrate, experiments, kept_plans, optimize, plans, scenario
 from ..twin import config as twin_config
 from ..twin import forecast as fc
@@ -41,6 +44,7 @@ class ResourcePlanRequest(_Body):
     time_budget_s: float = Field(default=10.0, gt=0, le=20.0)
     twin_model_id: str | None = Field(default=None, max_length=80)
     gate_api_pods: int | None = Field(default=None, ge=1, le=50)
+    concerns: list[Annotated[str, Field(min_length=1, max_length=80)]] | None = Field(default=None, min_length=1, max_length=50)
 
 
 class ScenarioRequest(_Body):
@@ -196,7 +200,35 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
             raise Problem(422, "Invalid planning problem", str(exc)[:300]) from None
         except (TypeError, ValueError, KeyError, AttributeError) as exc:
             raise Problem(422, "Invalid planning problem", f"malformed value: {type(exc).__name__}") from None
-        return problem, result | {"model_gate_source": gate_source, "executes_nothing": True, "creates_proposal": False}
+        answer = result | {"model_gate_source": gate_source, "executes_nothing": True, "creates_proposal": False}
+        if body.concerns is not None:
+            answer["context"] = plan_context(who, sorted(set(body.concerns)))
+        return problem, answer
+
+    def plan_context(who, ids: list[str]) -> dict:
+        """What is already recorded about the resources a plan concerns: open structural findings that name them and
+        standing posture failures on them. Read for a person. It changes no figure of the plan, adds or relaxes no
+        constraint, and authorizes nothing; an empty answer is not a statement that the resources are sound."""
+        permit(who, "findings.read")
+        now = state.clock.now()
+        view = GraphView(state.db, who.tenant_id, now, now)
+        if any(i not in view.nodes or not view.nodes[i].present for i in ids):
+            raise service.NotFound("resource not found")
+        wanted = set(ids)
+        findings = []
+        for f in structural.listing(state.db, who.tenant_id, now, state="open"):
+            document = f["finding"]
+            named = {str(f["subject"])} | {str(e.get(k)) for e in document.get("evidence") or [] if isinstance(e, dict) for k in ("from", "to", "node")}
+            if named & wanted:
+                findings.append({"finding_id": f["finding_id"], "detector": f["detector"], "severity": f["severity"], "names": sorted(named & wanted),
+                                 "what": document.get("what"), "last_seen": f["last_seen"]})
+        failures = [{"rule_id": r["rule_id"], "resource_id": r["resource_id"], "severity": r["severity"], "accepted_by_exception": r["exception"] is not None}
+                    for r in posture.evaluate(view)["results"] if r["status"] == "fail" and r["resource_id"] in wanted]
+        return {"resources": ids, "open_structural_findings": findings, "standing_posture_failures": failures,
+                "review_suggested": any(x["severity"] == "high" for x in findings) or any(x["severity"] == "high" and not x["accepted_by_exception"] for x in failures),
+                "changes_the_plan": False, "authorizes_nothing": True,
+                "note": "Read at the time asked. Findings and failures are inputs for the person deciding: they changed no figure and no constraint of this plan. "
+                        "None listed does not show the resources are sound: unscanned intervals and unrecorded facts leave nothing here."}
 
     @app.post("/v1/plans/resources", tags=["twin"])
     def resource_plan(body: ResourcePlanRequest, who: Who):
@@ -208,6 +240,8 @@ def extend(app, state, who_dependency, Problem):   # noqa: N803 — names follow
     def resource_plan_keep(body: ResourcePlanRequest, who: Who):
         """Plan as above and keep the answer with its problem. Keeping the same problem again returns the first
         record. A kept plan is advice that was given: it is not a proposal and approves nothing."""
+        if body.concerns is not None:
+            raise Problem(422, "Invalid request", "context is read at the time asked and is not kept with a plan; ask for it with the plan, or keep the plan without it")
         problem, result = plan_for(body, who)
         try:
             return kept_plans.keep(state.db, who.tenant_id, actor=who.actor, now=state.clock.now(), problem=problem, result=result,

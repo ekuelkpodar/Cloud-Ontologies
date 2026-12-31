@@ -2020,6 +2020,15 @@ export interface ResourcePlan {
   sensitivity?: Record<string, unknown>;
   infeasibility?: Record<string, unknown>;
   target?: Record<string, unknown>;
+  context?: {
+    resources: string[];
+    open_structural_findings: unknown[];
+    standing_posture_failures: unknown[];
+    review_suggested: boolean;
+    changes_the_plan: false;
+    authorizes_nothing: true;
+    note: string;
+  };
 }
 
 /** A planning problem over several resources. With `twin_model_id`, the server takes the model gate from the caller's own calibration registry for the stated load; a gate written into the problem is then ignored. */
@@ -2028,6 +2037,7 @@ export interface ResourcePlanRequest {
   time_budget_s?: number;
   twin_model_id?: string | null;
   gate_api_pods?: number | null;
+  concerns?: string[] | null;
 }
 
 export interface ReviewRequest {

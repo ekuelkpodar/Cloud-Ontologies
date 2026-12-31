@@ -9316,6 +9316,45 @@
      "cheapest_feasible": {
       "type": "object"
      },
+     "context": {
+      "additionalProperties": true,
+      "properties": {
+       "authorizes_nothing": {
+        "const": true
+       },
+       "changes_the_plan": {
+        "const": false
+       },
+       "note": {
+        "type": "string"
+       },
+       "open_structural_findings": {
+        "type": "array"
+       },
+       "resources": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "review_suggested": {
+        "type": "boolean"
+       },
+       "standing_posture_failures": {
+        "type": "array"
+       }
+      },
+      "required": [
+       "authorizes_nothing",
+       "changes_the_plan",
+       "note",
+       "open_structural_findings",
+       "resources",
+       "review_suggested",
+       "standing_posture_failures"
+      ],
+      "type": "object"
+     },
      "creates_proposal": {
       "const": false
      },
@@ -9394,6 +9433,24 @@
     "additionalProperties": false,
     "description": "A planning problem over several resources. With `twin_model_id`, the server takes the model gate from the\ncaller's own calibration registry for the stated load; a gate written into the problem is then ignored.",
     "properties": {
+     "concerns": {
+      "anyOf": [
+       {
+        "items": {
+         "maxLength": 80,
+         "minLength": 1,
+         "type": "string"
+        },
+        "maxItems": 50,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concerns"
+     },
      "gate_api_pods": {
       "anyOf": [
        {

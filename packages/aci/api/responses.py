@@ -307,7 +307,9 @@ SCHEMAS.update({
         {"schema": _STR, "status": {"type": "string", "enum": ["plan", "abstain"]}, "abstention": {"type": ["object", "null"]}, "recommended": {"type": ["object", "null"]},
          "hard_constraints_relaxed": {"const": False}, "executes_nothing": {"const": True}, "creates_proposal": {"const": False}, "model_gate_source": _NULL_STR},
         {"solver": _OBJ, "baselines": _OBJ, "rejected": _ARR, "rejected_by_constraint": _OBJ, "decision_record": _OBJ, "frontier": _ARR, "frontier_size": _INT,
-         "feasible_candidates": _INT, "cheapest_feasible": _OBJ, "sensitivity": _OBJ, "infeasibility": _OBJ, "target": _OBJ},
+         "feasible_candidates": _INT, "cheapest_feasible": _OBJ, "sensitivity": _OBJ, "infeasibility": _OBJ, "target": _OBJ,
+         "context": _obj({"resources": _STRS, "open_structural_findings": _ARR, "standing_posture_failures": _ARR, "review_suggested": _BOOL,
+                          "changes_the_plan": {"const": False}, "authorizes_nothing": {"const": True}, "note": _STR})},
         description="A plan over several resources, or an abstention with its reason. Advice only: no constraint was relaxed and nothing was changed."),
     "KeptCascadeSimulation": _obj(
         {"simulation_id": _STR, "recorded_at": _STR, "recorded_by": _STR, "model_from": {"type": "string", "enum": ["request", "graph"]}, "request_digest": _STR,
