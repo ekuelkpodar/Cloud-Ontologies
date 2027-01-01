@@ -109,6 +109,8 @@ export const listIncidents = () => request<G.Incidents>("/v1/incidents");
 export const getRunbooks = () => request<G.RunbookCatalog>("/v1/runbooks");
 export const simulateCascade = (node: string, horizonS: number, times: Times) =>
   request<G.CascadeSimulation>("/v1/cascades/simulations", { method: "POST", body: { scenario: { shocks: [{ node }], horizon_s: horizonS }, criticality: true, ...t(times) } });
+export const simulateOwnCascade = (model: Record<string, unknown>, scenario: Record<string, unknown>) =>
+  request<G.CascadeSimulation>("/v1/cascades/simulations", { method: "POST", body: { model, scenario } });
 export const keepCascade = (node: string, horizonS: number, times: Times) =>
   request<G.KeptCascadeSimulation>("/v1/cascades/simulations/records", { method: "POST", body: { scenario: { shocks: [{ node }], horizon_s: horizonS }, criticality: true, ...t(times) } });
 export const listKeptCascades = () => request<G.KeptCascadeSimulations>("/v1/cascades/simulations/records");

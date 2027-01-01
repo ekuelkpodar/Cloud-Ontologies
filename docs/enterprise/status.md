@@ -3,6 +3,15 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2027-01-01 — A failure scenario on a model the user writes, in the web client (W08)
+
+- Failure scenarios view: a section takes a `cascade-model/1` model and a scenario as JSON and runs them through
+  `POST /v1/cascades/simulations`. The API already accepted a supplied model; the page could only use the model
+  derived from the graph.
+- The example text is labelled as made up. A supplied model is not checked against the recorded graph and is not
+  kept. A refused model shows the refusal and leaves no earlier answer on screen.
+- Browser test covers a run, invalid JSON and a refused model; suite 17 passed, 0 failed.
+
 ## 2026-12-31 — Suppress a finding for one subject from the web client (W06)
 
 - Incidents view: the suppression form has an "About" choice listing the subjects of findings of the chosen kind,

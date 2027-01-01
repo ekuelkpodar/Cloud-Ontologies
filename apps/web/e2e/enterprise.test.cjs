@@ -166,6 +166,22 @@ async function walkthrough(viewport) {
     await page.getByRole("button", { name: "Run and keep the result" }).click();
     await page.getByText(/This scenario on this graph was already kept on .* nothing new was stored/).waitFor();
     assert.equal(await keptScenarios.locator("tbody tr").count(), keptRows);
+    // a model the user writes: the example is labelled as made up; the answer names its own nodes and keeps nothing
+    const own = page.getByTestId("own-model");
+    assert.match(await own.innerText(), /made up and are not this tenant's/);
+    await own.getByRole("button", { name: "Run on this model" }).click();
+    const ownResult = page.getByTestId("own-model-result");
+    await ownResult.waitFor();
+    assert.match(await ownResult.innerText(), /2 other resources would stop or degrade in the model you supplied \(4 nodes, 3 dependencies\)\. Nothing was kept\./);
+    assert.match(await ownResult.innerText(), /db → api → web/);
+    assert.equal(await keptScenarios.locator("tbody tr").count(), keptRows, "a supplied model is not kept");
+    await own.getByLabel("Model and scenario (cascade-model/1, JSON)").fill("{ not json");
+    await own.getByRole("button", { name: "Run on this model" }).click();
+    await own.getByText(/This is not valid JSON/).waitFor();
+    await own.getByLabel("Model and scenario (cascade-model/1, JSON)").fill(JSON.stringify({ model: { schema: "other" }, scenario: { shocks: [] } }));
+    await own.getByRole("button", { name: "Run on this model" }).click();
+    await own.getByText(/The model or scenario was refused/).waitFor();
+    assert.equal(await page.getByTestId("own-model-result").count(), 0, "a refused model leaves no earlier answer on screen");
     await page.getByText(/How the model was derived from the graph/).click();
     await page.getByText("dependsOn: a hard, declared dependency").waitFor();
     await noHorizontalOverflow(page, "failure scenarios");

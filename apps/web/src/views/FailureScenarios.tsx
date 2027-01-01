@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { keepCascade, listKeptCascades, listResources, simulateCascade } from "../api/endpoints";
+import { keepCascade, listKeptCascades, listResources, simulateCascade, simulateOwnCascade } from "../api/endpoints";
 import type { ProblemBody } from "../api/client";
 import type { CascadeSimulation, KeptCascadeSimulation } from "../api/generated";
 import { Async, Empty, Note } from "../components/Async";
@@ -101,6 +101,7 @@ export function FailureScenariosView() {
         </Async>
         <p className="muted">A kept scenario answers one what-if on the model of the graph as it was then. The same scenario on a later graph is a separate record. None is a forecast.</p>
       </div>
+      <OwnModel />
     </section>
   );
 }
@@ -148,5 +149,75 @@ function Result({ out, stopped, horizon, name, cls, rerun, busy }: { out: Cascad
         </div>
       ) : null}
     </>
+  );
+}
+
+const OWN_EXAMPLE = {
+  model: { schema: "cascade-model/1", nodes: [{ id: "web" }, { id: "api" }, { id: "db" }, { id: "cache" }], groups: [],
+    dependencies: [{ from: "web", to: "api", delay_s: 5 }, { from: "api", to: "db", delay_s: 10 }, { from: "api", to: "cache", delay_s: 1 }] },
+  scenario: { shocks: [{ node: "db" }], horizon_s: 600 },
+};
+
+/** A scenario on a model the caller writes out. Nothing here comes from the recorded graph, and nothing is kept. */
+function OwnModel() {
+  const { scopeKey } = useSession();
+  const [text, setText] = useState(JSON.stringify(OWN_EXAMPLE, null, 1));
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<ProblemBody | null>(null);
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [out, setOut] = useState<{ scope: string; data: CascadeSimulation } | null>(null);
+  const shown = out && out.scope === scopeKey ? out.data : null;
+
+  async function run() {
+    let parsed: { model?: unknown; scenario?: unknown };
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      setParseError(`This is not valid JSON: ${(e as Error).message}`);
+      return;
+    }
+    if (!parsed || typeof parsed.model !== "object" || parsed.model === null || typeof parsed.scenario !== "object" || parsed.scenario === null) {
+      setParseError("The text needs a model and a scenario, as in the example.");
+      return;
+    }
+    setParseError(null);
+    setBusy(true);
+    setProblem(null);
+    try {
+      setOut({ scope: scopeKey, data: await simulateOwnCascade(parsed.model as Record<string, unknown>, parsed.scenario as Record<string, unknown>) });
+    } catch (e) {
+      setOut(null);
+      setProblem(toProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const detail = (shown?.result.detail ?? {}) as { impacted?: string[]; paths?: Record<string, Step[]> };
+  const shocked = new Set(Object.values(detail.paths ?? {}).flatMap((path) => path.filter((s) => s.via === "shock").map((s) => s.node)));
+  const rows = (detail.impacted ?? []).filter((id) => !shocked.has(id)).map((id) => ({ id, path: detail.paths?.[id] ?? [] }));
+  return (
+    <div className="panel" data-testid="own-model">
+      <h2>A scenario on a model you write</h2>
+      <label htmlFor="own-model-text">Model and scenario (cascade-model/1, JSON)</label>
+      <Note kind="warn">The text shown at first is an example of the format. Its resources and delays are made up and are not this tenant's; a model written here is not checked against the recorded graph.</Note>
+      <textarea id="own-model-text" value={text} onChange={(e) => setText(e.target.value)} rows={10} spellCheck={false} style={{ width: "100%", fontFamily: "monospace", fontSize: "0.85rem" }} />
+      <button type="button" className="btn" disabled={busy || !text.trim()} onClick={run}>{busy ? "Calculating…" : "Run on this model"}</button>{" "}
+      <button type="button" className="btn" disabled={busy} onClick={() => setText(JSON.stringify(OWN_EXAMPLE, null, 1))}>Reset to the example</button>
+      {parseError ? <Note kind="warn">{parseError}</Note> : null}
+      {problem ? <ProblemBanner problem={problem} context="The model or scenario was refused" /> : null}
+      {shown ? (
+        <div data-testid="own-model-result">
+          <p><strong>{rows.length} other resource{rows.length === 1 ? "" : "s"}</strong> would stop or degrade in the model you supplied ({shown.model.nodes} nodes, {shown.model.dependencies} dependencies{shown.result.stochastic ? `, ${shown.result.runs} runs` : ""}). Nothing was kept.</p>
+          <DataTable<(typeof rows)[number]> caption={`Affected in your model (${rows.length})`} rows={rows} rowKey={(r) => r.id} empty="Nothing else is affected in this model."
+            columns={[
+              { header: "Resource", primary: true, cell: (r) => r.id },
+              { header: "Reached through", cell: (r) => r.path.map((s) => s.node).join(" → ") },
+              { header: "After", cell: (r) => { const at = r.path[r.path.length - 1]?.at_s; return at == null ? "not stated" : `${at.toFixed(0)} s`; } },
+            ]} />
+          {shown.result.meaning.map((line) => <Note key={line}>{line}</Note>)}
+        </div>
+      ) : null}
+    </div>
   );
 }
