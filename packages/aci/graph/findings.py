@@ -13,6 +13,7 @@ from datetime import timedelta
 
 from ucio.temporal import norm_ts, parse_ts
 
+from ..stats import wilson
 from ..store.db import Database
 from . import anomaly
 
@@ -20,6 +21,7 @@ STATES = ("open", "acknowledged", "dismissed", "resolved")
 MOVES = {"open": {"acknowledged", "dismissed", "resolved"}, "acknowledged": {"open", "dismissed", "resolved"},
          "dismissed": {"open"}, "resolved": {"open"}}
 FEEDBACK = ("useful", "not_useful")
+MIN_RATED_TO_READ = 20          # below this many rated findings a share is shown but marked too few to read
 MAX_SUPPRESSION_DAYS = 90
 
 
@@ -96,7 +98,7 @@ def triage(db: Database, tenant: str, finding_id: str, *, state: str, actor: str
             return None
         if state != row["state"] and state not in MOVES[row["state"]]:
             raise Refused(f"a finding that is {row['state']} cannot become {state}")
-        if state == "dismissed" and not (note or "").strip():
+        if state == "dismissed" and row["state"] != "dismissed" and not (note or "").strip():
             raise Refused("dismissing a finding needs a note saying why")
         db.execute("UPDATE structural_findings SET state = ?, triaged_by = ?, triaged_at = ?, note = COALESCE(?, note), feedback = COALESCE(?, feedback) "
                    "WHERE tenant_id = ? AND finding_id = ?", (state, actor, norm_ts(now), note, feedback, tenant, finding_id))
@@ -138,5 +140,10 @@ def feedback_summary(db: Database, tenant: str) -> dict:
             d["dismissed"] += r["n"]
     for d in per.values():
         rated = d["useful"] + d["not_useful"]
+        d["rated"] = rated
         d["useful_share_of_rated"] = d["useful"] / rated if rated else None
-    return {"detectors": per, "note": "Analyst feedback recorded at triage. It is not a measured precision."}
+        d["useful_interval_95"] = wilson(d["useful"], rated) if rated else None
+        d["enough_to_read"] = rated >= MIN_RATED_TO_READ
+    return {"detectors": per, "min_rated_to_read": MIN_RATED_TO_READ, "tunes_thresholds": False,
+            "note": "Analyst feedback recorded at triage. It is not a measured precision: only rated findings count, a person chose which to rate, and the "
+                    "interval treats ratings as independent, which findings from one change are not. No threshold is changed from it."}

@@ -118,6 +118,15 @@ async function walkthrough(viewport) {
     await page.getByText(/Finding dismissed\. .* not a statement that the change was safe/).waitFor();
     assert.match(await findings.innerText(), /dismissed/);
 
+    // ---- a rating is an opinion kept with the finding; the summary says how little two ratings show
+    const feedback = page.getByTestId("finding-feedback");
+    assert.match(await feedback.innerText(), /not a measured precision/);
+    await page.getByTestId("structural-findings").getByRole("button", { name: /^Rate the .* finding useful$/ }).first().click();
+    await page.getByText(/Recorded that the finding was useful\. A rating is an opinion/).waitFor();
+    await feedback.getByText(/100% \(95% interval \d+% to 100%\)/).waitFor();
+    assert.match(await feedback.innerText(), /too few to read: fewer than 20 rated/);
+    await page.getByTestId("structural-findings").getByText(/rated useful/).first().waitFor();
+
     // ---- a suppression: needs a reason, has an end, and the findings stay listed, marked
     const suppressions = page.getByTestId("suppressions");
     await suppressions.getByText("No suppression is recorded.").waitFor();

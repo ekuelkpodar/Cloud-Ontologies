@@ -3,6 +3,19 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2027-01-02 — Analyst ratings of findings: an interval, a "too few" mark, and the page (W06)
+
+- The feedback summary on `GET /v1/findings/structural` now gives, per kind of finding, the number rated, a 95%
+  Wilson interval on the share rated useful, and `enough_to_read` (false under 20 rated). `tunes_thresholds` is
+  false: no threshold is changed from ratings.
+- The summary says why it is not a measured precision: only rated findings count, a person chose which to rate,
+  and the interval treats ratings as independent, which findings from one change are not.
+- A finding that is already dismissed can now be rated without giving the dismissal reason again; dismissing for
+  the first time still needs one (409 without).
+- Incidents view: "Useful" and "Not useful" on each finding, and a panel with the summary.
+- `aci/stats.py` holds the interval helper; the benchmark script imports it instead of its own copy.
+- Tests: one more in `tests/e2e/test_api_structural_findings.py`; browser suite 17 passed, 0 failed.
+
 ## 2027-01-01 — A failure scenario on a model the user writes, in the web client (W08)
 
 - Failure scenarios view: a section takes a `cascade-model/1` model and a scenario as JSON and runs them through

@@ -116,6 +116,8 @@ export const keepCascade = (node: string, horizonS: number, times: Times) =>
 export const listKeptCascades = () => request<G.KeptCascadeSimulations>("/v1/cascades/simulations/records");
 export const triageFinding = (id: string, state: "acknowledged" | "dismissed" | "open", note?: string) =>
   request<G.StructuralFinding>(`/v1/findings/structural/${encodeURIComponent(id)}/triage`, { method: "POST", body: note ? { state, note } : { state } });
+export const rateFinding = (id: string, state: string, feedback: "useful" | "not_useful") =>
+  request<G.StructuralFinding>(`/v1/findings/structural/${encodeURIComponent(id)}/triage`, { method: "POST", body: { state, feedback } });
 export const reportIncident = (serviceId: string, startedAt: string, symptoms: string[], baseline: string | null) =>
   request<G.Incident>("/v1/incidents", { method: "POST", body: { service_id: serviceId, started_at: startedAt, symptoms, baseline_valid_at: baseline } });
 export const getIngestHealth = () => request<G.IngestHealth>("/v1/ingest/health");

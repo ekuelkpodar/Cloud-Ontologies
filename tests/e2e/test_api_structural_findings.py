@@ -92,3 +92,34 @@ def test_a_scan_given_earlier_times_reports_a_concentration_that_built_up_slowly
     short = client.post(f"{BASE}/scans", json=step | {"history_valid_at": [T("10:35:30")]}, headers=OPERATOR).json()
     assert not [f for f in short["findings"] if f["detector"] == "dependency_concentration"]          # history too short to see where it started
     assert not [f for f in client.post(f"{BASE}/scans", json=step | {"history_valid_at": [T(f"10:{31 + i}:30") for i in range(5)]}, headers=RIVAL).json()["findings"]]
+
+
+def test_feedback_is_summarised_with_an_interval_and_marked_too_few_to_read():
+    from fastapi.testclient import TestClient
+
+    from aci.api.app import create_app
+    from tests.conftest import T
+    client = TestClient(create_app(load_demo=True))                     # its own store: this test stores findings
+    found = client.post(f"{BASE}/scans", json={"baseline_valid_at": T("09:00")}, headers=OPERATOR).json()["findings"]
+    assert len(found) >= 2
+    first, second = found[0], found[1]
+    assert client.post(f"{BASE}/{first['finding_id']}/triage", json={"state": "acknowledged", "feedback": "useful"}, headers=OPERATOR).status_code == 200
+    assert client.post(f"{BASE}/{second['finding_id']}/triage", json={"state": "dismissed", "note": "expected move"}, headers=OPERATOR).status_code == 200
+    # a dismissed finding can be rated afterwards without giving the reason again; the reason given stays
+    rated = client.post(f"{BASE}/{second['finding_id']}/triage", json={"state": "dismissed", "feedback": "not_useful"}, headers=OPERATOR)
+    assert rated.status_code == 200 and rated.json()["note"] == "expected move" and rated.json()["feedback"] == "not_useful"
+    summary = client.get(BASE, params={"include_suppressed": True}, headers=OPERATOR).json()["feedback"]
+    assert summary["tunes_thresholds"] is False and summary["min_rated_to_read"] == 20 and "not a measured precision" in summary["note"]
+    total = {k: sum(d[k] for d in summary["detectors"].values()) for k in ("rated", "useful", "not_useful")}
+    assert total == {"rated": 2, "useful": 1, "not_useful": 1}
+    for d in summary["detectors"].values():
+        assert d["enough_to_read"] is False                                      # two ratings say almost nothing
+        if d["rated"]:
+            low, high = d["useful_interval_95"]
+            assert 0.0 <= low <= d["useful_share_of_rated"] <= high <= 1.0 and high - low > 0.5
+        else:
+            assert d["useful_interval_95"] is None and d["useful_share_of_rated"] is None
+    # still refused: dismissing for the first time without a reason
+    third = [f for f in found if f["finding_id"] not in (first["finding_id"], second["finding_id"])]
+    if third:
+        assert client.post(f"{BASE}/{third[0]['finding_id']}/triage", json={"state": "dismissed"}, headers=OPERATOR).status_code == 409

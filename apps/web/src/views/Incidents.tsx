@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { addSuppression, getRunbooks, listIncidents, listResources, listStructuralFindings, listSuppressions, reportIncident, scanStructure, triageFinding } from "../api/endpoints";
+import { addSuppression, getRunbooks, listIncidents, listResources, listStructuralFindings, listSuppressions, rateFinding, reportIncident, scanStructure, triageFinding } from "../api/endpoints";
 import type { ProblemBody } from "../api/client";
 import type { Incident, RunbookCatalog, StructuralFinding } from "../api/generated";
 import { Async, Empty, Note } from "../components/Async";
@@ -51,6 +51,20 @@ export function IncidentsView() {
       setReported({ scope: scopeKey, incident });
       setLast(`Incident recorded. Outcome: ${incident.outcome}.`);
       incidents.reload();
+    } catch (e) {
+      setProblem(toProblem(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function rate(id: string, state: string, feedback: "useful" | "not_useful") {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await rateFinding(id, state, feedback);
+      setLast(`Recorded that the finding was ${feedback === "useful" ? "useful" : "not useful"}. A rating is an opinion kept with the finding; it changes no detection.`);
+      findings.reload();
     } catch (e) {
       setProblem(toProblem(e));
     } finally {
@@ -110,6 +124,7 @@ export function IncidentsView() {
       {mayRead === false ? <Note kind="warn">This identity may not read structural findings (permission findings.read). Nothing was requested.</Note> : null}
       <Async state={findings} label="structural findings">
         {(d) => (d.items.length === 0 ? <Empty>No structural finding is recorded. Compare two times to look for changes.</Empty> : (
+          <>
           <div className="panel" data-testid="structural-findings">
             {mayRecord ? <p><label>Reason for dismissing <input type="text" aria-label="Reason for dismissing" value={reason} maxLength={500} size={50} onChange={(e) => setReason(e.target.value)} /></label>{" "}
               <span className="muted">A finding can be dismissed only with a reason, which is kept with it.</span></p> : null}
@@ -127,11 +142,16 @@ export function IncidentsView() {
                     aria-label={`${r.state === "open" ? "Acknowledge" : "Reopen"} the ${r.detector} finding`}>{r.state === "open" ? "Acknowledge" : "Reopen"}</button>{" "}
                   {r.state === "open" ? <button type="button" className="btn" onClick={() => triage(r.finding_id, "dismissed")} aria-label={`Dismiss the ${r.detector} finding`}
                     disabled={busy || !reason.trim()} title={reason.trim() ? undefined : "Give a reason for dismissing first"}>Dismiss</button> : null}
+                  <div>{r.feedback ? <span className="muted">rated {r.feedback === "useful" ? "useful" : "not useful"} </span> : null}
+                    <button type="button" className="btn" disabled={busy || r.feedback === "useful"} onClick={() => rate(r.finding_id, r.state, "useful")} aria-label={`Rate the ${r.detector} finding useful`}>Useful</button>{" "}
+                    <button type="button" className="btn" disabled={busy || r.feedback === "not_useful"} onClick={() => rate(r.finding_id, r.state, "not_useful")} aria-label={`Rate the ${r.detector} finding not useful`}>Not useful</button></div>
                   </>
                 )) },
               ]} />
             {d.limitations.map((line) => <Note key={line}>{line}</Note>)}
           </div>
+          <Feedback summary={d.feedback as unknown as FeedbackSummary} />
+          </>
         ))}
       </Async>
       {mayRead ? <Suppressions detectors={[...new Set((findings.data?.items ?? []).map((f) => f.detector))].sort()}
@@ -280,6 +300,29 @@ function Suppressions({ detectors, subjects, name, mayRecord, onChange }: { dete
       )}
       <p className="status" role="status" aria-live="polite">{done ?? ""}</p>
       {problem ? <ProblemBanner problem={problem} context="The suppression was refused" /> : null}
+    </div>
+  );
+}
+
+interface FeedbackSummary { min_rated_to_read: number; note: string;
+  detectors: Record<string, { findings: number; rated: number; useful: number; not_useful: number; useful_share_of_rated: number | null; useful_interval_95: [number, number] | null; enough_to_read: boolean }> }
+
+function Feedback({ summary }: { summary: FeedbackSummary }) {
+  const rows = Object.entries(summary.detectors).map(([detector, d]) => ({ detector, ...d })).sort((a, b) => a.detector.localeCompare(b.detector));
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  return (
+    <div className="panel" data-testid="finding-feedback">
+      <h2>What analysts said about each kind of finding</h2>
+      <DataTable<(typeof rows)[number]> caption="Ratings recorded at triage" rows={rows} rowKey={(r) => r.detector} empty="No finding is recorded."
+        columns={[
+          { header: "Kind", primary: true, cell: (r) => r.detector },
+          { header: "Findings", cell: (r) => String(r.findings) },
+          { header: "Rated", cell: (r) => `${r.rated} (${r.useful} useful, ${r.not_useful} not)` },
+          { header: "Useful, of those rated", cell: (r) => (r.useful_share_of_rated == null || !r.useful_interval_95 ? "not rated yet"
+            : <>{pct(r.useful_share_of_rated)} <span className="muted">(95% interval {pct(r.useful_interval_95[0])} to {pct(r.useful_interval_95[1])})</span>
+              {r.enough_to_read ? null : <div className="muted">too few to read: fewer than {summary.min_rated_to_read} rated</div>}</>) },
+        ]} />
+      <p className="muted">{summary.note}</p>
     </div>
   );
 }

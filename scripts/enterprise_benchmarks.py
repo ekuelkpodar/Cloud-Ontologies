@@ -23,6 +23,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from aci.stats import wilson  # noqa: E402
+
 OUT = ROOT / "docs/enterprise/benchmarks"
 STATUSES = ("measured", "NOT EVALUATED", "blocked")
 VERDICTS = ("pass", "fail", "NOT EVALUATED", "no target")
@@ -46,15 +48,6 @@ SCHEMA = {
                            "interval_95": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 2, "maxItems": 2,
                                            "description": "Wilson score interval for a proportion, treating the cases as independent draws from the generator"}}}},
         "summary": {"type": "object"}, "notes": {"type": "array", "items": {"type": "string"}}}}
-
-
-def wilson(successes: float, n: int, z: float = 1.959964) -> list[float]:
-    """The Wilson score interval for a proportion of n independent cases, at 95% by default."""
-    if n <= 0:
-        raise ValueError("an interval needs at least one case")
-    p = successes / n
-    centre, half = p + z * z / (2 * n), z * ((p * (1 - p) + z * z / (4 * n)) / n) ** 0.5
-    return [round(max(0.0, (centre - half) / (1 + z * z / n)), 6), round(min(1.0, (centre + half) / (1 + z * z / n)), 6)]
 
 
 def repeated(fn, runs: int = 7) -> tuple[float, str, object]:

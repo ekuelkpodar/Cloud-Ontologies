@@ -51,7 +51,8 @@ def test_triage_needs_a_reason_to_dismiss_and_a_dismissed_finding_stays_dismisse
     assert kept["state"] == "dismissed" and kept["occurrences"] == 2 and kept["note"] == "rotation, ticket checked"
     assert findings.triage(db, "other", grant["finding_id"], state="open", actor="x", now=T("11:00")) is None
     summary = findings.feedback_summary(db, "t")
-    assert summary["detectors"]["privilege_relationship"] == {"findings": 1, "useful": 0, "not_useful": 1, "dismissed": 1, "useful_share_of_rated": 0.0}
+    assert summary["detectors"]["privilege_relationship"] == {"findings": 1, "useful": 0, "not_useful": 1, "dismissed": 1, "useful_share_of_rated": 0.0, "rated": 1,
+                                                                    "useful_interval_95": [0.0, 0.793451], "enough_to_read": False}   # one rating: the interval is most of the range
     assert "not a measured precision" in summary["note"] and findings.feedback_summary(db, "other")["detectors"] == {}
 
 
