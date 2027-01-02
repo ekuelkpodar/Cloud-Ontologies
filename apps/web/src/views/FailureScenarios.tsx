@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { keepCascade, listKeptCascades, listResources, simulateCascade, simulateOwnCascade } from "../api/endpoints";
+import { keepCascade, keepOwnCascade, listKeptCascades, listResources, simulateCascade, simulateOwnCascade } from "../api/endpoints";
 import type { ProblemBody } from "../api/client";
 import type { CascadeSimulation, KeptCascadeSimulation } from "../api/generated";
 import { Async, Empty, Note } from "../components/Async";
@@ -101,7 +101,7 @@ export function FailureScenariosView() {
         </Async>
         <p className="muted">A kept scenario answers one what-if on the model of the graph as it was then. The same scenario on a later graph is a separate record. None is a forecast.</p>
       </div>
-      <OwnModel />
+      <OwnModel onKept={() => kept.reload()} />
     </section>
   );
 }
@@ -156,10 +156,12 @@ const OWN_EXAMPLE = {
   model: { schema: "cascade-model/1", nodes: [{ id: "web" }, { id: "api" }, { id: "db" }, { id: "cache" }], groups: [],
     dependencies: [{ from: "web", to: "api", delay_s: 5 }, { from: "api", to: "db", delay_s: 10 }, { from: "api", to: "cache", delay_s: 1 }] },
   scenario: { shocks: [{ node: "db" }], horizon_s: 600 },
+  interventions: [{ type: "remove_dependency", from: "api", to: "db" }],
 };
+interface Compared { intervention: Record<string, unknown>; weighted_loss_s: number; loss_change_s: { mean: number }; blast_radius_change: { mean: number }; runs_better: number; runs_worse: number }
 
 /** A scenario on a model the caller writes out. Nothing here comes from the recorded graph, and nothing is kept. */
-function OwnModel() {
+function OwnModel({ onKept }: { onKept: () => void }) {
   const { scopeKey } = useSession();
   const [text, setText] = useState(JSON.stringify(OWN_EXAMPLE, null, 1));
   const [busy, setBusy] = useState(false);
@@ -168,8 +170,10 @@ function OwnModel() {
   const [out, setOut] = useState<{ scope: string; data: CascadeSimulation } | null>(null);
   const shown = out && out.scope === scopeKey ? out.data : null;
 
-  async function run() {
-    let parsed: { model?: unknown; scenario?: unknown };
+  const [keptNote, setKeptNote] = useState<string | null>(null);
+
+  async function run(keep = false) {
+    let parsed: { model?: unknown; scenario?: unknown; interventions?: unknown };
     try {
       parsed = JSON.parse(text);
     } catch (e) {
@@ -180,11 +184,25 @@ function OwnModel() {
       setParseError("The text needs a model and a scenario, as in the example.");
       return;
     }
+    if (parsed.interventions !== undefined && !Array.isArray(parsed.interventions)) {
+      setParseError("interventions, when given, is a list.");
+      return;
+    }
+    const changes = (parsed.interventions as unknown[] | undefined) ?? [];
     setParseError(null);
     setBusy(true);
     setProblem(null);
+    setKeptNote(null);
     try {
-      setOut({ scope: scopeKey, data: await simulateOwnCascade(parsed.model as Record<string, unknown>, parsed.scenario as Record<string, unknown>) });
+      if (keep) {
+        const record = await keepOwnCascade(parsed.model as Record<string, unknown>, parsed.scenario as Record<string, unknown>, changes);
+        setOut({ scope: scopeKey, data: record.answer as CascadeSimulation });
+        setKeptNote(record.repeated ? `This model and scenario were already kept on ${fmtTime(record.recorded_at)}; that record is shown and nothing new was stored.`
+          : "Kept with the model and scenario as written. It is a what-if on a model you supplied, not a forecast and not a record of the graph.");
+        onKept();
+        return;
+      }
+      setOut({ scope: scopeKey, data: await simulateOwnCascade(parsed.model as Record<string, unknown>, parsed.scenario as Record<string, unknown>, changes) });
     } catch (e) {
       setOut(null);
       setProblem(toProblem(e));
@@ -196,25 +214,37 @@ function OwnModel() {
   const detail = (shown?.result.detail ?? {}) as { impacted?: string[]; paths?: Record<string, Step[]> };
   const shocked = new Set(Object.values(detail.paths ?? {}).flatMap((path) => path.filter((s) => s.via === "shock").map((s) => s.node)));
   const rows = (detail.impacted ?? []).filter((id) => !shocked.has(id)).map((id) => ({ id, path: detail.paths?.[id] ?? [] }));
+  const compared = ((shown?.comparison as { interventions?: Compared[] } | null)?.interventions ?? []);
   return (
     <div className="panel" data-testid="own-model">
       <h2>A scenario on a model you write</h2>
       <label htmlFor="own-model-text">Model and scenario (cascade-model/1, JSON)</label>
       <Note kind="warn">The text shown at first is an example of the format. Its resources and delays are made up and are not this tenant's; a model written here is not checked against the recorded graph.</Note>
       <textarea id="own-model-text" value={text} onChange={(e) => setText(e.target.value)} rows={10} spellCheck={false} style={{ width: "100%", fontFamily: "monospace", fontSize: "0.85rem" }} />
-      <button type="button" className="btn" disabled={busy || !text.trim()} onClick={run}>{busy ? "Calculating…" : "Run on this model"}</button>{" "}
+      <button type="button" className="btn" disabled={busy || !text.trim()} onClick={() => run()}>{busy ? "Calculating…" : "Run on this model"}</button>{" "}
+      <button type="button" className="btn" disabled={busy || !text.trim()} onClick={() => run(true)}>Run on this model and keep the result</button>{" "}
       <button type="button" className="btn" disabled={busy} onClick={() => setText(JSON.stringify(OWN_EXAMPLE, null, 1))}>Reset to the example</button>
       {parseError ? <Note kind="warn">{parseError}</Note> : null}
       {problem ? <ProblemBanner problem={problem} context="The model or scenario was refused" /> : null}
       {shown ? (
         <div data-testid="own-model-result">
-          <p><strong>{rows.length} other resource{rows.length === 1 ? "" : "s"}</strong> would stop or degrade in the model you supplied ({shown.model.nodes} nodes, {shown.model.dependencies} dependencies{shown.result.stochastic ? `, ${shown.result.runs} runs` : ""}). Nothing was kept.</p>
+          <p><strong>{rows.length} other resource{rows.length === 1 ? "" : "s"}</strong> would stop or degrade in the model you supplied ({shown.model.nodes} nodes, {shown.model.dependencies} dependencies{shown.result.stochastic ? `, ${shown.result.runs} runs` : ""}). {keptNote ?? "Nothing was kept."}</p>
           <DataTable<(typeof rows)[number]> caption={`Affected in your model (${rows.length})`} rows={rows} rowKey={(r) => r.id} empty="Nothing else is affected in this model."
             columns={[
               { header: "Resource", primary: true, cell: (r) => r.id },
               { header: "Reached through", cell: (r) => r.path.map((s) => s.node).join(" → ") },
               { header: "After", cell: (r) => { const at = r.path[r.path.length - 1]?.at_s; return at == null ? "not stated" : `${at.toFixed(0)} s`; } },
             ]} />
+          {compared.length > 0 ? (
+            <DataTable<Compared> caption="The same scenario with each change to the model" rows={compared} rowKey={(r) => JSON.stringify(r.intervention)} empty="No change was compared."
+              columns={[
+                { header: "Change to the model", primary: true, cell: (r) => Object.entries(r.intervention).map(([k, v]) => `${k}: ${String(v)}`).join(", ") },
+                { header: "Fewer affected", cell: (r) => (-r.blast_radius_change.mean).toFixed(1) },
+                { header: "Loss, weighted seconds", cell: (r) => `${r.weighted_loss_s.toFixed(0)} (${r.loss_change_s.mean <= 0 ? "" : "+"}${r.loss_change_s.mean.toFixed(0)})` },
+                { header: "Runs better / worse", cell: (r) => `${r.runs_better} / ${r.runs_worse}` },
+              ]} />
+          ) : null}
+          {((shown.comparison as { assumptions?: string[] } | null)?.assumptions ?? []).map((line) => <Note key={line}>{line}</Note>)}
           {shown.result.meaning.map((line) => <Note key={line}>{line}</Note>)}
         </div>
       ) : null}

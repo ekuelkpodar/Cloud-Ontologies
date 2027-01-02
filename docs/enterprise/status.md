@@ -3,6 +3,15 @@
 Dated log of what landed, with the commit and the command that shows it. Newest first.
 The per-workstream summary is `docs/enterprise/requirements-matrix.md`.
 
+## 2027-01-02 — Supplied cascade models in the web client: changes compared, result kept (W08)
+
+- Failure scenarios view, "a model you write": the text may carry `interventions`; the answer then lists the same
+  scenario with each change to the model (fewer affected, loss, runs better or worse) and the API's own
+  assumptions, including that whether a change can be made, what it costs and who approves it are not considered.
+- "Run on this model and keep the result" stores the record through the existing route; the kept list marks it as
+  a supplied model. The page says it is not a forecast and not a record of the graph.
+- No API change. Browser suite 17 passed, 0 failed.
+
 ## 2027-01-02 — Analyst ratings of findings: an interval, a "too few" mark, and the page (W06)
 
 - The feedback summary on `GET /v1/findings/structural` now gives, per kind of finding, the number rated, a 95%

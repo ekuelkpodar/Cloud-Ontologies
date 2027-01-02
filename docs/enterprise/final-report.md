@@ -65,8 +65,8 @@ place of the recorded graph, each said not to be a risk score), "Ingestion & cal
 the demo estate and said to be so, with a form that fits the twin to an observations file and records the run), "Security posture" (with a form to accept a failure for a limited time), "Incidents & drift" (with acknowledge,
 dismiss-with-reason and reopen for findings, time-limited suppressions of one kind of finding or of one subject, and a form to record an incident and read the advice) and
 "Failure scenarios" (one stopped resource on the model derived from the graph, or a scenario on a model written out by the user). Not built: a readiness view (the readiness page is a document, not data the API serves); a planning problem built from
-the tenant's own records; cascade interventions and keeping a scenario run on a supplied model.
-Of those, interventions and keeping are reachable through the API only.
+the tenant's own records; cascade interventions on the model derived from the graph (on a supplied model the page has them).
+Of those, interventions on the derived model are reachable through the API only.
 
 ## Not done against the brief's definition of done
 

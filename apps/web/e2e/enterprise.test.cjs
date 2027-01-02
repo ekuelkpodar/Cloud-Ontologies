@@ -178,17 +178,24 @@ async function walkthrough(viewport) {
     // a model the user writes: the example is labelled as made up; the answer names its own nodes and keeps nothing
     const own = page.getByTestId("own-model");
     assert.match(await own.innerText(), /made up and are not this tenant's/);
-    await own.getByRole("button", { name: "Run on this model" }).click();
+    await own.getByRole("button", { name: "Run on this model", exact: true }).click();
     const ownResult = page.getByTestId("own-model-result");
     await ownResult.waitFor();
     assert.match(await ownResult.innerText(), /2 other resources would stop or degrade in the model you supplied \(4 nodes, 3 dependencies\)\. Nothing was kept\./);
     assert.match(await ownResult.innerText(), /db → api → web/);
-    assert.equal(await keptScenarios.locator("tbody tr").count(), keptRows, "a supplied model is not kept");
+    assert.equal(await keptScenarios.locator("tbody tr").count(), keptRows, "a supplied model is not kept unless asked");
+    // the example compares one change to the model; whether it can be made is not considered
+    assert.match(await ownResult.innerText(), /type: remove_dependency, from: api, to: db/);
+    assert.match(await ownResult.innerText(), /Whether it can be made, what it costs and who approves it are not considered/);
+    await own.getByRole("button", { name: "Run on this model and keep the result" }).click();
+    await own.getByText(/Kept with the model and scenario as written|already kept on/).waitFor();
+    await keptScenarios.getByText(/supplied \(4 nodes\)/).first().waitFor();
+    assert.equal(await keptScenarios.locator("tbody tr").count(), keptRows + 1);
     await own.getByLabel("Model and scenario (cascade-model/1, JSON)").fill("{ not json");
-    await own.getByRole("button", { name: "Run on this model" }).click();
+    await own.getByRole("button", { name: "Run on this model", exact: true }).click();
     await own.getByText(/This is not valid JSON/).waitFor();
     await own.getByLabel("Model and scenario (cascade-model/1, JSON)").fill(JSON.stringify({ model: { schema: "other" }, scenario: { shocks: [] } }));
-    await own.getByRole("button", { name: "Run on this model" }).click();
+    await own.getByRole("button", { name: "Run on this model", exact: true }).click();
     await own.getByText(/The model or scenario was refused/).waitFor();
     assert.equal(await page.getByTestId("own-model-result").count(), 0, "a refused model leaves no earlier answer on screen");
     await page.getByText(/How the model was derived from the graph/).click();
